@@ -1534,56 +1534,92 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 #LaVerandah #Douala #Makepe #Vendredi #AfterWork
 ```
 
-## Week-end 28-29 novembre — version 3
+## Week-end 28-29 novembre — version 4 (au choix)
 
-### Samedi 17h — Ambiance · undefined
+### Samedi — Pensée (photo ronde) · undefined
 
-![VD-WE-19](VD-WE-19-vd-ambiance.jpg)
+![VD-WE-21](VD-WE-21-vd-sombre.jpg)
 
-**Visuel :** Je suis en route, mola — CE SOIR, SOIS VRAIMENT EN ROUTE : ÇA VA CHAUFFER À LA VÉRANDAH
+**Visuel :** Bon samedi — Ce soir, pas de « on verra » : on se capte à La Vérandah, mola.
 
 **Légende à publier :**
 
 ```text
-On connaît tous ce « je suis en route » envoyé depuis la douche. Ce samedi, on te croit sur parole.
+Le « on verra » du samedi, on le connaît tous. Cette fois, on fixe : ce soir, à La Vérandah.
 
-Qui, dans ton groupe, dit toujours ça avant même de s’habiller ? 😄
+C’est qui, dans ton groupe, l’ami qui dit toujours « on verra » ? 😄
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
-#LaVerandah #Douala #Makepe #SamediSoir #JeSuisEnRoute
+#LaVerandah #Douala #Makepe #SamediSoir
 ```
 
-### Samedi 12h — Ambiance · undefined
+### Samedi — Ambiance · undefined
 
-![VD-WE-20](VD-WE-20-vd-ambiance.jpg)
+![VD-WE-22](VD-WE-22-vd-ambiance.jpg)
 
-**Visuel :** Samedi soir, mola — TON GARS SÛR, TU L’APPELLES EN PREMIER : ÇA VA CHAUFFER
+**Visuel :** Samedi soir, il te faut — TES AMIS, LA BONNE AMBIANCE ET LA VÉRANDAH
 
 **Légende à publier :**
 
 ```text
-Chacun a ce gars qui ne dit jamais non à un samedi soir. Ce soir, c’est lui que tu appelles d’abord, et on se capte à La Vérandah.
+Pas besoin de compliquer le samedi, mola. Tu rassembles les amis, la bonne ambiance suit, et on se capte à La Vérandah.
 
-C’est qui, ton gars sûr du samedi ?
+Tu viens avec combien de personnes ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
-#LaVerandah #Douala #Makepe #SamediSoir #GarsSur
+#LaVerandah #Douala #Makepe #SamediSoir #Ambiance
 ```
 
-### Dimanche 11h — Ambiance · undefined
+### Samedi — Pensée (photo ronde) · undefined
 
-![VD-DIM-18](VD-DIM-18-vd-ambiance.jpg)
+![VD-WE-23](VD-WE-23-vd-sombre.jpg)
 
-**Visuel :** Il a dit « je reste à la maison » — LE SOIR, C’EST LUI QUI DEMANDE OÙ ON SE CAPTE : À LA VÉRANDAH
+**Visuel :** Bon samedi — Un samedi soir à Douala sans ___, ce n’est pas un samedi. Nous, on dit : La Vérandah.
 
 **Légende à publier :**
 
 ```text
-Le dimanche midi, il annonce qu’il reste à la maison pour se reposer. Le soir, c’est lui qui demande où on se retrouve.
+On a donné notre réponse, on veut la tienne. Complète la phrase en commentaire, on lit tout.
 
-C’est qui, ce gars-là, dans ton groupe ? 😄
+Sans quoi ton samedi n’est pas un samedi ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #SamediSoir
+```
+
+### Dimanche — Ambiance · undefined
+
+![VD-DIM-19](VD-DIM-19-vd-ambiance.jpg)
+
+**Visuel :** Ton équipe joue ce dimanche ? — APRÈS LE MATCH, ON SE CAPTE À LA VÉRANDAH
+
+**Légende à publier :**
+
+```text
+Gagnant ou perdant, le débat ne s’arrête pas au coup de sifflet. Après le match, on se capte entre amis pour en parler.
+
+Toi, tu supportes qui ce week-end ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonDimanche #Football
+```
+
+### Dimanche — Pensée (photo ronde) · undefined
+
+![VD-DIM-20](VD-DIM-20-vd-sombre.jpg)
+
+**Visuel :** Bon dimanche — Demain, c’est lundi : ce soir, on profite encore un peu à La Vérandah, mola.
+
+**Légende à publier :**
+
+```text
+Le week-end n’est pas encore fini, mola. Avant d’attaquer la semaine, on se capte une dernière fois entre amis.
+
+Tu viens avec qui ce soir ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 

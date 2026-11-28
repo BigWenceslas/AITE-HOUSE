@@ -1915,66 +1915,106 @@
       "texte": "LA CRAVATE DANS LE SAC, LA *JOIE* SUR LE VISAGE"
     },
     {
-      "id": "VD-WE-19",
-      "serie": "Week-end 28-29 novembre — version 3",
+      "id": "VD-WE-21",
+      "serie": "Week-end 28-29 novembre — version 4 (au choix)",
       "jour": "samedi",
-      "moment": "samedi 17h",
+      "moment": "samedi",
       "alcool": false,
       "points": [],
-      "modele": "vd-ambiance",
-      "titre": "Je suis en route, mola",
-      "etiquette": "",
-      "photo": null,
-      "texte": "CE SOIR, SOIS *VRAIMENT* EN ROUTE : ÇA VA CHAUFFER À LA VÉRANDAH",
-      "legende": "On connaît tous ce « je suis en route » envoyé depuis la douche. Ce samedi, on te croit sur parole.\n\nQui, dans ton groupe, dit toujours ça avant même de s’habiller ? 😄\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "legende": "Le « on verra » du samedi, on le connaît tous. Cette fois, on fixe : ce soir, à La Vérandah.\n\nC’est qui, dans ton groupe, l’ami qui dit toujours « on verra » ? 😄\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#SamediSoir"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon samedi",
+      "photo": "blazer",
+      "texte": "Ce soir, pas de « on verra » : *on se capte* à La Vérandah, mola."
+    },
+    {
+      "id": "VD-WE-22",
+      "serie": "Week-end 28-29 novembre — version 4 (au choix)",
+      "jour": "samedi",
+      "moment": "samedi",
+      "alcool": false,
+      "points": [],
+      "legende": "Pas besoin de compliquer le samedi, mola. Tu rassembles les amis, la bonne ambiance suit, et on se capte à La Vérandah.\n\nTu viens avec combien de personnes ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
       "hashtags": [
         "#LaVerandah",
         "#Douala",
         "#Makepe",
         "#SamediSoir",
-        "#JeSuisEnRoute"
-      ]
-    },
-    {
-      "id": "VD-WE-20",
-      "serie": "Week-end 28-29 novembre — version 3",
-      "jour": "samedi",
-      "moment": "samedi 12h",
-      "alcool": false,
-      "points": [],
+        "#Ambiance"
+      ],
       "modele": "vd-ambiance",
-      "titre": "Samedi soir, mola",
+      "titre": "Samedi soir, il te faut",
       "etiquette": "",
       "photo": null,
-      "texte": "TON GARS SÛR, TU L’APPELLES EN PREMIER : *ÇA VA CHAUFFER*",
-      "legende": "Chacun a ce gars qui ne dit jamais non à un samedi soir. Ce soir, c’est lui que tu appelles d’abord, et on se capte à La Vérandah.\n\nC’est qui, ton gars sûr du samedi ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "texte": "TES AMIS, LA BONNE AMBIANCE ET *LA VÉRANDAH*"
+    },
+    {
+      "id": "VD-WE-23",
+      "serie": "Week-end 28-29 novembre — version 4 (au choix)",
+      "jour": "samedi",
+      "moment": "samedi",
+      "alcool": false,
+      "points": [],
+      "legende": "On a donné notre réponse, on veut la tienne. Complète la phrase en commentaire, on lit tout.\n\nSans quoi ton samedi n’est pas un samedi ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
       "hashtags": [
         "#LaVerandah",
         "#Douala",
         "#Makepe",
-        "#SamediSoir",
-        "#GarsSur"
-      ]
+        "#SamediSoir"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon samedi",
+      "photo": "tunique",
+      "texte": "Un samedi soir à Douala sans *___*, ce n’est pas un samedi. Nous, on dit : La Vérandah."
     },
     {
-      "id": "VD-DIM-18",
-      "serie": "Week-end 28-29 novembre — version 3",
+      "id": "VD-DIM-19",
+      "serie": "Week-end 28-29 novembre — version 4 (au choix)",
       "jour": "dimanche",
-      "moment": "dimanche 11h",
+      "moment": "dimanche",
       "alcool": false,
       "points": [],
+      "legende": "Gagnant ou perdant, le débat ne s’arrête pas au coup de sifflet. Après le match, on se capte entre amis pour en parler.\n\nToi, tu supportes qui ce week-end ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche",
+        "#Football"
+      ],
       "modele": "vd-ambiance",
-      "titre": "Il a dit « je reste à la maison »",
+      "titre": "Ton équipe joue ce dimanche ?",
       "etiquette": "",
       "photo": null,
-      "texte": "LE SOIR, C’EST LUI QUI DEMANDE OÙ ON SE CAPTE : *À LA VÉRANDAH*",
-      "legende": "Le dimanche midi, il annonce qu’il reste à la maison pour se reposer. Le soir, c’est lui qui demande où on se retrouve.\n\nC’est qui, ce gars-là, dans ton groupe ? 😄\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "texte": "APRÈS LE MATCH, ON SE CAPTE À *LA VÉRANDAH*"
+    },
+    {
+      "id": "VD-DIM-20",
+      "serie": "Week-end 28-29 novembre — version 4 (au choix)",
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "alcool": false,
+      "points": [],
+      "legende": "Le week-end n’est pas encore fini, mola. Avant d’attaquer la semaine, on se capte une dernière fois entre amis.\n\nTu viens avec qui ce soir ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
       "hashtags": [
         "#LaVerandah",
         "#Douala",
         "#Makepe",
         "#BonDimanche"
-      ]
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon dimanche",
+      "photo": "boubou",
+      "texte": "Demain, c’est lundi : ce soir, on profite *encore un peu* à La Vérandah, mola."
     }
   ]
 }
