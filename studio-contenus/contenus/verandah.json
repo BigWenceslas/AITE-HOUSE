@@ -2015,6 +2015,69 @@
       "etiquette": "Bon dimanche",
       "photo": "boubou",
       "texte": "Demain, c’est lundi : ce soir, on profite *encore un peu* à La Vérandah, mola."
+    },
+    {
+      "serie": "Lundi 30 novembre",
+      "jour": "lundi",
+      "id": "VD-LUN-8",
+      "moment": "lundi 12h",
+      "alcool": false,
+      "points": [],
+      "legende": "Le mois se termine aujourd’hui et la semaine commence à peine : on prend le temps de souffler. Ce soir, on se retrouve à La Vérandah, à Makepe.\n\nTu as fini à quelle heure ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonLundi",
+        "#AfterWork"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Dernier lundi du mois",
+      "etiquette": "",
+      "photo": null,
+      "texte": "CE SOIR, ON SE *CAPTE* À LA VÉRANDAH, MOLA"
+    },
+    {
+      "serie": "Lundi 30 novembre",
+      "jour": "lundi",
+      "id": "VD-LUN-9",
+      "moment": "lundi 17h",
+      "alcool": false,
+      "points": [],
+      "legende": "Dernier lundi de novembre : toute la journée, on a fait le dur. Quand le travail est fait, la famille se capte à La Vérandah.\n\nTu ramènes qui ce soir ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonLundi",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon lundi",
+      "photo": "boubou",
+      "texte": "Lundi, on fait le dur au bureau ; le soir, on se retrouve *entre amis*."
+    },
+    {
+      "serie": "Lundi 30 novembre",
+      "jour": "lundi",
+      "id": "VD-LUN-10",
+      "moment": "lundi 19h",
+      "alcool": false,
+      "points": [],
+      "legende": "Les réunions, les embouteillages, les dossiers qui tombent d’un coup : on connaît. Ce soir, viens poser tout ça avec les gars.\n\nC’était comment, ta journée ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonLundi",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon lundi",
+      "photo": "blazer",
+      "texte": "Ton lundi a été long ? Viens le *raconter* ce soir à La Vérandah, mola."
     }
   ]
 }

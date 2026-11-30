@@ -1625,3 +1625,59 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 #LaVerandah #Douala #Makepe #BonDimanche
 ```
+
+## Lundi 30 novembre
+
+### Lundi 12h — Ambiance · undefined
+
+![VD-LUN-8](VD-LUN-8-vd-ambiance.jpg)
+
+**Visuel :** Dernier lundi du mois — CE SOIR, ON SE CAPTE À LA VÉRANDAH, MOLA
+
+**Légende à publier :**
+
+```text
+Le mois se termine aujourd’hui et la semaine commence à peine : on prend le temps de souffler. Ce soir, on se retrouve à La Vérandah, à Makepe.
+
+Tu as fini à quelle heure ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonLundi #AfterWork
+```
+
+### Lundi 17h — Pensée (photo ronde) · undefined
+
+![VD-LUN-9](VD-LUN-9-vd-sombre.jpg)
+
+**Visuel :** Bon lundi — Lundi, on fait le dur au bureau ; le soir, on se retrouve entre amis.
+
+**Légende à publier :**
+
+```text
+Dernier lundi de novembre : toute la journée, on a fait le dur. Quand le travail est fait, la famille se capte à La Vérandah.
+
+Tu ramènes qui ce soir ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonLundi #AfterWork
+```
+
+### Lundi 19h — Pensée (photo ronde) · undefined
+
+![VD-LUN-10](VD-LUN-10-vd-sombre.jpg)
+
+**Visuel :** Bon lundi — Ton lundi a été long ? Viens le raconter ce soir à La Vérandah, mola.
+
+**Légende à publier :**
+
+```text
+Les réunions, les embouteillages, les dossiers qui tombent d’un coup : on connaît. Ce soir, viens poser tout ça avec les gars.
+
+C’était comment, ta journée ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonLundi #AfterWork
+```

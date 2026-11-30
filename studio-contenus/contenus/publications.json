@@ -3741,6 +3741,94 @@
         "#Douala"
       ],
       "modele": "sombre"
+    },
+    {
+      "serie": "Lundi 30 novembre",
+      "semaine": null,
+      "jour": "lundi",
+      "moment": "lundi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-58",
+      "etiquette": "Décision",
+      "photo": "blazer",
+      "theme": "Solder les projets informatiques de l’année avant la clôture de l’exercice",
+      "titre": "Avant le 31 décembre : *soldez vos projets* informatiques",
+      "points": [
+        "Faites signer le PV de recette des projets livrés cette année",
+        "Listez les réserves encore ouvertes et la date promise de levée",
+        "Rapprochez bons de commande, livraisons et factures fournisseurs",
+        "Remettez au comptable le détail des achats et prestations de l’année"
+      ],
+      "legende": "La clôture de l’exercice ne concerne pas que la comptabilité. Un projet informatique livré mais jamais réceptionné, des réserves jamais levées, une facture reçue sans bon de livraison : tout cela finit en discussion difficile avec le prestataire, ou en ligne floue dans les comptes.\n\nD’ici le 31 décembre, faites le tour des projets de l’année. Ce qui est livré et fonctionne : signez le PV de recette. Ce qui reste incomplet : écrivez les réserves et la date de levée promise. Rapprochez chaque facture de sa commande et de sa livraison, puis transmettez le tout à votre comptable, qui fera la part entre investissement et charges. Souvent, c’est la recette signée qui fait démarrer la garantie.\n\nCombien de vos projets informatiques de 2026 ont réellement un PV de recette signé ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Cameroun",
+        "#ClotureExercice",
+        "#DAF",
+        "#PME"
+      ]
+    },
+    {
+      "serie": "Lundi 30 novembre",
+      "semaine": null,
+      "jour": "lundi",
+      "moment": "lundi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-59",
+      "etiquette": "Référence client",
+      "photo": "tunique",
+      "theme": "BGFI Bank · transferts internationaux sur Odoo",
+      "titre": "BGFI Bank : les *transferts internationaux* gérés sur Odoo",
+      "points": [
+        "Vérifiez ce qu’Odoo couvre déjà avant de partir sur du 100 % sur mesure",
+        "Décrivez le circuit complet d’une opération avant d’écrire du code",
+        "Exigez la traçabilité : qui saisit, qui valide, qui modifie, et quand",
+        "Faites inscrire au contrat la documentation et la propriété du code"
+      ],
+      "legende": "Pour BGFI Bank, AITE a développé sur Odoo un logiciel de gestion des transferts internationaux. Odoo n’est donc pas réservé à la vente et à la comptabilité d’une PME : c’est aussi une base solide pour un outil métier exigeant, dans un secteur où chaque opération doit être suivie.\n\nAvant de commander un développement spécifique, posez quatre questions. Qu’est-ce qu’Odoo fait déjà sans rien coder ? Le circuit de l’opération est-il décrit de bout en bout, validations comprises ? Chaque action laisse-t-elle une trace avec un nom et une heure ? Le contrat prévoit-il la documentation et la propriété du code ? Ces réponses pèsent plus sur le coût et le délai que le choix du langage.\n\nVotre prochain outil métier, vous le faites coder de zéro ou vous partez d’une base éprouvée ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Odoo",
+        "#Banque",
+        "#DeveloppementSurMesure",
+        "#Douala",
+        "#Cameroun"
+      ]
+    },
+    {
+      "serie": "Lundi 30 novembre",
+      "semaine": null,
+      "jour": "lundi",
+      "moment": "lundi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-60",
+      "etiquette": "Infogérance",
+      "photo": "veste-pied",
+      "theme": "Infogérance : ce qui doit se passer le premier mois, pour démarrer 2027 sur des bases connues",
+      "titre": "Infogérance : ce qui doit se passer *le premier mois*",
+      "points": [
+        "Obtenez l’inventaire des postes, serveurs, licences et accès",
+        "Faites tester une restauration de sauvegarde, pas juste le voyant vert",
+        "Faites corriger l’urgent : mises à jour en retard, comptes orphelins",
+        "Recevez un point mensuel : incidents, actions faites, risques restants"
+      ],
+      "legende": "Confier son informatique à un prestataire, ce n’est pas seulement avoir un numéro à appeler en cas de panne. Une infogérance sérieuse se juge dès le premier mois : savoir exactement ce que vous avez, vérifier que les sauvegardes se restaurent vraiment, fermer les portes laissées ouvertes, puis rendre compte chaque mois.\n\nDémarrer janvier sur ce socle change la discussion du budget 2027 : vous savez combien de postes, de licences et d’accès sont à protéger, et ce qui reste à corriger. Chez AITE, ce travail est mené par des ingénieurs de Douala et de Yaoundé qui se déplacent chez le client. Et pour savoir par où commencer, le Diagnostic Digital 360° gratuit fait ce premier état des lieux.\n\nSi on vous demandait aujourd’hui la liste des accès encore ouverts à votre système, qui saurait la donner ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Infogerance",
+        "#Cybersecurite",
+        "#Budget2027",
+        "#Douala"
+      ]
     }
   ]
 }
