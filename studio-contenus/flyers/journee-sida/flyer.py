@@ -142,10 +142,68 @@ body{{position:relative;font-family:'Montserrat',sans-serif;color:#141414;
 <div class="bas">ENSEMBLE CONTRE LE VIH</div>
 </body></html>'''
 
+def page_verandah(fmt):
+    M = MARQUES['verandah']; W, H = FORMATS[fmt]
+    rep = json.load(open(A('photos', 'reperes.json')))['boubou']
+    D = {'carre': 150, 'portrait': 200, 'story': 240}[fmt]
+    k = 0.6 * D / (rep['menton'] - rep['teteHaut'])
+    bx, by = D / 2 - rep['visageX'] * k, D * 0.13 - rep['teteHaut'] * k
+    t = lambda c, p, s: {'carre': c, 'portrait': p, 'story': s}[fmt]
+    contacts = ''.join(f'<div class="ct"><span class="ic">{ICONES[i]}</span><span>{x}</span></div>' for i, x in M['contacts'])
+    return f"""<!doctype html><html><head><meta charset="utf-8"><style>
+{POLICES}
+*{{margin:0;padding:0;box-sizing:border-box}}
+html,body{{width:{W}px;height:{H}px;overflow:hidden}}
+body{{position:relative;font-family:'Montserrat',sans-serif;color:#F6EFE6;
+ background:radial-gradient(circle at 18% 22%,rgba(255,176,80,.16) 0 6%,transparent 7%),
+  radial-gradient(circle at 84% 14%,rgba(255,205,130,.12) 0 4%,transparent 5%),
+  radial-gradient(circle at 76% 58%,rgba(240,110,120,.10) 0 8%,transparent 9%),
+  radial-gradient(circle at 10% 70%,rgba(255,170,90,.08) 0 5%,transparent 6%),
+  radial-gradient(120% 90% at 50% 40%,#3A1A14 0%,#1A0C08 60%,#0B0504 100%)}}
+.cadre{{position:absolute;inset:{t(22,24,24)}px {t(22,24,24)}px {t(22,24,284)}px;border:2px solid rgba(217,174,85,.55);border-radius:26px}}
+.col{{position:absolute;left:0;right:0;top:{t(46,60,150)}px;bottom:{t(150,175,460)}px;display:flex;flex-direction:column;align-items:center;text-align:center}}
+.logo{{background:#fff;border-radius:16px;padding:8px 14px;height:{t(100,132,150)}px;box-shadow:0 8px 26px rgba(0,0,0,.4)}}
+.logo img{{height:100%;display:block}}
+.date{{margin-top:{t(18,26,40)}px;display:flex;align-items:center;gap:22px;font-family:'Oswald';font-weight:700;color:#D9AE55;font-size:{t(34,38,46)}px;letter-spacing:3px}}
+.date i{{width:90px;height:2px;background:#D9AE55}}
+.titre{{margin-top:{t(6,10,16)}px;font-family:'Oswald';font-weight:500;text-transform:uppercase;font-size:{t(44,50,54)}px;line-height:1.05;letter-spacing:1px}}
+.vih{{font-family:'Oswald';font-weight:700;font-size:{t(118,156,190)}px;line-height:.98;color:#E3243A;text-shadow:0 0 40px rgba(227,36,58,.35)}}
+.milieu{{flex:1;width:100%;display:flex;align-items:center;justify-content:center;gap:{t(30,40,40)}px;padding:0 {t(70,70,60)}px}}
+.ruban{{position:static;height:{t(220,330,430)}px;flex:none;transform:rotate(-6deg)}}
+.txt{{text-align:left;max-width:{t(560,600,640)}px}}
+.acc{{font-family:'Great Vibes';color:#D9AE55;font-size:{t(58,66,80)}px;line-height:1.05}}
+.msg{{margin-top:10px;font-size:{t(27,31,37)}px;line-height:1.35;font-weight:400}}
+.msg b{{color:#fff;font-weight:700;border-bottom:3px solid #D9AE55}}
+.prom{{display:flex;align-items:center;gap:18px;margin-top:{t(6,14,30)}px}}
+.med{{width:{D}px;height:{D}px;border-radius:50%;border:6px solid #D9AE55;background:#B32A40 url({b64(M['photo'])}) no-repeat;
+ background-size:{894*k:.0f}px auto;background-position:{bx:.0f}px {by:.0f}px;box-shadow:0 10px 30px rgba(0,0,0,.5)}}
+.nom{{text-align:left}} .nom b{{display:block;font-size:{t(24,26,30)}px}} .nom span{{font-size:{t(18,20,22)}px;color:#E6D6C4}}
+.pied{{position:absolute;left:0;right:0;bottom:{t(0,0,260)}px;height:{t(130,150,170)}px;background:#1F6B3A;border-top:4px solid #D9AE55;
+ display:flex;flex-direction:column;justify-content:center;gap:12px;padding:0 50px}}
+.ct{{display:flex;align-items:center;gap:14px;font-size:{t(26,28,30)}px;font-weight:600;color:#fff}}
+.ic{{flex:none;width:44px;height:44px;border-radius:50%;background:#0E3522;display:grid;place-items:center}}
+.ic svg{{width:24px;height:24px}}
+.bas{{position:absolute;left:0;right:0;bottom:0;height:260px;background:#0E3522;display:{'flex' if fmt=='story' else 'none'};
+ justify-content:center;padding-top:40px;font-family:'Oswald';font-weight:500;font-size:34px;letter-spacing:2px;color:#D9AE55}}
+</style></head><body>
+<div class="cadre"></div>
+<div class="col">
+ <div class="logo"><img src="{b64(M['logo'])}"></div>
+ <div class="date"><i></i>1<sup style="font-size:.55em;margin-left:-18px">ER</sup>DÉCEMBRE<i></i></div>
+ <div class="titre">Journée mondiale de lutte contre le</div>
+ <div class="vih">VIH / SIDA</div>
+ <div class="milieu">{RUBAN}<div class="txt"><div class="acc">La fête, oui. Le risque, non.</div>
+  <div class="msg">Chez nous, on aime l’ambiance, mola, mais <b>on se protège</b>. Fais ton <b>dépistage</b> et connais ton statut.</div></div></div>
+ <div class="prom"><div class="med"></div><div class="nom"><b>Cyrille Donald ABOLO</b><span>La Vérandah · Makepe</span></div></div>
+</div>
+<div class="pied">{contacts}</div>
+<div class="bas">ENSEMBLE CONTRE LE VIH</div>
+</body></html>"""
+
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); liste = []
     for m in MARQUES:
         for fmt, (W, H) in FORMATS.items():
             nom = f'{"AITE" if m=="aite" else "LA-VERANDAH"}-journee-sida-{fmt}'
-            p = os.path.join(out, nom + '.html'); open(p, 'w').write(page(m, fmt)); liste.append([p, W, H])
+            p = os.path.join(out, nom + '.html'); open(p, 'w').write(page_verandah(fmt) if m == 'verandah' else page(m, fmt)); liste.append([p, W, H])
     json.dump(liste, open(os.path.join(out, 'liste.json'), 'w'))
