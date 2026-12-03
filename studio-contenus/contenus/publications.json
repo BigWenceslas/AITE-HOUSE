@@ -3831,7 +3831,7 @@
       ]
     },
     {
-      "serie": "Jeudi 3 décembre",
+      "serie": "Jeudi 3 décembre — version 2 (au choix)",
       "semaine": null,
       "jour": "jeudi",
       "moment": "jeudi",
@@ -3839,28 +3839,29 @@
       "texte": "",
       "numero": null,
       "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
-      "id": "CP-61",
-      "etiquette": "Décision · Budget 2027",
-      "photo": "ndop",
-      "theme": "Licences et abonnements renouvelés en janvier",
-      "titre": "Licences 2027 : payez les *utilisateurs réels*, pas la liste",
+      "id": "CP-64",
+      "etiquette": "Conseil du DG",
+      "photo": "blazer",
+      "theme": "Propriété des données et réversibilité du contrat logiciel",
+      "titre": "Vos données sont-elles à vous ou à *votre éditeur* ?",
       "points": [
-        "Exportez la liste des comptes Microsoft 365 et des abonnements actifs",
-        "Retirez les licences des départs et des comptes sans connexion récente",
-        "Repérez les doublons : deux outils payés pour le même usage",
-        "Notez chaque échéance de janvier et qui a le droit de renouveler"
+        "Faites écrire au contrat que les données restent votre propriété",
+        "Exigez un export complet dans un format lisible par un autre outil",
+        "Prévoyez une clause de réversibilité avec délais et assistance",
+        "Testez une extraction réelle de vos données dès la première année"
       ],
-      "legende": "Janvier arrive avec sa pile de renouvellements : Microsoft 365, antivirus, nom de domaine, hébergement, abonnement ERP. La plupart se reconduisent tout seuls, sur la base du nombre de comptes de l’an passé. Résultat : on paie encore pour le stagiaire parti en juin et pour la boîte mail que plus personne n’ouvre.\n\nLe bon moment pour trier, c’est maintenant, avant la facture. Une heure avec votre responsable informatique suffit : la liste des comptes, la date de dernière connexion, l’outil réellement utilisé par chaque équipe. Ce qui ne sert pas, on le coupe avant l’échéance. Et une règle simple : aucun renouvellement sans le visa du DAF. On ne va pas continuer à payer le vent, non.\n\nSavez-vous aujourd’hui combien de licences payées n’ont servi à personne ce mois-ci ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "legende": "Signer un logiciel, c’est facile. En sortir, c’est une autre histoire. Beaucoup d’entreprises découvrent au moment de changer de solution que leurs clients, leurs factures et leur historique sont enfermés dans un format que personne d’autre ne sait lire, ou que l’export est facturé au prix fort.\n\nLa sortie se négocie à l’entrée, quand vous avez encore le pouvoir de négociation. Une clause de propriété des données, un export complet et documenté, une réversibilité avec délais et accompagnement : ces lignes ne coûtent rien à écrire et vous évitent d’être pris en otage dans cinq ans. Et un export jamais testé n’est qu’une promesse.\n\nSi vous deviez changer de logiciel demain, savez-vous comment récupérer vos données ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
       "hashtags": [
         "#AITEConsulting",
-        "#Microsoft365",
-        "#Budget2027",
-        "#PME",
-        "#Douala"
+        "#Cameroun",
+        "#Douala",
+        "#Contrats",
+        "#DonneesEntreprise",
+        "#DAF"
       ]
     },
     {
-      "serie": "Jeudi 3 décembre",
+      "serie": "Jeudi 3 décembre — version 2 (au choix)",
       "semaine": null,
       "jour": "jeudi",
       "moment": "jeudi",
@@ -3868,28 +3869,29 @@
       "texte": "",
       "numero": null,
       "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
-      "id": "CP-62",
+      "id": "CP-65",
       "etiquette": "Référence client",
-      "photo": "boubou",
-      "theme": "Gestion documentaire SharePoint (Microsoft 365) : réduire les délais de traitement",
-      "titre": "Atlantic Cocoa : *délais de traitement* −60 % avec SharePoint",
+      "photo": "veste-pied",
+      "theme": "Déménagement IT – SONAM Assurances, DHL",
+      "titre": "SONAM, DHL : *déménager toute l’IT*, câblage compris",
       "points": [
-        "Cartographiez le circuit d’un document avant de choisir l’outil",
-        "Classez par dossier métier, pas par personne ni par poste",
-        "Fixez qui valide quoi, et dans quel délai maximum",
-        "Mesurez le délai de traitement avant et après la mise en place"
+        "Inventoriez chaque poste, serveur et prise avant de fixer la date",
+        "Dessinez câblage réseau et électrique ensemble, sur plan",
+        "Basculez un week-end et testez chaque poste avant le retour des équipes",
+        "Confiez à un seul pilote bailleur, électricien et informaticiens"
       ],
-      "legende": "Chez Atlantic Cocoa, la gestion documentaire SharePoint (Microsoft 365) s’est traduite par des délais de traitement en baisse de 60 %. Ce chiffre ne parle pas de stockage, il parle de temps. Dans beaucoup d’entreprises, un dossier attend plus qu’il n’est traité : il dort dans une boîte mail, sur un bureau, chez quelqu’un qui est en congé.\n\nLa leçon pour un DG ou un DAF : l’outil ne raccourcit rien tout seul. Ce qui fait gagner du temps, c’est un circuit clair, des documents rangés par dossier et non par personne, des validations avec un délai fixé. Et si vous ne mesurez pas le délai avant, vous ne saurez jamais ce que le projet vous a rapporté.\n\nCombien de jours un document met-il aujourd’hui pour traverser votre entreprise ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "legende": "SONAM Assurances et DHL ont confié à AITE le déménagement complet de leur infrastructure IT, câblage réseau et électrique compris. Déménager des bureaux, c’est aussi déménager des serveurs, des postes et des liaisons.\n\nL’erreur classique : signer le bail, choisir les meubles, et penser à l’informatique la dernière semaine. Résultat, des prises au mauvais endroit et des équipes qui attendent le réseau. Le câblage se dessine sur plan, réseau et électricité ensemble, avant les travaux. Et quelqu’un doit tenir le planning de tout le monde, sinon on tourne en rond.\n\nSi vous changez de locaux en 2027, à quel moment l’informatique entre-t-elle dans votre planning ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
       "hashtags": [
         "#AITEConsulting",
+        "#Infrastructure",
+        "#Reseau",
+        "#Demenagement",
         "#Douala",
-        "#Microsoft365",
-        "#SharePoint",
-        "#GestionDocumentaire"
+        "#Cameroun"
       ]
     },
     {
-      "serie": "Jeudi 3 décembre",
+      "serie": "Jeudi 3 décembre — version 2 (au choix)",
       "semaine": null,
       "jour": "jeudi",
       "moment": "jeudi",
@@ -3897,24 +3899,82 @@
       "texte": "",
       "numero": null,
       "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
-      "id": "CP-63",
-      "etiquette": "Microsoft 365",
-      "photo": "tunique",
-      "theme": "Microsoft 365 : basculer la messagerie et les fichiers pendant les congés",
-      "titre": "Microsoft 365 : basculez pendant les *congés de fin d’année*",
+      "id": "CP-66",
+      "etiquette": "Référence client",
+      "photo": "ndop",
+      "theme": "ERP Odoo complet – PFG",
+      "titre": "PFG : un *ERP Odoo complet*, de la vente à l’entrepôt",
       "points": [
-        "Basculez la messagerie quand le bureau est calme, pas en plein rush",
-        "Rapatriez les fichiers des clés USB et des PC dans SharePoint",
-        "Activez la double authentification sur chaque compte, sans exception",
-        "Accueillez l’équipe en janvier avec une courte prise en main"
+        "Réunissez vos six métiers dans un seul outil : une vente, une saisie",
+        "Comptez vos ressaisies : chacune est un travail payé deux fois",
+        "Faites suivre la commande jusqu’à la facture et la sortie de stock",
+        "Rapprochez chaque mois le stock et la comptabilité, au franc près"
       ],
-      "legende": "Changer de messagerie en plein mois de mars, c’est des e-mails perdus et des clients qui appellent pour rien. Les congés de fin d’année offrent une fenêtre rare : moins de courriers, moins de monde au bureau, et une équipe qui revient en janvier sur un outil déjà en place.\n\nL’ordre compte : d’abord la messagerie à votre nom de domaine, puis les fichiers partagés rangés dans SharePoint et OneDrive, ensuite les comptes protégés par la double authentification, et enfin une courte prise en main à la rentrée. Chez CAFRAD Cameroun, Microsoft 365 et l’ERP Odoo ont apporté +45 % de collaboration inter-sites.\n\nVos fichiers importants, aujourd’hui, ils sont dans un espace partagé ou sur le PC de quelqu’un ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "legende": "Chez PFG, AITE a déployé un ERP Odoo complet : vente, facturation, logistique, comptabilité, RH et entrepôt. Six métiers, une seule base de données : c’est ce que veut dire « complet ».\n\nLe vrai gain n’est pas dans le logiciel, il est dans ce qui disparaît : la commande recopiée dans la facture, la facture recopiée en comptabilité, le stock recompté dans un tableur. Tant que vos équipes ressaisissent d’un fichier à l’autre, vous payez deux fois le même travail et vous multipliez les écarts. La règle à tenir : ce qui sort de l’entrepôt doit se retrouver en comptabilité, au franc près.\n\nDans votre entreprise, combien de fois la même commande est-elle saisie avant d’être facturée ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
       "hashtags": [
         "#AITEConsulting",
-        "#Microsoft365",
-        "#SharePoint",
+        "#Odoo",
+        "#ERP",
         "#PME",
         "#Douala",
+        "#Cameroun"
+      ]
+    },
+    {
+      "serie": "Jeudi 3 décembre — version 2 (au choix)",
+      "semaine": null,
+      "jour": "jeudi",
+      "moment": "jeudi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-67",
+      "etiquette": "Conseil du DG",
+      "photo": "tunique",
+      "theme": "Dépendance à une seule personne qui « connaît le système »",
+      "titre": "Si votre *seul informaticien* part, qui tient le système ?",
+      "points": [
+        "Faites documenter serveurs, réseau et procédures dans un dossier partagé",
+        "Placez les accès administrateur dans un coffre que la direction ouvre",
+        "Formez un second référent interne, même à temps partiel",
+        "Exigez de chaque prestataire la documentation avec la livraison"
+      ],
+      "legende": "Dans beaucoup de PME à Douala, une seule personne « connaît le système » : le serveur, la configuration du réseau, les réglages de l’ERP. Tant qu’elle est là, tout va. Le jour où elle tombe malade, démissionne ou change de numéro, l’entreprise découvre qu’elle ne possède pas vraiment son informatique.\n\nCe n’est pas une question de confiance envers la personne, c’est une question de risque pour l’entreprise. Un DG doit pouvoir répondre à trois questions sans appeler personne : où sont nos données, qui a les accès administrateur, et qui reprend la main demain matin. Si la réponse tient en un seul nom, il faut agir avant que ça gâte.\n\nSi votre informaticien ne répond plus au téléphone, combien de jours votre activité tient-elle ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Douala",
+        "#PME",
+        "#ContinuiteActivite",
+        "#Gouvernance"
+      ]
+    },
+    {
+      "serie": "Jeudi 3 décembre — version 2 (au choix)",
+      "semaine": null,
+      "jour": "jeudi",
+      "moment": "jeudi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-68",
+      "etiquette": "Diagnostic Digital 360°",
+      "photo": "boubou",
+      "theme": "Diagnostic Digital 360° — choisir le premier projet informatique de 2027",
+      "titre": "Trois projets, un seul budget : *lequel lancer en premier* ?",
+      "points": [
+        "Listez les projets informatiques qui attendent une décision en 2027",
+        "Notez pour chacun le problème de gestion qu’il doit faire disparaître",
+        "Estimez ce que ce problème vous coûte chaque mois s’il reste en place",
+        "Lancez d’abord celui qui libère du temps ou de la trésorerie"
+      ],
+      "legende": "ERP, réseau, sécurité, dématérialisation : chaque direction arrive avec son projet, et le budget ne suffit pas pour tout. Le piège, c’est de choisir le projet de celui qui parle le plus fort, ou le plus à la mode, plutôt que celui qui règle le problème le plus cher.\n\nAvant de trancher, faites relire votre liste par un regard extérieur. Le Diagnostic Digital 360° d’AITE, c’est 90 minutes, gratuit, pour poser vos processus et vos projets sur la table avec un regard extérieur. Vous repartez avec une vision plus claire de ce qui doit passer en premier.\n\nPour 2027, sur quel critère allez-vous choisir votre premier projet informatique ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Diagnostic360",
+        "#TransformationDigitale",
+        "#PME",
         "#Cameroun"
       ]
     }
