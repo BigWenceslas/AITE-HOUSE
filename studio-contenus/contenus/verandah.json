@@ -2078,6 +2078,69 @@
       "etiquette": "Bon lundi",
       "photo": "blazer",
       "texte": "Ton lundi a été long ? Viens le *raconter* ce soir à La Vérandah, mola."
+    },
+    {
+      "serie": "Jeudi 3 décembre",
+      "jour": "jeudi",
+      "id": "VD-JEU-3-1",
+      "moment": "jeudi 12h",
+      "alcool": false,
+      "points": [],
+      "legende": "Le mois des fêtes commence, et on n’attend pas le 24 pour se voir. Ce soir après le travail, on se capte à La Vérandah.\n\nQui tu vas appeler en premier ? 🎉\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Decembre",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon jeudi",
+      "photo": "veste-pied",
+      "texte": "Décembre est lancé, mola : on commence *les retrouvailles* ce soir à La Vérandah."
+    },
+    {
+      "serie": "Jeudi 3 décembre",
+      "jour": "jeudi",
+      "id": "VD-JEU-3-2",
+      "moment": "jeudi 17h",
+      "alcool": false,
+      "points": [],
+      "legende": "La semaine tire à sa fin et Douala commence à sortir. Ferme l’ordi, appelle les amis : ce soir, la famille t’attend à La Vérandah.\n\nTu arrives à quelle heure ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Decembre",
+        "#AfterWork"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Ce jeudi, c’est comment ?",
+      "etiquette": "",
+      "photo": null,
+      "texte": "FINIS TA JOURNÉE, *ON SE CAPTE* À MAKEPE"
+    },
+    {
+      "serie": "Jeudi 3 décembre",
+      "jour": "jeudi",
+      "id": "VD-JEU-3-3",
+      "moment": "jeudi 19h",
+      "alcool": false,
+      "points": [],
+      "legende": "Ton équipe a tenu toute l’année avec toi. Avant les congés, prenez un soir pour vous retrouver autour d’une table, ça va bien se passer.\n\nTu viens avec combien de collègues ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Decembre",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon jeudi",
+      "photo": "ndop",
+      "texte": "Fin d’année au bureau, mola : ce soir, réunis *ton équipe* à La Vérandah."
     }
   ]
 }

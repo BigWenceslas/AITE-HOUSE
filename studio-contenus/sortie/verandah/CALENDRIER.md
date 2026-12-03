@@ -1681,3 +1681,59 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 #LaVerandah #Douala #Makepe #BonLundi #AfterWork
 ```
+
+## Jeudi 3 décembre
+
+### Jeudi 12h — Pensée (photo ronde) · undefined
+
+![VD-JEU-3-1](VD-JEU-3-1-vd-sombre.jpg)
+
+**Visuel :** Bon jeudi — Décembre est lancé, mola : on commence les retrouvailles ce soir à La Vérandah.
+
+**Légende à publier :**
+
+```text
+Le mois des fêtes commence, et on n’attend pas le 24 pour se voir. Ce soir après le travail, on se capte à La Vérandah.
+
+Qui tu vas appeler en premier ? 🎉
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Decembre #AfterWork
+```
+
+### Jeudi 17h — Ambiance · undefined
+
+![VD-JEU-3-2](VD-JEU-3-2-vd-ambiance.jpg)
+
+**Visuel :** Ce jeudi, c’est comment ? — FINIS TA JOURNÉE, ON SE CAPTE À MAKEPE
+
+**Légende à publier :**
+
+```text
+La semaine tire à sa fin et Douala commence à sortir. Ferme l’ordi, appelle les amis : ce soir, la famille t’attend à La Vérandah.
+
+Tu arrives à quelle heure ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Decembre #AfterWork
+```
+
+### Jeudi 19h — Pensée (photo ronde) · undefined
+
+![VD-JEU-3-3](VD-JEU-3-3-vd-sombre.jpg)
+
+**Visuel :** Bon jeudi — Fin d’année au bureau, mola : ce soir, réunis ton équipe à La Vérandah.
+
+**Légende à publier :**
+
+```text
+Ton équipe a tenu toute l’année avec toi. Avant les congés, prenez un soir pour vous retrouver autour d’une table, ça va bien se passer.
+
+Tu viens avec combien de collègues ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Decembre #AfterWork
+```

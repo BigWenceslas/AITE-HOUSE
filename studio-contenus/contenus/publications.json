@@ -3829,6 +3829,94 @@
         "#Budget2027",
         "#Douala"
       ]
+    },
+    {
+      "serie": "Jeudi 3 décembre",
+      "semaine": null,
+      "jour": "jeudi",
+      "moment": "jeudi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-61",
+      "etiquette": "Décision · Budget 2027",
+      "photo": "ndop",
+      "theme": "Licences et abonnements renouvelés en janvier",
+      "titre": "Licences 2027 : payez les *utilisateurs réels*, pas la liste",
+      "points": [
+        "Exportez la liste des comptes Microsoft 365 et des abonnements actifs",
+        "Retirez les licences des départs et des comptes sans connexion récente",
+        "Repérez les doublons : deux outils payés pour le même usage",
+        "Notez chaque échéance de janvier et qui a le droit de renouveler"
+      ],
+      "legende": "Janvier arrive avec sa pile de renouvellements : Microsoft 365, antivirus, nom de domaine, hébergement, abonnement ERP. La plupart se reconduisent tout seuls, sur la base du nombre de comptes de l’an passé. Résultat : on paie encore pour le stagiaire parti en juin et pour la boîte mail que plus personne n’ouvre.\n\nLe bon moment pour trier, c’est maintenant, avant la facture. Une heure avec votre responsable informatique suffit : la liste des comptes, la date de dernière connexion, l’outil réellement utilisé par chaque équipe. Ce qui ne sert pas, on le coupe avant l’échéance. Et une règle simple : aucun renouvellement sans le visa du DAF. On ne va pas continuer à payer le vent, non.\n\nSavez-vous aujourd’hui combien de licences payées n’ont servi à personne ce mois-ci ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Microsoft365",
+        "#Budget2027",
+        "#PME",
+        "#Douala"
+      ]
+    },
+    {
+      "serie": "Jeudi 3 décembre",
+      "semaine": null,
+      "jour": "jeudi",
+      "moment": "jeudi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-62",
+      "etiquette": "Référence client",
+      "photo": "boubou",
+      "theme": "Gestion documentaire SharePoint (Microsoft 365) : réduire les délais de traitement",
+      "titre": "Atlantic Cocoa : *délais de traitement* −60 % avec SharePoint",
+      "points": [
+        "Cartographiez le circuit d’un document avant de choisir l’outil",
+        "Classez par dossier métier, pas par personne ni par poste",
+        "Fixez qui valide quoi, et dans quel délai maximum",
+        "Mesurez le délai de traitement avant et après la mise en place"
+      ],
+      "legende": "Chez Atlantic Cocoa, la gestion documentaire SharePoint (Microsoft 365) s’est traduite par des délais de traitement en baisse de 60 %. Ce chiffre ne parle pas de stockage, il parle de temps. Dans beaucoup d’entreprises, un dossier attend plus qu’il n’est traité : il dort dans une boîte mail, sur un bureau, chez quelqu’un qui est en congé.\n\nLa leçon pour un DG ou un DAF : l’outil ne raccourcit rien tout seul. Ce qui fait gagner du temps, c’est un circuit clair, des documents rangés par dossier et non par personne, des validations avec un délai fixé. Et si vous ne mesurez pas le délai avant, vous ne saurez jamais ce que le projet vous a rapporté.\n\nCombien de jours un document met-il aujourd’hui pour traverser votre entreprise ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Douala",
+        "#Microsoft365",
+        "#SharePoint",
+        "#GestionDocumentaire"
+      ]
+    },
+    {
+      "serie": "Jeudi 3 décembre",
+      "semaine": null,
+      "jour": "jeudi",
+      "moment": "jeudi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-63",
+      "etiquette": "Microsoft 365",
+      "photo": "tunique",
+      "theme": "Microsoft 365 : basculer la messagerie et les fichiers pendant les congés",
+      "titre": "Microsoft 365 : basculez pendant les *congés de fin d’année*",
+      "points": [
+        "Basculez la messagerie quand le bureau est calme, pas en plein rush",
+        "Rapatriez les fichiers des clés USB et des PC dans SharePoint",
+        "Activez la double authentification sur chaque compte, sans exception",
+        "Accueillez l’équipe en janvier avec une courte prise en main"
+      ],
+      "legende": "Changer de messagerie en plein mois de mars, c’est des e-mails perdus et des clients qui appellent pour rien. Les congés de fin d’année offrent une fenêtre rare : moins de courriers, moins de monde au bureau, et une équipe qui revient en janvier sur un outil déjà en place.\n\nL’ordre compte : d’abord la messagerie à votre nom de domaine, puis les fichiers partagés rangés dans SharePoint et OneDrive, ensuite les comptes protégés par la double authentification, et enfin une courte prise en main à la rentrée. Chez CAFRAD Cameroun, Microsoft 365 et l’ERP Odoo ont apporté +45 % de collaboration inter-sites.\n\nVos fichiers importants, aujourd’hui, ils sont dans un espace partagé ou sur le PC de quelqu’un ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Microsoft365",
+        "#SharePoint",
+        "#PME",
+        "#Douala",
+        "#Cameroun"
+      ]
     }
   ]
 }
