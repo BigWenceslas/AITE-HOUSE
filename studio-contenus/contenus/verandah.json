@@ -2141,6 +2141,69 @@
       "etiquette": "Bon jeudi",
       "photo": "ndop",
       "texte": "Fin d’année au bureau, mola : ce soir, réunis *ton équipe* à La Vérandah."
+    },
+    {
+      "serie": "Vendredi 4 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-4-1",
+      "moment": "vendredi 12h",
+      "alcool": false,
+      "points": [],
+      "legende": "C’est vendredi, la famille. On range les dossiers et on vient se capter à La Vérandah, ça va chauffer ce soir 🙌\n\nTu arrives à quelle heure ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Vendredi, mola !",
+      "etiquette": "",
+      "photo": null,
+      "texte": "ON NE DURE PAS AU BUREAU, *LES AMIS* T’ATTENDENT"
+    },
+    {
+      "serie": "Vendredi 4 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-4-2",
+      "moment": "vendredi 16h",
+      "alcool": false,
+      "points": [],
+      "legende": "La semaine est pliée, mola. Ce soir, on se retrouve entre amis à Makepe et on lance le week-end ensemble.\n\nTu ramènes qui ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Le week-end commence",
+      "etiquette": "",
+      "photo": null,
+      "texte": "DÉPOSE LE BOULOT, *ON SE CAPTE* À LA VÉRANDAH"
+    },
+    {
+      "serie": "Vendredi 4 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-4-3",
+      "moment": "vendredi 18h",
+      "alcool": false,
+      "points": [],
+      "legende": "Tu as tenu toute la semaine, mola. Ce soir, on laisse le bureau derrière et on se capte à La Vérandah 🙌\n\nTu viens avec qui ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon vendredi",
+      "photo": "boubou",
+      "texte": "Vendredi, mola : le boulot attendra lundi, ce soir *on va bien se mettre*."
     }
   ]
 }

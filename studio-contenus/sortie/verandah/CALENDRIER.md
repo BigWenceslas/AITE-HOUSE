@@ -1737,3 +1737,59 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 #LaVerandah #Douala #Makepe #Decembre #AfterWork
 ```
+
+## Vendredi 4 décembre
+
+### Vendredi 12h — Ambiance · undefined
+
+![VD-VEN-4-1](VD-VEN-4-1-vd-ambiance.jpg)
+
+**Visuel :** Vendredi, mola ! — ON NE DURE PAS AU BUREAU, LES AMIS T’ATTENDENT
+
+**Légende à publier :**
+
+```text
+C’est vendredi, la famille. On range les dossiers et on vient se capter à La Vérandah, ça va chauffer ce soir 🙌
+
+Tu arrives à quelle heure ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```
+
+### Vendredi 16h — Ambiance · undefined
+
+![VD-VEN-4-2](VD-VEN-4-2-vd-ambiance.jpg)
+
+**Visuel :** Le week-end commence — DÉPOSE LE BOULOT, ON SE CAPTE À LA VÉRANDAH
+
+**Légende à publier :**
+
+```text
+La semaine est pliée, mola. Ce soir, on se retrouve entre amis à Makepe et on lance le week-end ensemble.
+
+Tu ramènes qui ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```
+
+### Vendredi 18h — Pensée (photo ronde) · undefined
+
+![VD-VEN-4-3](VD-VEN-4-3-vd-sombre.jpg)
+
+**Visuel :** Bon vendredi — Vendredi, mola : le boulot attendra lundi, ce soir on va bien se mettre.
+
+**Légende à publier :**
+
+```text
+Tu as tenu toute la semaine, mola. Ce soir, on laisse le bureau derrière et on se capte à La Vérandah 🙌
+
+Tu viens avec qui ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```

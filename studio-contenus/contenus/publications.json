@@ -3977,6 +3977,95 @@
         "#PME",
         "#Cameroun"
       ]
+    },
+    {
+      "serie": "Vendredi 4 décembre",
+      "semaine": null,
+      "jour": "vendredi",
+      "moment": "vendredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-69",
+      "etiquette": "Conseil du DG",
+      "photo": "veste-pied",
+      "theme": "Changement de RIB fournisseur : le circuit de contrôle dans l'ERP avant les paiements de fin d'année",
+      "titre": "Nouveau RIB fournisseur : *qui le vérifie* avant de payer ?",
+      "points": [
+        "Confirmez tout changement de RIB par un appel au numéro déjà connu",
+        "Séparez celui qui saisit le RIB dans l’ERP de celui qui le valide",
+        "Bloquez le premier virement vers un RIB modifié jusqu’au contrôle",
+        "Refusez l’urgence : « avant les congés » n’est pas une justification"
+      ],
+      "legende": "Décembre, c’est le mois où l’on solde les fournisseurs avant les congés. Les escrocs le savent aussi. Le scénario est connu : un e-mail qui ressemble à celui d’un fournisseur annonce un changement de banque, la facture suit, le virement part. Quand le vrai fournisseur relance en janvier, l’argent est déjà loin.\n\nLe point faible n’est pas l’e-mail, c’est la fiche fournisseur. Si la même personne peut modifier un RIB dans l’ERP et lancer le paiement, une seule seconde d’inattention suffit et ça va gâter. Un ERP bien paramétré réserve la modification des coordonnées bancaires à un profil précis et garde la trace de qui a changé quoi. C’est une décision de direction, pas un réglage technique.\n\nChez vous, combien de personnes peuvent aujourd’hui modifier un RIB et payer dans la foulée ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Douala",
+        "#Cameroun",
+        "#FraudeAuVirement",
+        "#ControleInterne",
+        "#PME"
+      ]
+    },
+    {
+      "serie": "Vendredi 4 décembre",
+      "semaine": null,
+      "jour": "vendredi",
+      "moment": "vendredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-70",
+      "etiquette": "Référence client",
+      "photo": "blazer",
+      "theme": "SERVOO / APM · ERP Odoo pour la comptabilité et la RH",
+      "titre": "SERVOO / APM : la *comptabilité et la RH* sur un ERP Odoo",
+      "points": [
+        "Décrivez chaque processus comptable et RH avant tout paramétrage",
+        "Reliez la paie à la comptabilité : une saisie, aucune ressaisie",
+        "Basculez en début de période, jamais au milieu d’un mois de paie",
+        "Réservez les données de paie aux seules personnes qui doivent les voir"
+      ],
+      "legende": "Pour SERVOO / APM, AITE a déployé un ERP Odoo pour les processus comptables et RH. Ce ne sont pas les modules les plus visibles, mais c’est là que tout finit : chaque vente, chaque achat, chaque salaire arrive un jour en comptabilité.\n\nPour toute entreprise qui s’y engage, quatre points de vigilance. Décrire le processus avant de toucher au paramétrage. Relier la paie aux écritures, pour que le comptable ne recopie plus ce que la RH a déjà saisi. Choisir une date de bascule propre, en début de période. Et fermer l’accès aux salaires : dans un ERP, tout le monde ne doit pas tout voir.\n\nChez vous, combien d’heures par mois passent à recopier la paie dans la comptabilité ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Odoo",
+        "#Comptabilite",
+        "#RH",
+        "#Douala",
+        "#Cameroun"
+      ]
+    },
+    {
+      "serie": "Vendredi 4 décembre",
+      "semaine": null,
+      "jour": "vendredi",
+      "moment": "vendredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-71",
+      "etiquette": "Offre d'entrée",
+      "photo": "ndop-pied",
+      "theme": "Diagnostic Digital 360° avant de signer le budget informatique 2027",
+      "titre": "Budget IT 2027 : un *Diagnostic 360°* avant de signer",
+      "points": [
+        "Mettez sur la table chaque ligne de votre budget informatique 2027",
+        "Demandez ce que chaque dépense prévue règle vraiment pour l’entreprise",
+        "Repérez ce qui tient encore avec du bricolage avant d’acheter du neuf",
+        "Prenez 90 minutes gratuites pour en parler avant de signer"
+      ],
+      "legende": "Décembre, c’est le mois où l’on arrête le budget 2027. Souvent, on le signe en reconduisant les lignes de l’an dernier, sans savoir précisément ce qu’elles financent : un logiciel que l’équipe n’utilise plus, un serveur qu’on prolonge encore, un projet lancé puis oublié.\n\nLe Diagnostic Digital 360° sert à poser ces questions avant de signer, pas après : 90 minutes, gratuit, pour regarder avec AITE ce que vos dépenses informatiques règlent vraiment. Apportez votre projet de budget 2027 ; ce que vous en faites ensuite reste votre décision.\n\nAvant de signer votre budget informatique 2027, savez-vous exactement ce que chaque ligne va financer ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Diagnostic360",
+        "#Budget2027",
+        "#PME",
+        "#Douala"
+      ]
     }
   ]
 }
