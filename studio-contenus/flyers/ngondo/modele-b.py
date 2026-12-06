@@ -2,7 +2,7 @@
 fond tropical de palmes, éclats de couleur en diagonale, grand titre doré en relief, photo du DG en pied,
 bandeaux de contacts en bas.
 
-Usage : python3 modele-b.py DOSSIER_SORTIE  puis  node ../journee-sida/rendre.js DOSSIER_SORTIE
+Usage : python3 modele-b.py DOSSIER_SORTIE [--photos-ngondo]  (photos du Ngondo à la place de celle du DG)  puis  node ../journee-sida/rendre.js DOSSIER_SORTIE
 """
 import json, math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'journee-sida'))
@@ -67,6 +67,21 @@ def fond(W, H, M):
 <path d="M{W:.0f} {H * 0.66:.0f} L{W * 0.84:.0f} {H * 0.80:.0f} L{W:.0f} {H * 0.76:.0f} Z" fill="#FFFFFF" opacity=".95"/>
 </svg>'''
 
+NG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'photos')
+PHOTOS_NGONDO = '--photos-ngondo' in sys.argv
+
+def cadre(nom, l, x, y, rot, cote='left'):
+    return (f'<div class="cadre" style="{cote}:{x}px;top:{y}px;width:{l}px;transform:rotate({rot}deg)">'
+            f'<img src="{b64(os.path.join(NG, nom + ".jpg"))}"></div>')
+
+def collage(fmt):
+    if fmt == 'carre':
+        return cadre('dignitaire', 340, 50, 118, -3) + cadre('fleuve', 410, 50, 668, 3)
+    if fmt == 'portrait':
+        return cadre('dignitaire', 390, 40, 150, -3) + cadre('fleuve', 450, 40, 800, 3)
+    return (cadre('dignitaire', 360, 40, 1050, -4) + cadre('fleuve', 520, 40, 1020, 3, 'right')
+            + cadre('case-sacree', 500, 50, 1380, -2, 'right'))
+
 def page(m, fmt):
     M = MARQUES[m]; W, H = FORMATS[fmt]
     t = lambda c, p, s: {'carre': c, 'portrait': p, 'story': s}[fmt]
@@ -84,6 +99,8 @@ body{{position:relative;font-family:'Montserrat',sans-serif;color:#fff;backgroun
 .logo img{{height:100%;display:block}}
 .photo{{position:absolute;left:{t(-40, -50, -40)}px;bottom:{pied}px;height:{t(800, 1010, 770)}px}}
 .photo img{{height:100%;display:block;filter:drop-shadow(10px 6px 26px rgba(0,0,0,.55))}}
+.cadre{{position:absolute;background:#fff;padding:10px 10px 10px;box-shadow:0 14px 34px rgba(0,0,0,.55)}}
+.cadre img{{width:100%;display:block}}
 .col{{position:absolute;{col};display:flex;flex-direction:column}}
 .bonne{{font-family:'Great Vibes';font-size:{t(74, 84, 112)}px;line-height:1;text-shadow:0 4px 14px rgba(0,0,0,.6)}}
 .or{{position:relative;font-family:'Oswald';font-weight:700;line-height:.9;letter-spacing:2px}}
@@ -99,7 +116,7 @@ body{{position:relative;font-family:'Montserrat',sans-serif;color:#fff;backgroun
 .msg{{margin-top:{t(20, 26, 36)}px;font-size:{t(25, 28, 34)}px;line-height:1.35;font-weight:600;max-width:{t(560, 560, 860)}px;text-shadow:0 2px 10px rgba(0,0,0,.7)}}
 .msg b{{color:{M['eclat1']};font-weight:700}}
 .sig{{margin-top:{t(10, 14, 18)}px;font-size:{t(18, 20, 24)}px;color:#DCEBDD}}
-.tag{{position:absolute;{'right:70px;bottom:' + str(pied + t(26, 30, 60)) + 'px' if not story else 'right:60px;bottom:' + str(pied + 120) + 'px'};background:#fff;color:#111;
+.tag{{position:absolute;{'right:70px;bottom:' + str(pied + t(26, 30, 60)) + 'px' if not story else ('left:70px;bottom:' + str(pied + 40) + 'px' if PHOTOS_NGONDO else 'right:60px;bottom:' + str(pied + 120) + 'px')};background:#fff;color:#111;
  font-family:'Oswald';font-weight:700;font-size:{t(30, 32, 40)}px;letter-spacing:1px;padding:6px 18px;transform:rotate(-6deg);box-shadow:0 6px 16px rgba(0,0,0,.4)}}
 .b1{{position:absolute;left:0;right:0;bottom:{pied // 2}px;height:{pied // 2}px;background:{M['bande1']};color:{M['txt1']};display:flex;align-items:center;
  justify-content:center;font-family:'Oswald';font-weight:500;font-size:{t(22, 23, 26)}px;letter-spacing:2px}}
@@ -109,7 +126,7 @@ body{{position:relative;font-family:'Montserrat',sans-serif;color:#fff;backgroun
 </style></head><body>
 {fond(W, H, M)}
 <div class="logo"><img src="{b64(M['logo'])}"></div>
-<div class="photo"><img src="{b64(M['photo'])}"></div>
+{collage(fmt) if PHOTOS_NGONDO else f'<div class="photo"><img src="{b64(M["photo"])}"></div>'}
 <div class="col">
  <div class="bonne">Bonne fête du</div>
  <div class="or ngondo"><div class="ombre">NGONDO</div><div class="face">NGONDO</div></div>
@@ -123,9 +140,9 @@ body{{position:relative;font-family:'Montserrat',sans-serif;color:#fff;backgroun
 </body></html>'''
 
 if __name__ == '__main__':
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True); liste = []
+    out = [a for a in sys.argv[1:] if not a.startswith('--')][0]; os.makedirs(out, exist_ok=True); liste = []
     for m in MARQUES:
         for fmt, (W, H) in FORMATS.items():
-            p = os.path.join(out, f'{"AITE" if m == "aite" else "LA-VERANDAH"}-ngondo-b-{fmt}.html')
+            p = os.path.join(out, f'{"AITE" if m == "aite" else "LA-VERANDAH"}-ngondo-{'c' if PHOTOS_NGONDO else 'b'}-{fmt}.html')
             open(p, 'w').write(page(m, fmt)); liste.append([p, W, H])
     json.dump(liste, open(os.path.join(out, 'liste.json'), 'w'))

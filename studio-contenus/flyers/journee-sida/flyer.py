@@ -11,7 +11,7 @@ A = lambda *p: os.path.join(STUDIO, 'assets', *p)
 
 def b64(chemin):
     ext = chemin.rsplit('.', 1)[1]
-    mime = {'png': 'image/png', 'webp': 'image/webp', 'woff2': 'font/woff2'}[ext]
+    mime = {'png': 'image/png', 'jpg': 'image/jpeg', 'webp': 'image/webp', 'woff2': 'font/woff2'}[ext]
     return f'data:{mime};base64,' + base64.b64encode(open(chemin, 'rb').read()).decode()
 
 POLICES = ''.join(
