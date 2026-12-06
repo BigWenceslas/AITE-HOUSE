@@ -65,3 +65,5 @@ Refusés : « la marmite se repose, viens manger » (pas original), puis la Jour
 - Vendredi : le style « on ne dure pas au boulot » est validé ; le varier sans le recopier.
 
 - Dimanche 6 décembre : première série refusée sans raison (Tottenham–Arsenal, « tournée des tantes », « chemise de lundi repassée », « la vaisselle attendra »). Hypothèse : petits détails domestiques et « on se capte » répété. Préférer l’esprit des fêtes, le lieu, les gens, et varier les expressions.
+
+- Dimanche 6 décembre : deuxième série aussi refusée sans raison (bouteille « appelle tes gens », cousin qui rentre, « famille à table, amis au lounge », « sous la même véranda », « te faire plaisir »). Troisième série : invitations directes nommant La Vérandah, comme les textes validés.

@@ -101,3 +101,5 @@ Refusés : « saluer tes voisins » (pas original), puis un dimanche sur la Jour
 - Jeudi 3 décembre : série refusée (licences 2027, Atlantic Cocoa SharePoint, Microsoft 365 pendant les congés) ; remplacée par 5 conseils au choix. Toujours vérifier qu'une offre ne décrit que ce que dit la ligne éditoriale (Diagnostic 360° : 90 minutes, gratuit).
 
 - Dimanche 6 décembre : première série refusée sans raison (Boseman « savoure tes victoires », « tu as tenu… lundi tu accélères », « parole tenue… lundi », « la meilleure préparation pour lundi, c’est ton lit »). Hypothèse : trop centré sur « lundi ». Varier les angles du dimanche (famille, fierté, confiance, ambition).
+
+- Dimanche 6 décembre : deuxième série aussi refusée sans raison (famille « elle dîne avec toi », « ils copient ton courage », « le tambour… assume ta place », « voir grand… », Kipchoge). Troisième série : phrases courtes et énergiques, proches des textes validés.
