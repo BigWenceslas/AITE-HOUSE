@@ -12,14 +12,14 @@ TEXTES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 
 MARQUES = {
     'aite': dict(
-        logo=A('logo', 'aite-consulting.png'), photo=A('photos', 'boubou.webp'), photo_l=894, ph=(470, 600, 770),
+        logo=A('logo', 'aite-consulting.png'), photo=A('photos', 'boubou.webp'), photo_l=894, ph=(470, 600, 690),
         acc='#F0921F', acc2='#8E2A8E', pied='#43124A', ic='#8E2A8E',
         signature=('Cyrille Donald ABOLO', 'Directeur Général, AITE Consulting'),
         contacts=[('lieu', 'Makepe, Bloc F, Douala'), ('tel', '(+237) 656 80 10 98 · 673 37 33 67'),
                   ('mail', 'info@aite-consulting.com'), ('web', 'www.aite-consulting.com')],
     ),
     'verandah': dict(
-        logo=A('verandah', 'logo', 'la-verandah.png'), photo=A('photos', 'tunique.webp'), photo_l=1063, ph=(490, 660, 770),
+        logo=A('verandah', 'logo', 'la-verandah.png'), photo=A('photos', 'tunique.webp'), photo_l=1063, ph=(490, 660, 690),
         acc='#D9AE55', acc2='#1F6B3A', pied='#0E3522', ic='#1F6B3A',
         signature=('Cyrille Donald ABOLO', 'La Vérandah · Makepe'),
         contacts=[('lieu', 'Makepe, en face de l’église Sainte Monique, Douala'), ('tel', 'Appels et WhatsApp : 656 80 10 98')],
