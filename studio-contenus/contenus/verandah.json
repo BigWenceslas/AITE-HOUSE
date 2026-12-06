@@ -2206,55 +2206,33 @@
       "texte": "Vendredi, mola : le boulot attendra lundi, ce soir *on va bien se mettre*."
     },
     {
-      "id": "VD-DIM-21",
-      "serie": "Dimanche 6 décembre — au choix",
+      "id": "VD-DIM-25",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
       "jour": "dimanche",
-      "moment": "dimanche 13h",
-      "alcool": false,
+      "moment": "dimanche",
+      "alcool": true,
       "points": [],
-      "legende": "Ce dimanche, Tottenham reçoit Arsenal pour le derby du nord de Londres, coup d’envoi à 17 h 30, heure de Douala. Après le coup de sifflet, viens défendre ton équipe entre amis, sans te fâcher.\n\nAlors, Tottenham ou Arsenal ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
-      "hashtags": [
-        "#LaVerandah",
-        "#Douala",
-        "#Makepe",
-        "#BonDimanche",
-        "#Football",
-        "#NLD"
-      ],
-      "modele": "vd-sombre",
-      "titre": "",
-      "etiquette": "Bon dimanche",
-      "photo": "blazer",
-      "texte": "Spurs ou Gunners, chacun son camp, mola ? Le débat, *on le tranche au calme* à La Vérandah."
-    },
-    {
-      "id": "VD-DIM-22",
-      "serie": "Dimanche 6 décembre — au choix",
-      "jour": "dimanche",
-      "moment": "dimanche 16h",
-      "alcool": false,
-      "points": [],
-      "legende": "Le dimanche, on fait le tour des tantes, des cousins et des beaux-parents. Le soir, c’est enfin ton moment, au calme, entre amis.\n\nTu as rendu visite à qui aujourd’hui ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "legende": "Les fêtes, c’est fait pour partager. Passe à la cave choisir la bouteille qui fera plaisir à toute la bande, et ouvrez-la ensemble au lounge.\n\nPour trinquer avec tes gens, tu prends plutôt un vin ou un whisky ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98\n\nL’abus d’alcool est dangereux pour la santé. À consommer avec modération.",
       "hashtags": [
         "#LaVerandah",
         "#Douala",
         "#Makepe",
         "#BonDimanche"
       ],
-      "modele": "vd-ambiance",
-      "titre": "Tournée des tantes finie ?",
-      "etiquette": "",
-      "photo": null,
-      "texte": "LES VISITES SONT FAITES, CE SOIR *ON SE CAPTE* À MAKEPE"
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon dimanche",
+      "photo": "blazer",
+      "texte": "Une bonne bouteille, on ne l’ouvre pas seul : décembre est là, *appelle tes gens*."
     },
     {
-      "id": "VD-DIM-23",
-      "serie": "Dimanche 6 décembre — au choix",
+      "id": "VD-DIM-26",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
       "jour": "dimanche",
-      "moment": "dimanche 17h",
+      "moment": "dimanche",
       "alcool": false,
       "points": [],
-      "legende": "Le dimanche, il y a ce qu’on doit faire, puis il y a ce qu’on mérite. Une fois les habits de la semaine prêts, viens te poser tranquillement avec les amis.\n\nToi, tu repasses le dimanche ou le lundi matin à la dernière minute ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "legende": "Décembre, c’est le mois où ceux qui sont loin reviennent à la maison. Prends de l’avance : viens découvrir le coin ce soir, pour que le jour où il arrive, tout soit déjà prêt.\n\nQui attends-tu le plus de revoir pendant ces fêtes ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
       "hashtags": [
         "#LaVerandah",
         "#Douala",
@@ -2265,16 +2243,36 @@
       "titre": "",
       "etiquette": "Bon dimanche",
       "photo": "tunique",
-      "texte": "La chemise de lundi est déjà repassée ? Alors ce soir, tu es libre : *on se capte*, mola."
+      "texte": "Le cousin rentre bientôt pour les fêtes ? Viens déjà repérer où *on va bien se mettre*, mola."
     },
     {
-      "id": "VD-DIM-24",
-      "serie": "Dimanche 6 décembre — au choix",
+      "id": "VD-DIM-27",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
       "jour": "dimanche",
-      "moment": "dimanche 18h",
+      "moment": "dimanche",
       "alcool": false,
       "points": [],
-      "legende": "Le dimanche soir, toi aussi tu as droit à une pause. On s’occupe de toi, tu t’occupes seulement de te mettre bien avec les amis.\n\nChez toi, qui fait la vaisselle le dimanche ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "legende": "Un restaurant pour manger ensemble, un lounge pour prolonger la soirée entre amis : chez nous, chacun trouve sa place. La saison des fêtes se vit mieux comme ça.\n\nCe soir, tu es plutôt table ou plutôt lounge ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Dimanche, mola !",
+      "etiquette": "",
+      "photo": null,
+      "texte": "LA FAMILLE À TABLE, LES AMIS AU *LOUNGE*"
+    },
+    {
+      "id": "VD-DIM-28",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "alcool": false,
+      "points": [],
+      "legende": "Avant les grands jours de fin d’année, il y a ces soirées simples où tout le monde est là, sans courir. Ce dimanche peut être la première.\n\nPour toi, une vraie soirée de fête, c’est à combien autour de la table ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
       "hashtags": [
         "#LaVerandah",
         "#Douala",
@@ -2285,7 +2283,28 @@
       "titre": "",
       "etiquette": "Bon dimanche",
       "photo": "veste-pied",
-      "texte": "Ce soir, la vaisselle du dimanche attendra : mola, *on se capte* à La Vérandah."
+      "texte": "Les gens que tu aimes, réunis sous la même véranda : *c’est ça, les fêtes*, mola."
+    },
+    {
+      "id": "VD-DIM-29",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "alcool": false,
+      "points": [],
+      "legende": "Toute l’année, tu as porté le boulot, la maison, les amis. Ce soir, pas besoin de grand-chose : un bon plat, un coin agréable, des gens qui te font rire.\n\nTon petit plaisir du dimanche soir, c’est quoi ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche",
+        "#Decembre"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Décembre, mola !",
+      "etiquette": "",
+      "photo": null,
+      "texte": "CE MOIS-CI, C’EST TON TOUR DE *TE FAIRE PLAISIR*"
     }
   ]
 }

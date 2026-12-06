@@ -4068,31 +4068,8 @@
       ]
     },
     {
-      "id": "CIT-12",
-      "serie": "Dimanche 6 décembre — au choix",
-      "semaine": null,
-      "jour": "dimanche",
-      "moment": "dimanche",
-      "etiquette": "Citation du dimanche",
-      "titre": "",
-      "points": [],
-      "numero": null,
-      "photo": "tunique",
-      "theme": "citation · Chadwick Boseman (discours, Université Howard, 12 mai 2018 ; NPR, 13 mai 2018 ; traduction)",
-      "texte": "« Savoure aujourd’hui *le goût de tes victoires*. »",
-      "legende": "Chadwick Boseman l’a dit le 12 mai 2018 à l’Université Howard, à Washington : « Savor the taste of your triumphs today. » Cette semaine, tu as gagné des choses, même petites. Ce dimanche, ne les avale pas d’un coup : prends le temps de les goûter, en famille ou au calme.\n\nTa petite victoire de la semaine, c’est quoi ?",
-      "auteur": "Chadwick Boseman",
-      "hashtags": [
-        "#AITEConsulting",
-        "#ChadwickBoseman",
-        "#BonDimanche",
-        "#Douala"
-      ],
-      "modele": "sombre"
-    },
-    {
-      "id": "DIM-21",
-      "serie": "Dimanche 6 décembre — au choix",
+      "id": "DIM-24",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
       "semaine": null,
       "jour": "dimanche",
       "moment": "dimanche",
@@ -4101,9 +4078,9 @@
       "points": [],
       "numero": null,
       "photo": "ndop",
-      "theme": "Trois temps",
-      "texte": "Cette semaine, tu as tenu. Ce soir, tu souffles. Lundi, *tu accélères*.",
-      "legende": "Tenir, souffler, repartir : c’est tout le programme. Ce soir, on prend des forces, on est ensemble.\n\nTon objectif de la semaine en un mot : ___ 💪",
+      "theme": "Famille",
+      "texte": "Ta plus belle réussite de l’année, ce soir, *elle dîne avec toi*.",
+      "legende": "On court toute l’année pour eux. Ce soir, regarde-les bien : ta vraie fierté est là.\n\nEt toi, ta plus belle réussite, c’est qui ?",
       "auteur": "",
       "hashtags": [
         "#AITEConsulting",
@@ -4114,8 +4091,54 @@
       "modele": "affiche"
     },
     {
-      "id": "DIM-22",
-      "serie": "Dimanche 6 décembre — au choix",
+      "id": "DIM-25",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
+      "semaine": null,
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "etiquette": "Bon dimanche",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "photo": "boubou",
+      "theme": "Exemple",
+      "texte": "Tes enfants ne retiennent pas tes discours : *ils copient ton courage*.",
+      "legende": "Ils regardent comment tu te relèves, comment tu tiens parole. C’est la plus belle leçon que tu leur donnes.\n\nQu’as-tu appris en regardant tes parents ?",
+      "auteur": "",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Motivation",
+        "#BonDimanche",
+        "#Douala"
+      ],
+      "modele": "affiche"
+    },
+    {
+      "id": "DIM-26",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
+      "semaine": null,
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "etiquette": "Bon dimanche",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "photo": "veste-pied",
+      "theme": "Confiance",
+      "texte": "Le tambour ne s’excuse pas d’être entendu : *assume ta place*.",
+      "legende": "Ta voix compte, ton talent aussi. Arrête de te faire petit pour mettre les autres à l’aise.\n\nQu’est-ce qui t’aide à prendre ta place ?",
+      "auteur": "",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Motivation",
+        "#BonDimanche",
+        "#Douala"
+      ],
+      "modele": "affiche"
+    },
+    {
+      "id": "DIM-27",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
       "semaine": null,
       "jour": "dimanche",
       "moment": "dimanche",
@@ -4124,9 +4147,9 @@
       "points": [],
       "numero": null,
       "photo": "blazer",
-      "theme": "Parole tenue",
-      "texte": "Une parole tenue vaut plus qu’un long discours. Lundi, *tiens la tienne*.",
-      "legende": "Ce que tu promets, tu le fais : c’est comme ça que les gens te font confiance. Ce soir, repose-toi, demain tu continues.\n\nLa promesse que tu tiendras dès lundi, c’est laquelle ?",
+      "theme": "Ambition",
+      "texte": "Voir grand, ce n’est pas de l’orgueil : c’est *respecter ce que tu vaux*.",
+      "legende": "Viser petit ne te protège de rien. Ton ambition dit seulement que tu crois en toi.\n\nTon grand projet en un mot : ___",
       "auteur": "",
       "hashtags": [
         "#AITEConsulting",
@@ -4137,27 +4160,27 @@
       "modele": "sombre"
     },
     {
-      "id": "DIM-23",
-      "serie": "Dimanche 6 décembre — au choix",
+      "id": "CIT-13",
+      "serie": "Dimanche 6 décembre — version 2 (au choix)",
       "semaine": null,
       "jour": "dimanche",
       "moment": "dimanche",
-      "etiquette": "Bon dimanche",
+      "etiquette": "Citation du dimanche",
       "titre": "",
       "points": [],
       "numero": null,
-      "photo": "boubou",
-      "theme": "Ce soir",
-      "texte": "Ce soir, la meilleure préparation pour lundi, c’est *ton lit*.",
-      "legende": "Le dimanche soir à Douala, tout le monde jure qu’il va dormir tôt… et la série continue jusqu’à minuit. Cette fois, éteins plus tôt : demain, tu arrives frais.\n\nTu te couches tôt ce soir, oui ou non ?",
-      "auteur": "",
+      "photo": "tunique",
+      "theme": "citation · Eliud Kipchoge (Vienne, défi INEOS 1:59, 12 octobre 2019 ; AP et NPR, 12 octobre 2019 ; traduction)",
+      "texte": "« Aucun être humain n’est *limité*. »",
+      "legende": "Eliud Kipchoge l’a dit à Vienne le 12 octobre 2019, après avoir couru un marathon en moins de deux heures : « No human is limited. » On disait que c’était impossible. Il l’a fait, avec toute une équipe autour de lui. La limite que tu vois aujourd’hui n’est peut-être qu’une étape.\n\nQuelle limite as-tu déjà dépassée ?",
+      "auteur": "Eliud Kipchoge",
       "hashtags": [
         "#AITEConsulting",
-        "#Motivation",
+        "#EliudKipchoge",
         "#BonDimanche",
         "#Douala"
       ],
-      "modele": "affiche"
+      "modele": "sombre"
     }
   ]
 }

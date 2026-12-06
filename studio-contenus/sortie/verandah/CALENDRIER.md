@@ -1794,76 +1794,96 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 #LaVerandah #Douala #Makepe #Vendredi #AfterWork
 ```
 
-## Dimanche 6 décembre — au choix
+## Dimanche 6 décembre — version 2 (au choix)
 
-### Dimanche 13h — Pensée (photo ronde) · undefined
+### Dimanche — Pensée (photo ronde) · undefined
 
-![VD-DIM-21](VD-DIM-21-vd-sombre.jpg)
+![VD-DIM-25](VD-DIM-25-vd-sombre.jpg)
 
-**Visuel :** Bon dimanche — Spurs ou Gunners, chacun son camp, mola ? Le débat, on le tranche au calme à La Vérandah.
+**Visuel :** Bon dimanche — Une bonne bouteille, on ne l’ouvre pas seul : décembre est là, appelle tes gens.
 
 **Légende à publier :**
 
 ```text
-Ce dimanche, Tottenham reçoit Arsenal pour le derby du nord de Londres, coup d’envoi à 17 h 30, heure de Douala. Après le coup de sifflet, viens défendre ton équipe entre amis, sans te fâcher.
+Les fêtes, c’est fait pour partager. Passe à la cave choisir la bouteille qui fera plaisir à toute la bande, et ouvrez-la ensemble au lounge.
 
-Alors, Tottenham ou Arsenal ?
+Pour trinquer avec tes gens, tu prends plutôt un vin ou un whisky ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
-#LaVerandah #Douala #Makepe #BonDimanche #Football #NLD
+L’abus d’alcool est dangereux pour la santé. À consommer avec modération.
+
+#LaVerandah #Douala #Makepe #BonDimanche
 ```
 
-### Dimanche 16h — Ambiance · undefined
+### Dimanche — Pensée (photo ronde) · undefined
 
-![VD-DIM-22](VD-DIM-22-vd-ambiance.jpg)
+![VD-DIM-26](VD-DIM-26-vd-sombre.jpg)
 
-**Visuel :** Tournée des tantes finie ? — LES VISITES SONT FAITES, CE SOIR ON SE CAPTE À MAKEPE
+**Visuel :** Bon dimanche — Le cousin rentre bientôt pour les fêtes ? Viens déjà repérer où on va bien se mettre, mola.
 
 **Légende à publier :**
 
 ```text
-Le dimanche, on fait le tour des tantes, des cousins et des beaux-parents. Le soir, c’est enfin ton moment, au calme, entre amis.
+Décembre, c’est le mois où ceux qui sont loin reviennent à la maison. Prends de l’avance : viens découvrir le coin ce soir, pour que le jour où il arrive, tout soit déjà prêt.
 
-Tu as rendu visite à qui aujourd’hui ?
+Qui attends-tu le plus de revoir pendant ces fêtes ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
 #LaVerandah #Douala #Makepe #BonDimanche
 ```
 
-### Dimanche 17h — Pensée (photo ronde) · undefined
+### Dimanche — Ambiance · undefined
 
-![VD-DIM-23](VD-DIM-23-vd-sombre.jpg)
+![VD-DIM-27](VD-DIM-27-vd-ambiance.jpg)
 
-**Visuel :** Bon dimanche — La chemise de lundi est déjà repassée ? Alors ce soir, tu es libre : on se capte, mola.
+**Visuel :** Dimanche, mola ! — LA FAMILLE À TABLE, LES AMIS AU LOUNGE
 
 **Légende à publier :**
 
 ```text
-Le dimanche, il y a ce qu’on doit faire, puis il y a ce qu’on mérite. Une fois les habits de la semaine prêts, viens te poser tranquillement avec les amis.
+Un restaurant pour manger ensemble, un lounge pour prolonger la soirée entre amis : chez nous, chacun trouve sa place. La saison des fêtes se vit mieux comme ça.
 
-Toi, tu repasses le dimanche ou le lundi matin à la dernière minute ?
+Ce soir, tu es plutôt table ou plutôt lounge ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
 #LaVerandah #Douala #Makepe #BonDimanche
 ```
 
-### Dimanche 18h — Pensée (photo ronde) · undefined
+### Dimanche — Pensée (photo ronde) · undefined
 
-![VD-DIM-24](VD-DIM-24-vd-sombre.jpg)
+![VD-DIM-28](VD-DIM-28-vd-sombre.jpg)
 
-**Visuel :** Bon dimanche — Ce soir, la vaisselle du dimanche attendra : mola, on se capte à La Vérandah.
+**Visuel :** Bon dimanche — Les gens que tu aimes, réunis sous la même véranda : c’est ça, les fêtes, mola.
 
 **Légende à publier :**
 
 ```text
-Le dimanche soir, toi aussi tu as droit à une pause. On s’occupe de toi, tu t’occupes seulement de te mettre bien avec les amis.
+Avant les grands jours de fin d’année, il y a ces soirées simples où tout le monde est là, sans courir. Ce dimanche peut être la première.
 
-Chez toi, qui fait la vaisselle le dimanche ?
+Pour toi, une vraie soirée de fête, c’est à combien autour de la table ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
 #LaVerandah #Douala #Makepe #BonDimanche
+```
+
+### Dimanche — Ambiance · undefined
+
+![VD-DIM-29](VD-DIM-29-vd-ambiance.jpg)
+
+**Visuel :** Décembre, mola ! — CE MOIS-CI, C’EST TON TOUR DE TE FAIRE PLAISIR
+
+**Légende à publier :**
+
+```text
+Toute l’année, tu as porté le boulot, la maison, les amis. Ce soir, pas besoin de grand-chose : un bon plat, un coin agréable, des gens qui te font rire.
+
+Ton petit plaisir du dimanche soir, c’est quoi ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonDimanche #Decembre
 ```
