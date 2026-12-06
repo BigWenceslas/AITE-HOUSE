@@ -2204,6 +2204,88 @@
       "etiquette": "Bon vendredi",
       "photo": "boubou",
       "texte": "Vendredi, mola : le boulot attendra lundi, ce soir *on va bien se mettre*."
+    },
+    {
+      "id": "VD-DIM-21",
+      "serie": "Dimanche 6 décembre — au choix",
+      "jour": "dimanche",
+      "moment": "dimanche 13h",
+      "alcool": false,
+      "points": [],
+      "legende": "Ce dimanche, Tottenham reçoit Arsenal pour le derby du nord de Londres, coup d’envoi à 17 h 30, heure de Douala. Après le coup de sifflet, viens défendre ton équipe entre amis, sans te fâcher.\n\nAlors, Tottenham ou Arsenal ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche",
+        "#Football",
+        "#NLD"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon dimanche",
+      "photo": "blazer",
+      "texte": "Spurs ou Gunners, chacun son camp, mola ? Le débat, *on le tranche au calme* à La Vérandah."
+    },
+    {
+      "id": "VD-DIM-22",
+      "serie": "Dimanche 6 décembre — au choix",
+      "jour": "dimanche",
+      "moment": "dimanche 16h",
+      "alcool": false,
+      "points": [],
+      "legende": "Le dimanche, on fait le tour des tantes, des cousins et des beaux-parents. Le soir, c’est enfin ton moment, au calme, entre amis.\n\nTu as rendu visite à qui aujourd’hui ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Tournée des tantes finie ?",
+      "etiquette": "",
+      "photo": null,
+      "texte": "LES VISITES SONT FAITES, CE SOIR *ON SE CAPTE* À MAKEPE"
+    },
+    {
+      "id": "VD-DIM-23",
+      "serie": "Dimanche 6 décembre — au choix",
+      "jour": "dimanche",
+      "moment": "dimanche 17h",
+      "alcool": false,
+      "points": [],
+      "legende": "Le dimanche, il y a ce qu’on doit faire, puis il y a ce qu’on mérite. Une fois les habits de la semaine prêts, viens te poser tranquillement avec les amis.\n\nToi, tu repasses le dimanche ou le lundi matin à la dernière minute ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon dimanche",
+      "photo": "tunique",
+      "texte": "La chemise de lundi est déjà repassée ? Alors ce soir, tu es libre : *on se capte*, mola."
+    },
+    {
+      "id": "VD-DIM-24",
+      "serie": "Dimanche 6 décembre — au choix",
+      "jour": "dimanche",
+      "moment": "dimanche 18h",
+      "alcool": false,
+      "points": [],
+      "legende": "Le dimanche soir, toi aussi tu as droit à une pause. On s’occupe de toi, tu t’occupes seulement de te mettre bien avec les amis.\n\nChez toi, qui fait la vaisselle le dimanche ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonDimanche"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon dimanche",
+      "photo": "veste-pied",
+      "texte": "Ce soir, la vaisselle du dimanche attendra : mola, *on se capte* à La Vérandah."
     }
   ]
 }

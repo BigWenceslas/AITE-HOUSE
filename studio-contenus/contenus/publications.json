@@ -4066,6 +4066,98 @@
         "#PME",
         "#Douala"
       ]
+    },
+    {
+      "id": "CIT-12",
+      "serie": "Dimanche 6 décembre — au choix",
+      "semaine": null,
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "etiquette": "Citation du dimanche",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "photo": "tunique",
+      "theme": "citation · Chadwick Boseman (discours, Université Howard, 12 mai 2018 ; NPR, 13 mai 2018 ; traduction)",
+      "texte": "« Savoure aujourd’hui *le goût de tes victoires*. »",
+      "legende": "Chadwick Boseman l’a dit le 12 mai 2018 à l’Université Howard, à Washington : « Savor the taste of your triumphs today. » Cette semaine, tu as gagné des choses, même petites. Ce dimanche, ne les avale pas d’un coup : prends le temps de les goûter, en famille ou au calme.\n\nTa petite victoire de la semaine, c’est quoi ?",
+      "auteur": "Chadwick Boseman",
+      "hashtags": [
+        "#AITEConsulting",
+        "#ChadwickBoseman",
+        "#BonDimanche",
+        "#Douala"
+      ],
+      "modele": "sombre"
+    },
+    {
+      "id": "DIM-21",
+      "serie": "Dimanche 6 décembre — au choix",
+      "semaine": null,
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "etiquette": "Bon dimanche",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "photo": "ndop",
+      "theme": "Trois temps",
+      "texte": "Cette semaine, tu as tenu. Ce soir, tu souffles. Lundi, *tu accélères*.",
+      "legende": "Tenir, souffler, repartir : c’est tout le programme. Ce soir, on prend des forces, on est ensemble.\n\nTon objectif de la semaine en un mot : ___ 💪",
+      "auteur": "",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Motivation",
+        "#BonDimanche",
+        "#Douala"
+      ],
+      "modele": "affiche"
+    },
+    {
+      "id": "DIM-22",
+      "serie": "Dimanche 6 décembre — au choix",
+      "semaine": null,
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "etiquette": "Pensée du dimanche",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "photo": "blazer",
+      "theme": "Parole tenue",
+      "texte": "Une parole tenue vaut plus qu’un long discours. Lundi, *tiens la tienne*.",
+      "legende": "Ce que tu promets, tu le fais : c’est comme ça que les gens te font confiance. Ce soir, repose-toi, demain tu continues.\n\nLa promesse que tu tiendras dès lundi, c’est laquelle ?",
+      "auteur": "",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Motivation",
+        "#BonDimanche",
+        "#Douala"
+      ],
+      "modele": "sombre"
+    },
+    {
+      "id": "DIM-23",
+      "serie": "Dimanche 6 décembre — au choix",
+      "semaine": null,
+      "jour": "dimanche",
+      "moment": "dimanche",
+      "etiquette": "Bon dimanche",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "photo": "boubou",
+      "theme": "Ce soir",
+      "texte": "Ce soir, la meilleure préparation pour lundi, c’est *ton lit*.",
+      "legende": "Le dimanche soir à Douala, tout le monde jure qu’il va dormir tôt… et la série continue jusqu’à minuit. Cette fois, éteins plus tôt : demain, tu arrives frais.\n\nTu te couches tôt ce soir, oui ou non ?",
+      "auteur": "",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Motivation",
+        "#BonDimanche",
+        "#Douala"
+      ],
+      "modele": "affiche"
     }
   ]
 }
