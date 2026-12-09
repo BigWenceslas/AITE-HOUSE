@@ -4204,6 +4204,93 @@
         "#Douala"
       ],
       "modele": "sombre"
+    },
+    {
+      "serie": "Mercredi 9 décembre",
+      "semaine": null,
+      "jour": "mercredi",
+      "moment": "mercredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-72",
+      "etiquette": "Conseil du DG",
+      "photo": "blazer",
+      "theme": "Sauvegardes : tester la restauration avant la clôture",
+      "titre": "Sauvegardes : avez-vous déjà *essayé de restaurer* ?",
+      "points": [
+        "Restaurez un vrai dossier et la base de l’ERP sur un autre poste",
+        "Chronométrez la restauration : c’est votre vrai délai de reprise",
+        "Exigez de votre prestataire un compte rendu écrit du test",
+        "Vérifiez que le mot de passe de chiffrement est gardé hors du serveur"
+      ],
+      "legende": "Une sauvegarde qui n’a jamais été restaurée, c’est une supposition, pas une protection. Le jour du test, on découvre parfois un fichier vide, une base incomplète ou un mot de passe de chiffrement que plus personne ne retrouve. Mieux vaut le découvrir un mardi calme que le lendemain d’une panne.\n\nFin décembre, toute l’année comptable est dans votre ERP et la clôture approche. C’est le moment de demander une restauration complète, chronométrée et consignée par écrit. Ce qui compte, ce n’est pas la date de la dernière sauvegarde : c’est la date de la dernière restauration réussie.\n\nDans votre entreprise, qui peut dire aujourd’hui, preuve à l’appui, que vos données reviennent si le serveur s’arrête ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Cameroun",
+        "#Sauvegarde",
+        "#Cybersecurite",
+        "#PME"
+      ]
+    },
+    {
+      "serie": "Mercredi 9 décembre",
+      "semaine": null,
+      "jour": "mercredi",
+      "moment": "mercredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-73",
+      "etiquette": "Référence client",
+      "photo": "veste-pied",
+      "theme": "MAETUR : gestion documentaire Alfresco pour la sécurité foncière",
+      "titre": "MAETUR : une GED Alfresco pour *sécuriser le foncier*",
+      "points": [
+        "Numérisez d’abord les dossiers dont la perte coûterait le plus cher",
+        "Donnez à chaque dossier un identifiant unique et un classement fixe",
+        "Limitez qui peut modifier ou supprimer un document sensible",
+        "Gardez la trace de chaque version et de chaque consultation"
+      ],
+      "legende": "Dans le foncier, un document perdu ou modifié n’est pas un simple désordre de bureau : c’est un litige, parfois des années de procédure. La gestion documentaire n’y est pas une question de confort, c’est une question de sécurité.\n\nRéférence AITE : MAETUR, gestion documentaire Alfresco pour la sécurité foncière. Ce que ce type de projet enseigne à tout décideur qui garde des dossiers sensibles : on ne numérise pas tout d’un coup, on commence par ce qui coûterait le plus cher à perdre, on fixe qui a le droit de modifier, et on garde l’historique de chaque version. Le scanner, c’est la partie facile.\n\nSi un dossier clé disparaissait demain de vos armoires, combien de temps vous faudrait-il pour prouver ce qu’il contenait ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#GestionDocumentaire",
+        "#Dematerialisation",
+        "#Cameroun",
+        "#Douala"
+      ]
+    },
+    {
+      "serie": "Mercredi 9 décembre",
+      "semaine": null,
+      "jour": "mercredi",
+      "moment": "mercredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-74",
+      "etiquette": "Préparer Odoo 2027",
+      "photo": "ndop",
+      "theme": "Pack Odoo Démarrage : préparer les soldes d'ouverture au 31 décembre",
+      "titre": "Odoo en 2027 : préparez vos *soldes d’ouverture*",
+      "points": [
+        "Arrêtez les soldes clients et fournisseurs au 31 décembre, pièce par pièce",
+        "Comptez le stock réel le 31 et notez les quantités par article",
+        "Gardez une seule liste d’articles, sans doublons ni codes morts",
+        "Écrivez qui valide quoi avant d’ouvrir les accès aux utilisateurs"
+      ],
+      "legende": "Que votre ERP démarre en janvier ou au printemps, tout part des chiffres arrêtés au 31 décembre : soldes clients et fournisseurs, stock compté, liste d’articles propre. Un ERP alimenté avec des chiffres faux vous donnera des chiffres faux, juste plus vite.\n\nCe travail se fait avant tout démarrage, avec ou sans le Pack Odoo Démarrage, et il vous revient en grande partie : personne ne compte votre stock à votre place. Après 15+ déploiements Odoo (ERP, GED, hôtellerie, banque), on le constate : ce qui retarde un démarrage, ce sont rarement les écrans, presque toujours les données. Mieux vaut un démarrage décalé d’un mois que des soldes faux, sinon ça va gâter à la première clôture.\n\nVos soldes au 31 décembre, vous les aurez sur une seule feuille, ou dispersés dans trois cahiers ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Odoo",
+        "#ERP",
+        "#Cameroun",
+        "#PME"
+      ]
     }
   ]
 }
