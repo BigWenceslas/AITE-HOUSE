@@ -1,0 +1,388 @@
+--- a/docs/videos/moteur.py	2026-10-08 09:30:28.000000000 +0000
++++ b/docs/videos/moteur.py	2026-10-08 10:05:05.593877063 +0000
+@@ -164,12 +164,15 @@
+ class Video:
+     """Une vidéo de poste, construite à partir de son scénario."""
+ 
+-    def __init__(self, scenario, durees_voix=None, fichiers_voix=None, bruitages=None):
++    def __init__(self, scenario, durees_voix=None, fichiers_voix=None, bruitages=None, presentateur=None):
+         self.s = scenario
+         self.id = scenario['slug'].split('-', 1)[-1].replace('_', '-')
+         self.durees_voix = durees_voix or {}
+         self.fichiers_voix = fichiers_voix or {}
+         self.bruitages = bruitages     # la piste des bruitages, relative au projet (None : sans)
++        # mode présentateur : {'video': piste relative au projet, 'nom', 'fonction'} (voir presentateur.py)
++        self.presentateur = presentateur
++        self.plages = []               # (case, début de sa scène) : la voix part AVANT_VOIX plus tard
+         self.couches = []
+         self.ops = []
+         self.cibles = {}
+@@ -215,6 +218,7 @@
+         return base
+ 
+     def poser_voix(self, case, t):
++        self.plages.append((case, round(t, 3)))
+         if case in self.fichiers_voix and case in self.durees_voix:
+             self.audios.append((case, self.fichiers_voix[case], round(t + AVANT_VOIX, 3), self.durees_voix[case]))
+ 
+@@ -238,11 +242,11 @@
+                 '</div></div><div class="ouv-ligne" id="ouv-ligne"><i id="ouv-reflet"></i></div>'
+                 '<div class="ouv-marque" id="ouv-marque">%s</div>'
+                 '<div class="ouv-sous" id="ouv-sous">Transferts internationaux &amp; domiciliations</div></div>'
+-                '<div class="ouv-bloc"><div class="kicker" id="ouv-k">%s</div>'
++                '<div class="ouv-role"><div class="ouv-bloc"><div class="kicker" id="ouv-k">%s</div>'
+                 '<h1 class="ouv-titre" id="ouv-t">%s</h1><div class="ouv-trait" id="ouv-trait"></div>'
+                 '<p class="ouv-mission" id="ouv-m">%s</p></div>'
+                 '<div class="ouv-pied" id="ouv-pied"><div class="logo-carte"><img src="assets/logos/bgfi.png" alt=""></div>'
+-                '<span>PGest — Transferts internationaux &amp; domiciliations</span></div></div>'
++                '<span>PGest — Transferts internationaux &amp; domiciliations</span></div></div></div>'
+                 % (lettres, e(s['kicker']), mots, e(s['mission'])))
+         self.clip('sc-ouverture', t, d, html, 1)
+         # le fond se pose : le filet d'or, la trame, puis la diagonale sable
+@@ -274,6 +278,9 @@
+                 a={'scaleX': 1, 'duration': 0.6, 'ease': 'power2.out', 'immediateRender': True}, t=round(ti + 1.0, 3))
+         self.entree('#ouv-m', ti + 1.2, y=24)
+         self.entree('#ouv-pied', ti + 1.6, y=16)
++        if self.presentateur:
++            # le présentateur entre avec le titre du rôle, juste avant sa première phrase
++            self.entree('#presentateur', ti + 0.05, d=0.5, x=40, y=0)
+         self.sortie('#ouv-in', t + d - SORTIE)
+         self.poser_voix('ouverture', ti)
+         return t + d
+@@ -661,6 +668,19 @@
+             '<div id="couche-curseur" class="clip" data-start="%.3f" data-duration="%.3f" data-track-index="9">'
+             '<div id="curseur">%s</div><div id="onde"></div><div class="anneau" id="anneau"></div></div>'
+             % (t_con, t_fin_ecran - t_con, curseur_svg()))
++        if self.presentateur:
++            # le médaillon : une piste vidéo de toute la durée, décodée dès t=0, dans des
++            # conteneurs non minutés (une vidéo minutée dans un calque minuté montre de
++            # mauvaises images : erreur video_nested_in_timed_element de check)
++            # (monter une vidéo en cours de route la décale d'une image), muette
++            # (sa voix est posée scène par scène, comme la voix de synthèse)
++            p = self.presentateur
++            self.couches.append(
++                '<div id="couche-presentateur">'
++                '<div class="presentateur masque" id="presentateur"><div class="pres-cadre">'
++                '<video id="pres-video" src="%s" data-start="0" data-duration="%.3f" data-track-index="17" muted '
++                'playsinline></video></div><div class="pres-nom">%s</div><div class="pres-fonction">%s</div></div></div>'
++                % (p['video'], total, e(p.get('nom', '')), e(p.get('fonction', ''))))
+         fond = ('<div id="fond" class="clip" data-start="0" data-duration="%.3f" data-track-index="0">'
+                 '<div class="points"></div><div class="diag"></div><div class="filet-or"></div></div>' % total)
+         audios = ''.join(
+@@ -679,6 +699,7 @@
+         html = TEMPLATE % {
+             'titre': escape('PGest — Guide vidéo — ' + self.s['titre']),
+             'id': self.id, 'duree': total,
++            'classe': ' class="avec-presentateur"' if self.presentateur else '',
+             'couches': fond + ''.join(self.couches) + audios,
+             'plan': plan_json,
+             'css': '<style>%s</style>' % self.s['css'] if self.s.get('css') else '',
+@@ -697,7 +718,7 @@
+ %(css)s
+ </head>
+ <body>
+-<div id="root" data-composition-id="%(id)s" data-start="0" data-duration="%(duree).3f" data-width="1920" data-height="1080">
++<div id="root"%(classe)s data-composition-id="%(id)s" data-start="0" data-duration="%(duree).3f" data-width="1920" data-height="1080">
+ %(couches)s
+ </div>
+ <script type="application/json" id="plan">%(plan)s</script>
+--- a/docs/videos/produire.py	2026-10-08 09:30:28.000000000 +0000
++++ b/docs/videos/produire.py	2026-10-08 10:02:38.746171056 +0000
+@@ -34,6 +34,7 @@
+ sys.path.insert(0, ICI)
+ 
+ import moteur  # noqa: E402
++import presentateur  # noqa: E402
+ import sons  # noqa: E402
+ 
+ RACINE = os.path.abspath(os.path.join(ICI, '..', '..'))
+@@ -238,11 +239,13 @@
+     return module.SCENARIO
+ 
+ 
+-def ecrire_projet(dossier, scenario, gsap, voix):
++def ecrire_projet(dossier, scenario, gsap, voix, pres=None):
++    """``pres`` (mode présentateur) : {'enregistrement', 'debuts', 'nom',
++    'fonction', 'recadrage'}, voir presentateur.py."""
+     slug = scenario['slug']
+     projet = os.path.join(dossier, 'fr', slug)
+     assets = os.path.join(projet, 'assets')
+-    for sous in ('fonts', 'logos', 'voix', 'sons'):
++    for sous in ('fonts', 'logos', 'voix', 'sons', 'presentateur'):
+         shutil.rmtree(os.path.join(assets, sous), ignore_errors=True)
+         os.makedirs(os.path.join(assets, sous), exist_ok=True)
+     shutil.copy(os.path.join(ICI, 'shared', 'pgest.css'), assets)
+@@ -263,11 +266,15 @@
+ 
+     # Les bruitages (son d'ouverture, clics) accompagnent la voix : une vidéo
+     # muette n'en a pas.
++    medaillon = {'video': 'assets/presentateur/piste.mp4', 'nom': pres['nom'], 'fonction': pres['fonction']} if pres else None
+     video = moteur.Video(scenario, durees_voix=durees, fichiers_voix=relatifs,
+-                         bruitages='assets/sons/bruitages.wav' if voix else None)
++                         bruitages='assets/sons/bruitages.wav' if voix else None, presentateur=medaillon)
+     html, total = video.construire()
+     if video.bruitages:
+         sons.piste(video.sons, total, os.path.join(projet, video.bruitages))
++    if pres:
++        presentateur.piste_video(pres['enregistrement'], pres['debuts'], video.plages, total, moteur.AVANT_VOIX,
++                                 os.path.join(projet, medaillon['video']), pres.get('recadrage'))
+     with open(os.path.join(projet, 'index.html'), 'w', encoding='utf-8') as f:
+         f.write(html)
+     with open(os.path.join(projet, 'hyperframes.json'), 'w') as f:
+@@ -465,10 +472,22 @@
+ def produire(profil, args, gsap):
+     scenario = charger(profil)
+     journal('▶', scenario['slug'], '—', scenario['titre'])
+-    voix = None
+-    if not args.muet:
++    if args.script:
++        os.makedirs(os.path.join(args.dossier, 'scripts'), exist_ok=True)
++        chemin = presentateur.script(scenario, textes_voix(scenario),
++                                     os.path.join(args.dossier, 'scripts', 'script-%s.md' % scenario['slug']))
++        journal('  script du présentateur', chemin)
++        return {'profil': profil, 'script': chemin}
++    voix, pres = None, None
++    if args.presentateur:
++        # la voix et l'image du présentateur remplacent la voix de synthèse
++        fichiers, durees, debuts = presentateur.preparer(args.presentateur, scenario, textes_voix(scenario), args.dossier)
++        voix = (fichiers, durees)
++        pres = {'enregistrement': os.path.abspath(args.presentateur), 'debuts': debuts, 'nom': args.presentateur_nom,
++                'fonction': args.presentateur_fonction, 'recadrage': args.recadrage}
++    elif not args.muet:
+         voix = synthetiser(args.dossier, textes_voix(scenario), args.moteur_voix, args.voix_id)
+-    projet, total, video = ecrire_projet(args.dossier, scenario, gsap, voix)
++    projet, total, video = ecrire_projet(args.dossier, scenario, gsap, voix, pres)
+     journal('  projet', projet, '— %.1f s' % total)
+     for alerte in video.alertes:
+         journal('  ⚠', alerte)
+@@ -510,9 +529,14 @@
+     p.add_argument('--moteur-voix', choices=['kokoro', 'elevenlabs'], default='kokoro',
+                    help='kokoro (gratuit, local) ou elevenlabs (payant, clé ELEVENLABS_API_KEY)')
+     p.add_argument('--voix-id', help='identifiant de la voix ElevenLabs')
+-    p.add_argument('--sortie', default=SORTIE_DEPOT,
+-                   help='dossier des vidéos compressées (par défaut docs/dsi/guides/videos) ; '
+-                        'un autre dossier pour un essai, par exemple ../pgest-videos/essais')
++    p.add_argument('--sortie', default=None,
++                   help='dossier des vidéos compressées (par défaut docs/dsi/guides/videos ; en mode présentateur, '
++                        '<dossier>/presentateur) ; un autre dossier pour un essai, par exemple ../pgest-videos/essais')
++    p.add_argument('--script', action='store_true', help='écrire le script à lire face caméra (mode présentateur)')
++    p.add_argument('--presentateur', help='votre enregistrement face caméra : il remplace la voix de synthèse')
++    p.add_argument('--presentateur-nom', default='', help='le nom affiché sous le médaillon')
++    p.add_argument('--presentateur-fonction', default='', help='la fonction affichée sous le nom')
++    p.add_argument('--recadrage', help='recadrage ffmpeg largeur:hauteur:x:y (par défaut, un carré au centre)')
+     p.add_argument('--planche', action='store_true', help='planche contact (snapshots)')
+     p.add_argument('--rendu', action='store_true', help='rendu MP4 et compression')
+     p.add_argument('--sans-check', action='store_true')
+@@ -528,6 +552,10 @@
+     if not profils:
+         p.error('indiquer un profil, ou --tout')
+     args.dossier = os.path.abspath(args.dossier)
++    if args.presentateur and len(profils) != 1:
++        p.error('un enregistrement par vidéo : --presentateur avec un seul profil')
++    # une vidéo avec présentateur ne remplace jamais la série livrée sans --sortie explicite
++    args.sortie = args.sortie or (os.path.join(args.dossier, 'presentateur') if args.presentateur else SORTIE_DEPOT)
+     gsap = preparer(args.dossier)
+     bilan = [produire(profil, args, gsap) for profil in profils]
+     # Un essai rendu ailleurs (--sortie) ne touche pas la page de la série.
+--- a/docs/videos/shared/pgest.css	2026-10-08 09:30:28.000000000 +0000
++++ b/docs/videos/shared/pgest.css	2026-10-08 10:05:05.594179785 +0000
+@@ -147,6 +147,8 @@
+   position: absolute; left: 0; right: 0; top: 776px; text-align: center;
+   font-size: 26px; font-weight: 700; letter-spacing: .26em; text-transform: uppercase; color: var(--or-300);
+ }
++/* le rôle et sa mission, plein cadre comme la scène : le mode présentateur le resserre */
++.ouv-role { position: absolute; inset: 0; }
+ 
+ /* ----------------------------------------------------------------- poste -- */
+ .pos-tete { position: absolute; left: 140px; top: 92px; }
+@@ -634,3 +636,23 @@
+ #curseur-fleche { width: 48px; height: 48px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.45)); }
+ #onde { position: absolute; left: 0; top: 0; width: 90px; height: 90px; border-radius: 50%; border: 5px solid var(--or-300); opacity: 0; visibility: hidden; }
+ .anneau { position: absolute; border: 4px solid var(--or-300); border-radius: 12px; box-shadow: 0 0 0 6px rgba(228,196,100,.25); opacity: 0; visibility: hidden; z-index: 45; }
++
++/* ---------------------------------------------------------- présentateur -- */
++/* Mode présentateur (presentateur.py) : les scènes se resserrent à 82 %
++   vers la gauche, le présentateur occupe la colonne de droite, en médaillon.
++   La signature d'ouverture reste plein cadre, médaillon caché. Le curseur et
++   l'anneau mesurent leurs cibles après la réduction : ils tombent juste. */
++#root.avec-presentateur .ouv-role,
++#root.avec-presentateur #sc-poste, #root.avec-presentateur #sc-circuit, #root.avec-presentateur #sc-connexion,
++#root.avec-presentateur #sc-app, #root.avec-presentateur #sc-retenir, #root.avec-presentateur #sc-fin {
++  transform: scale(.82); transform-origin: 0 464px;
++}
++.presentateur { position: absolute; right: 40px; top: 52px; width: 300px; text-align: center; z-index: 40; }
++.pres-cadre {
++  width: 300px; height: 300px; border-radius: 50%; overflow: hidden; background: var(--marine-700);
++  border: 6px solid #fff; box-shadow: 0 18px 40px rgba(0,0,0,.45);
++}
++/* clip-path : border-radius + overflow ne rognent pas une vidéo dans le rendu */
++.pres-cadre video { display: block; width: 100%; height: 100%; object-fit: cover; clip-path: circle(50% at 50% 50%); }
++.pres-nom { margin-top: 16px; font-size: 24px; font-weight: 800; color: #fff; }
++.pres-fonction { margin-top: 4px; font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--or-300); }
+--- /dev/null	2026-10-07 23:57:19.554693723 +0000
++++ b/docs/videos/presentateur.py	2026-10-08 10:05:05.595459727 +0000
+@@ -0,0 +1,164 @@
++# -*- coding: utf-8 -*-
++"""Le mode présentateur : votre enregistrement remplace la voix de synthèse.
++
++    python3 docs/videos/produire.py crc --script                  # le texte à lire
++    python3 docs/videos/produire.py crc --presentateur moi.mp4 --planche
++    python3 docs/videos/produire.py crc --presentateur moi.mp4 --rendu --sortie ../pgest-videos/essais
++
++Le présentateur lit le script de la vidéo d'une traite, face caméra, en
++marquant deux secondes de silence entre deux parties. Le découpage retient
++les plus longs silences : autant de parties que de phrases au script. Chaque
++partie devient la « voix » de sa scène, normalisée à −16 LUFS : la même
++mécanique que la voix de synthèse, la voix pilote les durées. L'image, recadrée
++en carré, devient une piste vidéo de la durée de la vidéo, en médaillon en
++haut à droite ; quand une scène dure plus longtemps que la parole, la dernière
++image se fige plutôt que de montrer le début de la partie suivante.
++
++Aucun modèle à télécharger : le découpage lit les silences. La transcription
++(``hyperframes transcribe``) peut servir de contrôle quand le réseau laisse
++passer huggingface.co.
++"""
++
++import os
++import re
++import subprocess
++import sys
++
++PAUSE = 2.0          # le silence demandé entre deux parties, en secondes
++SILENCE_DB = -38     # en dessous, c'est du silence (enregistrement normalisé)
++SILENCE_MIN = 0.45   # un silence plus court est une respiration
++MARGE = 0.15         # la voix garde un souffle avant et après la parole (fins de phrase douces)
++TAILLE = 560         # le carré du médaillon, en pixels (affiché à 300)
++IMAGES = 30          # la cadence des rendus HyperFrames
++
++
++def lancer(commande):
++    r = subprocess.run(commande, capture_output=True, text=True)
++    if r.returncode != 0:
++        sys.exit('Échec : %s\n%s' % (' '.join(commande[:6]), r.stderr[-1500:]))
++    return r
++
++
++def duree(chemin):
++    r = lancer(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', chemin])
++    return float(r.stdout.strip())
++
++
++def ordre(scenario, textes):
++    """Les parties dans l'ordre où elles passent à l'écran (et où on les lit)."""
++    cases = ['ouverture', 'poste', 'circuit', 'connexion']
++    cases += ['etape-%d' % n for n in range(1, len(scenario['etapes']) + 1)]
++    cases += ['retenir', 'fin']
++    return [c for c in cases if c in textes]
++
++
++def nom_partie(case):
++    noms = {'ouverture': 'Ouverture', 'poste': 'Le poste', 'circuit': 'Le circuit', 'connexion': 'La connexion',
++            'retenir': 'À retenir', 'fin': 'Fin'}
++    return noms.get(case) or 'Étape %s' % case.split('-')[1]
++
++
++def script(scenario, textes, chemin):
++    """Le texte à lire face caméra, partie par partie, avec la durée visée."""
++    lignes = ['# %s — script du présentateur' % scenario['titre'], '',
++              'Lisez d\'une traite, face caméra, sans couper. Entre deux parties, '
++              'marquez **%d secondes de silence** en regardant la caméra : le découpage '
++              'les repère. Une hésitation dans une partie ne gêne pas ; une pause '
++              'aussi longue que celle entre deux parties, si.' % PAUSE, '',
++              'Cadrage : visage et épaules au centre, fond calme, lumière de face, '
++              'micro proche (casque ou cravate). Format 16:9 ou 9:16, 25 ou 30 images/s.', '']
++    for i, case in enumerate(ordre(scenario, textes), 1):
++        texte = textes[case]
++        lignes += ['## %d. %s  (≈ %d s)' % (i, nom_partie(case), round(len(texte) / 15.0)), '', texte, '',
++                   '*— silence, %d s —*' % PAUSE, '']
++    with open(chemin, 'w', encoding='utf-8') as f:
++        f.write('\n'.join(lignes))
++    return chemin
++
++
++def silences(audio):
++    """Les silences de l'enregistrement : [(début, fin)]."""
++    r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', audio, '-af',
++                        'silencedetect=noise=%ddB:d=%.2f' % (SILENCE_DB, SILENCE_MIN), '-f', 'null', '-'],
++                       capture_output=True, text=True)
++    debuts = [float(x) for x in re.findall(r'silence_start: (-?[\d.]+)', r.stderr)]
++    fins = [float(x) for x in re.findall(r'silence_end: ([\d.]+)', r.stderr)]
++    total = duree(audio)
++    if len(fins) < len(debuts):        # un silence qui court jusqu'à la fin
++        fins.append(total)
++    return [(max(0.0, d), f) for d, f in zip(debuts, fins)], total
++
++
++def parties(audio, n):
++    """Les n parties parlées : entre les n − 1 plus longs silences intérieurs.
++
++    Rend [(début, fin)] de la parole, sans les silences du bord."""
++    liste, total = silences(audio)
++    interieurs = [s for s in liste if s[0] > 0.05 and s[1] < total - 0.05]
++    if len(interieurs) < n - 1:
++        sys.exit('%d parties attendues, %d seulement trouvées : marquez %d secondes de silence entre deux parties.'
++                 % (n, len(interieurs) + 1, PAUSE))
++    coupes = sorted(sorted(interieurs, key=lambda s: s[1] - s[0], reverse=True)[:n - 1])
++    debut_parole = liste[0][1] if liste and liste[0][0] <= 0.05 else 0.0
++    fin_parole = liste[-1][0] if liste and liste[-1][1] >= total - 0.05 else total
++    bornes = [debut_parole] + [x for s in coupes for x in s] + [fin_parole]
++    return [(round(bornes[2 * i], 3), round(bornes[2 * i + 1], 3)) for i in range(n)], coupes
++
++
++def preparer(enregistrement, scenario, textes, dossier):
++    """Découpe l'enregistrement : la voix de chaque scène et l'instant où elle
++    commence dans l'enregistrement. Rend ({case: wav}, {case: durée}, {case: début})."""
++    travail = os.path.join(dossier, 'presentateur', scenario['slug'])
++    os.makedirs(travail, exist_ok=True)
++    audio = os.path.join(travail, 'enregistrement.wav')
++    # le niveau d'abord : le seuil de silence vaut pour toutes les prises
++    lancer(['ffmpeg', '-v', 'error', '-y', '-i', enregistrement, '-vn', '-ac', '1', '-ar', '48000',
++            '-af', 'highpass=f=80,loudnorm=I=-16:TP=-1.5:LRA=11', audio])
++    cases = ordre(scenario, textes)
++    morceaux, coupes = parties(audio, len(cases))
++    fichiers, durees, debuts = {}, {}, {}
++    print('  présentateur : %d parties, silences de coupe %s s'
++          % (len(cases), ', '.join('%.1f' % (f - d) for d, f in coupes)))
++    for case, (d, f) in zip(cases, morceaux):
++        voix = os.path.join(travail, '%s.wav' % case)
++        lancer(['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % max(0.0, d - MARGE), '-to', '%.3f' % (f + MARGE),
++                '-i', audio, '-af', 'loudnorm=I=-16:TP=-1.5:LRA=7', '-ar', '48000', '-ac', '1', voix])
++        fichiers[case], durees[case], debuts[case] = voix, round(duree(voix), 3), max(0.0, d - MARGE)
++        vise = len(textes[case]) / 15.0
++        alerte = '  ⚠ à vérifier' if not 0.5 <= (f - d) / vise <= 2.0 else ''
++        print('    %-10s %6.1f → %6.1f s  (%4.1f s, script ≈ %4.1f s)%s' % (case, d, f, f - d, vise, alerte))
++    return fichiers, durees, debuts
++
++
++def piste_video(enregistrement, debuts, plages, total, avant_voix, chemin, recadrage=None):
++    """La piste du médaillon, de la durée de la vidéo : pour chaque scène, le
++    présentateur depuis ``avant_voix`` secondes avant sa parole, jusqu'à la
++    scène suivante ; la dernière image se fige s'il a fini avant."""
++    travail = os.path.dirname(chemin)
++    os.makedirs(travail, exist_ok=True)
++    fin_enregistrement = duree(enregistrement)
++    cadre = 'crop=%s' % recadrage if recadrage else "crop='min(iw,ih)':'min(iw,ih)'"
++    plages = [p for p in plages if p[0] in debuts]
++    # les bornes sur la grille des images : arrondir morceau par morceau
++    # ferait dériver la piste, et les lèvres, d'une image à chaque scène
++    bornes = [0] + [round(p[1] * IMAGES) for p in plages[1:]] + [round(total * IMAGES)]
++    morceaux = []
++    for i, (case, debut_scene) in enumerate(plages):
++        images = bornes[i + 1] - bornes[i]
++        avance = round(debut_scene * IMAGES) if i == 0 else 0   # avant la première scène : médaillon caché
++        source = max(0.0, debuts[case] - avant_voix)
++        suivant = debuts[plages[i + 1][0]] - avant_voix if i + 1 < len(plages) else fin_enregistrement
++        prises = max(1, min(images - avance, int((suivant - source) * IMAGES)))   # sans la partie suivante
++        figees = images - avance - prises
++        filtre = ('%s,scale=%d:%d,fps=%d,tpad=start_mode=clone:start_duration=%.4f:stop_mode=clone:stop_duration=%.4f'
++                  % (cadre, TAILLE, TAILLE, IMAGES, avance / float(IMAGES), (figees + IMAGES) / float(IMAGES)))
++        morceau = os.path.join(travail, 'morceau-%02d.mp4' % i)
++        lancer(['ffmpeg', '-v', 'error', '-y', '-ss', '%.3f' % source, '-t', '%.3f' % (prises / float(IMAGES)),
++                '-i', enregistrement, '-vf', filtre, '-frames:v', str(images), '-an', '-c:v', 'libx264', '-crf', '20',
++                '-preset', 'veryfast', '-pix_fmt', 'yuv420p', morceau])
++        morceaux.append(morceau)
++    liste = os.path.join(travail, 'morceaux.txt')
++    with open(liste, 'w') as f:
++        f.write(''.join("file '%s'\n" % os.path.basename(m) for m in morceaux))
++    lancer(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', liste, '-c', 'copy', chemin])
++    return chemin
