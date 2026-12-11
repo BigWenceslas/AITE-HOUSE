@@ -4291,6 +4291,95 @@
         "#Cameroun",
         "#PME"
       ]
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "semaine": null,
+      "jour": "vendredi",
+      "moment": "vendredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-75",
+      "etiquette": "Conseil du DG",
+      "photo": "tunique",
+      "theme": "Comptes partagés et traçabilité dans l'ERP",
+      "titre": "Compte partagé dans l’ERP : *qui a validé* cette facture ?",
+      "points": [
+        "Donnez un identifiant à chacun, même au stagiaire ou à l’intérimaire",
+        "Supprimez les comptes « caisse », « compta » ou « magasin » partagés",
+        "Désactivez le compte d’un employé le jour même de son départ",
+        "Faites relire chaque mois la liste des comptes actifs par un responsable"
+      ],
+      "legende": "Le compte « compta » que trois personnes utilisent, le mot de passe de la caisse collé sous l’écran : c’est pratique, jusqu’au jour où une facture est validée par erreur, une remise accordée sans accord ou un avoir créé sans raison. L’ERP garde bien la trace, mais il dit seulement « compta ». Impossible de savoir qui.\n\nUn compte nominatif par utilisateur donne toute sa valeur à l’historique de l’ERP : chaque validation, chaque modification porte un nom et une date. C’est ce que demande un auditeur, et c’est aussi ce qui protège vos employés honnêtes quand un écart apparaît à la clôture.\n\nDans votre entreprise, combien de comptes sont utilisés aujourd’hui par plus d’une personne ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Douala",
+        "#Cameroun",
+        "#ControleInterne",
+        "#ERP",
+        "#Cybersecurite"
+      ]
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "semaine": null,
+      "jour": "vendredi",
+      "moment": "vendredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-76",
+      "etiquette": "Référence client",
+      "photo": "blazer",
+      "theme": "CAFRAD Cameroun : Microsoft 365 et ERP Odoo, +45 % de collaboration inter-sites",
+      "titre": "CAFRAD Cameroun : *+45 % de collaboration* entre ses sites",
+      "points": [
+        "Créez un seul espace de fichiers pour tous les sites, pas un par bureau",
+        "Traitez la messagerie et l’ERP comme un seul chantier, pas deux",
+        "Notez où l’information bloque entre sites avant de lancer le projet",
+        "Formez chaque site sur place, pas seulement l’équipe du siège"
+      ],
+      "legende": "Quand une organisation travaille sur plusieurs sites, le vrai coût n’est pas le logiciel : c’est l’information qui reste bloquée dans un bureau pendant que l’autre attend. Pour CAFRAD Cameroun, AITE a déployé Microsoft 365 et l’ERP Odoo, avec +45 % de collaboration inter-sites.\n\nLa leçon pour un décideur : traiter la bureautique et l’ERP comme un seul chantier. Si les documents vivent dans un outil et les opérations dans un autre sans règle commune, chaque site recrée ses propres fichiers. Et sans point de départ noté, impossible de dire ensuite si le projet a payé.\n\nAujourd’hui, combien de vos dossiers voyagent encore par clé USB ou en pièce jointe entre vos sites ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Douala",
+        "#Cameroun",
+        "#Microsoft365",
+        "#Odoo",
+        "#MultiSites"
+      ]
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "semaine": null,
+      "jour": "vendredi",
+      "moment": "vendredi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-77",
+      "etiquette": "Diagnostic 360° gratuit",
+      "photo": "ndop-pied",
+      "theme": "Diagnostic Digital 360° : les signes concrets qui disent qu'il est temps de le demander",
+      "titre": "Diagnostic 360° : 4 signes qu’il est *temps de le demander*",
+      "points": [
+        "Demandez-le si chaque service sort un chiffre d’affaires différent",
+        "Demandez-le si la clôture du mois vous prend encore des semaines",
+        "Demandez-le si une seule personne connaît les mots de passe admin",
+        "Demandez-le si vos équipes ressaisissent les mêmes données deux fois"
+      ],
+      "legende": "Le Diagnostic Digital 360° n’est pas réservé aux grandes structures qui ont un DSI. Il est fait pour le dirigeant de PME à Douala ou Yaoundé qui sent que quelque chose coince sans pouvoir dire quoi : des chiffres qui ne concordent pas, une clôture qui traîne, un système qui tient sur une seule personne.\n\nPas besoin d’arriver avec un dossier technique : venez avec les situations qui vous font perdre du temps chaque semaine. En 90 minutes, gratuitement, on met un nom sur ce qui bloque, avant que ça gâte.\n\nParmi ces quatre signes, combien en reconnaissez-vous chez vous ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Diagnostic360",
+        "#PME",
+        "#Douala",
+        "#Cameroun"
+      ]
     }
   ]
 }

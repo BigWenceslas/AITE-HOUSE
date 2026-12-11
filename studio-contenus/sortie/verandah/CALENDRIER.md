@@ -1977,3 +1977,77 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 #LaVerandah #Douala #Makepe #Mercredi #AfterWork
 ```
+
+## Vendredi 11 décembre
+
+### Vendredi — Pensée (photo ronde) · undefined
+
+![VD-VEN-11-1](VD-VEN-11-1-vd-sombre.jpg)
+
+**Visuel :** Bon vendredi — Vendredi de décembre, mola : on ne vient pas seul, on vient en bande à La Vérandah.
+
+**Légende à publier :**
+
+```text
+En décembre, on se retrouve à plusieurs. Ce soir, ramène ceux avec qui tu as tenu toute l’année.
+
+Ta bande, c’est combien de personnes ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```
+
+### Vendredi — Pensée (photo ronde) · undefined
+
+![VD-VEN-11-2](VD-VEN-11-2-vd-sombre.jpg)
+
+**Visuel :** Bon vendredi — Range tes dossiers, mola : vendredi soir, on se retrouve à La Vérandah.
+
+**Légende à publier :**
+
+```text
+La semaine a assez duré, ce soir on ne traîne pas au bureau. Les amis et la bonne ambiance, c’est à La Vérandah.
+
+Qui arrive le premier ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```
+
+### Vendredi — Ambiance · undefined
+
+![VD-VEN-11-3](VD-VEN-11-3-vd-ambiance.jpg)
+
+**Visuel :** Décembre, c’est comment ? — PLUS QUE DEUX SEMAINES AVANT NOËL, ON VA BIEN SE METTRE
+
+**Légende à publier :**
+
+```text
+Noël arrive vite, autant lancer les fêtes dès ce soir. On se retrouve entre amis à La Vérandah.
+
+Tu commences les fêtes avec qui ? ✨
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```
+
+### Vendredi — Ambiance · undefined
+
+![VD-VEN-11-4](VD-VEN-11-4-vd-ambiance.jpg)
+
+**Visuel :** Vendredi soir, mola — LE WEEK-END COMMENCE ICI, ÇA VA CHAUFFER À MAKEPE
+
+**Légende à publier :**
+
+```text
+Fini la semaine, le bureau peut attendre lundi. Ce soir, le week-end commence à La Vérandah.
+
+Tu sors à quelle heure ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #Vendredi #AfterWork
+```

@@ -2408,6 +2408,90 @@
       "etiquette": "Bon mercredi",
       "photo": "blazer",
       "texte": "Mercredi, mola : on éteint l’ordinateur, *ça va chauffer* ce soir à La Vérandah."
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-11-1",
+      "moment": "vendredi",
+      "alcool": false,
+      "points": [],
+      "legende": "En décembre, on se retrouve à plusieurs. Ce soir, ramène ceux avec qui tu as tenu toute l’année.\n\nTa bande, c’est combien de personnes ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon vendredi",
+      "photo": "veste-pied",
+      "texte": "Vendredi de décembre, mola : on ne vient pas seul, *on vient en bande* à La Vérandah."
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-11-2",
+      "moment": "vendredi",
+      "alcool": false,
+      "points": [],
+      "legende": "La semaine a assez duré, ce soir on ne traîne pas au bureau. Les amis et la bonne ambiance, c’est à La Vérandah.\n\nQui arrive le premier ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon vendredi",
+      "photo": "boubou",
+      "texte": "Range tes dossiers, mola : vendredi soir, *on se retrouve* à La Vérandah."
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-11-3",
+      "moment": "vendredi",
+      "alcool": false,
+      "points": [],
+      "legende": "Noël arrive vite, autant lancer les fêtes dès ce soir. On se retrouve entre amis à La Vérandah.\n\nTu commences les fêtes avec qui ? ✨\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Décembre, c’est comment ?",
+      "etiquette": "",
+      "photo": null,
+      "texte": "PLUS QUE DEUX SEMAINES AVANT NOËL, *ON VA BIEN SE METTRE*"
+    },
+    {
+      "serie": "Vendredi 11 décembre",
+      "jour": "vendredi",
+      "id": "VD-VEN-11-4",
+      "moment": "vendredi",
+      "alcool": false,
+      "points": [],
+      "legende": "Fini la semaine, le bureau peut attendre lundi. Ce soir, le week-end commence à La Vérandah.\n\nTu sors à quelle heure ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#Vendredi",
+        "#AfterWork"
+      ],
+      "modele": "vd-ambiance",
+      "titre": "Vendredi soir, mola",
+      "etiquette": "",
+      "photo": null,
+      "texte": "LE WEEK-END COMMENCE ICI, *ÇA VA CHAUFFER* À MAKEPE"
     }
   ]
 }
