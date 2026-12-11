@@ -6,9 +6,9 @@ Odoo 18). Les deux adaptations sont versionnées dans ce skill :
 
 | Dossier | Origine | Ce qu'elle a de plus |
 |---|---|---|
-| `assets/odoo18/` | SIRH CSI SARL (dépôt `cis-sarl-sirh`, `docs/videos/`), 9 vidéos par fonctionnalité | la bibliothèque Odoo 18 la plus complète : kanban, tableau de bord, kiosque, menu déroulant, assistant, aperçu PDF, bulletin A4, page paysage, messagerie du salarié, fichier téléchargé, fil d'Ariane ; gestes `cocher_ligne` et `surligner` ; `BRIEF.md` et `ECARTS.md` ; slug ou nom de scénario au choix |
-| `assets/odoo18/variante-ucac/` | Paie UCAC-ICAM (dépôt `AITE-UCAC-CM-CNG`, `docs/videos/`), 12 vidéos par guide | barre du haut à plusieurs applications (`apps`), choix de la société (multi-pays CM et CG), onglets, barre d'états, bouton intelligent, tableau de calcul, icônes d'une fiche modifiée, confirmation, bulletin PDF ; gestes `deplier` et `entete` ; police Inter embarquée |
-| `assets/reel/` | SIRH CSI SARL, 12 vidéos **filmées** sur la base de test | voir `tournage-reel.md` |
+| `assets/odoo18/` | SIRH CSI SARL (dépôt `cis-sarl-sirh`, branche `claude/hopeful-gates-2wv5a9`, `docs/videos/`), 9 vidéos par fonctionnalité | la bibliothèque Odoo 18 la plus complète : kanban, tableau de bord, kiosque, menu déroulant, assistant, aperçu PDF, bulletin A4, page paysage, messagerie du salarié, fichier téléchargé, fil d'Ariane ; gestes `cocher_ligne` et `surligner` ; `BRIEF.md` et `ECARTS.md` ; slug ou nom de scénario au choix |
+| `assets/odoo18/variante-ucac/` | Paie UCAC-ICAM (dépôt `aite-ucac-cm-cng`, `docs/videos/`), 12 vidéos par guide | barre du haut à plusieurs applications (`apps`), choix de la société (multi-pays CM et CG), onglets, barre d'états, bouton intelligent, tableau de calcul, icônes d'une fiche modifiée, confirmation, bulletin PDF ; gestes `deplier` et `entete` ; police Inter embarquée |
+| `assets/reel/` | SIRH CSI SARL (même branche, `docs/videos/reel/`), 12 vidéos **filmées** sur la base de test | voir `tournage-reel.md` |
 
 **Point de départ d'une nouvelle série Odoo 18 : `assets/odoo18/`**, en
 reprenant au besoin un composant de `variante-ucac/ecrans.py` (la classe CSS

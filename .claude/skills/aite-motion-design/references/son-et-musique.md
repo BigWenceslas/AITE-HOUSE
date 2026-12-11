@@ -5,6 +5,11 @@ mono à −16 LUFS) pour une chaîne YouTube : sonie par plateforme, lit
 musical et licences, ducking, design sonore, voix françaises en 2026 et
 sous-titres. Sources consultées le 11/12/2026.
 
+Dans le moteur actuel, seul le profil `web` existe (mono, −16 LUFS, sans
+musique). Le profil `youtube`, le mixage musical, `ecrire_srt` et les
+contrôles « le check refuse… » de ce fichier sont à ajouter (voir
+`SKILL.md`, section « La chaîne YouTube d'AITE »).
+
 ## Sonie par plateforme
 
 | Sortie | Cible | Statut |

@@ -4,7 +4,8 @@ La grammaire du mouvement pour les vidéos de chaîne : caméra, curseur, mise
 au point, typographie, graphiques, transitions et rythme. Pour chaque
 réglage : sa valeur, sa source, et sa traduction en geste du moteur, avec ce
 qui **existe** déjà et ce qui est **à ajouter**. Sources consultées le
-11/12/2026.
+11/12/2026. Les alertes et refus du check cités ici sont, eux aussi, à
+ajouter.
 
 ## Les règles de base
 

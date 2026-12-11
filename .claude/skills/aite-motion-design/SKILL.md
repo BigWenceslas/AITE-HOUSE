@@ -45,8 +45,9 @@ s'en servir sans rien copier ni sortir de la charte.
   de la série CSI SARL, la bibliothèque d'écrans Odoo 18 la plus complète),
   compléter au besoin avec `assets/odoo18/variante-ucac/` (multi-société,
   onglets, barre d'états) : `references/odoo18-sirh.md`. Les séries livrées
-  sont dans les dépôts `cis-sarl-sirh` (branche de travail, `docs/videos/`)
-  et `AITE-UCAC-CM-CNG` (`docs/videos/`).
+  sont dans les dépôts `cis-sarl-sirh` (branche
+  `claude/hopeful-gates-2wv5a9`, `docs/videos/`) et `aite-ucac-cm-cng`
+  (`docs/videos/`).
 - **Filmer la vraie application** sur une base de test, avec masquage des
   vraies personnes : `assets/reel/` et `references/tournage-reel.md`.
 - **Pour la chaîne YouTube d'AITE** (présentation des produits, Shorts,
@@ -81,6 +82,55 @@ demande ; jamais de merge ni de déploiement sans demande.
 ```
 0. Prérequis → 1. Charte → 2. Analyse → 3. Scénarios → 4. Contrôles → 5. Rendu + compression → 6. Intégration → 7. Voix
 ```
+
+## La chaîne YouTube d'AITE
+
+Une vidéo de chaîne ne présente pas un poste : elle part d'un problème,
+montre le résultat et appelle à une démonstration. Détail dans
+`references/youtube.md`, `references/mise-en-scene.md`,
+`references/son-et-musique.md` et, produit par produit,
+`references/series-produits.md`.
+
+1. **Un gabarit** : `short` (20 à 60 s, 9:16, un geste), `presentation`
+   (60 à 110 s, visée 90 s), `module` (2 à 5 min, chapitres), `tutoriel`
+   (5 à 20 min, chapitres).
+2. **Le script** : une accroche de moins de 5 s (question ou problème, le
+   résultat déjà à l'écran), une promesse (la phrase du titre et de la
+   miniature), un fil rouge (un seul objet du début à la fin), trois preuves
+   montrées à l'écran, un seul appel à l'action, dit et écrit, avant 75 % de
+   la durée, puis un écran de fin de 12 à 20 s.
+3. **Le paquet de publication** : master `youtube`, copie web, sous-titres
+   SRT tirés du texte du scénario, chapitres, description, trois miniatures,
+   `musiques.json` si une musique est posée.
+4. **Le moteur de départ** :
+
+| Produit | Partir de |
+|---|---|
+| AITE SIRH | `assets/odoo18/` (écrans rejoués), `variante-ucac/` au besoin ; `assets/reel/` pour un tutoriel filmé |
+| AITE House, AITE ECM | les composants Odoo 18 de `assets/odoo18/ecrans.py`, plus les écrans propres au produit, à créer d'après ses modules |
+| AITE Core Banking | les composants Odoo 18 de `assets/odoo18/ecrans.py` (le produit tourne sous Odoo 18 Community avec `muk_web_theme`), plus les écrans propres d'après le dépôt `aite-core-banking` ; seulement les fonctions passantes en recette : `references/series-produits.md` |
+
+Toujours sans client : ni `logo_csi`, ni nom, ni règle propre à un client.
+
+**Ce qui existe, ce qui reste à écrire** (relevé dans `assets/moteur/` et
+`assets/odoo18/`). Existe : rendu 16:9 en 1920×1080 seulement (`LARGEUR,
+HAUTEUR`), copie web mono à −16 LUFS (`produire.SONIE`), voix Kokoro ou
+ElevenLabs, son d'ouverture et clic (`sons.py`), `compter`, vignette `.jpg`,
+planche contact, mode présentateur, tournage réel. N'existe que dans les
+références : scène d'accroche et écran de fin, `camera()`, `cadrer()`,
+`isoler()`, courbes `EASE`, formats 9:16, 1:1 et 4:5, profil `youtube`
+(stéréo, −14 LUFS en deux passes), lit musical et ducking, `ecrire_srt`,
+chapitres, `description-youtube.txt`, `publication.json`, miniatures,
+`--assembler`, et tous les contrôles « le check refuse » de ces fichiers.
+En attendant, le master, le mixage et les sous-titres se font à la main
+avec les commandes ffmpeg des références, à partir du rendu du moteur ; le
+reste se signale à l'utilisateur comme à faire.
+
+**Son et voix** : la copie web reste à −16 LUFS mono ; le master YouTube et
+les déclinaisons réseaux visent −14 LUFS. Pas de musique dans un guide de
+formation ; sur la chaîne, seulement un lit baissé sous la voix, licence au
+manifeste. Kokoro sert au brouillon et au minutage ; une vidéo publiée est
+dite par ElevenLabs ou par un présentateur.
 
 ## Phase 0 — Prérequis
 
@@ -169,7 +219,8 @@ python3 docs/videos/produire.py <profil> --vignettes  # refaire une vignette san
 
 Rendu 1920×1080 (~2 s de calcul par seconde de vidéo), puis copie web H.264
 CRF 28 + AAC mono à −16 LUFS, crêtes à −2 dBFS, dans le dossier des vidéos
-livrées, avec sa vignette `.jpg`. Les originaux restent dans
+livrées, avec sa vignette `.jpg`. Cette copie ne s'envoie pas à YouTube : le
+master se fait à part (section « La chaîne YouTube d'AITE »). Les originaux restent dans
 `../pgest-videos/fr/<slug>/renders/`.
 
 Pour une série avec une voix payante : **synthétiser d'abord toutes les voix**
@@ -189,7 +240,8 @@ coup alourdit l'historique du dépôt.
 
 ## Phase 7 — La voix
 
-**Voix de synthèse.** Kokoro par défaut (gratuit, local). ElevenLabs sur
+**Voix de synthèse.** Kokoro par défaut pour les guides (gratuit, local) ;
+pour une vidéo publiée sur YouTube, il ne sert qu'au brouillon. ElevenLabs sur
 demande : `--moteur-voix elevenlabs --voix-id <ID>`, clé dans
 `ELEVENLABS_API_KEY`, le `.env` du dossier de travail ou un secret de
 l'environnement cloud — **jamais dans le dépôt, jamais affichée**. Essayer
@@ -219,6 +271,8 @@ prise, réglages, limites : `references/presentateur.md`.
 
 **Bruitages.** Sous la voix, un son d'ouverture et un clic à chaque clic du
 curseur, synthétisés par `sons.py` : rien à installer, rien à payer.
+Pas de musique dans un guide ; pour la chaîne YouTube, voir
+`references/son-et-musique.md`.
 
 ## Garde-fous
 

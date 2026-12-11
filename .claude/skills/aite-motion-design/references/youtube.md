@@ -5,6 +5,10 @@ YouTube d'AITE : le gabarit, l'ouverture, les chapitres, la miniature, l'envoi,
 les déclinaisons et la diffusion au Cameroun. Sources consultées le 11/12/2026 ;
 tout chiffre non officiel est signalé comme tel.
 
+Le profil `youtube`, les fichiers de publication et les contrôles décrits
+ici (« le check refuse… ») ne sont pas encore dans le moteur : ce qui existe
+est listé dans `SKILL.md`, section « La chaîne YouTube d'AITE ».
+
 ## En une phrase
 
 Un guide de formation dit « voici votre rôle, puis vos écrans ». Une vidéo
@@ -163,7 +167,8 @@ le dossier de la série.
 Règles du skill pour les Shorts :
 - une fonction par Short, 20 à 60 s ;
 - la première image est choisie avec soin ;
-- sous-titres incrustés dans la zone sûre, sans musique sous droits ;
+- sous-titres incrustés dans la zone sûre ; une musique seulement si elle
+  ne peut pas être réclamée par Content ID (voir `son-et-musique.md`) ;
 - `video_associee` renseignée dans `publication.json` ;
 - jamais une adresse comme seul appel à l'action.
 
@@ -221,8 +226,10 @@ Pour cette commande :
   fil sont regardées sans le son.
 - **Statut WhatsApp** : 60 s, ou 90 s depuis la bêta d'avril 2025, sans
   annonce de disponibilité générale. Le skill plafonne à 60 s.
-- **Copie légère** pour le partage : la copie web actuelle (H.264 CRF 28,
-  AAC mono, environ 4 Mo pour 90 s).
+- **Copie légère** pour le site et le partage WhatsApp : la copie web
+  actuelle (H.264 CRF 28, AAC mono à −16 LUFS, environ 4 Mo pour 90 s).
+  Les déclinaisons 1:1, 4:5 et 9:16 sont mixées à −14 LUFS, comme le master
+  (voir `son-et-musique.md`).
 
 ## Diffusion au Cameroun
 
