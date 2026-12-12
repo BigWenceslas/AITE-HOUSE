@@ -205,3 +205,13 @@ Pour les tutoriels, la question reste ouverte (pistes : Abdoul
 `Q2vaiSvbZJ2Kwv5ctJCy`, Steve `LyP5UoOYPUqzd2tEP5jc`, Marco
 `jTPvJ3iCi8GhXDwdQHLK`). Une voix féminine africaine « pub » pourrait
 être créée avec `creative_design_voice`.
+
+### Voix clonée « Abolo » (compte AITE)
+
+Le compte contient aussi une voix clonée **« Abolo »**
+(`ABxRXfvjNSMOS6evwsqF`, catégorie `cloned`, français), ajoutée par
+l'utilisateur. Essai du 12/12/2026 sur le spot AITE ECM de 30 s : texte lu
+en entier en 27 s, avec un débit un peu plus rapide que Koraly et Paul K.
+C'est un clone instantané : l'emplacement de clone professionnel de la
+formule Créateurs reste libre. On ne l'utilise que pour des contenus que le
+titulaire de la voix a validés.
