@@ -175,3 +175,33 @@ Hugging Face limite aussi les téléchargements anonymes depuis le conteneur.
 Les voix cloud (ElevenLabs Steve et Tony, Azure, Google, Cartesia) n'ont pas
 été essayées : il faut une clé, posée en secret de l'environnement.
 
+
+## 5. Voix ElevenLabs retenues (choix du DG, 12/12/2026)
+
+Le compte ElevenLabs (formule Créateurs, 131 000 crédits/mois) est branché
+par le **connecteur claude.ai** (outils `mcp__ElevenLabs__*`) : pas de clé
+dans le dépôt ni dans le conteneur. 39 voix ont été auditionnées avec
+`eleven_v4` dans le flow « AITE - essais voix off accent africain »
+(`FFIMrsUxIcJy14bXSubz`) : 18 voix à accent africain sur une phrase neutre,
+puis 11 voix « pub » sur un script publicitaire AITE SIRH.
+
+Le DG a retenu deux voix **marketing / promotion produit** :
+
+| Rôle | Voix | `voice_id` | Profil |
+|---|---|---|---|
+| Voix féminine promo | Koraly – Promo Video | `rbFGGoDXFHtVghjHuS3E` | jeune, pétillante, pub et promo |
+| Voix masculine promo | Paul K – French Ad & Trailer | `ecxPjiGTvAfpGEams6ec` | percutante, style bande-annonce |
+
+Réglages : `model_id` `eleven_v4`, `generations_count` 1 (on ne relance
+jamais un appel pour « réessayer » : chaque appel est facturé). Les balises
+v4 `[excited]` en accroche et `[confident]` sur la signature marchent avec
+ces deux voix. Coût observé : environ 7 crédits par seconde de voix
+(un spot de 18 s ≈ 143 crédits, un spot de 30 s ≈ 241).
+ElevenLabs renvoie le minutage de chaque mot : on s'en sert pour les
+sous-titres SRT et pour caler les animations.
+
+Aucune voix à accent africain du catalogue n'a été retenue pour la promo.
+Pour les tutoriels, la question reste ouverte (pistes : Abdoul
+`Q2vaiSvbZJ2Kwv5ctJCy`, Steve `LyP5UoOYPUqzd2tEP5jc`, Marco
+`jTPvJ3iCi8GhXDwdQHLK`). Une voix féminine africaine « pub » pourrait
+être créée avec `creative_design_voice`.
