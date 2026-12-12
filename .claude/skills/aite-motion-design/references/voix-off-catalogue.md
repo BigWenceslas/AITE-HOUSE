@@ -215,3 +215,13 @@ en entier en 27 s, avec un débit un peu plus rapide que Koraly et Paul K.
 C'est un clone instantané : l'emplacement de clone professionnel de la
 formule Créateurs reste libre. On ne l'utilise que pour des contenus que le
 titulaire de la voix a validés.
+
+### Clone professionnel (PVC) en préparation
+
+Texte de lecture : `texte-clone-pro.md` (≈ 30 min). Exigences officielles
+relevées le 12/12/2026 : 30 min minimum (1 à 3 h conseillées), un seul
+locuteur et un seul style, −23 à −18 dB RMS, pics à −3 dB, MP3 192 kbps ou
+plus, deux poings entre la bouche et le micro, pas de bruit ni de musique.
+Le titulaire de la voix fait lui-même la vérification vocale (on ne peut
+cloner en PVC que sa propre voix). Entraînement : 3 à 6 h en général,
+jusqu'à 24 h ; vérifier ensuite qu'Eleven v4 est entraîné pour la voix.
