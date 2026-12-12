@@ -15,7 +15,8 @@ dans le code avant tout rendu.
 | Titre | « Module : bénéfice visible », 70 caractères au plus, module en tête |
 | Gabarits | `presentation` pour Découvrir, `module` pour Modules, `tutoriel` pour Tutoriels, `short` ; durées de `youtube.md`, sans exception par vidéo |
 | Lot | une vidéo longue et 3 ou 4 Shorts tirés des mêmes scènes |
-| Ordre de production | présentation du produit, puis modules, puis Shorts (recadrés), puis tutoriels |
+| Ordre de production | entre produits : SIRH, puis ECM, puis House, puis Core Banking (audience relevée sur la chaîne, `youtube.md`, « La chaîne actuelle ») ; dans un produit : présentation, puis modules, puis Shorts (recadrés), puis tutoriels |
+| Titre de recherche | la question tapée par l'utilisateur, nom du produit en fin de titre ; relier chaque vidéo aux anciens tutoriels Odoo de la chaîne sur le même sujet |
 
 ## Garde-fous (tous produits)
 

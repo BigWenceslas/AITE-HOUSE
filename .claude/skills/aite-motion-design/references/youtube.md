@@ -270,6 +270,67 @@ Ce qu'il faut en retenir :
   avancées. C'est la voie du skill : script traduit et relu par un humain,
   libellés français cités tels quels, plus un `en.srt`.
 
+## La chaîne actuelle : @aiteconsulting (relevé du 12/12/2026)
+
+https://www.youtube.com/@aiteconsulting : 1 740 abonnés, 90 vidéos longues,
+environ 289 000 vues au total, un seul Short (2022). Dernières mises en ligne :
+octobre 2025 (salles de réunion, recrutement, congés). Relevé fait avec
+`yt-dlp --flat-playlist` sur la page des vidéos, puis la fiche de 14 vidéos.
+
+**Ce qui a marché** : les tutoriels qui répondent à une recherche précise
+(« comment installer… », « comment créer… »). Modèles de mail Outlook (85 s,
+41 800 vues), GLPI 10 sur Windows Server (23 700), installer Odoo open source
+(22 000), introduction à la GED avec Alfresco (13 800), installation de Sage
+100 (9 200 à 9 300), paie camerounaise avec Odoo (8 600), GED avec Odoo
+(8 100). Les présentations d'entreprise et d'annonces font 30 à 1 300 vues ;
+les trois vidéos d'octobre 2025, 60 à 240.
+
+| Thème (titres de la chaîne) | Vidéos | Vues | Médiane |
+|---|---|---|---|
+| Infrastructure (Sage, GLPI, Kaspersky, Azure, Office 365) | 32 | 132 000 | 1 000 |
+| Odoo comptabilité et facturation | 21 | 52 900 | 2 300 |
+| GED (Alfresco, SharePoint, Odoo) | 10 | 46 400 | 4 000 |
+| Installer et configurer Odoo | 6 | 38 400 | 5 000 |
+| RH et paie avec Odoo | 10 | 23 600 | 2 000 |
+| Point de vente et réservations | 4 | 12 600 | 2 400 |
+
+Le public existe donc pour la **GED** (AITE ECM) et pour la **paie et les RH
+sous Odoo au Cameroun** (AITE SIRH : paie, DIPE CNPS, comptabilisation et
+paiement des salaires, déjà 3 300 à 8 600 vues par vidéo). Rien encore pour
+l'hôtellerie, ni pour la banque.
+
+**Ce qui manque sur toutes les vidéos** : aucun chapitre, aucun sous-titre
+importé, aucun tag ; titres en capitales ; description type « Bonjour à
+tous, dans cette vidéo… » suivie des contacts ; miniatures en texte seul
+(fond violet ou bleu, logo Odoo, `@aitegroup`), sans nom de produit AITE ni
+écran agrandi. Une vidéo de 2022 cite déjà « notre module AIT SI RH » : le
+nom du produit n'est pas encore fixé à l'écran.
+
+**Ce qu'on en tire pour les séries** :
+1. **Ordre de production** : AITE SIRH d'abord (le public de la paie est
+   là), puis AITE ECM (la GED est le thème à la meilleure médiane), puis
+   AITE House, puis AITE Core Banking (à diffuser surtout en direct :
+   rendez-vous, LinkedIn, salons, plutôt qu'en recherche YouTube).
+2. **Titres de recherche, pas de slogan** : la question que tape le
+   gestionnaire, en minuscules, avec le nom du produit en fin de titre.
+   « Comment générer la DIPE CNPS avec Odoo | AITE SIRH » plutôt que
+   « AITE SIRH : la paie réinventée ».
+3. **Relier l'ancien et le nouveau** : chaque nouvelle vidéo SIRH ou ECM
+   renvoie (fiche, écran de fin, description) aux anciens tutoriels qui
+   amènent du trafic, et les anciens tutoriels reçoivent une fiche vers la
+   présentation du produit. Ajouter des chapitres aux 10 vidéos les plus vues
+   coûte peu et ne demande aucun nouveau rendu.
+4. **Description** : garder les contacts actuels (site, WhatsApp
+   656 80 10 98), mais ouvrir par le bénéfice et le mot-clé, puis les
+   chapitres ; ne jamais remettre la seconde adresse Gmail sans accord.
+5. **Miniature** : garder la charte connue des abonnés (violet AITE, texte
+   blanc gras), en y ajoutant le nom du produit et un fragment d'écran
+   agrandi (`Miniature` ci-dessus).
+6. **Reprendre le rythme** : la chaîne est muette depuis plus d'un an ; une
+   vidéo longue toutes les deux semaines et des Shorts tirés de chacune.
+7. **Mettre à jour ce relevé** avant chaque nouvelle série (même commande) ;
+   les vues ci-dessus vieillissent.
+
 ## Organisation de la chaîne
 
 - **Une section par produit** : AITE House, AITE ECM, AITE Core Banking,

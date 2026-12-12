@@ -91,6 +91,10 @@ montre le résultat et appelle à une démonstration. Détail dans
 `references/son-et-musique.md` et, produit par produit,
 `references/series-produits.md`.
 
+0. **La chaîne** : https://www.youtube.com/@aiteconsulting. Relire le relevé
+   « La chaîne actuelle » de `references/youtube.md` (le refaire avec
+   `yt-dlp` s'il date) : ce qui y a marché décide de l'ordre des produits et
+   de la forme des titres.
 1. **Un gabarit** : `short` (20 à 60 s, 9:16, un geste), `presentation`
    (60 à 110 s, visée 90 s), `module` (2 à 5 min, chapitres), `tutoriel`
    (5 à 20 min, chapitres).
