@@ -8,6 +8,11 @@ s'allonge si la phrase ne tient pas dans sa durée de base. Sous la voix, la
 piste des bruitages de `sons.py` (son d'ouverture, clics), gratuite. À la
 compression, le tout est ramené en mono à −16 LUFS, crêtes à −2 dBFS.
 
+**Autres voix** (Azure, Google, Cartesia, voix ElevenLabs à accent
+camerounais, voix locales Piper et Pocket TTS, voix clonée d'un membre de
+l'équipe) : `voix-off-catalogue.md`, avec prix, licences, essais et
+intégration dans `produire.synthetiser`.
+
 ## Deux moteurs
 
 | | Kokoro (défaut) | ElevenLabs |
