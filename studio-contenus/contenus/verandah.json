@@ -2492,6 +2492,69 @@
       "etiquette": "",
       "photo": null,
       "texte": "LE WEEK-END COMMENCE ICI, *ÇA VA CHAUFFER* À MAKEPE"
+    },
+    {
+      "serie": "Lundi 14 décembre",
+      "jour": "lundi",
+      "moment": "lundi",
+      "alcool": false,
+      "points": [],
+      "id": "VD-LUN-14-1",
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon lundi",
+      "photo": "blazer",
+      "texte": "Noël dans onze jours, mola : ce soir, *on lance le compte à rebours* à La Vérandah.",
+      "legende": "Les fêtes approchent à grands pas, pas question d’attendre le 24 pour se retrouver. Ce soir, on commence à La Vérandah.\n\nTu es déjà en mode fêtes, ou pas encore ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonLundi",
+        "#AfterWork"
+      ]
+    },
+    {
+      "serie": "Lundi 14 décembre",
+      "jour": "lundi",
+      "moment": "lundi",
+      "alcool": false,
+      "points": [],
+      "id": "VD-LUN-14-2",
+      "modele": "vd-ambiance",
+      "titre": "Lundi, c’est comment ?",
+      "etiquette": "",
+      "photo": null,
+      "texte": "LA JOURNÉE EST FINIE, *LES AMIS T’ATTENDENT* À MAKEPE",
+      "legende": "Le lundi a fait son travail, maintenant c’est ton tour de souffler. On se retrouve ce soir à La Vérandah.\n\nTu sors du bureau à quelle heure aujourd’hui ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonLundi",
+        "#AfterWork"
+      ]
+    },
+    {
+      "serie": "Lundi 14 décembre",
+      "jour": "lundi",
+      "moment": "lundi",
+      "alcool": false,
+      "points": [],
+      "id": "VD-LUN-14-3",
+      "modele": "vd-sombre",
+      "titre": "",
+      "etiquette": "Bon lundi",
+      "photo": "tunique",
+      "texte": "Lundi n’aura pas le dernier mot : ce soir, *on décompresse* à La Vérandah !",
+      "legende": "La semaine a démarré fort. Ce soir, on dépose tout ça et on se retrouve entre amis à La Vérandah.\n\nC’est qui qui t’a le plus fatigué aujourd’hui : le boss ou les embouteillages ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#BonLundi",
+        "#AfterWork"
+      ]
     }
   ]
 }

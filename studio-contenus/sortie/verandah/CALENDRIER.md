@@ -2051,3 +2051,59 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 #LaVerandah #Douala #Makepe #Vendredi #AfterWork
 ```
+
+## Lundi 14 décembre
+
+### Lundi — Pensée (photo ronde) · undefined
+
+![VD-LUN-14-1](VD-LUN-14-1-vd-sombre.jpg)
+
+**Visuel :** Bon lundi — Noël dans onze jours, mola : ce soir, on lance le compte à rebours à La Vérandah.
+
+**Légende à publier :**
+
+```text
+Les fêtes approchent à grands pas, pas question d’attendre le 24 pour se retrouver. Ce soir, on commence à La Vérandah.
+
+Tu es déjà en mode fêtes, ou pas encore ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonLundi #AfterWork
+```
+
+### Lundi — Ambiance · undefined
+
+![VD-LUN-14-2](VD-LUN-14-2-vd-ambiance.jpg)
+
+**Visuel :** Lundi, c’est comment ? — LA JOURNÉE EST FINIE, LES AMIS T’ATTENDENT À MAKEPE
+
+**Légende à publier :**
+
+```text
+Le lundi a fait son travail, maintenant c’est ton tour de souffler. On se retrouve ce soir à La Vérandah.
+
+Tu sors du bureau à quelle heure aujourd’hui ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonLundi #AfterWork
+```
+
+### Lundi — Pensée (photo ronde) · undefined
+
+![VD-LUN-14-3](VD-LUN-14-3-vd-sombre.jpg)
+
+**Visuel :** Bon lundi — Lundi n’aura pas le dernier mot : ce soir, on décompresse à La Vérandah !
+
+**Légende à publier :**
+
+```text
+La semaine a démarré fort. Ce soir, on dépose tout ça et on se retrouve entre amis à La Vérandah.
+
+C’est qui qui t’a le plus fatigué aujourd’hui : le boss ou les embouteillages ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #BonLundi #AfterWork
+```

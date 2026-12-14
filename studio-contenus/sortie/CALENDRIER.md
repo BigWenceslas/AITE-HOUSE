@@ -1797,3 +1797,1834 @@ Où sont les fichiers de votre entreprise aujourd’hui ? Diagnostic Digital 360
 
 #AITEConsulting #Microsoft365 #GED #Collaboration #PME #Douala
 ```
+
+## Mercredi 11 novembre — au choix
+
+### Mercredi — Conseil · circuit de validation des achats
+
+![CP-19](CP-19-conseil.jpg)
+
+**Visuel :** Achats : 4 règles pour un circuit de validation clair
+
+1. Pas de bon de commande, pas d’achat : même pour les petites dépenses.
+2. Un seuil par montant : au-delà, c’est le DAF ou le DG qui valide.
+3. Trois devis au-dessus d’un montant fixé, gardés avec la commande.
+4. On paie la facture seulement si elle colle à la commande et à la livraison.
+
+**Légende à publier :**
+
+```text
+Le fournisseur appelle pour son argent, mais personne ne sait qui a commandé, à quel prix, ni si la marchandise est vraiment arrivée. Là, ça commence à gâter.
+
+Un projet ERP échoue rarement sur le logiciel : il échoue sur le circuit de validation. Posez-le d’abord sur papier : un bon de commande pour chaque achat, un seuil au-delà duquel le DAF ou le DG valide, trois devis pour les gros montants, et une règle simple : on ne paie que si la facture correspond à la commande et au bon de réception. Ensuite seulement, on le paramètre dans Odoo.
+
+Chez vous, qui valide un achat de 500 000 FCFA ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Achats #ControleInterne #Odoo #PME #Douala
+```
+
+### Mercredi — Conseil · IA au bureau et données
+
+![CP-20](CP-20-conseil.jpg)
+
+**Visuel :** IA au bureau : 4 règles pour protéger vos données
+
+1. Jamais de salaires, contrats ou fichiers clients dans une IA gratuite.
+2. Le compte professionnel de l’entreprise, pas le compte personnel.
+3. On relit tout : l’IA peut inventer un chiffre avec beaucoup d’assurance.
+4. Une charte d’une page : quels outils, pour quoi faire, ce qui est interdit.
+
+**Légende à publier :**
+
+```text
+Le stagiaire colle tout le fichier des salaires dans une IA gratuite pour « faire un beau tableau ». Le tableau est joli. Mais vos données sont parties, mola.
+
+L’IA fait vraiment gagner du temps au bureau : résumer un rapport, rédiger un courrier, préparer une présentation. Mais les versions grand public peuvent se servir de vos conversations pour s’améliorer, sauf si vous le désactivez. Pour le travail, on passe par un compte professionnel (Copilot avec le compte Microsoft 365 de l’entreprise, ou l’offre entreprise de ChatGPT, Gemini ou Claude), on relit tout, et on écrit une charte simple pour toute l’équipe.
+
+Votre équipe utilise déjà l’IA : savez-vous laquelle, et avec quelles données ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #IA #Cybersecurite #Microsoft365 #PME #Cameroun
+```
+
+### Mercredi — Conseil · mises à jour et Windows 10
+
+![CP-21](CP-21-conseil.jpg)
+
+**Visuel :** Mises à jour : 4 règles pour ne plus reporter
+
+1. Mises à jour automatiques activées sur tous les postes et téléphones.
+2. On redémarre au moins une fois par semaine : la mise à jour s’installe.
+3. Windows 10 : plus de correctifs gratuits. Listez vos postes concernés.
+4. Logiciel piraté, pas de correctifs : la licence coûte moins que la panne.
+
+**Légende à publier :**
+
+```text
+« Rappeler plus tard » : on clique dessus depuis des mois. Pendant ce temps, la faille que la mise à jour devait fermer reste grande ouverte. Les gars, c’est souvent comme ça que les virus rentrent.
+
+Activez les mises à jour automatiques, redémarrez les postes au moins une fois par semaine, et n’oubliez pas le routeur, les caméras et les téléphones. Faites aussi la liste de vos ordinateurs encore sous Windows 10 : Microsoft n’y publie plus de correctifs gratuits depuis octobre 2025, seule une extension de sécurité payante les prolonge. Et un logiciel piraté ne reçoit aucun correctif.
+
+Combien de vos postes tournent encore sous Windows 10 ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cybersecurite #Windows #Infogerance #PME #Douala
+```
+
+## Mercredi 18 novembre — au choix
+
+### Mercredi — Conseil · contrôles de la paie
+
+![CP-22](CP-22-conseil.jpg)
+
+**Visuel :** Paie : 4 contrôles avant de virer les salaires
+
+1. Absences, heures sup et primes arrêtées à une date fixe chaque mois.
+2. On compare avec le mois dernier : chaque écart a son explication.
+3. Deux personnes valident : celle qui prépare n’est pas celle qui paie.
+4. Bulletins remis à chacun, jamais dans le groupe WhatsApp de l’équipe.
+
+**Légende à publier :**
+
+```text
+Le 28, tout le monde attend son salaire. Et là, on découvre une prime oubliée, un agent parti en août encore payé, ou une formule cassée dans le fichier Excel. Ça gâte l’ambiance, et parfois la trésorerie.
+
+Quatre contrôles suffisent : des variables arrêtées à date fixe, une comparaison avec le mois précédent, une double validation avant le virement, et des bulletins remis à chacun en privé. Un logiciel de paie comme Odoo garde l’historique et fait les comparaisons à votre place.
+
+Chez vous, qui vérifie la paie avant le virement ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Paie #RH #Odoo #PME #Douala
+```
+
+### Mercredi — Conseil · devis signés plus vite
+
+![CP-23](CP-23-conseil.jpg)
+
+**Visuel :** Devis : 4 règles pour qu’il se signe plus vite
+
+1. Le devis part dans les 24 heures : après, le client en a déjà vu un autre.
+2. Une date de validité claire, et les conditions de paiement écrites.
+3. Une relance programmée trois jours après, par téléphone ou WhatsApp.
+4. Signature en ligne : le client valide depuis son téléphone.
+
+**Légende à publier :**
+
+```text
+Le client demande un devis lundi. On l’envoie vendredi, sans date de validité. Le temps de relancer, il a déjà signé ailleurs. Les gars, le marché n’attend pas.
+
+Envoyez le devis dans les 24 heures, avec une date de validité et des conditions de paiement claires. Programmez une relance trois jours après, et laissez le client signer en ligne depuis son téléphone. Dans Odoo, le devis se signe en ligne et la relance se planifie en un clic.
+
+Combien de temps vous faut-il aujourd’hui pour envoyer un devis ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Ventes #CRM #Odoo #PME #Cameroun
+```
+
+### Mercredi — Conseil · ruptures de stock et réapprovisionnement
+
+![CP-24](CP-24-conseil.jpg)
+
+**Visuel :** Ruptures de stock : 4 réglages pour ne plus être surpris
+
+1. Un stock minimum par article, calculé sur les ventes réelles.
+2. Le délai du fournisseur renseigné : on commande avant d’être à zéro.
+3. Une alerte automatique quand le seuil est atteint, pas un coup de fil.
+4. Un petit inventaire chaque semaine sur les articles qui tournent le plus.
+
+**Légende à publier :**
+
+```text
+« Patron, il n’y a plus. » La phrase qu’on entend toujours au mauvais moment, quand le client est déjà au comptoir. Une vente perdue, et parfois un client perdu.
+
+Fixez pour chaque article un stock minimum basé sur vos ventes réelles, renseignez le délai de livraison du fournisseur, et laissez le logiciel vous alerter, ou même préparer la commande, dès que le seuil est atteint : dans Odoo, ce sont les règles de réapprovisionnement. Et pour que les chiffres restent justes, un petit inventaire chaque semaine sur les articles qui tournent le plus.
+
+Combien de ruptures avez-vous eues ce mois-ci ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Stock #Logistique #Odoo #PME #Douala
+```
+
+## Vendredi 13 novembre — au choix
+
+### Vendredi — Conseil · préparer les congés de fin d’année
+
+![CP-25](CP-25-conseil.jpg)
+
+**Visuel :** Avant les congés : 4 règles pour que le bureau tourne sans vous
+
+1. Un message d’absence clair : jusqu’à quand, et qui contacter à votre place.
+2. Un remplaçant désigné pour chaque dossier urgent, briefé avant le départ.
+3. Les validations déléguées dans le logiciel, pas seulement à l’oral.
+4. On ne confie pas son mot de passe : on délègue un accès, pas son compte.
+
+**Légende à publier :**
+
+```text
+Décembre arrive, les congés aussi. Et chaque année, c’est la même histoire : le patron est au village, une facture attend sa signature, le fournisseur menace de couper. Tout le monde appelle, le réseau ne passe pas. Ça va gâter.
+
+Avant de partir : un message d’absence avec la date de retour et le nom de la personne à contacter, un remplaçant pour chaque dossier urgent, des validations déléguées dans les outils (dans Microsoft 365 comme dans Odoo, cela se paramètre), et jamais son mot de passe confié à un collègue.
+
+Qui signe à votre place quand vous êtes en congé ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Organisation #Microsoft365 #Odoo #PME #Douala
+```
+
+### Vendredi — Conseil · acheter un ordinateur professionnel
+
+![CP-26](CP-26-conseil.jpg)
+
+**Visuel :** Acheter un PC pour le bureau : 4 points avant de payer
+
+1. Un disque SSD et 16 Go de mémoire : en dessous, il ralentit vite.
+2. Windows 11 Professionnel avec une vraie licence, pas une version piratée.
+3. Une garantie d’au moins un an, avec un service après-vente au Cameroun.
+4. Avant la remise : inventaire, antivirus, sauvegarde et chiffrement.
+
+**Légende à publier :**
+
+```text
+La fin d’année, c’est souvent le moment de renouveler le matériel. Et c’est là qu’on se fait avoir : un « bon prix » au marché, un PC qui rame au bout de six mois, une licence qui saute, et pas de garantie quand la carte mère lâche.
+
+Avant de payer, vérifiez quatre points : un disque SSD et assez de mémoire (16 Go pour être tranquille), Windows 11 Professionnel avec une vraie licence, une garantie avec un service après-vente au Cameroun, et une vraie préparation avant de remettre le poste : inscription à l’inventaire, antivirus, sauvegarde et chiffrement du disque.
+
+Vos derniers ordinateurs ont-ils tenu leurs promesses ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Informatique #Windows #Infogerance #PME #Cameroun
+```
+
+### Vendredi — Conseil · encaissements Mobile Money
+
+![CP-27](CP-27-conseil.jpg)
+
+**Visuel :** Mobile Money : 4 règles pour que la caisse colle
+
+1. Un compte marchand au nom de l’entreprise, pas le numéro du caissier.
+2. Chaque paiement porte la référence de la facture ou du ticket.
+3. Le relevé est rapproché chaque semaine avec les ventes.
+4. Les frais de transaction et de retrait sont comptabilisés, pas oubliés.
+
+**Légende à publier :**
+
+```text
+Le client paie par Orange Money ou MoMo, sur le numéro personnel du caissier. En fin de mois, personne ne sait plus quel paiement correspond à quelle vente, et les frais de retrait ont mangé une partie de la marge. Mola, c’est comme ça que l’argent disparaît sans bruit.
+
+Ouvrez un compte marchand au nom de l’entreprise, demandez la référence de la facture à chaque paiement, rapprochez le relevé avec les ventes chaque semaine, et comptabilisez les frais. Un logiciel de caisse ou de comptabilité qui importe les relevés fait ce travail en quelques minutes.
+
+Aujourd’hui, sur quel numéro vos clients vous paient-ils ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #MobileMoney #Caisse #Comptabilite #PME #Douala
+```
+
+## Panne Microsoft 365 — 13 novembre
+
+### Vendredi 13 novembre — Conseil · panne mondiale Microsoft 365 du 12 novembre 2026
+
+![MS-PANNE-1](MS-PANNE-1-conseil.jpg)
+
+**Visuel :** Panne Microsoft 365 : 4 réflexes pour garder le cap
+
+1. Vérifiez status.cloud.microsoft avant tout dépannage de vos postes.
+2. Ne réinstallez pas Office et ne supprimez pas votre profil Outlook.
+3. Ne renvoyez pas vos e-mails en boucle : confirmez l'urgent par téléphone.
+4. Ne cliquez sur aucun lien promettant de « rétablir » votre compte.
+
+**Légende à publier :**
+
+```text
+Depuis le jeudi 12 novembre (17 h 17 à Douala pour Exchange Online), Microsoft 365 connaît une panne mondiale qui touche surtout Outlook, avec des effets sur le calendrier de Teams, SharePoint et Copilot. Ce vendredi à 13 h (heure de Douala), selon Microsoft, le service restait dégradé : la reprise progressait en Europe et s'améliorait en Amérique du Nord. Microsoft dit n'avoir à ce stade aucune preuve d'activité malveillante. Il a porté à 48 h le délai pendant lequel les e-mails retardés restent en attente.
+
+Pas de panique : les bons gestes évitent d'aggraver la situation. Vérifiez d'abord la page d'état officielle. Gardez Office et votre profil Outlook intacts : dans Outlook installé sur l'ordinateur, la copie locale permet de relire les e-mails déjà synchronisés. Ne renvoyez pas vos messages, appelez pour l'urgent. Méfiez-vous aussi des faux e-mails de « rétablissement » de compte.
+
+Et vous, quel canal de secours votre équipe utilise-t-elle quand la messagerie tombe ?
+
+Besoin d’un plan de secours pour votre messagerie ? Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Microsoft365 #ContinuiteActivite #Cybersecurite #Douala #PME
+```
+
+## Week-end 14-15 novembre — au choix
+
+### Samedi 10h — Affiche · Le meilleur clin d'œil à la panne Microsoft 365 : le DG remercie lui-même son éq
+
+![WE-9](WE-9-affiche.jpg)
+
+**Visuel :** Même quand Outlook et Teams ont pris une pause, tu as tenu le cap : merci, la famille.
+
+**Légende à publier :**
+
+```text
+Jeudi et vendredi, la messagerie a joué à cache-cache avec tout le monde, partout dans le monde. Tu as appelé, patienté, trouvé d’autres chemins, et le travail a avancé quand même. Ce samedi, je voulais simplement te dire merci. Et toi, comment as-tu tenu le coup pendant ces deux jours ?
+
+#AITEConsulting #BonWeekEnd #Merci #Douala
+```
+
+### Samedi 12h — Affiche · Idée concrète et bien de Douala : les heures perdues dans les embouteillages de 
+
+![WE-10](WE-10-affiche.jpg)
+
+**Visuel :** Ce samedi, pas de bouchons de Ndokoti à affronter : ce temps gagné, donne-le à tes enfants, mola.
+
+**Légende à publier :**
+
+```text
+Toute la semaine, on passe des heures dans la circulation. Aujourd’hui, ce temps est à toi : un jeu, une balade, une vraie conversation avec les petits. Ce sont ces moments-là qu’ils retiendront. Et toi, qu’as-tu prévu avec tes enfants ce week-end ?
+
+#AITEConsulting #BonWeekEnd #Famille #Douala
+```
+
+## Dimanche 15 novembre — version 3
+
+### Dimanche — Affiche · dimanche
+
+![DIM-8](DIM-8-affiche.jpg)
+
+**Visuel :** Le dimanche matin, même Douala baisse le volume. Fais comme elle.
+
+**Légende à publier :**
+
+```text
+Toute la semaine, la ville klaxonne, appelle et négocie. Le dimanche matin, elle se tait un peu : c’est le moment de faire pareil. 😌
+
+Et toi, c’est quoi le son de ton dimanche ?
+
+#AITEConsulting #BonDimanche #Douala
+```
+
+### Dimanche — Affiche · dimanche
+
+![DIM-9](DIM-9-affiche.jpg)
+
+**Visuel :** Le dimanche matin, la mama des beignets-haricots est toujours là : aujourd’hui, dis-lui merci.
+
+**Légende à publier :**
+
+```text
+Elle est là avant tout le monde, chaque dimanche, et on ne pense jamais à la remercier. Aujourd’hui, un merci en plus de la monnaie. 😊
+
+Et toi, qui fait ton dimanche sans le savoir ?
+
+#AITEConsulting #BonDimanche #Merci #Douala
+```
+
+### Dimanche — Affiche · dimanche
+
+![DIM-10](DIM-10-affiche.jpg)
+
+**Visuel :** Dimanche soir d’enfance : l’uniforme repassé sur la chaise, et la semaine pouvait venir.
+
+**Légende à publier :**
+
+```text
+Rien ne pressait, et pourtant tout était prêt. Ce calme-là, on peut le garder pour nos dimanches d’adulte.
+
+Et toi, ton dimanche soir d’enfance, il sentait quoi ?
+
+#AITEConsulting #BonDimanche #Souvenirs #Douala
+```
+
+## Dimanche 15 novembre — version 4 (consignes du DG)
+
+### Dimanche — Fond sombre · citation · Anne Lamott (TED2017, « 12 truths I learned from life and writing », vérité n° 2)
+
+![DIM-11](DIM-11-sombre.jpg)
+
+**Visuel :** « Presque tout se remet à fonctionner si on le débranche quelques minutes… vous y compris. »
+
+**Légende à publier :**
+
+```text
+« Presque tout se remet à fonctionner si on le débranche quelques minutes… vous y compris. » L’écrivaine américaine Anne Lamott le disait en 2017, lors d’une conférence TED (« Almost everything will work again if you unplug it for a few minutes, including you »).
+
+Nous qui passons la semaine à redémarrer des ordinateurs, on le sait mieux que personne : ce dimanche, c’est ton tour de te débrancher, en famille. 😌
+
+Et toi, comment tu te débranches le dimanche ?
+
+#AITEConsulting #BonDimanche #Repos #Famille #Douala
+```
+
+### Dimanche — Affiche · repos et famille
+
+![DIM-12](DIM-12-affiche.jpg)
+
+**Visuel :** Aujourd’hui, ton seul programme, c’est de rire avec ceux que tu aimes.
+
+**Légende à publier :**
+
+```text
+Pas de rendez-vous, pas de liste de choses à faire. Juste les blagues des enfants, les histoires des parents et les éclats de rire. 😄
+
+Qui te fait le plus rire dans ta famille ?
+
+#AITEConsulting #BonDimanche #Famille #Douala
+```
+
+### Dimanche — Affiche · repos et famille
+
+![DIM-13](DIM-13-affiche.jpg)
+
+**Visuel :** Une sieste après le ndolé du dimanche, c’est aussi prendre soin de toi.
+
+**Légende à publier :**
+
+```text
+Le repas est bon, le ventre est plein, les yeux se ferment doucement. Ne lutte pas, la sieste du dimanche fait partie du programme. 😴
+
+Toi, tu es plutôt sieste ou balade après le repas ?
+
+#AITEConsulting #BonDimanche #Repos #Douala
+```
+
+## Lundi 16 novembre — au choix
+
+### Lundi — Conseil · Rapprochement bancaire hebdomadaire pour préparer la clôture
+
+![CP-28](CP-28-conseil.jpg)
+
+**Visuel :** Banque : rapprochez chaque semaine, pas à la clôture
+
+1. Importez le relevé bancaire de la semaine dans l’ERP dès lundi matin
+2. Pointez chaque ligne avec une facture ou une pièce justificative
+3. Notez chaque écart non expliqué et nommez qui le règle cette semaine
+4. Faites valider le solde rapproché par le DAF ou le DG le jour même
+
+**Légende à publier :**
+
+```text
+Lundi matin à Douala, le comptable ouvre le relevé bancaire : un virement client sans référence, des frais que personne ne reconnaît, un chèque jamais encaissé. Si on attend la clôture pour tout pointer, ça va gâter. Fait chaque semaine, le rapprochement reste court : on importe le relevé dans l’ERP (Odoo sait le faire), on pointe chaque ligne avec une facture ou une pièce, on note chaque écart avec un nom et une date pour le régler, puis la direction valide le solde. À la clôture de l’exercice, il ne reste plus de mystère sur le compte. Chez vous, de quand date le dernier rapprochement bancaire ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #PMECameroun #Comptabilite #Odoo
+```
+
+### Lundi — Conseil · Réception des marchandises et contrôle commande-réception-facture
+
+![CP-29](CP-29-conseil.jpg)
+
+**Visuel :** Réception fournisseur : comptez avant de signer le bon
+
+1. Comparez la livraison au bon de commande, article par article
+2. Comptez et vérifiez l’état des colis avant de signer le bon de livraison
+3. Saisissez la réception dans l’ERP le jour même, écarts compris
+4. Payez la facture seulement si commande, réception et facture concordent
+
+**Légende à publier :**
+
+```text
+Le camion du fournisseur arrive en fin de journée, le chauffeur est pressé, le magasinier signe le bon sans compter. Quelques semaines plus tard, la facture arrive pour la quantité commandée, pas pour la quantité reçue, et personne ne peut plus prouver l’écart. Le contrôle se fait au quai : comparer avec la commande, compter et vérifier l’état avant de signer, enregistrer la réception dans l’ERP le jour même, écarts compris. Ensuite, la comptabilité ne paie que si commande, réception et facture disent la même chose : c’est ce qu’Odoo vérifie quand la facturation fournisseur se fait sur les quantités reçues. Dans votre entreprise, qui compte la marchandise avant de signer ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #GestionDeStock #Achats #Odoo
+```
+
+### Lundi — Conseil · Faille Outlook exploitée (Patch Tuesday de novembre 2026)
+
+![CP-30](CP-30-conseil.jpg)
+
+**Visuel :** Faille Outlook exploitée : mettez à jour Office aussi
+
+1. Installez les correctifs du 10 novembre sur tous les postes Windows
+2. Mettez à jour Office et Outlook : vérifiez la version de chaque poste
+3. Commencez par la direction, la comptabilité et ceux qui paient
+4. Activez la double authentification sur tous les comptes Microsoft 365
+
+**Légende à publier :**
+
+```text
+Le 10 novembre, Microsoft a publié plus de 1 000 correctifs, dont 63 critiques. Une faille d’Outlook est déjà exploitée par des pirates : CVE-2026-124194. Il suffit qu’un employé ouvre un message ou une pièce jointe piégés pour qu’Outlook livre l’empreinte (le « hachage ») de ses identifiants. L’agence américaine CISA a donné jusqu’au 24 novembre à ses administrations pour corriger.
+
+Par prudence, ne vous contentez pas de Windows Update : vérifiez qu’Office est à jour poste par poste, commencez par ceux qui valident les paiements, et activez la double authentification pour limiter les dégâts si un mot de passe fuit.
+
+Aujourd’hui, savez-vous combien de vos postes ont reçu le correctif ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cybersecurite #Microsoft365 #Outlook #Cameroun
+```
+
+## Mardi 17 novembre — au choix
+
+### Mardi — Conseil · Loi de finances 2027 : préparer les paramètres fiscaux de l’ERP et de la paie
+
+![CP-31](CP-31-conseil.jpg)
+
+**Visuel :** Loi de finances 2027 : préparez votre ERP dès maintenant
+
+1. Désignez une personne chargée de suivre le texte voté et ses décrets
+2. Listez les taxes, taux et retenues paramétrés dans l’ERP et la paie
+3. Testez chaque changement sur une copie de la base avant le 1er janvier
+4. N’appliquez un nouveau taux qu’une fois le texte promulgué et publié
+
+**Légende à publier :**
+
+```text
+Depuis le 10 novembre, les députés examinent à Yaoundé le projet de loi de finances 2027. Le ministre des Finances annonce une « hausse considérable » du budget, mais les mesures fiscales ne sont pas encore connues. Le risque pour une PME : découvrir en janvier qu’une facture, une retenue ou un bulletin de paie est calculé avec l’ancien taux. Préparez-vous sans deviner : une personne suit le texte voté, vous listez dès maintenant tous les paramètres fiscaux de l’ERP et de la paie, vous testez les changements sur une copie de la base, et vous n’appliquez rien avant la promulgation. Chez vous, qui mettra à jour les taux dans le logiciel en janvier ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #LoiDeFinances2027 #Fiscalite #ERP
+```
+
+### Mardi — Conseil · Séparation des tâches et droits d’accès dans l’ERP
+
+![CP-32](CP-32-conseil.jpg)
+
+**Visuel :** Droits dans l’ERP : qui commande ne paie pas
+
+1. Séparez celui qui commande, celui qui réceptionne et celui qui paie
+2. Donnez à chaque employé les droits de son poste, pas ceux de son chef
+3. Fermez le compte d’un employé le jour même de son départ
+4. Revoyez chaque trimestre la liste des utilisateurs et de leurs droits
+
+**Légende à publier :**
+
+```text
+Dans beaucoup de PME, le même employé de confiance crée le fournisseur, passe la commande, valide la facture et prépare le paiement. Tant que tout va bien, personne ne regarde. Le jour où il y a une erreur ou une fraude, rien ne permet de la voir à temps. La règle : celui qui commande ne réceptionne pas et ne paie pas. Dans l’ERP, chacun reçoit les droits de son poste, pas ceux du patron, le compte d’un partant est fermé le jour même, et la liste des utilisateurs est revue chaque trimestre. Mola, ce n’est pas de la méfiance : c’est une protection pour tout le monde, l’employé compris. Dans votre ERP, combien de personnes peuvent créer un fournisseur et le payer ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #ControleInterne #ERP #PMECameroun
+```
+
+### Mardi — Conseil · Vol de numéro par carte SIM et comptes de l’entreprise
+
+![CP-33](CP-33-conseil.jpg)
+
+**Visuel :** Carte SIM : 4 règles contre le vol de numéro
+
+1. Enregistrez les puces de l’entreprise à son nom, pièces à jour
+2. Activez le code PIN de la carte SIM sur chaque téléphone de service
+3. Pour Microsoft 365, préférez l’application Authenticator au SMS
+4. Plus de réseau sans raison ? Appelez l’opérateur sans attendre
+
+**Légende à publier :**
+
+```text
+Le 4 novembre à Douala, l’ART a réuni administrations, opérateurs de téléphonie mobile et associations de consommateurs sur les arnaques au mobile money et les réidentifications frauduleuses de cartes SIM. Le principe est simple : un fraudeur obtient une nouvelle puce à votre numéro, et il reçoit vos codes de validation à votre place.
+
+Pour l’entreprise, le numéro est une clé. Enregistrez les puces au nom de la société, protégez-les par un code PIN, ne comptez pas sur le seul SMS pour sécuriser Microsoft 365, et réagissez tout de suite si un téléphone perd le réseau sans explication.
+
+Vos comptes importants sont-ils liés au numéro personnel d’un employé ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cybersecurite #MobileMoney #Microsoft365 #Cameroun
+```
+
+## Jeudi 19 novembre — au choix
+
+### Jeudi — Conseil · Suivi des contrats et reconductions tacites
+
+![CP-34](CP-34-conseil.jpg)
+
+**Visuel :** Contrats fournisseurs : 4 règles contre la reconduction
+
+1. Recensez tous vos contrats : bail, assurances, licences, maintenance
+2. Notez pour chacun la date d’échéance et le délai de préavis
+3. Programmez une alerte trois mois avant chaque date limite de préavis
+4. Rangez l’original signé dans la GED, avec un responsable désigné
+
+**Légende à publier :**
+
+```text
+Le contrat de maintenance du groupe électrogène s’est renouvelé tout seul pour un an. Le prestataire ne passe plus, mais la facture tombe. Quand vous retrouvez enfin le contrat, au fond du tiroir de l’ancienne assistante, la date de préavis est dépassée depuis deux mois. Beaucoup de contrats se reconduisent tacitement : ce qui coûte, ce n’est pas le montant, c’est la date manquée. Un registre simple suffit pour commencer : échéance, préavis, responsable. Dans une GED ou un ERP, le contrat signé, ses avenants et les rappels automatiques vivent au même endroit, consultables par la direction en deux clics. Combien de vos contrats pourriez-vous renégocier demain, si vous saviez où ils sont et quand ils expirent ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #GestionDesContrats #GED #PME
+```
+
+### Jeudi — Conseil · Départ d'un collaborateur : passation et accès
+
+![CP-35](CP-35-conseil.jpg)
+
+**Visuel :** Départ d’un salarié : 4 étapes pour ne rien perdre
+
+1. Coupez ses accès le dernier jour : messagerie, ERP, Wi-Fi, banque
+2. Transférez sa boîte mail et ses fichiers à un collègue désigné
+3. Récupérez PC, téléphone, badges et clés contre une décharge signée
+4. Listez ses dossiers en cours et les clients ou fournisseurs à prévenir
+
+**Légende à publier :**
+
+```text
+Le comptable est parti vendredi. Lundi, personne n’a le mot de passe de sa session, ses fichiers sont restés sur son PC personnel, et un fournisseur continue d’écrire à une adresse que plus personne ne lit. Là, ça commence à gâter. Un départ se prépare comme une passation, pas comme une porte qu’on referme. Il faut une check-list unique, tenue ensemble par les RH et l’informatique : accès coupés le jour J, boîte mail et fichiers transférés, matériel rendu contre décharge, dossiers en cours listés. Avec Microsoft 365, sa boîte peut être convertie en boîte partagée, que son remplaçant consulte sans rien perdre de l’historique. Si un collaborateur clé partait demain, sauriez-vous tout récupérer en une journée ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #RessourcesHumaines #Microsoft365 #PME
+```
+
+### Jeudi — Conseil · Notes de frais dématérialisées
+
+![CP-36](CP-36-conseil.jpg)
+
+**Visuel :** Notes de frais : 4 règles contre les reçus perdus
+
+1. Photographiez chaque reçu le jour même, depuis votre téléphone
+2. Fixez un plafond par type de dépense, connu de toute l’équipe
+3. Faites valider par le responsable direct avant tout remboursement
+4. Remboursez à date fixe, une ou deux fois par mois, pas à la demande
+
+**Légende à publier :**
+
+```text
+Le commercial revient de Yaoundé avec une enveloppe de reçus froissés : péage, carburant, hôtel, un taxi sans justificatif. Le comptable passe l’après-midi à reconstituer, le remboursement attend deux semaines, et personne n’est content. Le problème n’est pas le reçu, c’est le circuit. Quatre règles suffisent : photo du justificatif le jour même, plafonds connus de tous, validation par le chef direct, remboursement à date fixe. Dans Odoo, le module Notes de frais reçoit le reçu photographié avec la dépense, fait suivre la validation et prépare l’écriture comptable sans ressaisie. Le contrôle devient plus simple, et le collaborateur sait quand il sera remboursé. Combien d’heures votre comptable passe-t-il chaque mois sur les notes de frais ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #Dematerialisation #Odoo #PME
+```
+
+## Vendredi 20 novembre — au choix
+
+### Vendredi — Conseil · Paramétrer les promotions Black Friday dans la caisse et l'ERP
+
+![CP-37](CP-37-conseil.jpg)
+
+**Visuel :** Black Friday : réglez vos promotions dans l’ERP avant le 27
+
+1. Créez la promotion avec une date de fin, sans toucher au prix de base
+2. Fixez une remise maximale par caissier, avec validation au-delà
+3. Testez un ticket complet en caisse la veille, avant l’ouverture
+4. Comparez lundi les marges réalisées aux marges prévues, article par article
+
+**Légende à publier :**
+
+```text
+Vendredi prochain, 27 novembre, c’est le Black Friday. Dans beaucoup de boutiques de Douala, la promo se fait à la main : on baisse le prix de l’article dans le logiciel le matin… et en janvier, il est toujours à −30 %. Personne n’a pensé à le remonter.
+
+Une promotion bien faite se paramètre comme une règle de prix, avec une date de début et une date de fin. Le prix de base ne bouge pas, la remise s’arrête toute seule et chaque ticket garde la trace de la remise accordée. Ajoutez un plafond par caissier : au-delà, un responsable valide. Le lundi, vous voyez enfin si l’opération a rapporté du chiffre ou seulement mangé la marge.
+
+Vos promotions de fin d’année s’arrêtent-elles toutes seules, ou faut-il que quelqu’un s’en souvienne ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #BlackFriday #Odoo #Commerce #Douala
+```
+
+### Vendredi — Conseil · Sécuriser l'accès à distance au serveur pour le travail du week-end
+
+![CP-38](CP-38-conseil.jpg)
+
+**Visuel :** Week-end : un accès à distance propre, pas bricolé
+
+1. Passez par un VPN sécurisé, jamais par un port ouvert sur le serveur
+2. Exigez une double authentification pour chaque connexion extérieure
+3. Donnez l’accès nominativement, avec une date de fin s’il est temporaire
+4. Consultez le lundi le journal des connexions du week-end
+
+**Légende à publier :**
+
+```text
+Vendredi, 17 h. Le comptable range son sac : « Patron, je finis la déclaration ce week-end depuis la maison. » Belle volonté. Mais comment se connecte-t-il au serveur ? Souvent avec un logiciel de prise en main installé un jour de dépannage, le même mot de passe depuis des années, et personne ne sait qui d’autre l’utilise.
+
+Un accès à distance se conçoit : un VPN ou une passerelle sécurisée, une double authentification, un compte par personne et un journal que l’on regarde. C’est ce qui sépare le télétravail d’une porte laissée entrouverte sur vos données comptables pendant 48 heures.
+
+Ce soir, savez-vous exactement qui peut entrer dans votre serveur depuis l’extérieur ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cybersecurite #Teletravail #PME #Douala
+```
+
+### Vendredi — Conseil · Reconnaître le moment où Excel ne suffit plus et où un ERP s'impose
+
+![CP-39](CP-39-conseil.jpg)
+
+**Visuel :** Excel ou ERP : quand vos tableurs vous coûtent cher
+
+1. Comptez les heures passées chaque mois à recopier d’un fichier à l’autre
+2. Repérez les chiffres qui diffèrent entre ventes, stock et comptabilité
+3. Notez ce qui bloque quand la personne qui tient le fichier s’absente
+4. Vérifiez si vous savez qui a modifié un chiffre, et quand
+
+**Légende à publier :**
+
+```text
+Fin de mois dans une PME de Bonabéri. Trois fichiers Excel : les ventes chez le commercial, le stock chez le magasinier, la compta chez le comptable. Le DG demande le chiffre du mois : trois réponses différentes, et deux jours pour savoir laquelle est juste. Le jour où le comptable est absent, personne n’ose ouvrir « BILAN_V3_final_vrai.xlsx ».
+
+Excel est un excellent outil, mais ce n’est pas un système de gestion : il ne garde pas la trace de qui a changé quoi, et chaque copie crée une nouvelle vérité. Quand ces signes s’accumulent, un ERP comme Odoo finit souvent par coûter moins cher que le temps perdu. La holding JMJ Participation a franchi le pas : les processus de ses 10 entreprises sont dématérialisés avec Odoo.
+
+Combien d’heures votre équipe passe-t-elle chaque mois à réconcilier des fichiers ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #ERP #PME #Cameroun
+```
+
+## Week-end 21-22 novembre — version 2
+
+### Samedi — Affiche · bilan de la semaine
+
+![WE-13](WE-13-affiche.jpg)
+
+**Visuel :** Ce que tu as bâti cette semaine, personne ne pourra te le reprendre.
+
+**Légende à publier :**
+
+```text
+Les coupures de courant, les embouteillages de Bonabéri, les délais serrés : tu as quand même avancé. Chaque brique posée ces cinq jours reste à toi. Lundi, on en pose d’autres.
+
+Qu’est-ce que tu as construit de solide cette semaine ?
+
+#AITEConsulting #Motivation #Travail #Douala
+```
+
+### Samedi — Fond sombre · citation · Thomas Sankara (entretien avec J.-Ph. Rapp, 1985, dans Ziegler et Rapp, « Thomas Sankara. Un nouveau pouvoir africain », 1986)
+
+![CIT-8](CIT-8-sombre.jpg)
+
+**Visuel :** « Il faut oser inventer l’avenir. »
+
+**Légende à publier :**
+
+```text
+Thomas Sankara l’a dit en 1985, dans un entretien avec le journaliste Jean-Philippe Rapp (publié dans « Thomas Sankara. Un nouveau pouvoir africain », 1986). À Douala, inventer l’avenir, c’est la petite boutique d’Akwa qui devient une PME, ou l’employé qui monte enfin son projet le soir après le boulot. Personne ne le fera à notre place.
+
+La semaine est bouclée : qu’est-ce que tu vas oser lancer la semaine prochaine ?
+
+#AITEConsulting #ThomasSankara #EntrepreneuriatAfricain #Douala
+```
+
+### Dimanche — Affiche · recharger avant lundi
+
+![DIM-15](DIM-15-affiche.jpg)
+
+**Visuel :** Le lion aussi se repose avant de chasser : demain, tu attaques.
+
+**Légende à publier :**
+
+```text
+Le plus fort sait poser la patte avant le grand bond. Aujourd’hui, tu recharges : sommeil, bon repas, tête claire. Demain, tu reviens avec la faim, mola.
+
+Quel objectif tu attaques en premier lundi ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+## Lundi 23 novembre — au choix
+
+### Lundi — Conseil · Budget 2027 (fin d'année, gestion)
+
+![CP-40](CP-40-conseil.jpg)
+
+**Visuel :** Budget 2027 : 4 étapes pour le boucler avant janvier
+
+1. Partez des réalisations 2026 extraites de l’ERP, pas de mémoire
+2. Faites chiffrer chaque service par son responsable, ligne par ligne
+3. Séparez les charges fixes des dépenses que vous pouvez différer
+4. Saisissez le budget dans l’ERP et comparez-le au réel chaque mois
+
+**Légende à publier :**
+
+```text
+Fin novembre, dans beaucoup de PME de Douala, le budget se prépare la veille de la réunion : on reprend le fichier de l’an dernier, on change l’année, et c’est bon. En mars, plus personne ne l’ouvre. Un budget utile part de ce que l’entreprise a vraiment dépensé en 2026, chiffré par ceux qui engagent la dépense. Dans Odoo, le budget saisi par compte analytique se compare au réel chaque mois, sans ressortir les tableurs. La loi de finances 2027 n’est pas encore publiée et ses mesures fiscales restent à connaître : gardez une ligne à réviser en janvier.
+
+Votre budget 2027, il sera prêt avant les fêtes, ou on attend février ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #PMECameroun #Budget2027 #Odoo
+```
+
+### Lundi — Conseil · OneDrive et SharePoint : maîtriser les liens de partage qui restent ouverts
+
+![CP-41](CP-41-conseil.jpg)
+
+**Visuel :** OneDrive : gardez la main sur vos liens de partage
+
+1. Partagez avec des personnes précises plutôt qu’avec « tout le monde »
+2. Fixez une date d’expiration aux liens envoyés hors de l’entreprise
+3. Ouvrez « Gérer l’accès » chaque mois sur les dossiers sensibles
+4. Retirez l’accès des prestataires dès la fin de leur mission
+
+**Légende à publier :**
+
+```text
+Un contrat envoyé à un prestataire de Bonamoussadi par un lien OneDrive ouvert à « toute personne disposant du lien ». La mission est finie depuis des mois, mais le lien marche toujours. Il a été transféré dans un groupe WhatsApp, puis dans un autre. Le dossier se balade, et plus personne ne sait qui le lit.
+
+Dans Microsoft 365, un lien de partage reste actif tant qu’on ne le supprime pas, sauf si une date d’expiration a été fixée. Le bon réflexe : choisir des personnes précises, limiter dans le temps les liens vers l’extérieur et passer chaque mois sur « Gérer l’accès » des dossiers RH, finance et contrats.
+
+Aujourd’hui, pouvez-vous dire qui a encore accès à vos dossiers de paie ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Microsoft365 #OneDrive #SecuriteDesDonnees #Douala
+```
+
+### Lundi — Conseil · Suivi des réclamations clients
+
+![CP-42](CP-42-conseil.jpg)
+
+**Visuel :** Réclamations clients : 4 règles pour ne plus en perdre
+
+1. Enregistrez chaque plainte au même endroit, même reçue sur WhatsApp
+2. Désignez un responsable et une date de réponse pour chacune
+3. Rappelez le client une fois le problème réglé pour vérifier
+4. Passez en revue les plaintes du mois pour corriger leur cause
+
+**Légende à publier :**
+
+```text
+Le client a écrit au commercial sur WhatsApp, appelé la secrétaire, puis il est passé au bureau. Trois personnes au courant, aucune ne s’en occupe : chacun pense que l’autre a géré. Deux semaines après, il signe chez le concurrent, et vous l’apprenez par hasard. Là, ça a déjà gâté. Une réclamation oubliée ne vous coûte pas une facture : elle vous coûte le client. Dans un ERP comme Odoo, un ticket ou une activité planifiée donne à chaque plainte un responsable, une échéance et un historique visible de tous. Le lundi, quelques minutes suffisent pour voir ce qui traîne.
+
+Chez vous, qui sait combien de réclamations sont encore ouvertes ce matin ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #RelationClient #PMECameroun #Odoo
+```
+
+## Mercredi 25 novembre — au choix
+
+### Mercredi — Conseil · Emballages consignés (casiers, bouteilles)
+
+![CP-43](CP-43-conseil.jpg)
+
+**Visuel :** Casiers et bouteilles : suivez vos consignes dans l’ERP
+
+1. Créez les emballages consignés comme des articles à part dans l’ERP
+2. Facturez la consigne au client avec chaque livraison de boissons
+3. Enregistrez chaque casier vide rendu, client par client, sur un bon
+4. Rapprochez chaque mois votre stock de vides avec le fournisseur
+
+**Légende à publier :**
+
+```text
+Dans un dépôt de boissons de Bonabéri, le gérant compte les casiers vides derrière le magasin. Le distributeur en réclame plus qu’il n’en voit. Certains sont chez les bars clients, d’autres ont disparu, et personne n’a de liste. La consigne, c’est de l’argent posé dans le plastique.
+
+Un ERP comme Odoo peut suivre les emballages consignés comme des articles : la consigne part avec la livraison, revient avec le casier vide, et chaque client a son solde. En fin de mois, vous savez ce que vous devez au fournisseur et ce que vos clients vous doivent, en casiers comme en francs.
+
+Aujourd’hui, pouvez-vous dire combien de vos casiers sont dehors, et chez qui ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #GestionDeStock #Odoo #PME
+```
+
+### Mercredi — Conseil · Fin de support Windows 11 23H2 (Entreprise, Éducation) et Exchange 2016/2019
+
+![CP-44](CP-44-conseil.jpg)
+
+**Visuel :** Windows 11 23H2 : fin des mises à jour ce mois-ci
+
+1. Listez les PC en 23H2 : Paramètres, Système, Informations système
+2. Passez-les à une version récente, en commençant par la direction
+3. Sauvegardez les données de chaque poste avant de lancer la mise à niveau
+4. Exchange 2016 ou 2019 : planifiez la migration, il n’est plus suivi
+
+**Légende à publier :**
+
+```text
+Lundi matin, au service comptable. Le PC démarre, Excel s’ouvre, tout semble normal. Pourtant, dans les informations système, il est écrit « Windows 11 23H2 ». Pour les éditions Entreprise et Éducation, la mise à jour de novembre 2026 est la dernière : après, plus aucun correctif de sécurité.
+
+Un poste sans correctifs, c’est une porte que plus personne ne referme, et il suffit d’un seul pour exposer le réseau. Même chose côté serveur : Exchange 2016 et 2019 ne sont plus pris en charge par Microsoft. Si votre messagerie tourne encore dessus, la migration doit entrer au budget maintenant, pas après l’incident.
+
+Chez vous, combien de postes tournent encore en 23H2, et qui en tient la liste ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Windows11 #Cybersecurite #PME #Douala
+```
+
+### Mercredi — Conseil · Retours clients et avoirs
+
+![CP-45](CP-45-conseil.jpg)
+
+**Visuel :** Retours clients : pas d’avoir sans marchandise reçue
+
+1. Exigez un bon de retour signé avant toute reprise de marchandise
+2. Contrôlez l’état et la quantité au magasin avant d’émettre l’avoir
+3. Liez chaque avoir à sa facture d’origine et à son motif dans l’ERP
+4. Faites valider les gros avoirs par une autre personne que le vendeur
+
+**Légende à publier :**
+
+```text
+Un client de la quincaillerie appelle : dix sacs de ciment sont arrivés abîmés. Pour garder la relation, le commercial fait l’avoir au téléphone. Le camion ne ramène que six sacs. À l’inventaire, le stock ne colle plus et une partie du chiffre d’affaires a fondu sans que personne ne sache pourquoi.
+
+Un avoir, c’est de l’argent qui sort. Il doit suivre le même circuit qu’une dépense : un bon de retour, un contrôle au magasin, une validation. Dans l’ERP, l’avoir lié à sa facture d’origine remet le stock à jour et garde le motif. Vous voyez enfin quels produits et quels clients reviennent le plus souvent.
+
+Qui, chez vous, peut émettre un avoir sans que la marchandise soit rentrée ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #PME #ERP #Facturation
+```
+
+## Jeudi 26 novembre — version 2
+
+### Jeudi — Fond sombre · La règle que le patron contourne
+
+![JEU-26-1](JEU-26-1-sombre.jpg)
+
+**Visuel :** Une règle que le patron contourne devient, dès le lendemain, une option pour toute l’équipe.
+
+**Légende à publier :**
+
+```text
+Le DG sort de l’argent de la caisse sans bon, « juste pour aujourd’hui ». La semaine suivante, chacun trouve sa bonne raison de faire pareil, et la caisse ne correspond plus à rien.
+
+Dans votre entreprise, quelle règle devez-vous être le premier à respecter ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Leadership #PME #Douala
+```
+
+### Jeudi — Fond sombre · L'échéance gardée en tête
+
+![JEU-26-2](JEU-26-2-sombre.jpg)
+
+**Visuel :** Une échéance qui n’existe que dans une seule tête finit toujours en pénalité pour l’entreprise.
+
+**Légende à publier :**
+
+```text
+Le comptable était au village pour un deuil, la déclaration du mois est partie en retard, et la pénalité est tombée. Personne n’a fauté : la date n’était simplement écrite nulle part.
+
+Dans votre entreprise, où sont notées les échéances fiscales et sociales, et qui d’autre que vous les voit ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Leadership #PME #Douala
+```
+
+### Jeudi — Fond sombre · Le stock qu'on ne compte pas
+
+![JEU-26-3](JEU-26-3-sombre.jpg)
+
+**Visuel :** Le stock qu’on ne compte jamais ne disparaît pas d’un coup : il s’évapore, un carton à la fois.
+
+**Légende à publier :**
+
+```text
+Au magasin de Bonamoussadi, le registre dit 120 cartons, l’étagère en montre 104, et personne ne sait depuis quand. Un comptage régulier ne sert pas à accuser : il montre où la fuite commence.
+
+À quand remonte votre dernier inventaire complet ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Leadership #PME #Douala
+```
+
+## Jeudi 26 novembre — version 3 (format conseil)
+
+### Jeudi — Conseil · Imprimante partagée qui disparaît du réseau après une coupure
+
+![CP-49](CP-49-conseil.jpg)
+
+**Visuel :** Imprimante introuvable : donnez-lui une adresse IP fixe
+
+1. Réservez une adresse IP fixe à l’imprimante dans la box ou le routeur
+2. Installez-la sur chaque poste par cette adresse, pas par son nom
+3. Collez l’adresse IP et le nom du pilote sur le flanc de l’imprimante
+4. Videz la file d’attente du poste avant de redémarrer l’imprimante
+
+**Légende à publier :**
+
+```text
+8 h, Bonapriso. Le client attend sa facture au comptoir, la comptable clique sur « Imprimer » et Windows répond « imprimante hors ligne ». Pourtant, la secrétaire imprime depuis son poste. On éteint, on rallume, on secoue le câble, et vingt minutes passent.
+
+La cause est souvent simple : après une coupure, la box redémarre et redistribue les adresses du réseau. L’imprimante change d’adresse, certains postes cherchent encore l’ancienne. Une adresse réservée dans la box règle le problème durablement, et l’étiquette collée sur l’imprimante évite d’appeler le technicien pour chaque nouveau PC.
+
+Dans votre bureau, combien de fois par mois l’imprimante devient-elle « hors ligne » ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #PMECameroun #Reseau #Imprimante
+```
+
+### Jeudi — Conseil · Commandes WhatsApp perdues dans le fil des messages
+
+![CP-50](CP-50-conseil.jpg)
+
+**Visuel :** WhatsApp Business : étiquetez chaque commande reçue
+
+1. Créez des étiquettes : nouvelle commande, en attente, payé, livré
+2. Préparez des réponses rapides pour les prix, horaires et localisation
+3. Activez le message d’absence pour les soirs et les jours fériés
+4. Ajoutez votre catalogue pour envoyer un article en un seul clic
+
+**Légende à publier :**
+
+```text
+Samedi, Bonamoussadi. Quarante messages depuis ce matin. Une cliente écrit : « J’ai déjà payé par Mobile Money hier, on livre quand ? » La vendeuse remonte le fil, ne retrouve ni la commande ni la capture du paiement. La cliente s’énerve, et ça commence à gâter.
+
+WhatsApp Business sait ranger vos conversations, encore faut-il le paramétrer. Avec des étiquettes, chaque discussion passe de « nouvelle commande » à « payé » puis « livré » : on voit d’un coup d’œil ce qui attend. Les réponses rapides évitent de retaper dix fois le prix et l’adresse.
+
+Si votre vendeuse est absente lundi, qui saurait dire quelles commandes sont payées mais pas livrées ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #WhatsAppBusiness #PMECameroun #Commerce
+```
+
+### Jeudi — Conseil · Travailler sans Internet grâce aux fichiers OneDrive disponibles hors ligne
+
+![CP-51](CP-51-conseil.jpg)
+
+**Visuel :** Connexion coupée : gardez vos fichiers clés hors ligne
+
+1. Marquez vos dossiers clés « Toujours conserver sur cet appareil »
+2. Vérifiez le rond vert plein : le fichier est bien sur votre PC
+3. Travaillez normalement : OneDrive synchronise au retour du réseau
+4. Laissez Outlook en mode mis en cache pour lire vos e-mails hors ligne
+
+**Légende à publier :**
+
+```text
+14 h, chez un client à Bonabéri. La présentation est prête, le directeur s’installe, et la connexion tombe. Le fichier est « dans OneDrive », mais seulement dans le nuage : sur le PC, il ne s’ouvre pas.
+
+OneDrive peut garder une vraie copie de vos dossiers sur l’ordinateur. Un clic droit, « Toujours conserver sur cet appareil », et le fichier s’ouvre même sans réseau. Vous le modifiez, OneDrive renvoie les changements dès que la connexion revient. Le rond vert plein confirme que la copie est là ; le petit nuage bleu signifie qu’elle ne l’est pas.
+
+Si Internet tombait ce matin chez vous, quels fichiers vos équipes pourraient-elles encore ouvrir ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #Microsoft365 #OneDrive #PMECameroun
+```
+
+## Jeudi 26 novembre — version 4 (décision, preuve, offre)
+
+### Jeudi — Conseil · Choisir un intégrateur ERP
+
+![CP-52](CP-52-conseil.jpg)
+
+**Visuel :** Intégrateur ERP : 4 questions à poser avant de signer
+
+1. Demandez un projet comparable au vôtre, et un client à appeler
+2. Exigez le nom du chef de projet qui sera chez vous chaque semaine
+3. Faites écrire qui reprend vos données et qui les contrôle
+4. Fixez par écrit le support après démarrage : qui, en combien de temps
+
+**Légende à publier :**
+
+```text
+Choisir un intégrateur ERP, ce n’est pas comparer des brochures : la belle démo, tout le monde la réussit. Ce qui coûte cher à une PME de Douala ou de Yaoundé se découvre après la signature : un consultant junior à la place de celui de l’avant-vente, des données reprises à moitié, un support qui ne répond plus une fois le démarrage passé. Là, ça commence à gâter.
+
+Quatre questions suffisent souvent à trier. Un projet comparable au vôtre, avec un client que vous pouvez appeler. Un nom de chef de projet, pas « une équipe ». Une ligne claire sur la reprise des données. Un engagement écrit sur l’après-démarrage. Un prestataire sérieux répond sans hésiter ; celui qui botte en touche vous a déjà répondu.
+
+Lors de votre dernier choix de prestataire, laquelle de ces questions avez-vous vraiment posée ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #ERP #Odoo #PME #Douala
+```
+
+### Jeudi — Conseil · Dématérialisation multi-sociétés avec Odoo (JMJ Participation, 10 entreprises)
+
+![CP-53](CP-53-conseil.jpg)
+
+**Visuel :** 10 entreprises, un seul ERP : 4 leçons pour un groupe
+
+1. Cartographiez les processus de chaque société avant tout paramétrage
+2. Harmonisez plan comptable, articles et tiers avant de démarrer
+3. Démarrez par une société pilote, puis étendez aux autres une à une
+4. Nommez dans chaque entreprise un responsable des validations
+
+**Légende à publier :**
+
+```text
+Dématérialiser une entreprise, c’est déjà un chantier. Dix à la fois, c’est une autre affaire : chaque société a ses habitudes, ses circuits de validation, ses fichiers Excel. Le logiciel est rarement le problème ; ce sont les règles communes qu’on n’a pas fixées avant de commencer.
+
+Pour la holding JMJ Participation, AITE a dématérialisé les processus de 10 entreprises avec Odoo. La leçon vaut pour tout groupe ou toute PME camerounaise à plusieurs activités : décidez d’abord ce qui sera commun (comptes, articles, validations) et ce qui restera propre à chaque société. Sinon, ça va gâter dès la mise en route.
+
+Vos sociétés travaillent-elles aujourd’hui avec les mêmes règles, ou chacune à sa manière ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #Dematerialisation #PME #Cameroun
+```
+
+### Jeudi — Conseil · Pilote Odoo cadré de 2 à 4 semaines : tester un processus avant d'engager tout le projet ERP
+
+![CP-54](CP-54-conseil.jpg)
+
+**Visuel :** Pilote Odoo : testez sur un processus avant de tout engager
+
+1. Choisissez un seul processus à tester : achats, stock, ventes ou caisse
+2. Travaillez sur vos vraies données, avec vos vrais utilisateurs
+3. Fixez dès le départ les critères qui décideront de la suite
+4. Tranchez au bout de 2 à 4 semaines : étendre, ajuster ou arrêter
+
+**Légende à publier :**
+
+```text
+Le grand risque d’un ERP, ce n’est pas le logiciel : c’est de tout engager avant d’avoir vu vos équipes l’utiliser. Le pilote Odoo cadré limite ce risque. Pendant 2 à 4 semaines, un seul processus tourne dans Odoo, avec vos données et les personnes qui le font chaque jour.
+
+À la fin, vous décidez sur du concret : ce qui marche, ce qui coince, ce qu’il faut ajuster. Nos ingénieurs, qui ont mené plus de 15 déploiements Odoo, se déplacent chez vous à Douala ou à Yaoundé pour le cadrer avec vos équipes. Vous n’achetez pas une promesse, vous jugez sur pièces.
+
+Quel processus de votre entreprise mériterait d’être testé en premier ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #ERP #PME #Douala #Cameroun
+```
+
+## Vendredi 27 novembre — au choix
+
+### Vendredi — Conseil · Réseau multi-sites : choisir la liaison entre deux sites
+
+![CP-55](CP-55-conseil.jpg)
+
+**Visuel :** Multi-sites : 4 questions avant de choisir la liaison
+
+1. Listez ce qui doit circuler : ERP, fichiers, téléphonie, caméras
+2. Prévoyez une liaison de secours d’une autre technologie
+3. Exigez par écrit le délai de rétablissement en cas de coupure
+4. Faites chiffrer le trafic entre les sites, jamais en clair
+
+**Légende à publier :**
+
+```text
+Relier un deuxième site, ce n’est pas acheter le plus gros débit du marché. Une liaison se choisit sur ce qu’elle doit transporter (l’ERP, les fichiers partagés, la téléphonie, les caméras) et sur ce qui se passe le jour où elle tombe. Car quand ça coupe entre Douala et Yaoundé, ça gâte vite : factures bloquées, stock invisible, clients qui attendent.
+
+Pour Zenithe Insurance, AITE a mis en place des liaisons internet multi-sites Douala–Yaoundé, avec Starlink. La bonne architecture prévoit deux technologies différentes, un délai de rétablissement écrit dans le contrat et un trafic chiffré entre les sites.
+
+Si la liaison de votre deuxième site tombe demain matin, combien de temps votre équipe peut-elle continuer à travailler ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #ReseauMultiSites #Starlink #Douala #Yaounde
+```
+
+### Vendredi — Conseil · ERP Odoo hôtelier et application mobile : piloter le taux d'occupation
+
+![CP-56](CP-56-conseil.jpg)
+
+**Visuel :** Hôtellerie : +30 % de taux d’occupation chez RRP
+
+1. Reliez réservations, chambres et facturation dans un seul outil
+2. Suivez votre taux d’occupation chaque semaine, pas en fin de mois
+3. Pensez mobile : vos clients et vos équipes y sont déjà
+4. Formez la réception avant le démarrage, pas après les erreurs
+
+**Légende à publier :**
+
+```text
+RRP Immobilier, à Madagascar : ERP Odoo hôtelier et application mobile, +30 % de taux d’occupation. Pour un hôtel, une chambre vide ce soir est une recette perdue pour de bon. Le logiciel ne remplit pas les chambres à votre place, mais il montre où elles se perdent : réservation mal notée, chambre libérée trop tard, information qui n’arrive pas à la réception.
+
+Pour les hôteliers de Douala, Kribi ou Garoua, la leçon est simple : une seule source pour les réservations, les chambres et la facturation, un taux d’occupation suivi chaque semaine, et une équipe formée avant le démarrage. Le reste, c’est de la discipline, la famille.
+
+Votre taux d’occupation de la semaine dernière, vous le connaissez sans ouvrir un cahier ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #Hotellerie #Odoo #ERP
+```
+
+### Vendredi — Conseil · Diagnostic Digital 360° gratuit : comment bien le préparer
+
+![CP-57](CP-57-conseil.jpg)
+
+**Visuel :** Diagnostic 360° : préparez bien vos 90 minutes
+
+1. Venez avec la liste de vos outils : logiciels, Excel, messagerie
+2. Montrez le processus qui fait perdre le plus de temps à l’équipe
+3. Apportez un vrai dossier qui a traîné : facture, commande, contrat
+4. Venez avec la personne qui connaît le terrain, pas seulement le chef
+
+**Légende à publier :**
+
+```text
+Aujourd’hui, c’est le Black Friday : partout, on vous promet des remises. Nous, on vous propose autre chose : 90 minutes pour regarder votre gestion en face, à partir de vos vrais outils et de vos vrais dossiers, pas d’une présentation commerciale.
+
+Le Diagnostic Digital 360° est gratuit, et il est d’autant plus utile que vous le préparez : la liste de vos logiciels et de vos fichiers Excel, un exemple réel de facture ou de commande qui a traîné, et la personne qui connaît le terrain. Plus le cas est concret, plus les priorités qui en sortent sont claires. Ce que vous en faites ensuite, c’est votre décision.
+
+Si vous deviez nous montrer un seul blocage, lequel serait-ce ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Diagnostic360 #TransformationDigitale #PME #Douala
+```
+
+## Week-end 28-29 novembre — version 4 (au choix)
+
+### Samedi — Fond sombre · (1) fierté du bilan de la semaine
+
+![WE-18](WE-18-sombre.jpg)
+
+**Visuel :** Regarde d’où tu es parti lundi. Ce chemin, c’est toi qui l’as fait.
+
+**Légende à publier :**
+
+```text
+On oublie vite le chemin parcouru quand on ne regarde que ce qui reste à faire. Ce samedi, regarde d’abord derrière toi.
+
+Qu’est-ce qui a le plus avancé chez toi depuis lundi ?
+
+#AITEConsulting #Motivation #BonWeekEnd #Douala
+```
+
+### Samedi — Fond sombre · citation · Joël Embiid (conférence de presse, Boston, 3 mai 2023 ; CBS Sports, Philadelphia Inquirer ; traduction)
+
+![CIT-11](CIT-11-sombre.jpg)
+
+**Visuel :** « Improbable ne veut pas dire impossible. »
+
+**Légende à publier :**
+
+```text
+Joël Embiid l’a dit le 3 mai 2023, au lendemain de son titre de meilleur joueur (MVP) de la NBA : « Improbable doesn’t mean impossible. » Il a commencé le basket adolescent, au Cameroun. Ce qui paraissait improbable lundi, tu l’as peut-être réussi cette semaine.
+
+Quel « improbable » as-tu réussi ?
+
+#AITEConsulting #Motivation #JoelEmbiid #Douala
+```
+
+### Samedi — Affiche · (4) repos assumé du chef
+
+![WE-19](WE-19-affiche.jpg)
+
+**Visuel :** Ce samedi, même le patron éteint l’ordinateur. Lundi, on repart à fond.
+
+**Légende à publier :**
+
+```text
+Une équipe qui s’est donnée toute la semaine a gagné le droit de souffler. Moi, j’éteins aujourd’hui pour revenir à fond lundi.
+
+Et toi, tu arrives vraiment à décrocher le week-end ?
+
+#AITEConsulting #Motivation #BonWeekEnd #Douala
+```
+
+### Dimanche — Affiche · (2) image forte du vécu de Douala
+
+![DIM-19](DIM-19-affiche.jpg)
+
+**Visuel :** Au marché, la bonne place se prend à l’aube. Lundi, prends la tienne.
+
+**Légende à publier :**
+
+```text
+À Douala, les mamas du marché le savent : la journée se gagne avant le lever du soleil. Ce soir, couche-toi tôt, demain on démarre fort.
+
+Lundi, tu prends ta place à quelle heure ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+### Dimanche — Fond sombre · (3) élan pour la semaine qui vient
+
+![DIM-20](DIM-20-sombre.jpg)
+
+**Visuel :** Lundi, tu ne repars pas de zéro : tu continues sur ta lancée.
+
+**Légende à publier :**
+
+```text
+Ce que tu as bâti cette semaine ne s’efface pas pendant le week-end. Repose-toi bien ce soir, demain tu reprends là où tu t’es arrêté.
+
+Qu’est-ce que tu veux finir cette semaine ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+## Lundi 30 novembre
+
+### Lundi — Conseil · Solder les projets informatiques de l’année avant la clôture de l’exercice
+
+![CP-58](CP-58-conseil.jpg)
+
+**Visuel :** Avant le 31 décembre : soldez vos projets informatiques
+
+1. Faites signer le PV de recette des projets livrés cette année
+2. Listez les réserves encore ouvertes et la date promise de levée
+3. Rapprochez bons de commande, livraisons et factures fournisseurs
+4. Remettez au comptable le détail des achats et prestations de l’année
+
+**Légende à publier :**
+
+```text
+La clôture de l’exercice ne concerne pas que la comptabilité. Un projet informatique livré mais jamais réceptionné, des réserves jamais levées, une facture reçue sans bon de livraison : tout cela finit en discussion difficile avec le prestataire, ou en ligne floue dans les comptes.
+
+D’ici le 31 décembre, faites le tour des projets de l’année. Ce qui est livré et fonctionne : signez le PV de recette. Ce qui reste incomplet : écrivez les réserves et la date de levée promise. Rapprochez chaque facture de sa commande et de sa livraison, puis transmettez le tout à votre comptable, qui fera la part entre investissement et charges. Souvent, c’est la recette signée qui fait démarrer la garantie.
+
+Combien de vos projets informatiques de 2026 ont réellement un PV de recette signé ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #ClotureExercice #DAF #PME
+```
+
+### Lundi — Conseil · BGFI Bank · transferts internationaux sur Odoo
+
+![CP-59](CP-59-conseil.jpg)
+
+**Visuel :** BGFI Bank : les transferts internationaux gérés sur Odoo
+
+1. Vérifiez ce qu’Odoo couvre déjà avant de partir sur du 100 % sur mesure
+2. Décrivez le circuit complet d’une opération avant d’écrire du code
+3. Exigez la traçabilité : qui saisit, qui valide, qui modifie, et quand
+4. Faites inscrire au contrat la documentation et la propriété du code
+
+**Légende à publier :**
+
+```text
+Pour BGFI Bank, AITE a développé sur Odoo un logiciel de gestion des transferts internationaux. Odoo n’est donc pas réservé à la vente et à la comptabilité d’une PME : c’est aussi une base solide pour un outil métier exigeant, dans un secteur où chaque opération doit être suivie.
+
+Avant de commander un développement spécifique, posez quatre questions. Qu’est-ce qu’Odoo fait déjà sans rien coder ? Le circuit de l’opération est-il décrit de bout en bout, validations comprises ? Chaque action laisse-t-elle une trace avec un nom et une heure ? Le contrat prévoit-il la documentation et la propriété du code ? Ces réponses pèsent plus sur le coût et le délai que le choix du langage.
+
+Votre prochain outil métier, vous le faites coder de zéro ou vous partez d’une base éprouvée ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #Banque #DeveloppementSurMesure #Douala #Cameroun
+```
+
+### Lundi — Conseil · Infogérance : ce qui doit se passer le premier mois, pour démarrer 2027 sur des bases connues
+
+![CP-60](CP-60-conseil.jpg)
+
+**Visuel :** Infogérance : ce qui doit se passer le premier mois
+
+1. Obtenez l’inventaire des postes, serveurs, licences et accès
+2. Faites tester une restauration de sauvegarde, pas juste le voyant vert
+3. Faites corriger l’urgent : mises à jour en retard, comptes orphelins
+4. Recevez un point mensuel : incidents, actions faites, risques restants
+
+**Légende à publier :**
+
+```text
+Confier son informatique à un prestataire, ce n’est pas seulement avoir un numéro à appeler en cas de panne. Une infogérance sérieuse se juge dès le premier mois : savoir exactement ce que vous avez, vérifier que les sauvegardes se restaurent vraiment, fermer les portes laissées ouvertes, puis rendre compte chaque mois.
+
+Démarrer janvier sur ce socle change la discussion du budget 2027 : vous savez combien de postes, de licences et d’accès sont à protéger, et ce qui reste à corriger. Chez AITE, ce travail est mené par des ingénieurs de Douala et de Yaoundé qui se déplacent chez le client. Et pour savoir par où commencer, le Diagnostic Digital 360° gratuit fait ce premier état des lieux.
+
+Si on vous demandait aujourd’hui la liste des accès encore ouverts à votre système, qui saurait la donner ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Infogerance #Cybersecurite #Budget2027 #Douala
+```
+
+## Jeudi 3 décembre — version 2 (au choix)
+
+### Jeudi — Conseil · Propriété des données et réversibilité du contrat logiciel
+
+![CP-64](CP-64-conseil.jpg)
+
+**Visuel :** Vos données sont-elles à vous ou à votre éditeur ?
+
+1. Faites écrire au contrat que les données restent votre propriété
+2. Exigez un export complet dans un format lisible par un autre outil
+3. Prévoyez une clause de réversibilité avec délais et assistance
+4. Testez une extraction réelle de vos données dès la première année
+
+**Légende à publier :**
+
+```text
+Signer un logiciel, c’est facile. En sortir, c’est une autre histoire. Beaucoup d’entreprises découvrent au moment de changer de solution que leurs clients, leurs factures et leur historique sont enfermés dans un format que personne d’autre ne sait lire, ou que l’export est facturé au prix fort.
+
+La sortie se négocie à l’entrée, quand vous avez encore le pouvoir de négociation. Une clause de propriété des données, un export complet et documenté, une réversibilité avec délais et accompagnement : ces lignes ne coûtent rien à écrire et vous évitent d’être pris en otage dans cinq ans. Et un export jamais testé n’est qu’une promesse.
+
+Si vous deviez changer de logiciel demain, savez-vous comment récupérer vos données ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #Douala #Contrats #DonneesEntreprise #DAF
+```
+
+### Jeudi — Conseil · Déménagement IT – SONAM Assurances, DHL
+
+![CP-65](CP-65-conseil.jpg)
+
+**Visuel :** SONAM, DHL : déménager toute l’IT, câblage compris
+
+1. Inventoriez chaque poste, serveur et prise avant de fixer la date
+2. Dessinez câblage réseau et électrique ensemble, sur plan
+3. Basculez un week-end et testez chaque poste avant le retour des équipes
+4. Confiez à un seul pilote bailleur, électricien et informaticiens
+
+**Légende à publier :**
+
+```text
+SONAM Assurances et DHL ont confié à AITE le déménagement complet de leur infrastructure IT, câblage réseau et électrique compris. Déménager des bureaux, c’est aussi déménager des serveurs, des postes et des liaisons.
+
+L’erreur classique : signer le bail, choisir les meubles, et penser à l’informatique la dernière semaine. Résultat, des prises au mauvais endroit et des équipes qui attendent le réseau. Le câblage se dessine sur plan, réseau et électricité ensemble, avant les travaux. Et quelqu’un doit tenir le planning de tout le monde, sinon on tourne en rond.
+
+Si vous changez de locaux en 2027, à quel moment l’informatique entre-t-elle dans votre planning ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Infrastructure #Reseau #Demenagement #Douala #Cameroun
+```
+
+### Jeudi — Conseil · ERP Odoo complet – PFG
+
+![CP-66](CP-66-conseil.jpg)
+
+**Visuel :** PFG : un ERP Odoo complet, de la vente à l’entrepôt
+
+1. Réunissez vos six métiers dans un seul outil : une vente, une saisie
+2. Comptez vos ressaisies : chacune est un travail payé deux fois
+3. Faites suivre la commande jusqu’à la facture et la sortie de stock
+4. Rapprochez chaque mois le stock et la comptabilité, au franc près
+
+**Légende à publier :**
+
+```text
+Chez PFG, AITE a déployé un ERP Odoo complet : vente, facturation, logistique, comptabilité, RH et entrepôt. Six métiers, une seule base de données : c’est ce que veut dire « complet ».
+
+Le vrai gain n’est pas dans le logiciel, il est dans ce qui disparaît : la commande recopiée dans la facture, la facture recopiée en comptabilité, le stock recompté dans un tableur. Tant que vos équipes ressaisissent d’un fichier à l’autre, vous payez deux fois le même travail et vous multipliez les écarts. La règle à tenir : ce qui sort de l’entrepôt doit se retrouver en comptabilité, au franc près.
+
+Dans votre entreprise, combien de fois la même commande est-elle saisie avant d’être facturée ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #ERP #PME #Douala #Cameroun
+```
+
+### Jeudi — Conseil · Dépendance à une seule personne qui « connaît le système »
+
+![CP-67](CP-67-conseil.jpg)
+
+**Visuel :** Si votre seul informaticien part, qui tient le système ?
+
+1. Faites documenter serveurs, réseau et procédures dans un dossier partagé
+2. Placez les accès administrateur dans un coffre que la direction ouvre
+3. Formez un second référent interne, même à temps partiel
+4. Exigez de chaque prestataire la documentation avec la livraison
+
+**Légende à publier :**
+
+```text
+Dans beaucoup de PME à Douala, une seule personne « connaît le système » : le serveur, la configuration du réseau, les réglages de l’ERP. Tant qu’elle est là, tout va. Le jour où elle tombe malade, démissionne ou change de numéro, l’entreprise découvre qu’elle ne possède pas vraiment son informatique.
+
+Ce n’est pas une question de confiance envers la personne, c’est une question de risque pour l’entreprise. Un DG doit pouvoir répondre à trois questions sans appeler personne : où sont nos données, qui a les accès administrateur, et qui reprend la main demain matin. Si la réponse tient en un seul nom, il faut agir avant que ça gâte.
+
+Si votre informaticien ne répond plus au téléphone, combien de jours votre activité tient-elle ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #PME #ContinuiteActivite #Gouvernance
+```
+
+### Jeudi — Conseil · Diagnostic Digital 360° — choisir le premier projet informatique de 2027
+
+![CP-68](CP-68-conseil.jpg)
+
+**Visuel :** Trois projets, un seul budget : lequel lancer en premier ?
+
+1. Listez les projets informatiques qui attendent une décision en 2027
+2. Notez pour chacun le problème de gestion qu’il doit faire disparaître
+3. Estimez ce que ce problème vous coûte chaque mois s’il reste en place
+4. Lancez d’abord celui qui libère du temps ou de la trésorerie
+
+**Légende à publier :**
+
+```text
+ERP, réseau, sécurité, dématérialisation : chaque direction arrive avec son projet, et le budget ne suffit pas pour tout. Le piège, c’est de choisir le projet de celui qui parle le plus fort, ou le plus à la mode, plutôt que celui qui règle le problème le plus cher.
+
+Avant de trancher, faites relire votre liste par un regard extérieur. Le Diagnostic Digital 360° d’AITE, c’est 90 minutes, gratuit, pour poser vos processus et vos projets sur la table avec un regard extérieur. Vous repartez avec une vision plus claire de ce qui doit passer en premier.
+
+Pour 2027, sur quel critère allez-vous choisir votre premier projet informatique ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Diagnostic360 #TransformationDigitale #PME #Cameroun
+```
+
+## Vendredi 4 décembre
+
+### Vendredi — Conseil · Changement de RIB fournisseur : le circuit de contrôle dans l'ERP avant les paiements de fin d'année
+
+![CP-69](CP-69-conseil.jpg)
+
+**Visuel :** Nouveau RIB fournisseur : qui le vérifie avant de payer ?
+
+1. Confirmez tout changement de RIB par un appel au numéro déjà connu
+2. Séparez celui qui saisit le RIB dans l’ERP de celui qui le valide
+3. Bloquez le premier virement vers un RIB modifié jusqu’au contrôle
+4. Refusez l’urgence : « avant les congés » n’est pas une justification
+
+**Légende à publier :**
+
+```text
+Décembre, c’est le mois où l’on solde les fournisseurs avant les congés. Les escrocs le savent aussi. Le scénario est connu : un e-mail qui ressemble à celui d’un fournisseur annonce un changement de banque, la facture suit, le virement part. Quand le vrai fournisseur relance en janvier, l’argent est déjà loin.
+
+Le point faible n’est pas l’e-mail, c’est la fiche fournisseur. Si la même personne peut modifier un RIB dans l’ERP et lancer le paiement, une seule seconde d’inattention suffit et ça va gâter. Un ERP bien paramétré réserve la modification des coordonnées bancaires à un profil précis et garde la trace de qui a changé quoi. C’est une décision de direction, pas un réglage technique.
+
+Chez vous, combien de personnes peuvent aujourd’hui modifier un RIB et payer dans la foulée ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #Cameroun #FraudeAuVirement #ControleInterne #PME
+```
+
+### Vendredi — Conseil · SERVOO / APM · ERP Odoo pour la comptabilité et la RH
+
+![CP-70](CP-70-conseil.jpg)
+
+**Visuel :** SERVOO / APM : la comptabilité et la RH sur un ERP Odoo
+
+1. Décrivez chaque processus comptable et RH avant tout paramétrage
+2. Reliez la paie à la comptabilité : une saisie, aucune ressaisie
+3. Basculez en début de période, jamais au milieu d’un mois de paie
+4. Réservez les données de paie aux seules personnes qui doivent les voir
+
+**Légende à publier :**
+
+```text
+Pour SERVOO / APM, AITE a déployé un ERP Odoo pour les processus comptables et RH. Ce ne sont pas les modules les plus visibles, mais c’est là que tout finit : chaque vente, chaque achat, chaque salaire arrive un jour en comptabilité.
+
+Pour toute entreprise qui s’y engage, quatre points de vigilance. Décrire le processus avant de toucher au paramétrage. Relier la paie aux écritures, pour que le comptable ne recopie plus ce que la RH a déjà saisi. Choisir une date de bascule propre, en début de période. Et fermer l’accès aux salaires : dans un ERP, tout le monde ne doit pas tout voir.
+
+Chez vous, combien d’heures par mois passent à recopier la paie dans la comptabilité ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #Comptabilite #RH #Douala #Cameroun
+```
+
+### Vendredi — Conseil · Diagnostic Digital 360° avant de signer le budget informatique 2027
+
+![CP-71](CP-71-conseil.jpg)
+
+**Visuel :** Budget IT 2027 : un Diagnostic 360° avant de signer
+
+1. Mettez sur la table chaque ligne de votre budget informatique 2027
+2. Demandez ce que chaque dépense prévue règle vraiment pour l’entreprise
+3. Repérez ce qui tient encore avec du bricolage avant d’acheter du neuf
+4. Prenez 90 minutes gratuites pour en parler avant de signer
+
+**Légende à publier :**
+
+```text
+Décembre, c’est le mois où l’on arrête le budget 2027. Souvent, on le signe en reconduisant les lignes de l’an dernier, sans savoir précisément ce qu’elles financent : un logiciel que l’équipe n’utilise plus, un serveur qu’on prolonge encore, un projet lancé puis oublié.
+
+Le Diagnostic Digital 360° sert à poser ces questions avant de signer, pas après : 90 minutes, gratuit, pour regarder avec AITE ce que vos dépenses informatiques règlent vraiment. Apportez votre projet de budget 2027 ; ce que vous en faites ensuite reste votre décision.
+
+Avant de signer votre budget informatique 2027, savez-vous exactement ce que chaque ligne va financer ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Diagnostic360 #Budget2027 #PME #Douala
+```
+
+## Dimanche 6 décembre — version 3 (au choix)
+
+### Dimanche — Affiche · Repos et ambition
+
+![DIM-28](DIM-28-affiche.jpg)
+
+**Visuel :** Repose tes jambes, pas ton ambition : demain, tu fonces.
+
+**Légende à publier :**
+
+```text
+Ce soir, le corps récupère. La tête, elle, sait déjà où elle va.
+
+Demain, tu fonces sur quoi en premier ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+### Dimanche — Fond sombre · La semaine qui vient
+
+![DIM-29](DIM-29-sombre.jpg)
+
+**Visuel :** La semaine qui vient ne sait pas encore qui tu es.
+
+**Légende à publier :**
+
+```text
+Elle va l’apprendre très vite. Ce soir, repose-toi bien.
+
+Ta première victoire de la semaine, ce sera quoi ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+### Dimanche — Affiche · Champion
+
+![DIM-30](DIM-30-affiche.jpg)
+
+**Visuel :** Un champion se repose comme il gagne : à fond.
+
+**Légende à publier :**
+
+```text
+Aujourd’hui, on recharge sans culpabilité. Le repos fait partie de la victoire.
+
+Toi, tu recharges comment le dimanche ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+### Dimanche — Affiche · Cran
+
+![DIM-31](DIM-31-affiche.jpg)
+
+**Visuel :** Ce n’était pas de la chance : c’était du cran.
+
+**Légende à publier :**
+
+```text
+Ce que tu as obtenu cette semaine, personne ne te l’a offert : tu es allé le chercher.
+
+Ta décision la plus courageuse de la semaine, c’était laquelle ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+### Dimanche — Affiche · Respect
+
+![DIM-32](DIM-32-affiche.jpg)
+
+**Visuel :** Tu as encaissé, tu as avancé : respect à toi.
+
+**Légende à publier :**
+
+```text
+Les coups de la semaine, tu les as pris debout. Ce soir, sois fier de toi.
+
+Ta plus belle victoire de la semaine, en un mot ?
+
+#AITEConsulting #Motivation #BonDimanche #Douala
+```
+
+### Dimanche — Fond sombre · citation · Muhammad Ali, alors Cassius Clay (sur le ring après sa victoire sur Sonny Liston, Miami Beach, 25 février 1964 ; images du combat, CBS News ; traduction)
+
+![CIT-14](CIT-14-sombre.jpg)
+
+**Visuel :** « J’ai secoué le monde ! »
+
+**Légende à publier :**
+
+```text
+Le 25 février 1964 à Miami Beach, après sa victoire sur Sonny Liston, le jeune Cassius Clay, futur Muhammad Ali, a crié aux journalistes : « I shook up the world! » Ce soir-là, personne ne le voyait gagner. Il est monté sur le ring et il a fait mentir tous les pronostics.
+
+Et toi, qu’est-ce que tu vas secouer cette semaine ?
+
+#AITEConsulting #MuhammadAli #BonDimanche #Douala
+```
+
+## Mercredi 9 décembre
+
+### Mercredi — Conseil · Sauvegardes : tester la restauration avant la clôture
+
+![CP-72](CP-72-conseil.jpg)
+
+**Visuel :** Sauvegardes : avez-vous déjà essayé de restaurer ?
+
+1. Restaurez un vrai dossier et la base de l’ERP sur un autre poste
+2. Chronométrez la restauration : c’est votre vrai délai de reprise
+3. Exigez de votre prestataire un compte rendu écrit du test
+4. Vérifiez que le mot de passe de chiffrement est gardé hors du serveur
+
+**Légende à publier :**
+
+```text
+Une sauvegarde qui n’a jamais été restaurée, c’est une supposition, pas une protection. Le jour du test, on découvre parfois un fichier vide, une base incomplète ou un mot de passe de chiffrement que plus personne ne retrouve. Mieux vaut le découvrir un mardi calme que le lendemain d’une panne.
+
+Fin décembre, toute l’année comptable est dans votre ERP et la clôture approche. C’est le moment de demander une restauration complète, chronométrée et consignée par écrit. Ce qui compte, ce n’est pas la date de la dernière sauvegarde : c’est la date de la dernière restauration réussie.
+
+Dans votre entreprise, qui peut dire aujourd’hui, preuve à l’appui, que vos données reviennent si le serveur s’arrête ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cameroun #Sauvegarde #Cybersecurite #PME
+```
+
+### Mercredi — Conseil · MAETUR : gestion documentaire Alfresco pour la sécurité foncière
+
+![CP-73](CP-73-conseil.jpg)
+
+**Visuel :** MAETUR : une GED Alfresco pour sécuriser le foncier
+
+1. Numérisez d’abord les dossiers dont la perte coûterait le plus cher
+2. Donnez à chaque dossier un identifiant unique et un classement fixe
+3. Limitez qui peut modifier ou supprimer un document sensible
+4. Gardez la trace de chaque version et de chaque consultation
+
+**Légende à publier :**
+
+```text
+Dans le foncier, un document perdu ou modifié n’est pas un simple désordre de bureau : c’est un litige, parfois des années de procédure. La gestion documentaire n’y est pas une question de confort, c’est une question de sécurité.
+
+Référence AITE : MAETUR, gestion documentaire Alfresco pour la sécurité foncière. Ce que ce type de projet enseigne à tout décideur qui garde des dossiers sensibles : on ne numérise pas tout d’un coup, on commence par ce qui coûterait le plus cher à perdre, on fixe qui a le droit de modifier, et on garde l’historique de chaque version. Le scanner, c’est la partie facile.
+
+Si un dossier clé disparaissait demain de vos armoires, combien de temps vous faudrait-il pour prouver ce qu’il contenait ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #GestionDocumentaire #Dematerialisation #Cameroun #Douala
+```
+
+### Mercredi — Conseil · Pack Odoo Démarrage : préparer les soldes d'ouverture au 31 décembre
+
+![CP-74](CP-74-conseil.jpg)
+
+**Visuel :** Odoo en 2027 : préparez vos soldes d’ouverture
+
+1. Arrêtez les soldes clients et fournisseurs au 31 décembre, pièce par pièce
+2. Comptez le stock réel le 31 et notez les quantités par article
+3. Gardez une seule liste d’articles, sans doublons ni codes morts
+4. Écrivez qui valide quoi avant d’ouvrir les accès aux utilisateurs
+
+**Légende à publier :**
+
+```text
+Que votre ERP démarre en janvier ou au printemps, tout part des chiffres arrêtés au 31 décembre : soldes clients et fournisseurs, stock compté, liste d’articles propre. Un ERP alimenté avec des chiffres faux vous donnera des chiffres faux, juste plus vite.
+
+Ce travail se fait avant tout démarrage, avec ou sans le Pack Odoo Démarrage, et il vous revient en grande partie : personne ne compte votre stock à votre place. Après 15+ déploiements Odoo (ERP, GED, hôtellerie, banque), on le constate : ce qui retarde un démarrage, ce sont rarement les écrans, presque toujours les données. Mieux vaut un démarrage décalé d’un mois que des soldes faux, sinon ça va gâter à la première clôture.
+
+Vos soldes au 31 décembre, vous les aurez sur une seule feuille, ou dispersés dans trois cahiers ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Odoo #ERP #Cameroun #PME
+```
+
+## Vendredi 11 décembre
+
+### Vendredi — Conseil · Comptes partagés et traçabilité dans l'ERP
+
+![CP-75](CP-75-conseil.jpg)
+
+**Visuel :** Compte partagé dans l’ERP : qui a validé cette facture ?
+
+1. Donnez un identifiant à chacun, même au stagiaire ou à l’intérimaire
+2. Supprimez les comptes « caisse », « compta » ou « magasin » partagés
+3. Désactivez le compte d’un employé le jour même de son départ
+4. Faites relire chaque mois la liste des comptes actifs par un responsable
+
+**Légende à publier :**
+
+```text
+Le compte « compta » que trois personnes utilisent, le mot de passe de la caisse collé sous l’écran : c’est pratique, jusqu’au jour où une facture est validée par erreur, une remise accordée sans accord ou un avoir créé sans raison. L’ERP garde bien la trace, mais il dit seulement « compta ». Impossible de savoir qui.
+
+Un compte nominatif par utilisateur donne toute sa valeur à l’historique de l’ERP : chaque validation, chaque modification porte un nom et une date. C’est ce que demande un auditeur, et c’est aussi ce qui protège vos employés honnêtes quand un écart apparaît à la clôture.
+
+Dans votre entreprise, combien de comptes sont utilisés aujourd’hui par plus d’une personne ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #Cameroun #ControleInterne #ERP #Cybersecurite
+```
+
+### Vendredi — Conseil · CAFRAD Cameroun : Microsoft 365 et ERP Odoo, +45 % de collaboration inter-sites
+
+![CP-76](CP-76-conseil.jpg)
+
+**Visuel :** CAFRAD Cameroun : +45 % de collaboration entre ses sites
+
+1. Créez un seul espace de fichiers pour tous les sites, pas un par bureau
+2. Traitez la messagerie et l’ERP comme un seul chantier, pas deux
+3. Notez où l’information bloque entre sites avant de lancer le projet
+4. Formez chaque site sur place, pas seulement l’équipe du siège
+
+**Légende à publier :**
+
+```text
+Quand une organisation travaille sur plusieurs sites, le vrai coût n’est pas le logiciel : c’est l’information qui reste bloquée dans un bureau pendant que l’autre attend. Pour CAFRAD Cameroun, AITE a déployé Microsoft 365 et l’ERP Odoo, avec +45 % de collaboration inter-sites.
+
+La leçon pour un décideur : traiter la bureautique et l’ERP comme un seul chantier. Si les documents vivent dans un outil et les opérations dans un autre sans règle commune, chaque site recrée ses propres fichiers. Et sans point de départ noté, impossible de dire ensuite si le projet a payé.
+
+Aujourd’hui, combien de vos dossiers voyagent encore par clé USB ou en pièce jointe entre vos sites ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Douala #Cameroun #Microsoft365 #Odoo #MultiSites
+```
+
+### Vendredi — Conseil · Diagnostic Digital 360° : les signes concrets qui disent qu'il est temps de le demander
+
+![CP-77](CP-77-conseil.jpg)
+
+**Visuel :** Diagnostic 360° : 4 signes qu’il est temps de le demander
+
+1. Demandez-le si chaque service sort un chiffre d’affaires différent
+2. Demandez-le si la clôture du mois vous prend encore des semaines
+3. Demandez-le si une seule personne connaît les mots de passe admin
+4. Demandez-le si vos équipes ressaisissent les mêmes données deux fois
+
+**Légende à publier :**
+
+```text
+Le Diagnostic Digital 360° n’est pas réservé aux grandes structures qui ont un DSI. Il est fait pour le dirigeant de PME à Douala ou Yaoundé qui sent que quelque chose coince sans pouvoir dire quoi : des chiffres qui ne concordent pas, une clôture qui traîne, un système qui tient sur une seule personne.
+
+Pas besoin d’arriver avec un dossier technique : venez avec les situations qui vous font perdre du temps chaque semaine. En 90 minutes, gratuitement, on met un nom sur ce qui bloque, avant que ça gâte.
+
+Parmi ces quatre signes, combien en reconnaissez-vous chez vous ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Diagnostic360 #PME #Douala #Cameroun
+```
+
+## Lundi 14 décembre
+
+### Lundi — Conseil · Clôture 2026 : rattacher les factures fournisseurs de décembre au bon exercice
+
+![CP-78](CP-78-conseil.jpg)
+
+**Visuel :** Clôture 2026 : chaque facture dans le bon exercice
+
+1. Réclamez dès maintenant à vos fournisseurs leurs factures de décembre
+2. Enregistrez en charges à payer ce qui est reçu mais pas encore facturé
+3. Rapprochez bon de réception et facture avant chaque paiement
+4. Verrouillez la période 2026 dans l’ERP une fois les comptes arrêtés
+
+**Légende à publier :**
+
+```text
+Une facture de décembre qui arrive en février et qu’on passe sur 2027, c’est un résultat 2026 faux. Et le problème ne se voit qu’au moment où le banquier ou le commissaire aux comptes lit vos états.
+
+La solution tient en quelques réflexes à prendre cette semaine, avant les congés : relancer les fournisseurs, constater ce qui est reçu sans facture, puis verrouiller la période dans l’ERP pour que plus personne ne saisisse sur 2026 par erreur. Un ERP bien paramétré fait ce contrôle à votre place.
+
+Votre clôture 2026 est-elle déjà planifiée, ou on verra en janvier ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Cloture2026 #ERP #PME #Douala
+```
+
+### Lundi — Conseil · Régie du Patrimoine Immobilier : dématérialisation de la maintenance, application mobile terrain
+
+![CP-79](CP-79-conseil.jpg)
+
+**Visuel :** Régie du Patrimoine Immobilier : la maintenance sur mobile
+
+1. Listez vos bâtiments et équipements avant de choisir un outil
+2. Faites saisir chaque intervention sur le terrain, au moment même
+3. Joignez une photo à chaque intervention avant de la clôturer
+4. Passez en revue chaque semaine les demandes restées en attente
+
+**Légende à publier :**
+
+```text
+Quand la maintenance passe par des cahiers et des appels, personne ne sait vraiment ce qui a été réparé, où, ni quand. Le jour où un équipement lâche encore, on repart de zéro.
+
+C’est ce qu’AITE a traité pour la Régie du Patrimoine Immobilier : la maintenance a été dématérialisée, avec une application mobile utilisée directement sur le terrain. Les quatre réflexes du visuel sont ceux qui font qu’un tel outil est vraiment adopté par les techniciens.
+
+Chez vous, combien de demandes d’intervention dorment encore dans un cahier ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #Maintenance #GMAO #Dematerialisation #Cameroun
+```
+
+### Lundi — Conseil · Congés de fin d'année : déléguer la validation des paiements sans perdre le contrôle
+
+![CP-80](CP-80-conseil.jpg)
+
+**Visuel :** Fêtes de fin d’année : qui valide les paiements ?
+
+1. Désignez par écrit un suppléant pour chaque niveau de validation
+2. Paramétrez la délégation dans l’ERP avec une date de fin précise
+3. Fixez un plafond : au-delà, le paiement attend votre retour
+4. Relisez l’historique des validations dès votre retour de congés
+
+**Légende à publier :**
+
+```text
+Fin décembre, les signataires partent au village et les fournisseurs, eux, veulent être payés avant les fêtes. Résultat : soit tout bloque, soit quelqu’un valide « pour dépanner » sans cadre. Les deux coûtent cher.
+
+Une délégation propre se prépare maintenant : un suppléant nommé, une période limitée, un plafond, et une trace de chaque validation dans l’ERP. Vous partez tranquille, et à votre retour vous savez exactement qui a validé quoi.
+
+Cette année, qui valide les paiements chez vous pendant les fêtes ?
+
+Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
+
+#AITEConsulting #ControleInterne #ERP #PME #Douala
+```

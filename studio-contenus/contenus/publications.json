@@ -4380,6 +4380,93 @@
         "#Douala",
         "#Cameroun"
       ]
+    },
+    {
+      "serie": "Lundi 14 décembre",
+      "semaine": null,
+      "jour": "lundi",
+      "moment": "lundi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-78",
+      "etiquette": "Conseil du DG",
+      "photo": "blazer",
+      "theme": "Clôture 2026 : rattacher les factures fournisseurs de décembre au bon exercice",
+      "titre": "Clôture 2026 : chaque facture dans le *bon exercice*",
+      "points": [
+        "Réclamez dès maintenant à vos fournisseurs leurs factures de décembre",
+        "Enregistrez en charges à payer ce qui est reçu mais pas encore facturé",
+        "Rapprochez bon de réception et facture avant chaque paiement",
+        "Verrouillez la période 2026 dans l’ERP une fois les comptes arrêtés"
+      ],
+      "legende": "Une facture de décembre qui arrive en février et qu’on passe sur 2027, c’est un résultat 2026 faux. Et le problème ne se voit qu’au moment où le banquier ou le commissaire aux comptes lit vos états.\n\nLa solution tient en quelques réflexes à prendre cette semaine, avant les congés : relancer les fournisseurs, constater ce qui est reçu sans facture, puis verrouiller la période dans l’ERP pour que plus personne ne saisisse sur 2026 par erreur. Un ERP bien paramétré fait ce contrôle à votre place.\n\nVotre clôture 2026 est-elle déjà planifiée, ou on verra en janvier ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Cloture2026",
+        "#ERP",
+        "#PME",
+        "#Douala"
+      ]
+    },
+    {
+      "serie": "Lundi 14 décembre",
+      "semaine": null,
+      "jour": "lundi",
+      "moment": "lundi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-79",
+      "etiquette": "Référence client",
+      "photo": "tunique",
+      "theme": "Régie du Patrimoine Immobilier : dématérialisation de la maintenance, application mobile terrain",
+      "titre": "Régie du Patrimoine Immobilier : la *maintenance sur mobile*",
+      "points": [
+        "Listez vos bâtiments et équipements avant de choisir un outil",
+        "Faites saisir chaque intervention sur le terrain, au moment même",
+        "Joignez une photo à chaque intervention avant de la clôturer",
+        "Passez en revue chaque semaine les demandes restées en attente"
+      ],
+      "legende": "Quand la maintenance passe par des cahiers et des appels, personne ne sait vraiment ce qui a été réparé, où, ni quand. Le jour où un équipement lâche encore, on repart de zéro.\n\nC’est ce qu’AITE a traité pour la Régie du Patrimoine Immobilier : la maintenance a été dématérialisée, avec une application mobile utilisée directement sur le terrain. Les quatre réflexes du visuel sont ceux qui font qu’un tel outil est vraiment adopté par les techniciens.\n\nChez vous, combien de demandes d’intervention dorment encore dans un cahier ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#Maintenance",
+        "#GMAO",
+        "#Dematerialisation",
+        "#Cameroun"
+      ]
+    },
+    {
+      "serie": "Lundi 14 décembre",
+      "semaine": null,
+      "jour": "lundi",
+      "moment": "lundi",
+      "modele": "conseil",
+      "texte": "",
+      "numero": null,
+      "appel": "Diagnostic 360° gratuit · WhatsApp 656 80 10 98",
+      "id": "CP-80",
+      "etiquette": "Conseil du DG",
+      "photo": "boubou",
+      "theme": "Congés de fin d'année : déléguer la validation des paiements sans perdre le contrôle",
+      "titre": "Fêtes de fin d’année : qui *valide les paiements* ?",
+      "points": [
+        "Désignez par écrit un suppléant pour chaque niveau de validation",
+        "Paramétrez la délégation dans l’ERP avec une date de fin précise",
+        "Fixez un plafond : au-delà, le paiement attend votre retour",
+        "Relisez l’historique des validations dès votre retour de congés"
+      ],
+      "legende": "Fin décembre, les signataires partent au village et les fournisseurs, eux, veulent être payés avant les fêtes. Résultat : soit tout bloque, soit quelqu’un valide « pour dépanner » sans cadre. Les deux coûtent cher.\n\nUne délégation propre se prépare maintenant : un suppléant nommé, une période limitée, un plafond, et une trace de chaque validation dans l’ERP. Vous partez tranquille, et à votre retour vous savez exactement qui a validé quoi.\n\nCette année, qui valide les paiements chez vous pendant les fêtes ?\n\nDiagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.",
+      "hashtags": [
+        "#AITEConsulting",
+        "#ControleInterne",
+        "#ERP",
+        "#PME",
+        "#Douala"
+      ]
     }
   ]
 }
