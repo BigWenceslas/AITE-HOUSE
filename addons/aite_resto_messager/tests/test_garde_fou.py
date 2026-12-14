@@ -13,11 +13,15 @@ from odoo.addons.aite_resto_messager.models.carte import MODULE_IDS
 class TestGardeFou(TransactionCase):
 
     def _ancien(self):
-        return self.env['ir.module.module'].search([('name', '=', 'aite_resto_carte_messager')])
+        ancien = self.env['ir.module.module'].search([('name', '=', 'aite_resto_carte_messager')])
+        if not ancien:
+            # Livraison seule (zip) : l'ancien module n'est pas sur le serveur.
+            self.skipTest("l'ancien module aite_resto_carte_messager n'est pas dans la liste "
+                          "des applications de ce serveur : rien à refuser")
+        return ancien
 
     def test_installation_refusee_si_l_ancienne_carte_est_la(self):
         ancien = self._ancien()
-        self.assertTrue(ancien, "l'ancien module est dans la liste des applications")
         garde_fou_avant_installation(self.env)   # base propre : rien n'est refusé
         for etat in ('installed', 'to install', 'to upgrade'):
             ancien.state = etat

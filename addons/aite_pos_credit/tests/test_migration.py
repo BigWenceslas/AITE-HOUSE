@@ -11,13 +11,26 @@ mode « ardoise », ce que fait désormais l'installation.
 AH-01 : le script 18.0.2.0.6 annule les ardoises restées ouvertes sur une
 commande annulée et signale celles qui demandent un contrôle.
 """
+import importlib.util
+import os
+
+from odoo.modules.module import get_module_path
 from odoo.tests import tagged
 
-from odoo.addons.aite_hotel_management.tests.test_migration import (
-    load_migration,
-)
-
 from .common import ArdoiseCaisseCommon, CreditCommon
+
+
+def load_migration(module, version, script='post-migrate'):
+    """Charge ``migrations/<version>/<script>.py`` comme le fait Odoo.
+    (Copie de l'outil des tests du socle hôtelier : ce module s'installe et se
+    teste aussi sans l'hôtel, livraison « restaurant seul ».)"""
+    path = os.path.join(get_module_path(module), 'migrations', version,
+                        script + '.py')
+    spec = importlib.util.spec_from_file_location(
+        '%s_mig_%s' % (module, version.replace('.', '_')), path)
+    migration = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(migration)
+    return migration
 
 
 @tagged('post_install', '-at_install', 'aite_credit')

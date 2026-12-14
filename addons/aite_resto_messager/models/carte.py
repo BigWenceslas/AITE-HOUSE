@@ -95,26 +95,38 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # ------------------------------------------------------------------
 
     @api.model
-    def _poser_partout(self):
+    def _poser_partout(self, societes=None):
         """Installation et mise à niveau (data/carte_data.xml) : pose la carte
-        dans chaque société qui a un plan comptable ; rend une ligne de bilan
-        par société (aussi écrite dans le journal du serveur). Ne bloque
-        jamais l'installation : une erreur est dite dans le bilan."""
+        dans chaque société qui a un plan comptable (``societes`` : seulement
+        celles-là, pour le menu) ; rend une ligne de bilan par société (aussi
+        écrite dans le journal du serveur). Ne bloque jamais l'installation :
+        une erreur est dite dans le bilan.
+
+        La caisse « Restaurant » n'est créée qu'à la PREMIÈRE pose d'une
+        société : ensuite, une mise à niveau ne crée jamais de caisse, de
+        journal ni de mode de paiement, même si le manager a décoché
+        « Service à table contrôlé » (la carte manquante est posée, sans salle)."""
         bilans = []
-        for company in self.env['res.company'].sudo().search([]):
+        if societes is None:
+            societes = self.env['res.company'].sudo().search([])
+        deja = self._registre()
+        for company in societes.sudo():
             env = self.env(context=dict(self.env.context, allowed_company_ids=[company.id]),
                            su=True)
             Carte = env[self._name]
+            premiere_pose = not Carte._societe_posee(company, deja)
+            caisse = Carte._caisse_restaurant(company, creer=premiere_pose) \
+                if company.chart_template else Carte.env['pos.config']
             if not company.chart_template:
                 bilan = _("%s : pas encore de plan comptable — la carte sera posée juste "
                           "après son chargement.", company.name)
-            elif not Carte._caisse_restaurant(company):
+            elif premiere_pose and not caisse:
                 bilan = _("%s : aucune caisse au service à table contrôlé — la carte n'est "
                           "pas posée.", company.name)
             else:
                 try:
                     with self.env.cr.savepoint():
-                        bilan = Carte._poser(company)
+                        bilan = Carte._poser(company, caisse)
                     bilan = "%s : %s" % (company.name, bilan)
                 except Exception as erreur:  # noqa: BLE001 — l'installation ne doit pas bloquer
                     _logger.exception("Carte Le Messager — %s", company.name)
@@ -131,7 +143,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         Messager » : la même règle que la mise à niveau (pose ce qui manque et
         n'a jamais été posé, ne modifie rien d'existant) ; dit ce qui s'est
         passé."""
-        bilans = self._poser_partout()
+        # Seulement les sociétés de l'utilisateur (celles qu'il a cochées) :
+        # le menu n'agit jamais dans une société où il n'a pas de droits.
+        bilans = self._poser_partout(self.env.companies)
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
             'params': {'title': _("Carte Le Messager"), 'message': "\n".join(bilans),
@@ -139,17 +153,25 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         }
 
     @api.model
-    def _caisse_restaurant(self, company):
-        """La caisse au service à table contrôlé de la société ; posée par
-        aite_pos_restaurant si la société a un plan comptable mais pas encore
-        de caisse."""
+    def _caisse_restaurant(self, company, creer=False):
+        """La caisse au service à table contrôlé de la société. Avec
+        ``creer`` (première pose de la société, premier plan comptable
+        seulement) : créée par aite_pos_restaurant si la société a un plan
+        comptable mais pas encore de caisse. Une mise à niveau ne crée jamais
+        de caisse sans geste de l'utilisateur."""
         Caisses = self.env['pos.config'].sudo()
         domaine = [('company_id', '=', company.id), ('aite_mode_restaurant', '=', True)]
         caisse = Caisses.search(domaine, order='id', limit=1)
-        if not caisse and company.chart_template:
+        if not caisse and creer and company.chart_template:
             Caisses._aite_preparer_caisse(company)
             caisse = Caisses.search(domaine, order='id', limit=1)
         return caisse
+
+    @api.model
+    def _societe_posee(self, company, deja=None):
+        """La carte a-t-elle déjà été posée une fois dans cette société ?"""
+        deja = self._registre() if deja is None else deja
+        return bool({'societe:%d' % company.id, 'cout_moyen:%d' % company.id} & deja)
 
     # ------------------------------------------------------------------
     # Registre et identifiants
@@ -187,8 +209,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # La pose
     # ------------------------------------------------------------------
 
-    def _poser(self, company):
-        """Pose (une fois) la carte dans ``company`` ; rend la phrase de bilan
+    def _poser(self, company, caisse=None):
+        """Pose (une fois) la carte dans ``company`` ; ``caisse`` : sa caisse
+        au service à table contrôlé (peut être vide après la première pose :
+        la carte manquante est posée, sans salle). Rend la phrase de bilan
         lisible par un manager."""
         self = self.sudo()
         carte = charger_carte()
@@ -196,19 +220,28 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         recus = set()
         crees = {'familles': 0, 'categories': 0, 'produits': 0, 'choix': 0, 'tables': 0,
                  'couts_moyens': 0}
-        caisse = self._caisse_restaurant(company)
+        if caisse is None:
+            caisse = self._caisse_restaurant(company)
+        lies_differents = []
 
-        # --- la société (seulement un nom par défaut)
-        if company.name in NOMS_PAR_DEFAUT:
+        # --- la société : un nom par défaut est remplacé UNE fois (première
+        # pose), et jamais si une autre société porte déjà ce nom (les noms de
+        # société sont uniques).
+        cle_societe = 'societe:%d' % company.id
+        if not self._societe_posee(company, deja) and company.name in NOMS_PAR_DEFAUT \
+                and not self.env['res.company'].search_count(
+                    [('name', '=', NOM_SOCIETE), ('id', '!=', company.id)]):
             company.name = NOM_SOCIETE
             if not company.city:
                 company.city = "Douala"
+        recus.add(cle_societe)
 
         # --- la salle et ses 12 tables (une fois par caisse)
-        cle_salle = 'salle:%d' % caisse.id
-        if cle_salle not in deja:
-            crees['tables'] = self._poser_salle(caisse)
-        recus.add(cle_salle)
+        if caisse:
+            cle_salle = 'salle:%d' % caisse.id
+            if cle_salle not in deja:
+                crees['tables'] = self._poser_salle(caisse)
+            recus.add(cle_salle)
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -303,6 +336,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 modele = Produits.search([('name', '=', produit['nom'])], limit=1)
                 if modele and self._deja_lie('product.template', modele):
                     modele = Produits.browse()
+                if modele and modele.list_price != produit['prix']:
+                    lies_differents.append((modele.name, modele.list_price, produit['prix']))
             if modele:
                 self._marquer('product.template', nom_lien, modele)
                 recus.add(element)
@@ -318,7 +353,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         # --- l'addition et le ticket groupés par famille, coché une fois
         cle_grouper = 'reglage:grouper_familles:%d' % caisse.id
-        if 'aite_grouper_familles' in caisse._fields:
+        if caisse and 'aite_grouper_familles' in caisse._fields:
             if cle_grouper not in deja and not caisse.aite_grouper_familles:
                 caisse.aite_grouper_familles = True
             recus.add(cle_grouper)
@@ -328,7 +363,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         self.env['ir.config_parameter'].sudo().set_param('aite.carte_client', 'messager')
         premiere_fois = not any(e.startswith('produit:') for e in deja)
         self._ecrire_registre(deja | recus)
-        return self._bilan(caisse, crees, premiere_fois)
+        return self._bilan(caisse, crees, premiere_fois, lies_differents)
 
     def _poser_salle(self, caisse):
         """La salle « Salle » de la caisse et ses 12 tables (3 rangées de 4 :
@@ -404,7 +439,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # Le bilan, dit au manager
     # ------------------------------------------------------------------
 
-    def _bilan(self, caisse, crees, premiere_fois):
+    def _bilan(self, caisse, crees, premiere_fois, lies_differents=()):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -421,7 +456,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             else:
                 bilan += _(" (dont %(n)s hors caisse en attendant leur prix : %(noms)s)",
                            n=len(hors_caisse), noms=", ".join(hors_caisse.mapped('name')))
-        bilan += _(" ; salle : %s.", nombre(len(caisse.floor_ids[:1].table_ids), "table"))
+        if caisse:
+            bilan += _(" ; salle : %s.", nombre(len(caisse.floor_ids[:1].table_ids), "table"))
+        else:
+            bilan += _(" ; aucune caisse au service à table contrôlé : la salle n'est pas "
+                       "posée (aucune caisse n'est créée par une mise à niveau).")
         faits = [nombre(n, s, p) for n, s, p in (
             (crees['familles'], "famille", None), (crees['produits'], "produit", None),
             (crees['choix'], "choix sans supplément", "choix sans supplément"),
@@ -432,6 +471,14 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             bilan += _(" %s en coût moyen (AVCO).", nombre(
                 crees['couts_moyens'], "catégorie de boissons passée", "catégories de boissons passées"))
         bilan += _(" Rien n'a été créé en double.")
+        if lies_differents:
+            bilan += _(" %(n)s déjà dans la base sous le même nom, gardé%(s)s tel%(s)s quel%(s)s "
+                       "avec un prix différent de la carte, à vérifier : %(liste)s.",
+                       n=nombre(len(lies_differents), "produit"),
+                       s="s" if len(lies_differents) > 1 else "",
+                       liste=", ".join(_("%(nom)s (%(prix)s au lieu de %(carte)s)",
+                                         nom=nom, prix=self._francs(prix), carte=self._francs(carte))
+                                       for nom, prix, carte in lies_differents))
         if premiere_fois:
             bilan += _(" Dès maintenant, la carte est à vous : une mise à niveau ne modifie aucun de "
                        "vos produits (nom, prix, coût, famille, présence en caisse) et ne fait "
@@ -444,6 +491,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                    "départ et les prix d'achat sont à saisir par le restaurant.")
         bilan += " " + self._bilan_imprimantes()
         return bilan
+
+    @staticmethod
+    def _francs(montant):
+        """2000 → « 2 000 F » (espace insécable fine remplacée par une espace)."""
+        return "{:,.0f} F".format(montant or 0).replace(",", " ")
 
     def _bilan_imprimantes(self):
         """Quelles familles cocher sur chaque imprimante de préparation (les

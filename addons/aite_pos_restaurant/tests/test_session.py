@@ -153,6 +153,17 @@ class TestOuvertureFermeture(RestaurantCommon):
         self.assertEqual(caisse.aite_ouvrir_caisse('9999'), {'erreur': R1})
         self.assertEqual(caisse.aite_ouvrir_caisse(False), {'erreur': R1})
 
+    def test_personne_n_a_de_code(self):
+        """Base neuve de production (aucune équipe saisie) : la caisse dit
+        quoi faire au lieu de « Code inconnu » (essai du Messager)."""
+        _session, caisse = self._session_en_controle()
+        self.env['hr.employee'].search([
+            ('company_id', '=', self.config.company_id.id),
+            ('aite_niveau_caisse', '!=', False)]).write({'active': False})
+        erreur = caisse.aite_ouvrir_caisse('3333')['erreur']
+        self.assertIn("Personne n'a encore de code de caisse", erreur)
+        self.assertIn("Niveau en caisse", erreur)
+
     def test_un_employe_archive_n_ouvre_pas(self):
         _session, caisse = self._session_en_controle()
         self.carine.active = False

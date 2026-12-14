@@ -5,8 +5,9 @@ Tout est FICTIF (noms, codes, coûts, quantités) et sert à la démonstration,
 à la formation et à la recette : les quatre tableaux de bord (Direction,
 Achats, Stock & Inventaire, analyse de la caisse) affichent des chiffres dès
 l'installation. Étapes, chacune faite UNE fois (registre
-aite_resto_messager_demo.etapes), dans la société qui porte la caisse
-« Restaurant » :
+aite_resto_messager_demo.etapes), dans UNE seule société : la première qui
+porte la caisse « Restaurant » (une seconde société de la base n'en reçoit
+pas) :
 
 1. l'équipe aux quatre niveaux de la caisse, avec un code : serveurs Brice
    1001, Nadège 1002, Loïc 1003 ; caissières Clarisse 2001, Prisca 2002 ;
@@ -134,6 +135,14 @@ class AiteRestoMessagerDemo(models.AbstractModel):
     def _generer_societe(self, company):
         """Les sept étapes, chacune une fois ; rend le bilan."""
         self = self.with_company(company).sudo()
+        # Une seule société reçoit les données de test : les produits sont
+        # partagés, une seconde société aurait des ventes sans stock de
+        # départ, ni achats, ni comptes (données incohérentes).
+        autres = {int(cle.split(':')[1]) for cle in self._registre()} - {company.id}
+        if autres:
+            societe = self.env['res.company'].browse(min(autres)).exists()
+            return "données de test déjà générées dans la société %s : rien pour celle-ci" % (
+                societe.name or "d'origine")
         caisse = self.env['aite.resto.messager.carte']._caisse_restaurant(company)
         if not caisse or not self._produit('castel_65cl'):
             return "carte non posée : aucune donnée de test"

@@ -7,7 +7,8 @@
 Restaurant Le Messager (Douala) — module de production
 ======================================================
 
-**Installez ce seul module, sur une base neuve : il installe tout.**
+**Installez ce seul module, sur une base neuve créée SANS données de
+démonstration : il installe tout.**
 
 Activer ce module installe, en une fois :
 
@@ -22,10 +23,13 @@ Activer ce module installe, en une fois :
 Il pose ensuite, une seule fois :
 
 * la société « Restaurant Le Messager », à Douala, seulement si elle porte
-  encore un nom par défaut (un vrai nom n'est jamais changé) ;
+  encore un nom par défaut à la première pose (un vrai nom n'est jamais
+  changé, et jamais deux sociétés du même nom) ;
 * la caisse « Restaurant » au service à table contrôlé, avec une salle de
   12 tables : c'est une configuration de départ, à ajuster par le client
-  (Point de Vente → Configuration → Plans de salle) ;
+  (Point de Vente → Configuration → Plans de salle). La caisse n'est créée
+  qu'à la première pose : une mise à niveau ne crée jamais de caisse, de
+  journal ni de mode de paiement ;
 * « Grouper les produits par famille sur l'addition et le ticket », coché
   une fois sur cette caisse ;
 * les familles de la caisse de la carte finale (41 familles sur trois niveaux
@@ -53,7 +57,9 @@ Il pose ensuite, une seule fois :
 Ce module ne pose AUCUNE donnée fictive : ni équipe, ni compte de
 démonstration, ni coût, ni stock de départ, ni vente, ni achat. L'équipe et
 ses codes, les comptes, le stock de départ et les coûts sont saisis par le
-client. Pour une démonstration, installer à la place le module
+client. **Avant la première ouverture de la caisse** : Employés → chaque
+personne de l'équipe → « Niveau en caisse » (un code à 4 chiffres est
+proposé) ; sans personne à code, la caisse le dit et ne s'ouvre pas. Pour une démonstration, installer à la place le module
 « AITE — Restaurant Le Messager : données de test » (aite_resto_messager_demo).
 
 Les produits n'ont pas de société : ils sont partagés entre les sociétés de
@@ -82,13 +88,19 @@ Point de Vente → Configuration → « Poser la carte Le Messager ») :
 * ne pose que ce qui manque ET que la base n'a jamais reçu (un produit ajouté
   à la carte par une version suivante du module) : ce que le client a archivé,
   sorti de la caisse ou supprimé ne revient pas (registre : paramètre système
-  aite_resto_messager.elements_poses).
+  aite_resto_messager.elements_poses) ;
+* le menu n'agit que dans les sociétés de l'utilisateur.
+
+Un produit qui existait déjà sous le même nom (créé à la main avant la pose)
+est gardé tel quel ; le bilan dit s'il a un autre prix que la carte.
 
 Désinstaller le module ne retire pas la carte.
 
 Ne jamais installer ce module avec l'ancien module de démonstration
 « AITE — Carte du restaurant Le Messager (démonstration) »
-(aite_resto_carte_messager) : l'installation est refusée, avec un message.
+(aite_resto_carte_messager) : l'installation est refusée avant tout
+chargement, dans les deux sens et aussi quand les deux sont demandés
+ensemble (manifeste ``excludes`` et message en français).
 """,
     'version': '18.0.1.0.0',
     'category': 'Sales/Point of Sale',
@@ -102,6 +114,9 @@ Ne jamais installer ce module avec l'ancien module de démonstration
         'data/carte_data.xml',
         'views/carte_views.xml',
     ],
+    # Jamais avec l'ancienne carte de démonstration : Odoo refuse les deux
+    # ensemble, dans les deux sens, avant tout chargement.
+    'excludes': ['aite_resto_carte_messager'],
     'pre_init_hook': 'garde_fou_avant_installation',
     'installable': True,
     'application': True,

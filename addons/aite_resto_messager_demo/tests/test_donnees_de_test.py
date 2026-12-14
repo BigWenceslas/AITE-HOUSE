@@ -163,3 +163,19 @@ class TestDonneesDeTest(TransactionCase):
         self.assertIn("rien, tout est déjà en place", " ".join(bilans))
         apres = {m: self.env[m].with_context(active_test=False).search_count([]) for m in modeles}
         self.assertEqual(apres, avant)
+
+    def test_seconde_societe_sans_donnees_de_test(self):
+        """Une seconde société de la base de démonstration ne reçoit pas de
+        données de test (elles seraient incohérentes : produits partagés,
+        ventes sans stock de départ) ; le bilan le dit."""
+        societe = self.env['res.company'].create({
+            'name': "Le Messager Bonapriso (test)", 'country_id': self.env.ref('base.cm').id,
+            'currency_id': self.env.ref('base.XAF').id})
+        self.env.user.company_ids |= societe
+        self.env['account.chart.template'].try_loading('cm', societe, install_demo=False)
+        self.assertFalse(self.env['hr.employee'].search_count(
+            [('company_id', '=', societe.id), ('aite_niveau_caisse', '!=', False)]))
+        self.assertFalse(self.env['pos.order'].search_count([('company_id', '=', societe.id)]))
+        self.assertFalse(self.env['purchase.order'].search_count([('company_id', '=', societe.id)]))
+        bilan = self.env['aite.resto.messager.demo']._generer_partout()
+        self.assertTrue(any("déjà générées dans la société" in b for b in bilan), bilan)

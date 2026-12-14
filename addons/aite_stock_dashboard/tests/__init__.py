@@ -5,3 +5,4 @@ from . import test_display
 from . import test_opening_stock
 from . import test_js_utils
 from . import test_onglets
+from . import test_non_suivis

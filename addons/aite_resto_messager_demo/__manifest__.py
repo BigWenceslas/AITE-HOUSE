@@ -37,6 +37,8 @@ FICTIVES, pour que chaque tableau de bord affiche des chiffres :
 
 Chaque étape n'est faite qu'une fois (paramètre système
 aite_resto_messager_demo.etapes) : une mise à niveau ne crée rien en double.
+Une seule société reçoit les données de test (la première qui porte la
+caisse « Restaurant ») : une société ajoutée ensuite n'en reçoit pas.
 Tous les noms de personnes, de fournisseurs et de clients sont fictifs.
 """,
     'version': '18.0.1.0.0',

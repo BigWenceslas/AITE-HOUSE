@@ -488,6 +488,70 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     `AiteEpsonDirectTour` et `AiteFamilleParenteTour` sont des
     vérifications de non-régression (le code d'Odoo le faisait déjà).
 
+- **Restaurant Le Messager — la carte finale, en deux livraisons (14/12/2026)**
+  (demande : « une version avec les données de test et une version sans,
+  que j'installe directement comme module ; installer une fois installe
+  tout, y compris les tableaux de bord »).
+  - **Production : `aite_resto_messager` 18.0.1.0.0.** Sur une **base neuve
+    créée sans données de démonstration** (pays Cameroun, français), Apps →
+    Mettre à jour la liste → activer « AITE — Restaurant Le Messager (carte
+    finale, tout installer) ». Ce seul module installe la suite restaurant
+    (`aite_house_restaurant`) et les quatre tableaux de bord
+    (`aite_direction_dashboard` → Stock, Achats, analyse de la caisse,
+    ardoise ; jamais l'hôtel), puis pose une fois : la société « Restaurant
+    Le Messager » (si nom par défaut), la caisse « Restaurant » au service
+    à table contrôlé avec une salle de 12 tables (configuration de départ, à
+    ajuster), l'addition groupée par famille, 41 familles et catégories,
+    **199 produits** aux prix du menu final en FCFA sans taxe (193 du menu +
+    6 repris de l'ancien fichier Excel, notés « à confirmer » ; la Salade au
+    thon, sans prix, à 0 F hors caisse), les **8 bières 65 cl à 2 000 F**
+    (Kadji, 33 Export, Castel, Booster Gin, Booster Mangue, Booster Zombie,
+    Castle, Doppel), les choix sans supplément (accompagnement, cuisson,
+    parfum, saveur), 56 boissons suivies en stock en coût moyen **sans
+    coût** (« Prix d'achat à saisir »). **Aucune donnée fictive** : ni
+    équipe, ni compte, ni stock, ni vente. Avant la première ouverture de la
+    caisse, le manager donne un « Niveau en caisse » (et donc un code) à
+    chaque personne de l'équipe (Employés) ; sinon la caisse dit « Personne
+    n'a encore de code de caisse… ».
+  - **Données de test : `aite_resto_messager_demo` 18.0.1.0.0.** La même
+    chose, plus une équipe fictive à codes (serveurs 1001 à 1003,
+    caissières 2001-2002, chef de salle 3001, manager 4001), trois comptes
+    `caisse`, `manager`, `chef` (mot de passe = identifiant), coûts et stock
+    de départ fictifs des boissons, trois fournisseurs fictifs et quatre
+    achats, six journées de caisse (60 ventes, une ardoise), un inventaire
+    avec coulage : Direction, Achats, Stock & Inventaire et analyse de la
+    caisse affichent des chiffres. Une seule société reçoit ces données.
+  - **La carte appartient au client** (même règle que
+    `aite_resto_carte_messager` 18.0.1.3.5) : une mise à niveau ou le menu
+    Point de Vente → Configuration → « Poser la carte Le Messager » ne
+    modifie aucun produit existant, ne fait revenir rien de ce qui a été
+    archivé ou supprimé, **ne crée jamais de caisse, de journal ni de mode
+    de paiement** (même si « Service à table contrôlé » a été décoché), ne
+    renomme la société qu'à la première pose et jamais en doublon ; le menu
+    n'agit que dans les sociétés de l'utilisateur ; un produit qui existait
+    sous le même nom est gardé et signalé dans le bilan s'il a un autre prix.
+  - **Jamais avec l'ancienne carte de démonstration**
+    `aite_resto_carte_messager` (inchangée) : refus avant tout chargement,
+    dans les deux sens et quand les deux sont demandées ensemble
+    (`excludes` du manifeste, message en français).
+  - **Corrections trouvées à l'essai :** `aite_stock_dashboard` 18.0.1.1.6
+    ne liste plus que les articles suivis en stock (`is_storable`) : un plat
+    vendu en caisse n'apparaît plus comme « rupture » (13 fausses ruptures
+    sur la base de test) ; `aite_pos_restaurant` 18.0.1.0.15 dit quoi faire
+    quand personne n'a encore de code de caisse.
+  - **Points à confirmer par le client** : `CARTE_FINALE_a_confirmer.md`
+    (livré avec les zips) — 20 points dont l'orthographe « Booster Zombie »
+    et « Doppel », le prix du Maison Castel blanc (200 000 F sur le menu),
+    les tailles du bar et de la sole, les lignes surlignées en rouge du menu
+    (grillades, packs, miel, Grenadine, Schweppes, Iced Spanish latte), le
+    doublon possible « Gambas » / « Grillé de gambas », les 6 produits
+    repris de l'Excel ; écarts de prix Excel / menu (le menu gagne).
+  - Tests : `TestCarteFinale`, `TestCarteDuClient`, `TestGardeFou`,
+    `TestRevueLivraison` (aite_resto_messager), `TestDonneesDeTest`
+    (aite_resto_messager_demo), `TestArticlesNonSuivis`
+    (aite_stock_dashboard), `TestOuvertureFermeture.test_personne_n_a_de_code`
+    (aite_pos_restaurant).
+
 ### Corrections après livraison
 
 - **`aite_pos_restaurant` 18.0.1.0.11 — « Addition » sur une table divisée**

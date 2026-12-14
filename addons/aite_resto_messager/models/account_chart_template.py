@@ -27,8 +27,10 @@ class AccountChartTemplate(models.AbstractModel):
             Carte = env['aite.resto.messager.carte']
             try:
                 with env.cr.savepoint():
-                    if Carte._caisse_restaurant(company):
-                        bilan = Carte._poser(company)
+                    # Premier plan comptable : la caisse peut être créée (première pose).
+                    caisse = Carte._caisse_restaurant(company, creer=True)
+                    if caisse:
+                        bilan = Carte._poser(company, caisse)
                         _logger.info("Carte Le Messager — %s : %s", company.name, bilan)
             except Exception:  # noqa: BLE001 — le plan comptable doit se charger
                 _logger.exception("Carte Le Messager — %s : la carte n'a pas pu être posée ; "

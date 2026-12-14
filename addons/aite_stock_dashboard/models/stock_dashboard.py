@@ -353,11 +353,11 @@ class AiteStockDashboard(models.AbstractModel):
 
         rows = []
         for p in products:
-            if not p.exists() or p.type not in ('product', 'consu'):
-                # On suit les articles stockables ; « consu » toléré pour
-                # les configurations où les boissons sont en consommable.
-                if p.type != 'product':
-                    continue
+            # Odoo 18 : tout article est « consu » ; seul ``is_storable``
+            # dit qu'il est suivi en stock. Un plat vendu en caisse (non
+            # suivi) n'est jamais une « rupture ».
+            if not p.exists() or not p.is_storable:
+                continue
             if categ_set is not None and p.categ_id.id not in categ_set:
                 continue
             stock = stock_map.get(p.id, 0.0)

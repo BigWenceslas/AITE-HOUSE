@@ -184,6 +184,15 @@ class PosSession(models.Model):
                 ('pin', '=', code),
             ], limit=1)
         if not employe:
+            if not self.env['hr.employee'].sudo().search_count([
+                    ('company_id', '=', self.config_id.company_id.id),
+                    ('aite_niveau_caisse', '!=', False)], limit=1):
+                # Base neuve : l'équipe n'est pas encore saisie.
+                raise UserError(_(
+                    "Personne n'a encore de code de caisse. Le manager ouvre "
+                    "Employés, choisit chaque personne de l'équipe et lui donne "
+                    "un « Niveau en caisse » (serveur, caissière, chef de salle "
+                    "ou manager) : un code à 4 chiffres lui est proposé."))
             raise UserError(_("Code inconnu. Retapez votre code."))
         return employe
 

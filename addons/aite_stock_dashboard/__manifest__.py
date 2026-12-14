@@ -48,7 +48,7 @@ Compatible Odoo 18. Dépend uniquement de Stock (pas de POS requis).
     'author': "AITE CONSULTING",
     'website': "https://aiteconsulting.com",
     'category': 'Inventory/Inventory',
-    'version': '18.0.1.1.5',
+    'version': '18.0.1.1.6',
     'license': 'LGPL-3',
 
     'depends': [

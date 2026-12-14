@@ -32,7 +32,7 @@ Légende des statuts : ✅ **Fait** (livré et testé) · 🟡 **Partiel** (une 
 | 5 | `aite_pos_credit` | **18.0.2.0.6** | Crédit clients (ardoises) POS + Ventes : encours et sévérité par âge (pas de plafond par client), remboursements, écritures 411, recouvrement ; ardoise seulement sur commande réglée (AH-01), réservée au manager en restaurant (AH-02) — 18.0.2.0.6 pas encore livrée | 38 | ✅ |
 | 6 | `aite_loyalty` | **18.0.1.0.3** | Fidélité unifiée : points, historisation, statut Standard/VIP/VVIP automatique | 16 | ✅ |
 | 7 | `aite_pos_analytics` | **18.0.2.1.6** | Analyses ventes POS : CA, marge, CMV, écarts de caisse, heures de pointe, produits ; ventes par famille sur trois niveaux (18.0.2.1.6, pas encore livrée : 18.0.2.1.4 chez le client pilote) | 36 | ✅ |
-| 8 | `aite_stock_dashboard` | **18.0.1.1.3** | Stock : valorisation, couverture, ruptures, rotation, coulage, inventaires, dépôts | 19 | ✅ |
+| 8 | `aite_stock_dashboard` | **18.0.1.1.6** | Stock : valorisation, couverture, ruptures, rotation, coulage, inventaires, dépôts ; seuls les articles suivis en stock (`is_storable`) sont listés (18.0.1.1.6 : un plat vendu en caisse n'est plus une « rupture ») | 19 | ✅ |
 | 9 | `aite_purchase_dashboard` | **18.0.1.0.5** | Achats : dettes 401 / balance âgée / échéancier, créances 409, OTIF, hausses de prix | 19 | ✅ |
 | 10 | `aite_direction_dashboard` | **18.0.1.1.2** | **Cockpit Direction** consolidé : POS + crédit + stock + achats + **hébergement (TO, ADR, RevPAR, N-1)**, cash à risque, actions | 9 | ✅ |
 | 11 | `aite_exec_dashboard` | **18.0.1.1.2** | Tableau de bord exécutif du complexe : hébergement (CA, **TO, ADR, RevPAR, pickup, pace, écarts N-1**), POS, prestations, fidélité | 14 | ✅ |
@@ -42,6 +42,8 @@ Légende des statuts : ✅ **Fait** (livré et testé) · 🟡 **Partiel** (une 
 | 15 | `aite_housekeeping` | **18.0.1.0.6** | **Gouvernante & maintenance** : tableau des chambres, « Ma journée » mobile, répartition, inspections, pannes → app Maintenance, hors service auto, objets trouvés | 21 | ✅ **nouveau** |
 | 16 | `aite_pos_restaurant` | **18.0.1.0.6** | **Restaurant (service à table)** : code personnel et quatre niveaux, plan verrouillé, personnes, journal des saisies, annulations sous code et leur journal, couleurs des tables, refus des produits épuisés, « Personnes et tables », rapport de fermeture ; caisse « Restaurant » posée d'office ; sans hôtel | 85 | ✅ développé, pas encore livré |
 | 17 | `aite_pos_analytics_hr` | **18.0.1.0.0** | Passerelle (auto) : serveur (« ouverte par ») et « encaissée par » dans les analyses AITE | 7 | ✅ développé, pas encore livré |
+| 18 | `aite_resto_messager` | **18.0.1.0.0** | **Restaurant Le Messager, production** : ce seul module installe la suite restaurant et les 4 tableaux de bord, puis pose une fois la carte finale (199 produits) ; aucune donnée fictive | 15 | ✅ développé, livré en zip le 14/12 |
+| 19 | `aite_resto_messager_demo` | **18.0.1.0.0** | Données de test du Messager (équipe à codes, comptes, coûts, stock, achats, ventes, inventaire) pour une base de démonstration | 10 | ✅ développé, livré en zip le 14/12 |
 
 Dépendances Odoo standard : `point_of_sale`, `sale`, `account`, `purchase`, `stock`, `website`, `portal`, `mail`, `product`, `web`, `maintenance` (Community) et `web_gantt` (**Enterprise**, module passerelle `aite_hotel_gantt` uniquement, auto-installé : le socle s'installe tel quel sur Community, planning en calendrier).
 
@@ -145,6 +147,38 @@ Ordre recommandé : ~~F06~~ (livré) → **F05 → F07 → F08 → F09** (du plu
 
 ---
 
+### Restaurant Le Messager : carte finale, deux livraisons (14/12/2026)
+
+Le client a envoyé le menu final (PDF, 6 pages) : il fait foi pour la liste et les prix ; l'ancien
+fichier Excel précise seulement les tailles du bar et de la sole ; sur décision du client, les 6 produits
+présents seulement dans l'Excel (Sardine, Salade au thon, Pizza Trois fromages, Bordeaux blanc, Bleu
+label, Bière importée 33 cl) sont repris, notés « à confirmer ».
+
+- **Production** — `aite_resto_messager` 18.0.1.0.0, sur une **base neuve sans données de
+  démonstration** : activer ce seul module installe `aite_house_restaurant` et
+  `aite_direction_dashboard` (qui tire Stock, Achats, analyse de la caisse et ardoise ; jamais
+  `aite_exec_dashboard` ni `aite_demo_data`, qui tirent l'hôtel), puis pose une fois la carte :
+  199 produits en 41 familles, FCFA sans taxe, 8 bières 65 cl à 2 000 F, 56 boissons suivies en
+  stock en coût moyen sans coût, choix sans supplément, caisse « Restaurant » et salle de 12 tables
+  (à ajuster). Ni équipe, ni compte, ni stock, ni vente. Registre « posé une fois » : une mise à
+  niveau ne modifie rien d'existant et ne crée jamais de caisse. `excludes` +
+  `pre_init_hook` : jamais avec l'ancienne carte `aite_resto_carte_messager` (non modifiée).
+- **Démonstration** — `aite_resto_messager_demo` 18.0.1.0.0 : la même chose + équipe à codes,
+  comptes `caisse` / `manager` / `chef` (mot de passe = identifiant), coûts et stock de départ
+  fictifs, 4 achats, 6 journées de caisse, un inventaire : les 4 tableaux de bord ont des chiffres.
+  Une seule société reçoit ces données.
+- Revue et essai client avant livraison : caisse jamais recréée par une mise à niveau, garde-fou
+  aussi en installation simultanée, menu limité aux sociétés de l'utilisateur, nom de société
+  jamais en doublon, produit homonyme signalé dans le bilan ; `aite_stock_dashboard` 18.0.1.1.6
+  (plats non suivis exclus des ruptures) ; `aite_pos_restaurant` 18.0.1.0.15 (« Personne n'a
+  encore de code de caisse… » au lieu de « Code inconnu » sur une base sans équipe).
+- Livraison : `AITE_Messager_PRODUCTION_18.0.1.0.0.zip` et
+  `AITE_Messager_AVEC_DONNEES_TEST_18.0.1.0.0.zip` (dossiers complets, LISEZMOI) ; points à
+  confirmer par le client : `CARTE_FINALE_a_confirmer.md` (20 points, dont les lignes surlignées en
+  rouge du menu et le doublon possible « Gambas » / « Grillé de gambas »).
+
+---
+
 ## 6. Méthode de développement et de test (à conserver)
 
 1. **Odoo 18 réel** dans l'environnement de développement (Community + PostgreSQL) ; jamais de validation « statique » seule.
@@ -187,3 +221,4 @@ Ordre recommandé : ~~F06~~ (livré) → **F05 → F07 → F08 → F09** (du plu
 | 2026-11-26 | Caisse du restaurant `aite_pos_restaurant` **18.0.1.0.12** : partager l'addition à parts égales entre les personnes qui paient (« Combien de personnes paient ? », bandeau « Part 1 sur 3 », la dernière part = le reste dû, monnaie à rendre d'une part en espèces, arrondi des espèces respecté, « Partagée en 3 parts égales » sur le ticket) ; recette R106 |
 | 2026-11-27 | Caisse du restaurant `aite_pos_restaurant` **18.0.1.0.13** : « Nombre d'exemplaires du bon » par imprimante de préparation (1 à 5, « Exemplaire 1/3 »… ; annulations et notes seules en un exemplaire ; une seule alerte si l'imprimante ne répond pas), un bon par imprimante tout en français, notes de commande fiables (note sur une ligne en partie envoyée sans gonfler l'addition ni le journal des saisies, « Ignorer » ne change rien, « Note au client » sur un plat parti, note générale seule imprimée et absente de l'addition et de l'écran client, « Note retirée ») ; recette R107 à R109 |
 | 2026-11-27 | Caisse du restaurant `aite_pos_restaurant` **18.0.1.0.14** : les familles de la carte — imprimante « Autre » (« Prend tout ce qu'aucune autre imprimante ne prend », une par caisse ; annulations et note générale suivent), familles orphelines signalées sur l'imprimante et dans les réglages, dépendance à `pos_epson_printer` (envoi direct aux Epson en Wi-Fi), réglage « Grouper les produits par famille sur l'addition et le ticket » (sous-totaux par famille, pourboire et remise globale hors rubrique ; coché par la carte Le Messager 18.0.1.3.6) ; après relecture : cadre des familles orphelines à jour pendant la saisie, « Autre » limitée au service à table contrôlé et signalée ailleurs, récompenses et menus jamais seuls sur « Autre », conseil du certificat https ; recette R110 à R112 |
+| 2026-12-14 | **Restaurant Le Messager, carte finale** : `aite_resto_messager` 18.0.1.0.0 (production, installe tout + les 4 tableaux de bord, 199 produits, aucune donnée fictive) et `aite_resto_messager_demo` 18.0.1.0.0 (données de test) ; `aite_stock_dashboard` 18.0.1.1.6, `aite_pos_restaurant` 18.0.1.0.15 ; deux zips de livraison (voir §5) |
