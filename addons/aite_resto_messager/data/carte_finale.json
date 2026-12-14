@@ -1,0 +1,4736 @@
+{
+ "titre": "Carte finale — Restaurant Le Messager (Douala)",
+ "version_spec": "1.1 (14/12/2026)",
+ "source": "menu_final.pdf (6 pages) ; transcriptions A et B réconciliées et relues sur les images des pages ; ancien fichier produits_a_valider.xlsx pour les seules précisions (tailles du bar et de la sole) et, sur décision du client (spécification 1.1), pour les 6 produits présents seulement dans l'Excel.",
+ "regles": {
+  "devise": "XAF (FCFA), prix entiers, taxes : aucune (ni vente ni achat)",
+  "famille_et_categorie": "Chaque famille de caisse (pos.category) a une catégorie de produit (product.category) du même nom, dans le même arbre (3 niveaux au plus). Le champ « famille » d'un produit est sa famille la plus fine ; « categorie » est la catégorie du même nom.",
+  "cout_moyen": "La catégorie « Bar » et toutes ses sous-catégories en Coût moyen (AVCO). Aucun coût posé en production (standard_price = 0).",
+  "suivi_stock": "suivi_stock = true → is_storable = True (boissons revendues en bouteille ou canette). Plats, cocktails, cafés, jus maison : false. Aucun stock de départ en production.",
+  "une_touche": "Une taille ou un prix = un produit ; une boisson revendue = un produit par marque. Les choix sans supplément sont des attributs « sans variante » (create_variant = no_variant, price_extra = 0).",
+  "champs_odoo": "nom → name ; prix → list_price ; description → public_description (fiche produit de la caisse) ; note_interne → description (Notes internes) ; disponible_pdv → available_in_pos ; type = consu.",
+  "repris_excel": "Spécification 1.1 (décision du client) : les produits présents seulement dans l'ancien fichier Excel sont repris (liste excel_repris), avec la note « Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client. ». Un produit sans prix connu est posé à 0 F, hors caisse (disponible_pdv = false). Le PDF garde la priorité sur les prix des produits communs.",
+  "identifiants": "Clé stable « cle » : identifiant externe produit_<cle> ; ne jamais changer une clé, seulement le nom.",
+  "imprimantes": "Le type d'imprimante de préparation est donné pour chaque famille de premier niveau (les sous-familles suivent). Les imprimantes elles-mêmes (IP) sont posées par l'intégrateur : Chaud, Pizza, Froid, Bar, et « Autre » (aucune famille, case « Prend tout ce qu'aucune autre imprimante ne prend »)."
+ },
+ "note_prix_achat": "Prix d'achat à saisir (aucun coût posé par le module).",
+ "arbre": [
+  {
+   "nom": "Petit déjeuner",
+   "niveau": 1,
+   "couleur_caisse": 3,
+   "imprimante": "Chaud",
+   "enfants": [
+    {
+     "nom": "Omelettes & œufs",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Formules petit déjeuner",
+     "niveau": 2,
+     "enfants": []
+    }
+   ]
+  },
+  {
+   "nom": "Suppléments",
+   "niveau": 1,
+   "couleur_caisse": 3,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Sandwiches",
+   "niveau": 1,
+   "couleur_caisse": 1,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Salades",
+   "niveau": 1,
+   "couleur_caisse": 10,
+   "imprimante": "Froid",
+   "enfants": []
+  },
+  {
+   "nom": "Entrées",
+   "niveau": 1,
+   "couleur_caisse": 10,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Pizzas",
+   "niveau": 1,
+   "couleur_caisse": 1,
+   "imprimante": "Pizza",
+   "enfants": []
+  },
+  {
+   "nom": "Kid's menu",
+   "niveau": 1,
+   "couleur_caisse": 6,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Poulet",
+   "niveau": 1,
+   "couleur_caisse": 2,
+   "imprimante": "Chaud",
+   "enfants": [
+    {
+     "nom": "Poulet pané",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Poulet DG",
+     "niveau": 2,
+     "enfants": []
+    }
+   ]
+  },
+  {
+   "nom": "Pâtes",
+   "niveau": 1,
+   "couleur_caisse": 1,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Plats chauds",
+   "niveau": 1,
+   "couleur_caisse": 2,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Fruits de mer",
+   "niveau": 1,
+   "couleur_caisse": 2,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Grillades",
+   "niveau": 1,
+   "couleur_caisse": 2,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Packs",
+   "niveau": 1,
+   "couleur_caisse": 2,
+   "imprimante": "Chaud",
+   "enfants": []
+  },
+  {
+   "nom": "Crêpes & gaufres",
+   "niveau": 1,
+   "couleur_caisse": 9,
+   "imprimante": "Froid",
+   "enfants": [
+    {
+     "nom": "Crêpes",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Gaufres",
+     "niveau": 2,
+     "enfants": []
+    }
+   ]
+  },
+  {
+   "nom": "Glaces & desserts",
+   "niveau": 1,
+   "couleur_caisse": 9,
+   "imprimante": "Froid",
+   "enfants": [
+    {
+     "nom": "Glaces",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Desserts",
+     "niveau": 2,
+     "enfants": []
+    }
+   ]
+  },
+  {
+   "nom": "Afternoon tea",
+   "niveau": 1,
+   "couleur_caisse": 9,
+   "imprimante": "Froid",
+   "enfants": []
+  },
+  {
+   "nom": "Bar",
+   "niveau": 1,
+   "couleur_caisse": 4,
+   "imprimante": "Bar",
+   "enfants": [
+    {
+     "nom": "Vins",
+     "niveau": 2,
+     "enfants": [
+      {
+       "nom": "Vins blancs",
+       "niveau": 3,
+       "enfants": []
+      },
+      {
+       "nom": "Vins rouges",
+       "niveau": 3,
+       "enfants": []
+      },
+      {
+       "nom": "Rosés",
+       "niveau": 3,
+       "enfants": []
+      },
+      {
+       "nom": "Vins mousseux",
+       "niveau": 3,
+       "enfants": []
+      }
+     ]
+    },
+    {
+     "nom": "Champagnes",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Whisky & spiritueux",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Bières",
+     "niveau": 2,
+     "enfants": []
+    },
+    {
+     "nom": "Sans alcool",
+     "niveau": 2,
+     "enfants": [
+      {
+       "nom": "Eaux",
+       "niveau": 3,
+       "enfants": []
+      },
+      {
+       "nom": "Sodas & jus en bouteille",
+       "niveau": 3,
+       "enfants": []
+      }
+     ]
+    },
+    {
+     "nom": "Cocktails & mocktails",
+     "niveau": 2,
+     "enfants": [
+      {
+       "nom": "Cocktails",
+       "niveau": 3,
+       "enfants": []
+      },
+      {
+       "nom": "Mocktails",
+       "niveau": 3,
+       "enfants": []
+      },
+      {
+       "nom": "Jus frais, milkshakes & smoothies",
+       "niveau": 3,
+       "enfants": []
+      }
+     ]
+    },
+    {
+     "nom": "Café & thé",
+     "niveau": 2,
+     "enfants": []
+    }
+   ]
+  }
+ ],
+ "attributs": {
+  "accompagnement": {
+   "nom": "Accompagnement",
+   "affichage": "pills",
+   "valeurs": [
+    "Riz nature",
+    "Frites de plantain",
+    "Frites de pomme",
+    "Petits légumes",
+    "Salade verte"
+   ],
+   "source": "PDF p. 3, bloc ACCOMPAGNEMENTS (sans prix)"
+  },
+  "cuisson": {
+   "nom": "Cuisson",
+   "affichage": "pills",
+   "valeurs": [
+    "Frit",
+    "Rôti",
+    "Grillé",
+    "À l'ail"
+   ],
+   "source": "PDF p. 3, FRUITS DE MER : (frit / roti / grille), (roti / a l'ail…)"
+  },
+  "parfum": {
+   "nom": "Parfum",
+   "affichage": "multi",
+   "valeurs": [
+    "Vanille",
+    "Chocolat",
+    "Fraise",
+    "Citron",
+    "Menthe",
+    "Mangue",
+    "Stracciatella"
+   ],
+   "source": "PDF p. 3 GLACES « Au choix : … Strateciel » ; même liste p. 5 MILKSHAKES",
+   "remarque": "Affichage « multi » (cases à cocher) : 2 ou 3 boules de parfums différents. Si la caisse le gère mal, passer en « pills »."
+  },
+  "saveur": {
+   "nom": "Saveur",
+   "affichage": "pills",
+   "valeurs": [
+    "Classique",
+    "Passion",
+    "Gingembre",
+    "Ananas gingembre",
+    "Baobab",
+    "Fruit de saison",
+    "Ananas gingembre passion",
+    "Ananas",
+    "Banane",
+    "Mangue",
+    "Chocolat",
+    "Biscoff",
+    "Oreo"
+   ],
+   "source": "PDF p. 5 MOCKTAILS, Jus de fruits, SMOOTHIES",
+   "remarque": "Chaque produit ne reçoit que ses propres saveurs (sous-ensemble)."
+  },
+  "alcool": {
+   "nom": "Alcool",
+   "affichage": "pills",
+   "valeurs": [
+    "Whisky",
+    "Rhum",
+    "Vodka",
+    "Tequila"
+   ],
+   "source": "PDF p. 5 « Conso 3500 — WHISKY, RHUM, VODKA, TEQUILA »"
+  },
+  "diluant": {
+   "nom": "Diluant",
+   "affichage": "pills",
+   "valeurs": [
+    "Coca",
+    "Sprite",
+    "Eau"
+   ],
+   "source": "PDF p. 5 « (coca , sprite, eau) »"
+  }
+ },
+ "produits": [
+  {
+   "cle": "omelette_nature",
+   "nom": "Omelette nature",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Omelette Nature"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "omelette_legumes",
+   "nom": "Omelette aux légumes",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 2500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Omelette Aux légumes"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "omelette_champignons",
+   "nom": "Omelette aux champignons",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Omelette Aux champignons"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "omelette_fromage",
+   "nom": "Omelette fromage",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Omelette Fromage"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "omelette_jambon_fromage",
+   "nom": "Omelette jambon fromage",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Omelette Jambon fromage"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "oeufs_brouilles",
+   "nom": "Œufs brouillés",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 2500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Brouillés."
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "oeuf_benedict",
+   "nom": "Œuf Bénédict",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Oeuf benedict"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "oeufs_au_plat",
+   "nom": "Œufs au plat",
+   "famille": "Omelettes & œufs",
+   "categorie": "Omelettes & œufs",
+   "prix": 2500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Servi avec du pain.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Au plat."
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Omelettes & œufs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "acai_bowl",
+   "nom": "Açaï bowl",
+   "famille": "Formules petit déjeuner",
+   "categorie": "Formules petit déjeuner",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Yaourt, granola, graines, fruits.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Açai bowl"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Formules petit déjeuner",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "petit_dejeuner_francais",
+   "nom": "Petit déjeuner français",
+   "famille": "Formules petit déjeuner",
+   "categorie": "Formules petit déjeuner",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Café noir, jus frais, corbeille de pain & viennoiseries (650 kcal).",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Dejeuner Francais"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Formules petit déjeuner",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "petit_dejeuner_americain",
+   "nom": "Petit déjeuner américain",
+   "famille": "Formules petit déjeuner",
+   "categorie": "Formules petit déjeuner",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Café noir, jus frais, crêpes, pommes de terre rôties, œufs au plat (832 kcal).",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Dejeuner Americain"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Formules petit déjeuner",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "petit_dejeuner_continental",
+   "nom": "Petit déjeuner continental",
+   "famille": "Formules petit déjeuner",
+   "categorie": "Formules petit déjeuner",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Café noir, jus frais, assiette de crudités, corbeille de mini-viennoiseries.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Dejeuner Continental"
+   },
+   "source_excel": null,
+   "chemin_famille": "Petit déjeuner > Formules petit déjeuner",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_saucisson",
+   "nom": "Supplément saucisson",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « (g) » : lu comme « garniture » (ajout sur une omelette, un plat).",
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Saucisson (g)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_petits_legumes",
+   "nom": "Supplément petits légumes",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « (g) » : lu comme « garniture » (ajout sur une omelette, un plat).",
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Petit legumes (g)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_champignons",
+   "nom": "Supplément champignons",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « (g) » : lu comme « garniture » (ajout sur une omelette, un plat).",
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Champignons (g)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_fromage",
+   "nom": "Supplément fromage",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « (g) » : lu comme « garniture » (ajout sur une omelette, un plat).",
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Fromage (g)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_jambon",
+   "nom": "Supplément jambon",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « (g) » : lu comme « garniture » (ajout sur une omelette, un plat).",
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Jambon (g)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_creme_fraiche",
+   "nom": "Supplément crème fraîche",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Crēme fraiche"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "riz_nature",
+   "nom": "Riz nature",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Portion vendue seule ou en supplément.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Riz nature"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "riz_le_messager",
+   "nom": "Riz Le Messager",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Portion vendue seule ou en supplément.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Riz le messager."
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "frites_plantain",
+   "nom": "Frites de plantain",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Portion vendue seule ou en supplément.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Frite de plantain"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "frites_pomme",
+   "nom": "Frites de pomme",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Portion vendue seule ou en supplément.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Frite de pomme"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "supplement_miel",
+   "nom": "Supplément miel",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Miel"
+   },
+   "source_excel": null,
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "sardine",
+   "nom": "Sardine",
+   "famille": "Suppléments",
+   "categorie": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client.",
+   "source_pdf": null,
+   "source_excel": {
+    "ligne": 38
+   },
+   "chemin_famille": "Suppléments",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "tacos_viande",
+   "nom": "Tacos viande",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Tacos viande"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "tacos_poulet",
+   "nom": "Tacos poulet",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Tacos poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "burger_viande",
+   "nom": "Burger viande",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Burger viande"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "burger_poulet",
+   "nom": "Burger poulet",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Burger poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "double_cheese_burger",
+   "nom": "Double cheese burger",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Double cheese burger."
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "croissant_dinde",
+   "nom": "Croissant dinde",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Croissant dinde"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "jambon_beurre",
+   "nom": "Jambon beurre",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Jambon beurre"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "poche_avocat",
+   "nom": "Poché à l'avocat",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : nom à préciser (« Poché à l'avocat » : œuf poché sur pain à l'avocat ?).",
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Poché à l'avocat"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "club_sandwich_poulet",
+   "nom": "Club sandwich poulet",
+   "famille": "Sandwiches",
+   "categorie": "Sandwiches",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Club sandwich poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Sandwiches",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "salade_avocat_oeufs",
+   "nom": "Salade d'avocat aux œufs",
+   "famille": "Salades",
+   "categorie": "Salades",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Salade d’avocat aux œufs"
+   },
+   "source_excel": null,
+   "chemin_famille": "Salades",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "salade_verte",
+   "nom": "Salade verte",
+   "famille": "Salades",
+   "categorie": "Salades",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Salade verte"
+   },
+   "source_excel": null,
+   "chemin_famille": "Salades",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "salade_poulet",
+   "nom": "Salade au poulet",
+   "famille": "Salades",
+   "categorie": "Salades",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 1,
+    "ligne": "Salade au poulet ."
+   },
+   "source_excel": null,
+   "chemin_famille": "Salades",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "salade_thon",
+   "nom": "Salade au thon",
+   "famille": "Salades",
+   "categorie": "Salades",
+   "prix": 0,
+   "suivi_stock": false,
+   "disponible_pdv": false,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client. Prix à saisir par le client, puis cocher Disponible dans le PdV.",
+   "source_pdf": null,
+   "source_excel": {
+    "ligne": 90
+   },
+   "chemin_famille": "Salades",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "rondelles_oignon",
+   "nom": "Rondelles d'oignon",
+   "famille": "Entrées",
+   "categorie": "Entrées",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Rondelle d’oignon"
+   },
+   "source_excel": null,
+   "chemin_famille": "Entrées",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "samboussa_viande",
+   "nom": "Samboussa de viande",
+   "famille": "Entrées",
+   "categorie": "Entrées",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Samboussa de viande."
+   },
+   "source_excel": null,
+   "chemin_famille": "Entrées",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "rouleaux_printemps_precuits",
+   "nom": "Rouleaux de printemps précuits",
+   "famille": "Entrées",
+   "categorie": "Entrées",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Rouleaux de printemps precuit."
+   },
+   "source_excel": null,
+   "chemin_famille": "Entrées",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "rouleaux_printemps_crudites",
+   "nom": "Rouleaux de printemps aux crudités",
+   "famille": "Entrées",
+   "categorie": "Entrées",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Rouleaux de printemps aux crudités"
+   },
+   "source_excel": null,
+   "chemin_famille": "Entrées",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "pizza_marguerite",
+   "nom": "Pizza Marguerite",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Marguerite"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_vegetarienne",
+   "nom": "Pizza Végétarienne",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Végétarienne."
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_poulet",
+   "nom": "Pizza Poulet",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 7500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_viande",
+   "nom": "Pizza Viande",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 7000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Viande"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_regina",
+   "nom": "Pizza Régina",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 7500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « Regine » (pizza Regina : jambon, champignons).",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Regine"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_thon",
+   "nom": "Pizza Thon",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 7500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Thon"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_jambon_calzone",
+   "nom": "Pizza Jambon / Calzone",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 7500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : « Pizza Jambon /Galzone » posée comme UN produit (pizza jambon, servie en calzone) ; s'il s'agit de deux pizzas, en créer une seconde au même prix.",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Jambon /Galzone"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_mediterraneenne",
+   "nom": "Pizza Méditerranéenne",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 12500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : 12 500 F, nettement au-dessus des autres pizzas (7 500 F au plus) : prix du menu repris tel quel.",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Pizza Mediteraniene"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "pizza_trois_fromages",
+   "nom": "Pizza Trois fromages",
+   "famille": "Pizzas",
+   "categorie": "Pizzas",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client.",
+   "source_pdf": null,
+   "source_excel": {
+    "ligne": 78
+   },
+   "chemin_famille": "Pizzas",
+   "imprimante": "Pizza"
+  },
+  {
+   "cle": "mini_burger_boeuf",
+   "nom": "Mini-burger bœuf",
+   "famille": "Kid's menu",
+   "categorie": "Kid's menu",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Mini-burger boeuf."
+   },
+   "source_excel": null,
+   "chemin_famille": "Kid's menu",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "nuggets_frites",
+   "nom": "Nuggets frites",
+   "famille": "Kid's menu",
+   "categorie": "Kid's menu",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Nuggets frites."
+   },
+   "source_excel": null,
+   "chemin_famille": "Kid's menu",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "penne_sauce_tomate_enfant",
+   "nom": "Penne sauce tomate 150 g",
+   "famille": "Kid's menu",
+   "categorie": "Kid's menu",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Penne à la sauce tomate 150g"
+   },
+   "source_excel": null,
+   "chemin_famille": "Kid's menu",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "quart_poulet_pane",
+   "nom": "1/4 poulet pané + 1 frite",
+   "famille": "Poulet pané",
+   "categorie": "Poulet pané",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Frites de pomme",
+     "Frites de plantain"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : frite au choix (pomme ou plantain) supposée, sans supplément ; pour le 1/2, une frite de chaque se note en commentaire.",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "¼ Poulet Pané +1 frite"
+   },
+   "source_excel": null,
+   "chemin_famille": "Poulet > Poulet pané",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "demi_poulet_pane",
+   "nom": "1/2 poulet pané + 2 frites",
+   "famille": "Poulet pané",
+   "categorie": "Poulet pané",
+   "prix": 8500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Frites de pomme",
+     "Frites de plantain"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : frite au choix (pomme ou plantain) supposée, sans supplément ; pour le 1/2, une frite de chaque se note en commentaire.",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "½ Poulet Pané +2 frites"
+   },
+   "source_excel": null,
+   "chemin_famille": "Poulet > Poulet pané",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "demi_poulet_dg",
+   "nom": "1/2 poulet DG",
+   "famille": "Poulet DG",
+   "categorie": "Poulet DG",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "½ poulet DG"
+   },
+   "source_excel": null,
+   "chemin_famille": "Poulet > Poulet DG",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "poulet_dg_entier",
+   "nom": "Poulet DG entier",
+   "famille": "Poulet DG",
+   "categorie": "Poulet DG",
+   "prix": 12500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "poulet DG entier"
+   },
+   "source_excel": null,
+   "chemin_famille": "Poulet > Poulet DG",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "penne_arrabiata",
+   "nom": "Penne arrabiata 200 g",
+   "famille": "Pâtes",
+   "categorie": "Pâtes",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Penne arrabiata 200g"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pâtes",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "spaghetti_bolognaise",
+   "nom": "Spaghetti bolognaise 200 g",
+   "famille": "Pâtes",
+   "categorie": "Pâtes",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Spaghetti bolognaise 200g"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pâtes",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "pates_alfredo",
+   "nom": "Pâtes Alfredo 200 g",
+   "famille": "Pâtes",
+   "categorie": "Pâtes",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu écrit « Afredo » ; l'ancien fichier disait « Alfredo poulet ».",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Afredo 200g"
+   },
+   "source_excel": null,
+   "chemin_famille": "Pâtes",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "crepe_nature",
+   "nom": "Crêpe nature",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe nature"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "crepe_futtuccini",
+   "nom": "Crêpe Futtuccini",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : « Futtuccini » : garniture inconnue, nom repris tel quel.",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe Futtuccini"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "crepe_chocolat",
+   "nom": "Crêpe chocolat",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe chocolat /nutela (3500)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "crepe_nutella",
+   "nom": "Crêpe Nutella",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe chocolat /nutela (5000)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "crepe_banane",
+   "nom": "Crêpe banane",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe banana"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "crepe_biscoff",
+   "nom": "Crêpe Biscoff",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe Biscof."
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "crepe_oreo",
+   "nom": "Crêpe Oreo",
+   "famille": "Crêpes",
+   "categorie": "Crêpes",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe Oreo"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Crêpes",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "gaufre_nature",
+   "nom": "Gaufre nature",
+   "famille": "Gaufres",
+   "categorie": "Gaufres",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Gaufre nature"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "gaufre_chocolat",
+   "nom": "Gaufre chocolat",
+   "famille": "Gaufres",
+   "categorie": "Gaufres",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Gaufre chocolat /nutela (3500)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "gaufre_nutella",
+   "nom": "Gaufre Nutella",
+   "famille": "Gaufres",
+   "categorie": "Gaufres",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Gaufre chocolat /nutela (5000)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "gaufre_banane",
+   "nom": "Gaufre banane",
+   "famille": "Gaufres",
+   "categorie": "Gaufres",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Gaufre banana"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "gaufre_biscoff",
+   "nom": "Gaufre Biscoff",
+   "famille": "Gaufres",
+   "categorie": "Gaufres",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Gaufre Biscof."
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "gaufre_oreo",
+   "nom": "Gaufre Oreo",
+   "famille": "Gaufres",
+   "categorie": "Gaufres",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu répète « Crêpe Oreo » sous GAUFRES : posé comme « Gaufre Oreo » 3 500 F.",
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Crêpe Oreo (sous GAUFRES)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres > Gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "brioche_perdue",
+   "nom": "Brioche perdue",
+   "famille": "Crêpes & gaufres",
+   "categorie": "Crêpes & gaufres",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "parfum": [
+     "Vanille",
+     "Chocolat",
+     "Fraise",
+     "Citron",
+     "Menthe",
+     "Mangue",
+     "Stracciatella"
+    ]
+   },
+   "description": "Servie avec une boule de glace (parfum au choix).",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "Brioche perdue."
+   },
+   "source_excel": null,
+   "chemin_famille": "Crêpes & gaufres",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "supplement_boule_glace",
+   "nom": "Supplément boule de glace",
+   "famille": "Glaces",
+   "categorie": "Glaces",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "parfum": [
+     "Vanille",
+     "Chocolat",
+     "Fraise",
+     "Citron",
+     "Menthe",
+     "Mangue",
+     "Stracciatella"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 2,
+    "ligne": "(NB: SUPPLEMENT 1BOULE DE GLACE AUX CHOIX FCFA 1000)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Glaces",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "glace_1_boule",
+   "nom": "Glace 1 boule",
+   "famille": "Glaces",
+   "categorie": "Glaces",
+   "prix": 1500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "parfum": [
+     "Vanille",
+     "Chocolat",
+     "Fraise",
+     "Citron",
+     "Menthe",
+     "Mangue",
+     "Stracciatella"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "1 boule"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Glaces",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "glace_2_boules",
+   "nom": "Glace 2 boules",
+   "famille": "Glaces",
+   "categorie": "Glaces",
+   "prix": 2500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "parfum": [
+     "Vanille",
+     "Chocolat",
+     "Fraise",
+     "Citron",
+     "Menthe",
+     "Mangue",
+     "Stracciatella"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "2 bouleS"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Glaces",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "glace_3_boules",
+   "nom": "Glace 3 boules",
+   "famille": "Glaces",
+   "categorie": "Glaces",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "parfum": [
+     "Vanille",
+     "Chocolat",
+     "Fraise",
+     "Citron",
+     "Menthe",
+     "Mangue",
+     "Stracciatella"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "3 bouleS"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Glaces",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "tarte",
+   "nom": "Tarte",
+   "famille": "Desserts",
+   "categorie": "Desserts",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le menu ne précise pas la tarte (tarte du jour ?).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Tarte (titre « DESSERT. 3000 »)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Desserts",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "mousse_chocolat",
+   "nom": "Mousse au chocolat",
+   "famille": "Desserts",
+   "categorie": "Desserts",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Chocolat mousse. (titre « DESSERT. 3000 »)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Desserts",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "salade_fruits_saison",
+   "nom": "Salade de fruits de saison",
+   "famille": "Desserts",
+   "categorie": "Desserts",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Salade de fruit de saison (titre « DESSERT. 3000 »)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Desserts",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "parfait",
+   "nom": "Parfait",
+   "famille": "Desserts",
+   "categorie": "Desserts",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Parfait (titre « DESSERT. 3000 »)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Desserts",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "glace_panee",
+   "nom": "Glace panée",
+   "famille": "Desserts",
+   "categorie": "Desserts",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Glace pane (titre « DESSERT. 3000 »)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Glaces & desserts > Desserts",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "roti_poulet",
+   "nom": "Rôti de poulet",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Rotis de Poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "roti_porc",
+   "nom": "Rôti de porc",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Rotis de porc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "poulet_yassa",
+   "nom": "Poulet Yassa",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 5500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Poulet Yassa"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "poulet_ail",
+   "nom": "Poulet à l'ail",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 5500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Poulet a l’ail"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "poulet_mayo",
+   "nom": "Poulet mayo",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Poulet mayo"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "steak_boeuf",
+   "nom": "Steak de bœuf",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Steak de boeuf"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "cotelette_porc",
+   "nom": "Côtelette de porc",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Cotelette de porc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "ndole_viande",
+   "nom": "Ndolè viande",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Ndole viande"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "ndole_poulet",
+   "nom": "Ndolè poulet",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 6500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Ndole poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "ndole_porc",
+   "nom": "Ndolè porc",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 6500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Ndole porc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "ndole_crevettes",
+   "nom": "Ndolè crevettes",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Ndole crevettes"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "ndole_gambas",
+   "nom": "Ndolè gambas",
+   "famille": "Plats chauds",
+   "categorie": "Plats chauds",
+   "prix": 10000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix (riz nature, frites de plantain, frites de pomme, petits légumes, salade verte) supposé COMPRIS dans le prix (bloc « ACCOMPAGNEMENTS » sans prix sur le menu).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Ndole gambas"
+   },
+   "source_excel": null,
+   "chemin_famille": "Plats chauds",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "filet_capitaine",
+   "nom": "Filet de capitaine",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 7000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Filet de capitaine"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "bar_petit",
+   "nom": "Bar petit",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Frit",
+     "Rôti",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu donne « Bar 6000 à 12000 » ; les trois tailles petit 6 000 / moyen 8 000 / grand 12 000 viennent de l'ancien fichier client. le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Bar (frit / roti /grille). 6000 à 12000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "bar_moyen",
+   "nom": "Bar moyen",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Frit",
+     "Rôti",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu donne « Bar 6000 à 12000 » ; les trois tailles petit 6 000 / moyen 8 000 / grand 12 000 viennent de l'ancien fichier client. le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Bar (frit / roti /grille). 6000 à 12000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "bar_grand",
+   "nom": "Bar grand",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 12000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Frit",
+     "Rôti",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu donne « Bar 6000 à 12000 » ; les trois tailles petit 6 000 / moyen 8 000 / grand 12 000 viennent de l'ancien fichier client. le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Bar (frit / roti /grille). 6000 à 12000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "sole_petite",
+   "nom": "Sole petite",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Frit",
+     "Rôti",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu donne « Sole 8000 a 16000 » ; les trois tailles petite 8 000 / moyenne 12 000 / grande 16 000 viennent de l'ancien fichier client. le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Sole (frit / roti /grille) 8000 a 16000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "sole_moyenne",
+   "nom": "Sole moyenne",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 12000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Frit",
+     "Rôti",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu donne « Sole 8000 a 16000 » ; les trois tailles petite 8 000 / moyenne 12 000 / grande 16 000 viennent de l'ancien fichier client. le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Sole (frit / roti /grille) 8000 a 16000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "sole_grande",
+   "nom": "Sole grande",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 16000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Frit",
+     "Rôti",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu donne « Sole 8000 a 16000 » ; les trois tailles petite 8 000 / moyenne 12 000 / grande 16 000 viennent de l'ancien fichier client. le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Sole (frit / roti /grille) 8000 a 16000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "crevettes",
+   "nom": "Crevettes",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 6000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Rôti",
+     "À l'ail"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Crevette (roti /a l’ail)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "gambas",
+   "nom": "Gambas",
+   "famille": "Fruits de mer",
+   "categorie": "Fruits de mer",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "cuisson": [
+     "Rôti",
+     "À l'ail",
+     "Grillé"
+    ],
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : le bloc « ACCOMPAGNEMENTS » est imprimé entre les plats chauds et les fruits de mer : accompagnement au choix compris aussi pour ce plat (supposé).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Gambas (roti /a l’ail/grille)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Fruits de mer",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "saucisses_grillees",
+   "nom": "Saucisses grillées",
+   "famille": "Grillades",
+   "categorie": "Grillades",
+   "prix": 4000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix compris pour les grillades (supposé : le menu ne le dit pas pour cette section).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Saucisses"
+   },
+   "source_excel": null,
+   "chemin_famille": "Grillades",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "grille_poulet",
+   "nom": "Grillé de poulet",
+   "famille": "Grillades",
+   "categorie": "Grillades",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix compris pour les grillades (supposé : le menu ne le dit pas pour cette section).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Grillé de poulet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Grillades",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "grille_porc",
+   "nom": "Grillé de porc",
+   "famille": "Grillades",
+   "categorie": "Grillades",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix compris pour les grillades (supposé : le menu ne le dit pas pour cette section).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Grillé de porc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Grillades",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "grille_gambas",
+   "nom": "Grillé de gambas",
+   "famille": "Grillades",
+   "categorie": "Grillades",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix compris pour les grillades (supposé : le menu ne le dit pas pour cette section).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Grillé de gambas"
+   },
+   "source_excel": null,
+   "chemin_famille": "Grillades",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "brochettes_porc",
+   "nom": "Brochettes de porc",
+   "famille": "Grillades",
+   "categorie": "Grillades",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix compris pour les grillades (supposé : le menu ne le dit pas pour cette section).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Brochettes de porc."
+   },
+   "source_excel": null,
+   "chemin_famille": "Grillades",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "brochettes_poulet",
+   "nom": "Brochettes de poulet",
+   "famille": "Grillades",
+   "categorie": "Grillades",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "accompagnement": [
+     "Riz nature",
+     "Frites de plantain",
+     "Frites de pomme",
+     "Petits légumes",
+     "Salade verte"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : accompagnement au choix compris pour les grillades (supposé : le menu ne le dit pas pour cette section).",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "Brochettes de poulet."
+   },
+   "source_excel": null,
+   "chemin_famille": "Grillades",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "pack_grille_4",
+   "nom": "Pack grillé 4 personnes",
+   "famille": "Packs",
+   "categorie": "Packs",
+   "prix": 30000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "2 gambas, 2 saucisses, 1/4 poulet grillé, porc grillé ; accompagnement (riz Le Messager, frites de pomme, frites de plantain, sauces) ; 2 boissons gazeuses.",
+   "note_interne": "À confirmer par le client : 2 boissons pour 4 personnes et quantité de porc grillé, tels qu'écrits sur le menu. Les boissons gazeuses (et le Thé Le Messager) compris dans le pack ne sont pas déduits du stock : les sortir à la main ou les saisir à 0 F si le suivi doit être exact.",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "PACK GRILLÉ (4 personnes) 30000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Packs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "pack_grille_8",
+   "nom": "Pack grillé 8 personnes",
+   "famille": "Packs",
+   "categorie": "Packs",
+   "prix": 60000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "4 gambas, 4 saucisses, 1/2 poulet grillé, porc grillé ; accompagnement (riz Le Messager, frites de pomme, frites de plantain, sauces) ; 4 boissons gazeuses ; Thé Le Messager.",
+   "note_interne": "Les boissons gazeuses (et le Thé Le Messager) compris dans le pack ne sont pas déduits du stock : les sortir à la main ou les saisir à 0 F si le suivi doit être exact.",
+   "source_pdf": {
+    "page": 3,
+    "ligne": "PACK GRILLÉ (8 personnes) 60000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Packs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "pack_messager_4",
+   "nom": "Pack Messager 4 personnes",
+   "famille": "Packs",
+   "categorie": "Packs",
+   "prix": 30000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "2 burgers (viande ou poulet), 2 tacos (viande ou poulet), 1/4 poulet pané, 2 desserts au choix ; accompagnement (frites de pomme, frites de plantain, riz Le Messager) ; 2 boissons gazeuses.",
+   "note_interne": "Les boissons gazeuses (et le Thé Le Messager) compris dans le pack ne sont pas déduits du stock : les sortir à la main ou les saisir à 0 F si le suivi doit être exact.",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "PACK MESSAGER (4 personnes) 30000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Packs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "pack_messager_8",
+   "nom": "Pack Messager 8 personnes",
+   "famille": "Packs",
+   "categorie": "Packs",
+   "prix": 60000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "4 burgers (viande ou poulet), 4 tacos (viande ou poulet), 1/2 poulet pané, 2 nuggets, 4 desserts au choix ; accompagnement (frites de pomme, frites de plantain, riz Le Messager) ; 4 boissons gazeuses ; Thé Le Messager.",
+   "note_interne": "Les boissons gazeuses (et le Thé Le Messager) compris dans le pack ne sont pas déduits du stock : les sortir à la main ou les saisir à 0 F si le suivi doit être exact.",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "PACK MESSAGER (8 personnes) 60000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Packs",
+   "imprimante": "Chaud"
+  },
+  {
+   "cle": "afternoon_tea_2_personnes",
+   "nom": "Afternoon tea (2 personnes)",
+   "famille": "Afternoon tea",
+   "categorie": "Afternoon tea",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Thé de l'après-midi, de 15 h à 18 h : sucrés, galettes, salés, thé.",
+   "note_interne": "À confirmer par le client : « 8000 / 2personne » lu comme 8 000 F pour deux personnes (et non par personne).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "AFTERNOON TEA (THÉ DE L'APRES MIDI) 15 h à 18 h — 8000 / 2personne – Tea Time"
+   },
+   "source_excel": null,
+   "chemin_famille": "Afternoon tea",
+   "imprimante": "Froid"
+  },
+  {
+   "cle": "tour_de_cantelou_blanc",
+   "nom": "Tour de Cantelou blanc",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 12000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Tour de cantelou"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "grand_versant_blanc",
+   "nom": "Grand Versant blanc",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 12000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Grand versant"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "chardonnay",
+   "nom": "Chardonnay",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 15000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Chardonnay"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "sauvignon_blanc",
+   "nom": "Sauvignon blanc",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 15000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Sauvignon blanc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "carilonade_blanc",
+   "nom": "Carilonade blanc",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Carilonade blanc."
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "maison_castel_blanc",
+   "nom": "Maison Castel blanc",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu affiche 200 000 F ; 20 000 F posés (même prix que le Maison Castel rouge, tous les vins sont à 25 000 F au plus). Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Maison castel blanc 200000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "bordeaux_blanc",
+   "nom": "Bordeaux blanc",
+   "famille": "Vins blancs",
+   "categorie": "Vins blancs",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client. Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": null,
+   "source_excel": {
+    "ligne": 115
+   },
+   "chemin_famille": "Bar > Vins > Vins blancs",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "tour_de_cantelou_rouge",
+   "nom": "Tour de Cantelou rouge",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 12000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Tour de cantelou"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "merlot",
+   "nom": "Merlot",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 15000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Merlot"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "cabernet_sauvignon",
+   "nom": "Cabernet Sauvignon",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 15000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Cabernet sauvignon"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "bordeaux_rouge",
+   "nom": "Bordeaux rouge",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Bordeaux"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "carilonade_rouge",
+   "nom": "Carilonade rouge",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Carilonade rouge"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "maison_castel_rouge",
+   "nom": "Maison Castel rouge",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Maison castel rouge"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "medoc",
+   "nom": "Médoc",
+   "famille": "Vins rouges",
+   "categorie": "Vins rouges",
+   "prix": 25000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Medoc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins rouges",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "bordeaux_rose",
+   "nom": "Bordeaux rosé",
+   "famille": "Rosés",
+   "categorie": "Rosés",
+   "prix": 15000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Bordeaux (ROSÉS)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Rosés",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "joven_rose",
+   "nom": "Joven rosé",
+   "famille": "Rosés",
+   "categorie": "Rosés",
+   "prix": 15000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Joven"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Rosés",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "moscato",
+   "nom": "Moscato",
+   "famille": "Vins mousseux",
+   "categorie": "Vins mousseux",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Moscato"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins mousseux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "yby",
+   "nom": "YBY",
+   "famille": "Vins mousseux",
+   "categorie": "Vins mousseux",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "YBY"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Vins > Vins mousseux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "jack_daniels",
+   "nom": "Jack Daniel's",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 35000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Jack Daniel"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "monkey_shoulder",
+   "nom": "Monkey Shoulder",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 40000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Monkey shoulder"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "chivas_12",
+   "nom": "Chivas 12 ans",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 35000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Chivas 12"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "black_label",
+   "nom": "Black Label",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 35000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Black Label"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "double_black",
+   "nom": "Double Black",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 60000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 4,
+    "ligne": "Double black"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "chivas_18",
+   "nom": "Chivas 18 ans",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 65000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Chivas 18"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "ciroc",
+   "nom": "Cîroc",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 50000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Ciroc"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "belvedere",
+   "nom": "Belvedere",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 60000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Belvedere"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "absolut",
+   "nom": "Absolut",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 35000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Absolut"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "martini",
+   "nom": "Martini",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 25000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Martini"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "baileys",
+   "nom": "Baileys",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Baileys"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "bleu_label",
+   "nom": "Bleu label",
+   "famille": "Whisky & spiritueux",
+   "categorie": "Whisky & spiritueux",
+   "prix": 60000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client. Nom exact à confirmer : Blue Label ? Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": null,
+   "source_excel": {
+    "ligne": 128
+   },
+   "chemin_famille": "Bar > Whisky & spiritueux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "moet",
+   "nom": "Moët",
+   "famille": "Champagnes",
+   "categorie": "Champagnes",
+   "prix": 50000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Moet"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Champagnes",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "veuve_clicquot",
+   "nom": "Veuve Clicquot",
+   "famille": "Champagnes",
+   "categorie": "Champagnes",
+   "prix": 70000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Veuve clicquot"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Champagnes",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "ruinart_brut",
+   "nom": "Ruinart Brut",
+   "famille": "Champagnes",
+   "categorie": "Champagnes",
+   "prix": 70000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Ruinart brut."
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Champagnes",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "virgin_mojito",
+   "nom": "Virgin mojito",
+   "famille": "Mocktails",
+   "categorie": "Mocktails",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "saveur": [
+     "Classique",
+     "Passion",
+     "Gingembre"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "VIRGIN MOJITO ( classic, passion , gingembre) — MOCKTAILS 3000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Mocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "limonade_maison",
+   "nom": "Limonade maison",
+   "famille": "Mocktails",
+   "categorie": "Mocktails",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "saveur": [
+     "Classique",
+     "Passion",
+     "Gingembre"
+    ]
+   },
+   "description": null,
+   "note_interne": "Limonade préparée au bar (mocktail), pas un soda en bouteille.",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "LIMONADE ( classic, passion , gingembre) — MOCKTAILS 3000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Mocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "shirley_temple",
+   "nom": "Shirley Temple",
+   "famille": "Mocktails",
+   "categorie": "Mocktails",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "SHERLY TEMPLE — MOCKTAILS 3000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Mocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "virgin_frozen_margarita",
+   "nom": "Virgin frozen margarita",
+   "famille": "Mocktails",
+   "categorie": "Mocktails",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Virgin frozen margaritha — MOCKTAILS 3000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Mocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "menthe_au_lait",
+   "nom": "Menthe au lait",
+   "famille": "Jus frais, milkshakes & smoothies",
+   "categorie": "Jus frais, milkshakes & smoothies",
+   "prix": 2500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "(menthe au lait) 2500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Jus frais, milkshakes & smoothies",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "jus_fruits_frais",
+   "nom": "Jus de fruits frais",
+   "famille": "Jus frais, milkshakes & smoothies",
+   "categorie": "Jus frais, milkshakes & smoothies",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "saveur": [
+     "Ananas gingembre",
+     "Baobab",
+     "Fruit de saison",
+     "Ananas gingembre passion"
+    ]
+   },
+   "description": null,
+   "note_interne": "À confirmer par le client : la ligne « (ananas gingembre passion) » n'a pas de prix sur le menu : posée comme 4e saveur du jus de fruits frais à 3 000 F.",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "(ananas gingembre, baobab, jus de fruit de saison) 3000 + (ananas gingembre passion)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Jus frais, milkshakes & smoothies",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "milkshake",
+   "nom": "Milkshake",
+   "famille": "Jus frais, milkshakes & smoothies",
+   "categorie": "Jus frais, milkshakes & smoothies",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "parfum": [
+     "Vanille",
+     "Chocolat",
+     "Fraise",
+     "Citron",
+     "Menthe",
+     "Mangue",
+     "Stracciatella"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "MILKSHAKES 3000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Jus frais, milkshakes & smoothies",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "smoothie",
+   "nom": "Smoothie",
+   "famille": "Jus frais, milkshakes & smoothies",
+   "categorie": "Jus frais, milkshakes & smoothies",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "saveur": [
+     "Ananas",
+     "Banane",
+     "Mangue",
+     "Chocolat",
+     "Biscoff",
+     "Oreo"
+    ]
+   },
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "SMOOTHIES 3500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Jus frais, milkshakes & smoothies",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "mojito",
+   "nom": "Mojito",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 4500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Mojito"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "pina_colada",
+   "nom": "Piña colada",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 4500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Pina Colada"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "cuba_libre",
+   "nom": "Cuba libre",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 4500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Cuba Libre."
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "sex_on_the_beach",
+   "nom": "Sex on the beach",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 4500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Sex on the beach."
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "margarita",
+   "nom": "Margarita",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 4500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Margarita"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "tequila_sunrise",
+   "nom": "Tequila sunrise",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 4500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Tequila sunrise"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "special_le_messager",
+   "nom": "Spécial Le Messager",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 5000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Cocktail maison.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Special le Messager"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "conso",
+   "nom": "Conso",
+   "famille": "Cocktails",
+   "categorie": "Cocktails",
+   "prix": 3500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {
+    "alcool": [
+     "Whisky",
+     "Rhum",
+     "Vodka",
+     "Tequila"
+    ],
+    "diluant": [
+     "Coca",
+     "Sprite",
+     "Eau"
+    ]
+   },
+   "description": "Un verre d'alcool (whisky, rhum, vodka ou tequila) avec son diluant (coca, sprite ou eau).",
+   "note_interne": "Le verre servi n'est pas déduit du stock des bouteilles (prix de vente à la bouteille pour les spiritueux).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Conso 3500 — WHISKY, RHUM, VODKA, TEQUILA (coca , sprite, eau)"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Cocktails & mocktails > Cocktails",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "kadji_65cl",
+   "nom": "Kadji 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "export_33_65cl",
+   "nom": "33 Export 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "castel_65cl",
+   "nom": "Castel 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "booster_gin_65cl",
+   "nom": "Booster Gin 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Le client a écrit « Booster djin ». Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "booster_mangue_65cl",
+   "nom": "Booster Mangue 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "booster_zombie_65cl",
+   "nom": "Booster Zombie 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu dit seulement « Bière 2000 » ; liste des 8 bières 65 cl donnée par le client. Orthographe à confirmer (le client a écrit « Booster zombi »). Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "castle_65cl",
+   "nom": "Castle 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "doppel_65cl",
+   "nom": "Doppel 65 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : le menu dit seulement « Bière 2000 » ; liste des 8 bières 65 cl donnée par le client. Orthographe à confirmer (le client a écrit « Dopel »). Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bière 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "biere_importee_33cl",
+   "nom": "Bière importée 33 cl",
+   "famille": "Bières",
+   "categorie": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client. Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": null,
+   "source_excel": {
+    "ligne": 137
+   },
+   "chemin_famille": "Bar > Bières",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "djino_1l",
+   "nom": "Djino 1 L",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Jus 1L (djino, grenadine, schweppes , orangina,vimto, pemplemouse) 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "grenadine_1l",
+   "nom": "Grenadine 1 L",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Marque à préciser (le menu dit seulement « grenadine » / « pemplemouse »). Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Jus 1L (djino, grenadine, schweppes , orangina,vimto, pemplemouse) 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "schweppes_1l",
+   "nom": "Schweppes 1 L",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Jus 1L (djino, grenadine, schweppes , orangina,vimto, pemplemouse) 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "orangina_1l",
+   "nom": "Orangina 1 L",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Jus 1L (djino, grenadine, schweppes , orangina,vimto, pemplemouse) 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "vimto_1l",
+   "nom": "Vimto 1 L",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Jus 1L (djino, grenadine, schweppes , orangina,vimto, pemplemouse) 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "pamplemousse_1l",
+   "nom": "Pamplemousse 1 L",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Marque à préciser (le menu dit seulement « grenadine » / « pemplemouse »). Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Jus 1L (djino, grenadine, schweppes , orangina,vimto, pemplemouse) 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "fanta_33cl",
+   "nom": "Fanta 33 cl",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "(Fanta, sprite,coca) 33CL 1000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "sprite_33cl",
+   "nom": "Sprite 33 cl",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "(Fanta, sprite,coca) 33CL 1000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "coca_cola_33cl",
+   "nom": "Coca-Cola 33 cl",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 1000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "(Fanta, sprite,coca) 33CL 1000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "malta_vanpur",
+   "nom": "Malta Vanpur",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : « vanpur » : nom exact de la boisson maltée à préciser. Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Malta vanpur"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "bavaria",
+   "nom": "Bavaria",
+   "famille": "Sodas & jus en bouteille",
+   "categorie": "Sodas & jus en bouteille",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "À confirmer par le client : rangée avec les boissons sans alcool (Bavaria 0,0 % ?) ; format à préciser. Si c'est une bière avec alcool, la déplacer dans « Bières ». Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Bavaria"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Sodas & jus en bouteille",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "eau_minerale_05l",
+   "nom": "Eau minérale 0,5 L",
+   "famille": "Eaux",
+   "categorie": "Eaux",
+   "prix": 1000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Eau mineral. 0.5lt. 1000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Eaux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "eau_minerale_15l",
+   "nom": "Eau minérale 1,5 L",
+   "famille": "Eaux",
+   "categorie": "Eaux",
+   "prix": 1500,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Eau mineral. 1.5lt 1500"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Eaux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "eau_petillante",
+   "nom": "Eau pétillante",
+   "famille": "Eaux",
+   "categorie": "Eaux",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": "Format et marque à préciser. Prix d'achat à saisir (aucun coût posé par le module).",
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Eau petillante."
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Sans alcool > Eaux",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "espresso",
+   "nom": "Espresso",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 1500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Espresso"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "macchiato",
+   "nom": "Macchiato",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 1500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Machiato"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "double_espresso",
+   "nom": "Double espresso",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Double Espresso"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "americano",
+   "nom": "Americano",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Americano"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "cappuccino",
+   "nom": "Cappuccino",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 5,
+    "ligne": "Capuccino"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "latte",
+   "nom": "Latte",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Latte"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "iced_spanish_latte",
+   "nom": "Iced Spanish latte",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Ice Spanish latte"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "chocolat_chaud",
+   "nom": "Chocolat chaud",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 3000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Chocolat chaud"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "frappe",
+   "nom": "Frappé",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Frappe /Thé glacé 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "the_glace",
+   "nom": "Thé glacé",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Frappe /Thé glacé 2000"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "the_infusion",
+   "nom": "Thé ou infusion",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 1500,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": null,
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Thé infusion"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  },
+  {
+   "cle": "the_le_messager",
+   "nom": "Thé Le Messager",
+   "famille": "Café & thé",
+   "categorie": "Café & thé",
+   "prix": 2000,
+   "suivi_stock": false,
+   "disponible_pdv": true,
+   "attributs": {},
+   "description": "Thé maison.",
+   "note_interne": null,
+   "source_pdf": {
+    "page": 6,
+    "ligne": "Thé le messager"
+   },
+   "source_excel": null,
+   "chemin_famille": "Bar > Café & thé",
+   "imprimante": "Bar"
+  }
+ ],
+ "excel_repris": [
+  {
+   "ligne_excel": 38,
+   "nom_excel": "Sardine",
+   "cle": "sardine",
+   "nom": "Sardine",
+   "famille": "Suppléments",
+   "prix": 1000,
+   "suivi_stock": false,
+   "disponible_pdv": true
+  },
+  {
+   "ligne_excel": 90,
+   "nom_excel": "Salade au thon",
+   "cle": "salade_thon",
+   "nom": "Salade au thon",
+   "famille": "Salades",
+   "prix": 0,
+   "suivi_stock": false,
+   "disponible_pdv": false
+  },
+  {
+   "ligne_excel": 78,
+   "nom_excel": "Pizza Trois fromages",
+   "cle": "pizza_trois_fromages",
+   "nom": "Pizza Trois fromages",
+   "famille": "Pizzas",
+   "prix": 8000,
+   "suivi_stock": false,
+   "disponible_pdv": true
+  },
+  {
+   "ligne_excel": 115,
+   "nom_excel": "Bordeaux blanc",
+   "cle": "bordeaux_blanc",
+   "nom": "Bordeaux blanc",
+   "famille": "Vins blancs",
+   "prix": 20000,
+   "suivi_stock": true,
+   "disponible_pdv": true
+  },
+  {
+   "ligne_excel": 128,
+   "nom_excel": "Bleu label",
+   "cle": "bleu_label",
+   "nom": "Bleu label",
+   "famille": "Whisky & spiritueux",
+   "prix": 60000,
+   "suivi_stock": true,
+   "disponible_pdv": true
+  },
+  {
+   "ligne_excel": 137,
+   "nom_excel": "Bière importée 33 cl",
+   "cle": "biere_importee_33cl",
+   "nom": "Bière importée 33 cl",
+   "famille": "Bières",
+   "prix": 2000,
+   "suivi_stock": true,
+   "disponible_pdv": true
+  }
+ ],
+ "excel_non_repris": [
+  {
+   "ligne_excel": 135,
+   "nom": "Bière blonde 65 cl",
+   "prix_excel": 2000,
+   "motif": "remplacée par les 8 bières 65 cl de marque (décision client)"
+  },
+  {
+   "ligne_excel": 136,
+   "nom": "Bière brune 65 cl",
+   "prix_excel": 2000,
+   "motif": "remplacée par les 8 bières 65 cl de marque (aucune brune dans la liste)"
+  },
+  {
+   "ligne_excel": 133,
+   "nom": "Jus naturel pressé",
+   "prix_excel": 2000,
+   "motif": "remplacé par « Jus de fruits frais » 3 000 F et « Menthe au lait » 2 500 F du menu"
+  },
+  {
+   "ligne_excel": 113,
+   "nom": "Afternoon tea 2",
+   "prix_excel": 8000,
+   "motif": "doublon de « Afternoon tea 1 » : une seule formule sur le menu"
+  },
+  {
+   "ligne_excel": "46-49",
+   "nom": "riz nature / plantain / pomme / petit legume à 0 F",
+   "prix_excel": 0,
+   "motif": "devenus l'attribut « Accompagnement » (choix sans supplément)"
+  }
+ ],
+ "ecarts_prix_excel_pdf": [
+  {
+   "ligne_excel": 14,
+   "nom_excel": "Brioche perdu",
+   "prix_excel": null,
+   "produit": "Brioche perdue",
+   "prix_retenu_pdf": 4000
+  },
+  {
+   "ligne_excel": 21,
+   "nom_excel": "Ndole poulet",
+   "prix_excel": 6000,
+   "produit": "Ndolè poulet",
+   "prix_retenu_pdf": 6500
+  },
+  {
+   "ligne_excel": 22,
+   "nom_excel": "Ndole porc",
+   "prix_excel": 6000,
+   "produit": "Ndolè porc",
+   "prix_retenu_pdf": 6500
+  },
+  {
+   "ligne_excel": 56,
+   "nom_excel": "Rouleau de printemps (nems)",
+   "prix_excel": 3000,
+   "produit": "Rouleaux de printemps précuits",
+   "prix_retenu_pdf": 2000
+  },
+  {
+   "ligne_excel": 72,
+   "nom_excel": "Pizza Marguerite",
+   "prix_excel": 6000,
+   "produit": "Pizza Marguerite",
+   "prix_retenu_pdf": 5000
+  },
+  {
+   "ligne_excel": 74,
+   "nom_excel": "Pizza Poulet",
+   "prix_excel": 7000,
+   "produit": "Pizza Poulet",
+   "prix_retenu_pdf": 7500
+  },
+  {
+   "ligne_excel": 80,
+   "nom_excel": "Burger viande",
+   "prix_excel": 3000,
+   "produit": "Burger viande",
+   "prix_retenu_pdf": 3500
+  },
+  {
+   "ligne_excel": 81,
+   "nom_excel": "Burger poulet",
+   "prix_excel": 3000,
+   "produit": "Burger poulet",
+   "prix_retenu_pdf": 3500
+  },
+  {
+   "ligne_excel": 87,
+   "nom_excel": "Salad d'avocat aux œufs",
+   "prix_excel": null,
+   "produit": "Salade d'avocat aux œufs",
+   "prix_retenu_pdf": 4000
+  },
+  {
+   "ligne_excel": 88,
+   "nom_excel": "salade verte",
+   "prix_excel": null,
+   "produit": "Salade verte",
+   "prix_retenu_pdf": 3000
+  },
+  {
+   "ligne_excel": 89,
+   "nom_excel": "salade au poulet",
+   "prix_excel": null,
+   "produit": "Salade au poulet",
+   "prix_retenu_pdf": 5000
+  },
+  {
+   "ligne_excel": 119,
+   "nom_excel": "Rosé bordeaux",
+   "prix_excel": 20000,
+   "produit": "Bordeaux rosé",
+   "prix_retenu_pdf": 15000
+  },
+  {
+   "ligne_excel": 122,
+   "nom_excel": "YBY",
+   "prix_excel": 25000,
+   "produit": "YBY",
+   "prix_retenu_pdf": 20000
+  },
+  {
+   "ligne_excel": 123,
+   "nom_excel": "Jack Daniel",
+   "prix_excel": 40000,
+   "produit": "Jack Daniel's",
+   "prix_retenu_pdf": 35000
+  },
+  {
+   "ligne_excel": 124,
+   "nom_excel": "Monkey Shoulder",
+   "prix_excel": 45000,
+   "produit": "Monkey Shoulder",
+   "prix_retenu_pdf": 40000
+  },
+  {
+   "ligne_excel": 125,
+   "nom_excel": "Chivas 12",
+   "prix_excel": 40000,
+   "produit": "Chivas 12 ans",
+   "prix_retenu_pdf": 35000
+  },
+  {
+   "ligne_excel": 126,
+   "nom_excel": "Chivas 18",
+   "prix_excel": 60000,
+   "produit": "Chivas 18 ans",
+   "prix_retenu_pdf": 65000
+  },
+  {
+   "ligne_excel": 127,
+   "nom_excel": "Black label",
+   "prix_excel": 40000,
+   "produit": "Black Label",
+   "prix_retenu_pdf": 35000
+  },
+  {
+   "ligne_excel": 133,
+   "nom_excel": "Jus naturel pressé",
+   "prix_excel": 2000,
+   "produit": "Jus de fruits frais",
+   "prix_retenu_pdf": 3000
+  },
+  {
+   "ligne_excel": 139,
+   "nom_excel": "Thé",
+   "prix_excel": 2500,
+   "produit": "Thé ou infusion",
+   "prix_retenu_pdf": 1500
+  }
+ ],
+ "statistiques": {
+  "produits": 199,
+  "suivis_en_stock": 56,
+  "avec_attribut": 40,
+  "hors_caisse_prix_a_saisir": 1,
+  "repris_excel": 6,
+  "a_confirmer": 48,
+  "familles": 41
+ },
+ "avertissement": "Carte de PRODUCTION : aucun coût, aucun stock, aucune donnée de test. Les coûts estimés et les stocks de départ fictifs sont dans le module aite_resto_messager_demo (data/donnees_demo.json)."
+}

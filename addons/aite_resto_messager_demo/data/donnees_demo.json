@@ -1,0 +1,285 @@
+{
+ "avertissement": "Réservé au module aite_resto_messager_demo : coûts FICTIFS (estimés) et stocks de départ. Ne jamais les charger en production.",
+ "boissons": {
+  "tour_de_cantelou_blanc": {
+   "cout_estime": 4500,
+   "source_cout": "excel",
+   "stock_depart": 12
+  },
+  "grand_versant_blanc": {
+   "cout_estime": 4500,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "chardonnay": {
+   "cout_estime": 6500,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "sauvignon_blanc": {
+   "cout_estime": 6500,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "carilonade_blanc": {
+   "cout_estime": 9000,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "maison_castel_blanc": {
+   "cout_estime": 9000,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "bordeaux_blanc": {
+   "cout_estime": 9000,
+   "source_cout": "excel",
+   "stock_depart": 12
+  },
+  "tour_de_cantelou_rouge": {
+   "cout_estime": 4500,
+   "source_cout": "excel",
+   "stock_depart": 12
+  },
+  "merlot": {
+   "cout_estime": 6500,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "cabernet_sauvignon": {
+   "cout_estime": 6500,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "bordeaux_rouge": {
+   "cout_estime": 9000,
+   "source_cout": "excel",
+   "stock_depart": 12
+  },
+  "carilonade_rouge": {
+   "cout_estime": 9000,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "maison_castel_rouge": {
+   "cout_estime": 9000,
+   "source_cout": "estimation",
+   "stock_depart": 12
+  },
+  "medoc": {
+   "cout_estime": 9500,
+   "source_cout": "excel",
+   "stock_depart": 12
+  },
+  "bordeaux_rose": {
+   "cout_estime": 11000,
+   "source_cout": "excel",
+   "stock_depart": 6
+  },
+  "joven_rose": {
+   "cout_estime": 11000,
+   "source_cout": "excel",
+   "stock_depart": 6
+  },
+  "moscato": {
+   "cout_estime": 9000,
+   "source_cout": "excel",
+   "stock_depart": 6
+  },
+  "yby": {
+   "cout_estime": 11500,
+   "source_cout": "excel",
+   "stock_depart": 6
+  },
+  "jack_daniels": {
+   "cout_estime": 21000,
+   "source_cout": "excel",
+   "stock_depart": 3
+  },
+  "monkey_shoulder": {
+   "cout_estime": 25000,
+   "source_cout": "excel",
+   "stock_depart": 3
+  },
+  "chivas_12": {
+   "cout_estime": 22000,
+   "source_cout": "excel",
+   "stock_depart": 3
+  },
+  "black_label": {
+   "cout_estime": 21000,
+   "source_cout": "excel",
+   "stock_depart": 3
+  },
+  "double_black": {
+   "cout_estime": 33000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "chivas_18": {
+   "cout_estime": 38000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "ciroc": {
+   "cout_estime": 27000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "belvedere": {
+   "cout_estime": 33000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "absolut": {
+   "cout_estime": 18000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "martini": {
+   "cout_estime": 12000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "baileys": {
+   "cout_estime": 10000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "bleu_label": {
+   "cout_estime": 36000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "moet": {
+   "cout_estime": 30000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "veuve_clicquot": {
+   "cout_estime": 42000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "ruinart_brut": {
+   "cout_estime": 42000,
+   "source_cout": "estimation",
+   "stock_depart": 3
+  },
+  "kadji_65cl": {
+   "cout_estime": 650,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "export_33_65cl": {
+   "cout_estime": 650,
+   "source_cout": "estimation",
+   "stock_depart": 96
+  },
+  "castel_65cl": {
+   "cout_estime": 650,
+   "source_cout": "estimation",
+   "stock_depart": 96
+  },
+  "booster_gin_65cl": {
+   "cout_estime": 700,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "booster_mangue_65cl": {
+   "cout_estime": 700,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "booster_zombie_65cl": {
+   "cout_estime": 700,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "castle_65cl": {
+   "cout_estime": 700,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "doppel_65cl": {
+   "cout_estime": 700,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "biere_importee_33cl": {
+   "cout_estime": 900,
+   "source_cout": "excel",
+   "stock_depart": 48
+  },
+  "djino_1l": {
+   "cout_estime": 450,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "grenadine_1l": {
+   "cout_estime": 450,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "schweppes_1l": {
+   "cout_estime": 450,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "orangina_1l": {
+   "cout_estime": 450,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "vimto_1l": {
+   "cout_estime": 450,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "pamplemousse_1l": {
+   "cout_estime": 450,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "fanta_33cl": {
+   "cout_estime": 400,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "sprite_33cl": {
+   "cout_estime": 400,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "coca_cola_33cl": {
+   "cout_estime": 400,
+   "source_cout": "estimation",
+   "stock_depart": 48
+  },
+  "malta_vanpur": {
+   "cout_estime": 700,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "bavaria": {
+   "cout_estime": 800,
+   "source_cout": "estimation",
+   "stock_depart": 24
+  },
+  "eau_minerale_05l": {
+   "cout_estime": 250,
+   "source_cout": "excel",
+   "stock_depart": 48
+  },
+  "eau_minerale_15l": {
+   "cout_estime": 450,
+   "source_cout": "excel",
+   "stock_depart": 24
+  },
+  "eau_petillante": {
+   "cout_estime": 1000,
+   "source_cout": "excel",
+   "stock_depart": 24
+  }
+ }
+}

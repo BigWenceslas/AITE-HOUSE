@@ -1,0 +1,51 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "AITE — Restaurant Le Messager : données de test",
+    'summary': "Installez CE module sur une base neuve de DÉMONSTRATION : il installe la carte "
+               "finale, toute la suite restaurant, les quatre tableaux de bord, et des données "
+               "de test fictives (équipe, comptes, stock, achats, ventes)",
+    'description': """
+Restaurant Le Messager — données de test
+========================================
+
+**À installer uniquement sur une base neuve de DÉMONSTRATION, de formation ou
+de recette. Jamais en production** : pour la base du client, installer
+« AITE — Restaurant Le Messager (carte finale, tout installer) »
+(aite_resto_messager).
+
+Installer ce seul module installe tout : la carte finale de production
+(aite_resto_messager : la caisse au service à table contrôlé, l'ardoise,
+l'analyse des ventes, les tableaux de bord Direction, Achats, Stock &
+Inventaire et analyse de la caisse), puis génère une fois des données
+FICTIVES, pour que chaque tableau de bord affiche des chiffres :
+
+* une équipe aux quatre niveaux de la caisse, avec son code : serveurs
+  Brice 1001, Nadège 1002, Loïc 1003 ; caissières Clarisse 2001, Prisca
+  2002 ; chef de salle Hervé 3001 ; manager Sandrine 4001 ;
+* trois comptes Odoo de démonstration (mot de passe = identifiant, à
+  changer) : « caisse » (la tablette), « manager » (caisse, rapports et les
+  quatre tableaux de bord), « chef » (rapports du restaurant) ;
+* un coût d'achat estimé (fictif) pour chacune des 56 boissons suivies en
+  stock, et un stock de départ (inventaire d'il y a trois semaines) ;
+* trois fournisseurs fictifs et quatre commandes : trois réceptionnées et
+  facturées (une payée, une à échéance proche, une en retard), une en
+  attente de livraison ; prix d'achat en légère hausse ;
+* six journées de caisse ouvertes et fermées avec les codes de l'équipe :
+  ventes payées en espèces et en Mobile Money, une vente à l'ardoise d'un
+  client fictif ;
+* un inventaire de contrôle avec quelques bouteilles manquantes (coulage).
+
+Chaque étape n'est faite qu'une fois (paramètre système
+aite_resto_messager_demo.etapes) : une mise à niveau ne crée rien en double.
+Tous les noms de personnes, de fournisseurs et de clients sont fictifs.
+""",
+    'version': '18.0.1.0.0',
+    'category': 'Sales/Point of Sale',
+    'author': "AITE Consulting",
+    'website': "https://aiteconsulting.com",
+    'license': 'LGPL-3',
+    'depends': ['aite_resto_messager'],
+    'data': ['data/demo_data.xml'],
+    'installable': True,
+    'application': False,
+}

@@ -1,0 +1,108 @@
+# -*- coding: utf-8 -*-
+{
+    'name': "AITE — Restaurant Le Messager (carte finale, tout installer)",
+    'summary': "Installez CE module sur une base neuve : il installe toute la suite restaurant, "
+               "les quatre tableaux de bord et pose la carte finale du Messager (199 produits)",
+    'description': """
+Restaurant Le Messager (Douala) — module de production
+======================================================
+
+**Installez ce seul module, sur une base neuve : il installe tout.**
+
+Activer ce module installe, en une fois :
+
+* le restaurant AITE (aite_house_restaurant) : la caisse au service à table
+  contrôlé (aite_pos_restaurant), l'ardoise (aite_pos_credit), l'analyse des
+  ventes (aite_pos_analytics, aite_pos_analytics_hr) et, sur Odoo Enterprise,
+  l'écran de cuisine ;
+* les quatre tableaux de bord : Direction (aite_direction_dashboard),
+  Achats (aite_purchase_dashboard), Stock & Inventaire (aite_stock_dashboard)
+  et l'analyse de la caisse (aite_pos_analytics).
+
+Il pose ensuite, une seule fois :
+
+* la société « Restaurant Le Messager », à Douala, seulement si elle porte
+  encore un nom par défaut (un vrai nom n'est jamais changé) ;
+* la caisse « Restaurant » au service à table contrôlé, avec une salle de
+  12 tables : c'est une configuration de départ, à ajuster par le client
+  (Point de Vente → Configuration → Plans de salle) ;
+* « Grouper les produits par famille sur l'addition et le ticket », coché
+  une fois sur cette caisse ;
+* les familles de la caisse de la carte finale (41 familles sur trois niveaux
+  au plus : Petit déjeuner, Suppléments, Sandwiches, Salades, Entrées, Pizzas,
+  Kid's menu, Poulet, Pâtes, Plats chauds, Fruits de mer, Grillades, Packs,
+  Crêpes & gaufres, Glaces & desserts, Afternoon tea, Bar…), et les mêmes noms
+  en catégories de produit ;
+* les 193 produits du menu final, aux prix du menu, en FCFA, sans taxe (la TVA
+  se règle avec le comptable) ; une taille = un produit (une touche en caisse) ;
+  dont les 8 bières 65 cl à 2 000 F (Kadji, 33 Export, Castel, Booster Gin,
+  Booster Mangue, Booster Zombie, Castle, Doppel) ;
+* sur décision du client, 6 produits repris de l'ancien fichier Excel
+  (Sardine, Pizza Trois fromages, Salade au thon, Bordeaux blanc, Bleu label,
+  Bière importée 33 cl), chacun noté « Repris de l'ancien fichier Excel,
+  absent du menu final : à confirmer par le client » ; la Salade au thon, sans
+  prix connu, est posée à 0 F hors caisse (« Prix à saisir par le client, puis
+  cocher Disponible dans le PdV ») : 199 produits en tout ;
+* les choix sans supplément (accompagnement, cuisson, parfum, saveur, alcool
+  et diluant du Conso) : une petite fenêtre de choix en caisse, le choix part
+  sur le bon de préparation ;
+* les 56 boissons revendues suivies en stock, leurs catégories (Bar) en
+  « Coût moyen (AVCO) », SANS coût : chaque fiche dit « Prix d'achat à saisir
+  (aucun coût posé par le module). ».
+
+Ce module ne pose AUCUNE donnée fictive : ni équipe, ni compte de
+démonstration, ni coût, ni stock de départ, ni vente, ni achat. L'équipe et
+ses codes, les comptes, le stock de départ et les coûts sont saisis par le
+client. Pour une démonstration, installer à la place le module
+« AITE — Restaurant Le Messager : données de test » (aite_resto_messager_demo).
+
+Les produits n'ont pas de société : ils sont partagés entre les sociétés de
+la base.
+
+Les imprimantes de préparation ne sont pas créées (adresses IP inconnues) :
+créer Chaud, Pizza, Froid, Bar et « Autre » (aucune famille, case « Prend tout
+ce qu'aucune autre imprimante ne prend ») ; la notification du menu « Poser la
+carte Le Messager » dit quelles familles cocher sur chacune.
+
+Les points à confirmer par le client sont écrits dans les notes internes des
+produits concernés (« À confirmer par le client : … »).
+
+La carte appartient au client
+-----------------------------
+
+La carte est posée UNE FOIS. Ensuite elle est au client, qui la corrige à la
+main ou par un import Excel (colonne « id » = identifiant externe
+__aite_resto_messager__.produit_<clé>). Une mise à niveau du module (et le menu
+Point de Vente → Configuration → « Poser la carte Le Messager ») :
+
+* ne modifie AUCUN produit existant (nom, prix, coût, familles, catégorie,
+  note, taxes, suivi en stock, choix, présence en caisse, archivage) ;
+* ne renomme, ne re-range ni ne repasse en coût moyen aucune famille ni
+  catégorie existante ; ne recoche pas un réglage décoché ;
+* ne pose que ce qui manque ET que la base n'a jamais reçu (un produit ajouté
+  à la carte par une version suivante du module) : ce que le client a archivé,
+  sorti de la caisse ou supprimé ne revient pas (registre : paramètre système
+  aite_resto_messager.elements_poses).
+
+Désinstaller le module ne retire pas la carte.
+
+Ne jamais installer ce module avec l'ancien module de démonstration
+« AITE — Carte du restaurant Le Messager (démonstration) »
+(aite_resto_carte_messager) : l'installation est refusée, avec un message.
+""",
+    'version': '18.0.1.0.0',
+    'category': 'Sales/Point of Sale',
+    'author': "AITE Consulting",
+    'website': "https://aiteconsulting.com",
+    'license': 'LGPL-3',
+    # Ce seul module installe le restaurant et les quatre tableaux de bord.
+    # Jamais aite_exec_dashboard ni aite_demo_data : ils tirent l'hôtel.
+    'depends': ['aite_house_restaurant', 'aite_direction_dashboard'],
+    'data': [
+        'data/carte_data.xml',
+        'views/carte_views.xml',
+    ],
+    'pre_init_hook': 'garde_fou_avant_installation',
+    'installable': True,
+    'application': True,
+}

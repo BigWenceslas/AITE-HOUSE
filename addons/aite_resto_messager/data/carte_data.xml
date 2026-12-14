@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sans noupdate : jouée à l'installation ET à chaque mise à niveau du module.
+         La carte est posée UNE fois : ensuite plus aucun élément existant n'est modifié,
+         et rien de ce que le client a supprimé ne revient (models/carte.py). -->
+    <function model="aite.resto.messager.carte" name="_poser_partout"/>
+</odoo>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sans noupdate : jouée à l'installation et à chaque mise à niveau. Chaque étape
+         des données de test n'est faite qu'UNE fois (registre
+         aite_resto_messager_demo.etapes) : une mise à niveau ne crée rien en double. -->
+    <function model="aite.resto.messager.demo" name="_generer_partout"/>
+</odoo>
