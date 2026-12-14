@@ -2058,12 +2058,12 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 ![VD-LUN-14-1](VD-LUN-14-1-vd-sombre.jpg)
 
-**Visuel :** Bon lundi — Noël dans onze jours, mola : ce soir, on lance le compte à rebours à La Vérandah.
+**Visuel :** Bon lundi — Noël dans onze jours, la famille : on se met déjà dans l’ambiance ce soir à La Vérandah.
 
 **Légende à publier :**
 
 ```text
-Les fêtes approchent à grands pas, pas question d’attendre le 24 pour se retrouver. Ce soir, on commence à La Vérandah.
+Décembre, c’est la saison des retrouvailles. Ce soir, on se met dans l’ambiance des fêtes entre amis, à La Vérandah.
 
 Tu es déjà en mode fêtes, ou pas encore ?
 
@@ -2076,14 +2076,14 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 ![VD-LUN-14-2](VD-LUN-14-2-vd-ambiance.jpg)
 
-**Visuel :** Lundi, c’est comment ? — LA JOURNÉE EST FINIE, LES AMIS T’ATTENDENT À MAKEPE
+**Visuel :** Lundi, on est ensemble — LES GARS, LE LUNDI SE TERMINE EN BEAUTÉ À MAKEPE
 
 **Légende à publier :**
 
 ```text
-Le lundi a fait son travail, maintenant c’est ton tour de souffler. On se retrouve ce soir à La Vérandah.
+Le travail est fait pour aujourd’hui. Ce soir, on se retrouve à La Vérandah, en bonne compagnie.
 
-Tu sors du bureau à quelle heure aujourd’hui ?
+Le lundi de décembre, c’est plus dur ou plus facile chez toi ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 
@@ -2094,14 +2094,14 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 ![VD-LUN-14-3](VD-LUN-14-3-vd-sombre.jpg)
 
-**Visuel :** Bon lundi — Lundi n’aura pas le dernier mot : ce soir, on décompresse à La Vérandah !
+**Visuel :** Bon lundi — Lundi ou pas, les gars : ce soir, on met l’ambiance à La Vérandah !
 
 **Légende à publier :**
 
 ```text
-La semaine a démarré fort. Ce soir, on dépose tout ça et on se retrouve entre amis à La Vérandah.
+Pas besoin d’attendre le week-end pour se retrouver entre amis. Ce soir, l’ambiance est à Makepe.
 
-C’est qui qui t’a le plus fatigué aujourd’hui : le boss ou les embouteillages ?
+Pour toi, le meilleur moment de la journée : la sortie du boulot, ou les retrouvailles du soir ?
 
 La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
 

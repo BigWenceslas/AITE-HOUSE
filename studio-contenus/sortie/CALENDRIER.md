@@ -3554,23 +3554,23 @@ Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237
 
 ## Lundi 14 décembre
 
-### Lundi — Conseil · Clôture 2026 : rattacher les factures fournisseurs de décembre au bon exercice
+### Lundi — Conseil · Clôture 2026 : factures non parvenues en charges à payer, puis verrouillage de la période
 
 ![CP-78](CP-78-conseil.jpg)
 
-**Visuel :** Clôture 2026 : chaque facture dans le bon exercice
+**Visuel :** Clôture 2026 : chaque charge dans le bon exercice
 
-1. Réclamez dès maintenant à vos fournisseurs leurs factures de décembre
-2. Enregistrez en charges à payer ce qui est reçu mais pas encore facturé
-3. Rapprochez bon de réception et facture avant chaque paiement
+1. Réclamez dès maintenant les factures des livraisons déjà reçues
+2. Listez au 31 décembre tout ce qui est reçu sans facture, avec son montant
+3. Passez ces montants en charges à payer (factures non parvenues)
 4. Verrouillez la période 2026 dans l’ERP une fois les comptes arrêtés
 
 **Légende à publier :**
 
 ```text
-Une facture de décembre qui arrive en février et qu’on passe sur 2027, c’est un résultat 2026 faux. Et le problème ne se voit qu’au moment où le banquier ou le commissaire aux comptes lit vos états.
+Une livraison de décembre facturée en février et passée sur 2027, c’est un résultat 2026 faux. Dans beaucoup de PME à Douala, l’erreur ne se voit qu’au moment où le banquier ou le commissaire aux comptes lit les états.
 
-La solution tient en quelques réflexes à prendre cette semaine, avant les congés : relancer les fournisseurs, constater ce qui est reçu sans facture, puis verrouiller la période dans l’ERP pour que plus personne ne saisisse sur 2026 par erreur. Un ERP bien paramétré fait ce contrôle à votre place.
+Cette semaine, avant les congés : relancez les fournisseurs pour ce qui est déjà livré. Au 31 décembre, ce qui est reçu sans facture passe en charges à payer. Une fois les comptes arrêtés, la date de verrouillage de l’ERP (Odoo la propose) empêche toute saisie sur 2026 par erreur.
 
 Votre clôture 2026 est-elle déjà planifiée, ou on verra en janvier ?
 
@@ -3585,46 +3585,46 @@ Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237)
 
 **Visuel :** Régie du Patrimoine Immobilier : la maintenance sur mobile
 
-1. Listez vos bâtiments et équipements avant de choisir un outil
-2. Faites saisir chaque intervention sur le terrain, au moment même
+1. Choisissez un outil que le technicien utilise même sans bonne connexion
+2. Faites saisir chaque intervention sur place, au moment où elle a lieu
 3. Joignez une photo à chaque intervention avant de la clôturer
 4. Passez en revue chaque semaine les demandes restées en attente
 
 **Légende à publier :**
 
 ```text
-Quand la maintenance passe par des cahiers et des appels, personne ne sait vraiment ce qui a été réparé, où, ni quand. Le jour où un équipement lâche encore, on repart de zéro.
+Dans beaucoup d’entreprises, la maintenance passe encore par des cahiers et des appels. Résultat : personne ne sait vraiment ce qui a été réparé, où, ni quand, et chaque nouvelle panne fait repartir de zéro.
 
-C’est ce qu’AITE a traité pour la Régie du Patrimoine Immobilier : la maintenance a été dématérialisée, avec une application mobile utilisée directement sur le terrain. Les quatre réflexes du visuel sont ceux qui font qu’un tel outil est vraiment adopté par les techniciens.
+Pour la Régie du Patrimoine Immobilier, AITE a dématérialisé la maintenance, avec une application mobile utilisée sur le terrain. Les quatre réflexes du visuel valent pour tout projet de ce type, en PME comme dans une administration.
 
 Chez vous, combien de demandes d’intervention dorment encore dans un cahier ?
 
 Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
 
-#AITEConsulting #Maintenance #GMAO #Dematerialisation #Cameroun
+#AITEConsulting #Maintenance #ApplicationMobile #Dematerialisation #PME
 ```
 
-### Lundi — Conseil · Congés de fin d'année : déléguer la validation des paiements sans perdre le contrôle
+### Lundi — Conseil · Comparer des devis ERP sur le coût total (licences, mise en route, temps interne, support) et sur plusieurs années
 
 ![CP-80](CP-80-conseil.jpg)
 
-**Visuel :** Fêtes de fin d’année : qui valide les paiements ?
+**Visuel :** Devis ERP : comparez le coût total, pas la licence
 
-1. Désignez par écrit un suppléant pour chaque niveau de validation
-2. Paramétrez la délégation dans l’ERP avec une date de fin précise
-3. Fixez un plafond : au-delà, le paiement attend votre retour
-4. Relisez l’historique des validations dès votre retour de congés
+1. Demandez le détail : licences, paramétrage, reprise des données, formation
+2. Chiffrez le temps que vos équipes passeront sur le projet
+3. Vérifiez le coût du support et des mises à jour après le démarrage
+4. Comparez les devis sur trois ans, pas sur la seule première année
 
 **Légende à publier :**
 
 ```text
-Fin décembre, les signataires partent au village et les fournisseurs, eux, veulent être payés avant les fêtes. Résultat : soit tout bloque, soit quelqu’un valide « pour dépanner » sans cadre. Les deux coûtent cher.
+En décembre, beaucoup de dirigeants de PME à Douala et Yaoundé arbitrent le budget 2027, et l’ERP revient sur la table. Le piège classique : choisir le devis dont la licence est la moins chère, puis découvrir le reste en cours de route.
 
-Une délégation propre se prépare maintenant : un suppléant nommé, une période limitée, un plafond, et une trace de chaque validation dans l’ERP. Vous partez tranquille, et à votre retour vous savez exactement qui a validé quoi.
+Un devis sérieux détaille tout : licences, paramétrage, reprise des données, formation, support. Et il y a un coût que personne n’écrit : le temps de vos propres équipes. Comparés sur trois ans, deux devis qui se ressemblent racontent souvent deux histoires différentes.
 
-Cette année, qui valide les paiements chez vous pendant les fêtes ?
+Vos devis ERP détaillent-ils vraiment tout ce que vous allez payer ?
 
 Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237) 656 80 10 98.
 
-#AITEConsulting #ControleInterne #ERP #PME #Douala
+#AITEConsulting #ERP #Odoo #Budget2027 #PME #Douala
 ```
