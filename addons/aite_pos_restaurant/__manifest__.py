@@ -237,7 +237,7 @@ Les familles de la carte (18.0.1.0.14) :
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.15',
+    'version': '18.0.1.0.16',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

@@ -2,12 +2,16 @@
 """Une caisse prête au premier lancement ; une caisse existante jamais
 modifiée ; la case qui ne se décoche pas en douce (spécification, parties
 2.2, 4.3, 4.4 et 6.2 ; message R31)."""
+import inspect
+from unittest.mock import patch
+
 from lxml import etree
 
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 from odoo.tools import mute_logger
 
+from odoo.addons.account.models.chart_template import AccountChartTemplate as PlansOdoo
 from odoo.addons.aite_pos_restaurant.hooks import post_init_hook
 
 from .common import RestaurantCommon
@@ -224,11 +228,51 @@ class TestInstallation(RestaurantCommon):
         self._restaurant().aite_mode_restaurant = False
         self.config.aite_mode_restaurant = False
         avant = self._photo()
-        self.env['account.chart.template'].try_loading(
-            self.company.chart_template, company=self.company,
-            install_demo=False, force_create=False)
+        Plans = self.env['account.chart.template']
+        # ``force_create`` n'existe que dans Odoo 18 publié depuis le 19/03/2025.
+        options = {'force_create': False} if 'force_create' in inspect.signature(
+            Plans.try_loading).parameters else {}
+        Plans.try_loading(self.company.chart_template, company=self.company,
+                          install_demo=False, **options)
         self.assertEqual(self._photo(), avant)
         self.assertEqual(len(self._restaurant()), 1)
+
+    def test_load_a_trois_arguments_comme_odoo_ancien(self):
+        """Odoo 18 publié avant le 19/03/2025 (paquets Debian, commit
+        a3c57b4f0) appelle ``_load(code, société, démo)`` et son ``_load`` ne
+        prend pas de 4e argument (``force_create``). Constat du client en
+        enregistrant les Réglages : « AccountChartTemplate._load() takes 4
+        positional arguments but 5 were given » (nos surcharges ajoutaient
+        ``force_create``). Ici, le ``_load`` d'Odoo est remplacé par celui de
+        cette version : toutes les surcharges installées doivent l'appeler
+        avec les trois arguments reçus, sans rien ajouter."""
+        recus = []
+
+        def load_ancien(plans, template_code, company, install_demo):
+            recus.append((template_code, company, install_demo))
+
+        code = self.company.chart_template
+        self.assertTrue(code)  # pas un premier chargement : rien d'autre n'est fait
+        with patch.object(PlansOdoo, '_load', load_ancien):
+            self.env['account.chart.template']._load(code, self.company, False)
+        self.assertEqual(recus, [(code, self.company, False)])
+
+    def test_load_transmet_force_create(self):
+        """Odoo 18 récent : ``force_create`` (4e argument, ou nommé) arrive
+        intact au ``_load`` d'Odoo, à travers toutes nos surcharges."""
+        recus = []
+
+        def load_recent(plans, template_code, company, install_demo, force_create=True):
+            recus.append(force_create)
+
+        code = self.company.chart_template
+        self.assertTrue(code)
+        Plans = self.env['account.chart.template']
+        with patch.object(PlansOdoo, '_load', load_recent):
+            Plans._load(code, self.company, False)
+            Plans._load(code, self.company, False, False)
+            Plans._load(code, self.company, False, force_create=False)
+        self.assertEqual(recus, [True, False, False])
 
     def test_une_caisse_existante_n_est_jamais_modifiee(self):
         """Société sans caisse au service à table contrôlé : le crochet

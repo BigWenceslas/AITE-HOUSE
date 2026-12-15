@@ -37,7 +37,18 @@ patch(ClosePosPopup.prototype, {
         if (!this.pos.aiteActif) {
             return super.hasUserAuthority(...arguments);
         }
-        return this.pos.aitePeut("fermer_avec_ecart") || this.allowedDifference();
+        return this.pos.aitePeut("fermer_avec_ecart") || this.aiteEcartPermis();
+    },
+    /** L'écart reste dans l'écart maximum réglé (ou aucun n'est réglé).
+     * Calcul d'Odoo (« allowedDifference »), recopié : cette méthode n'existe
+     * que dans les versions d'Odoo 18 publiées depuis le 07/11/2025 ; une
+     * version plus ancienne (paquet Debian) ne l'a pas et la fermeture
+     * échouait (« this.allowedDifference is not a function »). */
+    aiteEcartPermis() {
+        return (
+            this.props.amount_authorized_diff == null ||
+            this.getMaxDifference() <= this.props.amount_authorized_diff
+        );
     },
     async confirm() {
         if (

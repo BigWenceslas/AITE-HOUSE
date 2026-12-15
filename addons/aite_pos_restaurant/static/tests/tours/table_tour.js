@@ -2,7 +2,7 @@
 /** Incrément 3 : la table — personnes, qui a ouvert ; numéro inconnu, vente
  * sans table (spécification, partie 6.3). AitePersonnesTour,
  * AiteVenteSansTableTour (case décochée), AiteVenteSansTableCocheeTour (case
- * cochée), AiteReunionTour ; depuis la revue de l'incrément 3,
+ * cochée), AiteReunionTour, AiteReunionTableOuverteTour ; depuis la revue de l'incrément 3,
  * AiteSaisieOngletTour (T19 : l'addition quittée par un onglet), et dans les
  * deux tours de la vente sans table : « Actions » sans « Modifier le nom de la
  * commande », « Retour » d'un numéro tapé depuis l'écran de commande, la
@@ -326,6 +326,42 @@ registry.category("web_tour.tours").add("AiteReunionTour", {
             commandeCourante(
                 (o) => o.table_id?.table_number === 4 && o.customer_count === 2,
                 "la part est sur la table 4, à 2 personnes"
+            ),
+            Chrome.clickPlanButton(),
+            ...Aite.planVerrouille(),
+        ].flat(),
+});
+
+/** « Déplacer ou réunir » vers une table ouverte mais encore sans produit
+ * (personnes saisies) : l'addition y est réunie, les personnes s'ajoutent.
+ * Odoo 18 publié avant le 24/02/2026 (commit d9dfd8dcf) n'y voyait aucune
+ * addition (`getActiveOrdersOnTable`) et échouait (« destinationOrder is
+ * undefined »). */
+registry.category("web_tour.tours").add("AiteReunionTableOuverteTour", {
+    steps: () =>
+        [
+            // Awa ouvre la table 2 pour 2 personnes, sans rien commander.
+            FloorScreen.clickTable("2"),
+            ...Aite.taperCode("1111"),
+            ...Aite.personnes("2"),
+            ...Aite.ecranCommande(),
+            Chrome.clickPlanButton(),
+            ...Aite.planVerrouille(),
+            // Elle ouvre la table 5 pour 4 personnes, un Coca-Cola, puis la
+            // réunit à la table 2.
+            FloorScreen.clickTable("5"),
+            ...Aite.taperCode("1111"),
+            ...Aite.personnes("4"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ...Aite.deplacer(),
+            FloorScreen.clickTable("2"),
+            ...Aite.ecranCommande(),
+            commandeCourante(
+                (o) =>
+                    o.table_id?.table_number === 2 &&
+                    o.customer_count === 6 &&
+                    o.lines.length === 1,
+                "la table 2 : le Coca-Cola, 6 personnes"
             ),
             Chrome.clickPlanButton(),
             ...Aite.planVerrouille(),

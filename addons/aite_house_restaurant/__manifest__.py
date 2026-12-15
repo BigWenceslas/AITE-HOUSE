@@ -28,7 +28,7 @@ Les modules optionnels sont aussi installés à la mise à niveau de ce module
 s'ils manquent. Aucune donnée de démonstration : la carte de démonstration est
 le module « AITE — Carte du restaurant Le Messager ».
 """,
-    'version': '18.0.1.0.2',
+    'version': '18.0.1.0.3',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

@@ -15,8 +15,15 @@ responsable du Point de Vente, n'est pas contrôlé.
 """
 from odoo import api, fields, models, _
 from odoo.exceptions import UserError
+from odoo.addons.point_of_sale.models.pos_session import PosSession as PosSessionOdoo
 
 from . import regles
+
+# Odoo 18 publié depuis le 27/10/2025 (commit a2a7c6666) ouvre la session dans
+# ``_set_opening_control_data``, appelé par ``set_opening_control`` ; les
+# versions plus anciennes (paquets Debian) font tout dans
+# ``set_opening_control`` et n'appellent jamais ``_set_opening_control_data``.
+OUVERTURE_EN_DEUX_TEMPS = hasattr(PosSessionOdoo, '_set_opening_control_data')
 
 # Écrits par le serveur seul (requêtes à code) : retirés de toute écriture
 # reçue, sauf quand notre propre code serveur écrit (``contexte_serveur``).
@@ -210,7 +217,7 @@ class PosSession(models.Model):
         ouvrir la caisse ? Il faut le droit « ouvrir_caisse » (caissière et
         au-dessus). Le code accepté devient l'autorisation d'ouvrir ;
         « Caisse ouverte par » et la note sont écrits quand le contrôle
-        d'ouverture d'Odoo est validé (``_set_opening_control_data``). Rend
+        d'ouverture d'Odoo est validé (``_aite_ouvrir``). Rend
         l'employé.
 
         Refus (code inconnu R1, niveau insuffisant R3) : **rendu**
@@ -296,12 +303,25 @@ class PosSession(models.Model):
                 raise UserError(session._aite_r13())
 
     def _set_opening_control_data(self, cashbox_value, notes):
+        return self._aite_ouvrir(super()._set_opening_control_data, cashbox_value, notes)
+
+    def set_opening_control(self, cashbox_value, notes):
+        """Odoo 18 ancien (avant le 27/10/2025) : l'ouverture se fait ici, sans
+        ``_set_opening_control_data`` ; la même garde s'y applique."""
+        if OUVERTURE_EN_DEUX_TEMPS or self.state != 'opening_control':
+            return super().set_opening_control(cashbox_value, notes)
+        return self._aite_ouvrir(super().set_opening_control, cashbox_value, notes)
+
+    def _aite_ouvrir(self, ouvrir, cashbox_value, notes):
+        """Ouvre la session par ``ouvrir`` (la méthode d'Odoo) : au service à
+        table contrôlé, seulement avec le code vérifié, puis « Caisse ouverte
+        par » et la note."""
         if not self.config_id._aite_actif():
-            return super()._set_opening_control_data(cashbox_value, notes)
+            return ouvrir(cashbox_value, notes)
         employe = self.sudo().aite_autorisation_id  # nom et contact : lus en sudo()
         if not employe:
             raise UserError(self._aite_r3())
-        res = super()._set_opening_control_data(cashbox_value, notes)
+        res = ouvrir(cashbox_value, notes)
         self.with_context(**contexte_serveur()).write({
             'aite_ouverte_par_id': employe.id, 'aite_autorisation_id': False})
         self._aite_noter(_("Caisse ouverte par %s", employe.name), employe)

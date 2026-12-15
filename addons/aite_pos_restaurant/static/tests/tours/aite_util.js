@@ -10,6 +10,19 @@
  * `@web`, et lit les messages de la caisse au moment de l'étape. */
 import { _t } from "@web/core/l10n/translation";
 
+/** Une étape qui recharge la page (`window.location.reload()`, ou un clic
+ * qui ferme la caisse). La clé `expectUnloadPage` n'existe que dans Odoo 18
+ * publié depuis l'été 2025 : une version plus ancienne refuse l'étape
+ * (« unknown key 'expectUnloadPage' ») et reprend seule le tour après le
+ * rechargement. La clé n'est donc posée que si le service des tours la
+ * connaît (son `stepUtils.goToUrl` la porte depuis le 18/07/2025). Le module
+ * des tours est lu au moment du tour, comme les messages ci-dessous. */
+export function rechargement(etape) {
+    const outils = odoo.loader.modules.get("@web_tour/tour_service/tour_utils");
+    const connue = Boolean(outils?.stepUtils?.goToUrl?.("/")?.expectUnloadPage);
+    return connue ? { ...etape, expectUnloadPage: true } : etape;
+}
+
 /** Les messages de la caisse (R1, R3…), lus dans le module déjà chargé par
  * la page de la caisse. */
 function message(cle) {

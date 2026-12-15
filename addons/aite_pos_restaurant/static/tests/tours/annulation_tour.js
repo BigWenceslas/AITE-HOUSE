@@ -228,12 +228,11 @@ registry.category("web_tour.tours").add("AiteFermetureTour", {
             // Le code de Paul est déjà tapé : le motif seul.
             Aite.pasDeCodeAnnulation(),
             { content: "« Pourquoi ? »", trigger: ".modal .aite-annulation-motifs" },
-            {
+            Aite.rechargement({
                 content: "« Client parti » : les tables sont annulées, la caisse se ferme",
                 trigger: ".modal .aite-annulation-motifs [data-aite-motif-id]:eq(1)",
                 run: "click",
-                expectUnloadPage: true,
-            },
+            }),
             // La page se recharge : une nouvelle session, en contrôle
             // d'ouverture (la fenêtre du code s'ouvre d'elle-même).
             Aite.popupCode(),

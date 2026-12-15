@@ -27,8 +27,12 @@ patch(ActionpadWidget.prototype, {
             )
             .join(", ");
         this.pos.aiteBonsNonSortis = [];
+        this.pos.aiteImpressionEnCours = null;
         try {
             await super.submitOrder(...arguments);
+            // Odoo 18 publié avant le 25/07/2025 rend la main avant la fin de
+            // l'impression des bons (bons_store.js, `printChanges`).
+            await this.pos.aiteImpressionEnCours;
             await this.pos.syncAllOrders({ orders: [order] });
         } catch (erreur) {
             if (erreur instanceof ConnectionLostError) {

@@ -12,6 +12,7 @@ AH-01 : le script 18.0.2.0.6 annule les ardoises restées ouvertes sur une
 commande annulée et signale celles qui demandent un contrôle.
 """
 import importlib.util
+import logging
 import os
 
 from odoo.modules.module import get_module_path
@@ -123,7 +124,9 @@ class TestMigrationArdoisesAH01(ArdoiseCaisseCommon):
 
     def test_ardoise_d_une_commande_annulee_annulee(self):
         order, credit = self._ardoise_d_avant(annulee=True)
-        with self.assertLogs(self.LOGGER, level='INFO') as journal:
+        # logging.INFO (20), pas 'INFO' : Odoo 18 d'avant le 17/06/2026
+        # (commit 6f8b5d83f) nomme aussi « INFO » son niveau RUNBOT (25).
+        with self.assertLogs(self.LOGGER, level=logging.INFO) as journal:
             self.migration.migrate(self.env.cr, '18.0.2.0.5')
         self.assertEqual(order.state, 'cancel')
         self.assertEqual(credit.state, 'cancelled')

@@ -247,8 +247,10 @@ class RestaurantCommon(TestPoSCommon):
         addition.supprimees = []
         addition.preparation = json.loads(lu['last_order_preparation_change'] or '{}') \
             or addition.preparation
+        # ``access_token`` : la caisse le renvoie à chaque synchronisation ;
+        # Odoo 18 d'avant le 15/09/2026 l'exige sur une addition existante.
         for champ in ('customer_count', 'aite_ouverte_par_id', 'aite_origine_uuid', 'aite_groupe_uuid',
-                      'employee_id', 'table_id'):
+                      'employee_id', 'table_id', 'access_token'):
             if champ in lu:
                 addition.valeurs[champ] = lu[champ]
         heure = lu.get('aite_heure_ouverture')

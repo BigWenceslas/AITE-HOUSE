@@ -15,6 +15,14 @@ from odoo.tests import tagged
 from odoo.addons.point_of_sale.tests.test_frontend import TestPointOfSaleHttpCommon
 
 
+def client_des_tours(env):
+    """Le client choisi par les tours. Odoo 18 publié depuis le 22/01/2026
+    le crée dans ``TestPointOfSaleHttpCommon`` ; une version plus ancienne
+    crée « Deco Addict » à la place."""
+    if not env['res.partner'].search_count([('name', '=', 'Acme Corporation')]):
+        env['res.partner'].create({'name': 'Acme Corporation'})
+
+
 @tagged('post_install', '-at_install', 'aite_pos_credit')
 class TestArdoiseHorsMode(TestPointOfSaleHttpCommon):
 
@@ -24,6 +32,7 @@ class TestArdoiseHorsMode(TestPointOfSaleHttpCommon):
         self.assertFalse(config.payment_method_ids.filtered('is_aite_credit'))
         if 'aite_mode_restaurant' in config._fields:
             self.assertFalse(config.aite_mode_restaurant)
+        client_des_tours(self.env)
         config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('AiteArdoiseHorsModeTour', login='pos_user')
         # Rien n'a été encaissé : l'aide a été affichée, la vente attend.
@@ -41,6 +50,7 @@ class TestBonArdoise(TestPointOfSaleHttpCommon):
         credit = self.env['pos.payment.method'].create({
             'name': "Ardoise client", 'is_aite_credit': True, 'company_id': config.company_id.id})
         config.payment_method_ids = [(4, credit.id)]
+        client_des_tours(self.env)
         config.with_user(self.pos_user).open_ui()
         self.start_pos_tour('AiteBonArdoiseTour', login='pos_user')
         commande = self.env['pos.order'].search([('config_id', '=', config.id)], limit=1)

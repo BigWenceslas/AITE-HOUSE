@@ -139,11 +139,30 @@ patch(PosStore.prototype, {
     },
 
     /** Les bons d'un envoi, imprimante par imprimante (voir l'en-tête). Rend
-     * vrai si au moins un bon est sorti. */
+     * vrai si au moins un bon est sorti.
+     *
+     * Odoo 18 publié avant le 25/07/2025 (commit bffaf2837) n'attend pas cette
+     * impression (`sendOrderInPreparation` l'appelle sans `await`) et met
+     * aussitôt à jour ce qui est parti : l'impression en cours est gardée
+     * (`aiteImpressionEnCours`) pour que « J'envoie » l'attende, et ce qui
+     * était parti avant l'envoi est relevé avant la première attente. */
     async printChanges(order, orderChange) {
         if (!this.aiteActif) {
             return super.printChanges(...arguments);
         }
+        const impression = this.aiteImprimerLesBons(order, orderChange);
+        this.aiteImpressionEnCours = impression.catch(() => false);
+        return impression;
+    },
+
+    async aiteImprimerLesBons(order, orderChange) {
+        // Copie : Odoo modifie ces entrées sur place après l'envoi.
+        const parties = Object.fromEntries(
+            Object.entries(order.last_order_preparation_change?.lines || {}).map(([cle, ligne]) => [
+                cle,
+                { ...ligne },
+            ])
+        );
         const reelles = this.aiteQuantitesReelles(order, orderChange);
         const nouveau = this.aiteTrierNouveau(reelles.new);
         // La note générale a changé : un texte (Odoo n'en met pas sinon ;
@@ -187,7 +206,7 @@ patch(PosStore.prototype, {
                 // sinon Odoo l'avalerait et la caisse dirait « Envoyé ».
                 let reponse;
                 try {
-                    const bon = this.aiteDonneesDuBon(order, sections);
+                    const bon = this.aiteDonneesDuBon(order, sections, parties);
                     const element = renderToElement("aite_pos_restaurant.BonDePreparation", {
                         bon: { ...bon, exemplaire: total > 1 ? TEXTES.exemplaire(rang, total) : "" },
                     });
@@ -301,8 +320,9 @@ patch(PosStore.prototype, {
         );
     },
 
-    /** Ce que dit le bon (le même pour tous ses exemplaires, heure comprise). */
-    aiteDonneesDuBon(order, sections) {
+    /** Ce que dit le bon (le même pour tous ses exemplaires, heure comprise).
+     * `parties` : ce qui était parti avant l'envoi. */
+    aiteDonneesDuBon(order, sections, parties = order.last_order_preparation_change?.lines || {}) {
         const emporter = Boolean(order.config.takeaway && order.takeaway);
         let mode = emporter ? TEXTES.bonAEmporter : TEXTES.bonSurPlace;
         if (sections.changementDeMode) {
@@ -316,7 +336,6 @@ patch(PosStore.prototype, {
                 .filter((n) => n.trim())
                 .join(", ");
         // Avant l'envoi, ce qui est parti garde l'ancienne note de chaque plat.
-        const parties = order.last_order_preparation_change?.lines || {};
         const lignes = (liste, sectionNote = false) =>
             liste.map((ligne) => {
                 let note = enLigne(ligne.note);

@@ -839,6 +839,42 @@ registry.category("web_tour.tours").add("AiteNoteRetireeTour", {
         ].flat(),
 });
 
+/** La note effacée part avec un nouveau plat de la cuisine, imprimée avant
+ * le bar : le bon du bar dit toujours l'ancienne note. Odoo 18 publié avant
+ * le 25/07/2025 n'attend pas l'impression et met à jour ce qui est parti
+ * dès la première imprimante : le bar recevait « Note retirée » seul. */
+registry.category("web_tour.tours").add("AiteNoteRetireeDeuxImprimantesTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            imprimantesSimulees(),
+            ...ouvrir("5", "1111", "2"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Aite.noteCuisine(),
+            fenetreDeNote(),
+            TextInputPopup.inputText("sans glaçon"),
+            Dialog.confirm(),
+            Aite.jEnvoie(),
+            ...Aite.planVerrouille(),
+            bons("Bar", 1, contient(["1 Coca-Cola", "sans glaçon"])),
+            ...ouvrir("5", "1111"),
+            choisirLigne("Coca-Cola", "sans glaçon"),
+            Aite.noteCuisine(),
+            fenetreDeNote(),
+            {
+                content: "vider le champ",
+                trigger: ".modal:not(.o_inactive_modal) textarea",
+                run: "clear",
+            },
+            Dialog.confirm(),
+            ...poulet("Riz"),
+            Aite.jEnvoie(),
+            ...Aite.planVerrouille(),
+            bons("Cuisine", 1, contient(["1 Poulet DG"])),
+            bons("Bar", 1, contient(["Note", "1 Coca-Cola", "Note retirée", "sans glaçon"])),
+        ].flat(),
+});
+
 /** Constat 8 : la note générale porte le même nom partout — sur « J'envoie »
  * et dans « Envoyé : … », « Note générale », pas « Message ». */
 registry.category("web_tour.tours").add("AiteNoteGeneraleLibelleTour", {

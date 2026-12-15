@@ -564,12 +564,11 @@ registry.category("web_tour.tours").add("AiteParcoursTour", {
                     Aite.pasDeCodeAnnulation(),
                     { content: "« Pourquoi ? »", trigger: ".modal .aite-annulation-motifs" }
                 ),
-                touche(1, {
+                touche(1, Aite.rechargement({
                     content: "« Client parti » : les tables sont annulées, la caisse se ferme",
                     trigger: ".modal .aite-annulation-motifs [data-aite-motif-id]:eq(1)",
                     run: "click",
-                    expectUnloadPage: true,
-                }),
+                })),
                 // La page se recharge : une nouvelle session, en contrôle
                 // d'ouverture (la fenêtre du code s'ouvre d'elle-même).
                 rien(Aite.popupCode(), Aite.titreDeLaFenetre(Aite.titre("ouvrir"))),
@@ -588,12 +587,11 @@ registry.category("web_tour.tours").add("AiteParcoursTour", {
             "Chef — fermer la caisse, sans table ouverte",
             7 + ESPECES.length,
             fermerLaCaisse(0, [
-                touche(1, {
+                touche(1, Aite.rechargement({
                     content: "« Fermer la caisse » : la caisse se ferme, la page se recharge",
                     trigger: ".modal .close-pos-popup button.highlight.btn-primary",
                     run: "click",
-                    expectUnloadPage: true,
-                }),
+                })),
                 // Une nouvelle session, en contrôle d'ouverture : la fenêtre du
                 // code s'ouvre d'elle-même pour le lendemain.
                 rien(Aite.popupCode(), Aite.titreDeLaFenetre(Aite.titre("ouvrir"))),

@@ -135,6 +135,9 @@ class ArdoiseCaisseCommon(CreditCommon):
             })],
         }
         if existante:
+            # La caisse renvoie le jeton de l'addition reçu du serveur ;
+            # Odoo 18 d'avant le 15/09/2026 l'exige sur une addition existante.
+            data['access_token'] = existante.access_token
             data['lines'] = [(1, line.id, {'qty': line.qty})
                              for line in existante.lines]
             data['payment_ids'] = [(1, pay.id, {'amount': pay.amount})

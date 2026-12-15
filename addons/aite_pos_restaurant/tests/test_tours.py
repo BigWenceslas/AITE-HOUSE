@@ -346,6 +346,22 @@ class TestToursTable(AiteToursModeCommon):
         self.assertFalse(self.env['aite.restaurant.saisie'].search_count(
             [('order_id', '=', part.id)]))
 
+    def test_reunion_vers_une_table_ouverte_sans_produit(self):
+        """La table d'arrivée est ouverte (2 personnes) mais sans produit :
+        l'addition de la table 5 y est réunie (Odoo 18 ancien : erreur)."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteReunionTableOuverteTour', login='pos_user')
+
+        def table(numero):
+            return self._additions([('table_id.table_number', '=', numero),
+                                    ('state', '=', 'draft')])
+
+        table_2 = table(2)
+        self.assertEqual(len(table_2), 1)
+        self.assertEqual(table_2.customer_count, 6)
+        self.assertEqual(table_2.lines.product_id.mapped('name'), ["Coca-Cola"])
+        self.assertFalse(table(5))
+
     def test_saisie_quittee_par_un_onglet(self):
         """T19 (revue de l'incrément 3, constat bloquant n° 2) : l'addition
         quittée par un onglet est enregistrée au nom de qui l'a remplie, et
@@ -1246,6 +1262,15 @@ class TestToursNotes(AiteToursBonsCommon):
         (« Note retirée : sans glaçon »)."""
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteNoteRetireeTour', login='pos_user')
+        coca = self._table(5).lines.filtered(lambda l: l.product_id.name == "Coca-Cola")
+        self.assertFalse(coca.note)
+
+    def test_note_retiree_apres_un_autre_bon(self):
+        """La cuisine imprime d'abord un nouveau plat ; le bar annonce encore
+        « Note retirée : sans glaçon » (Odoo 18 ancien : « Note retirée »
+        seul, l'impression n'y étant pas attendue)."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteNoteRetireeDeuxImprimantesTour', login='pos_user')
         coca = self._table(5).lines.filtered(lambda l: l.product_id.name == "Coca-Cola")
         self.assertFalse(coca.note)
 

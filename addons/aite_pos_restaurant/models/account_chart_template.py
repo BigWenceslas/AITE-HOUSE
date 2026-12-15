@@ -26,10 +26,12 @@ _logger = logging.getLogger(__name__)
 class AccountChartTemplate(models.AbstractModel):
     _inherit = 'account.chart.template'
 
-    def _load(self, template_code, company, install_demo, force_create=True):
+    def _load(self, template_code, company, install_demo, *args, **kwargs):
+        # *args/**kwargs : « force_create » n'existe que depuis la version
+        # d'Odoo 18 du 19/03/2025 ; les versions plus anciennes ne l'acceptent pas.
         company = company or self.env.company
         premier_chargement = not company.chart_template
-        res = super()._load(template_code, company, install_demo, force_create)
+        res = super()._load(template_code, company, install_demo, *args, **kwargs)
         if not premier_chargement:
             return res
         try:

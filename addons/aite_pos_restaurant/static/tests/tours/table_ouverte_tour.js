@@ -25,12 +25,11 @@ registry.category("web_tour.tours").add("AiteTableOuverteTour", {
             ...Aite.planVerrouille(),
             // Un autre poste : la page est rechargée, la caisse relit les
             // additions ouvertes sur le serveur.
-            {
+            Aite.rechargement({
                 content: "recharger la caisse (un autre poste)",
                 trigger: "body",
                 run: () => window.location.reload(),
-                expectUnloadPage: true,
-            },
+            }),
             ...Aite.planVerrouille(),
             { content: "la table 2 est ouverte sur le plan", trigger: ".floor-map .table:contains('2')" },
             // Odoo 18 plus ancien : ni `deviceSync`, ni la table dans la liste

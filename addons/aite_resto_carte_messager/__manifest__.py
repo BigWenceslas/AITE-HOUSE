@@ -71,7 +71,7 @@ exemple « Carte posée : 101 produits en 30 familles ; salle : 12 tables ;
 vous : une mise à niveau ne modifie aucun de vos produits… ». Le nom de la
 société n'est pas changé. Désinstaller le module ne retire pas la carte.
 """,
-    'version': '18.0.1.3.6',
+    'version': '18.0.1.3.7',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

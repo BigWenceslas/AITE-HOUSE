@@ -21,7 +21,9 @@ class TestChargement(RestaurantCommon):
         super().setUpClass()
         cls.sans_niveau = cls.env['hr.employee'].create({
             'name': "Comptable", 'pin': '9090', 'company_id': cls.company.id})
-        cls.awa.barcode = 'AWA-0001'
+        # Sans tiret : Odoo 18 d'avant le 28/09/2026 n'accepte qu'un badge
+        # alphanumérique.
+        cls.awa.barcode = 'AWA0001'
 
     def _employes(self, donnees):
         return {e['name']: e for e in donnees['hr.employee']['data']}

@@ -220,9 +220,13 @@ patch(PosStore.prototype, {
             return Boolean(order.isBooked || order.lines.length);
         }
         const commandes = this.models.commands || {};
+        // La file « update » de l'addition n'est vidée après l'envoi que
+        // depuis Odoo 18 du 18/04/2025 (`clearCommands`, commit 70841f1fa) ;
+        // avant, elle garde l'addition pour toujours et ne dit donc rien.
+        const fileVidee = typeof order.clearCommands === "function";
         if (
             this.pendingOrder.write.has(order.id) ||
-            commandes["pos.order"]?.update.has(order.id) ||
+            (fileVidee && commandes["pos.order"]?.update.has(order.id)) ||
             this.aiteCommandeEnAttente(order, "delete", "lines") ||
             this.aiteCommandeEnAttente(order, "unlink", "lines")
         ) {
@@ -240,14 +244,17 @@ patch(PosStore.prototype, {
      * a function » en touchant l'onglet d'une part « 1B »), on lit la même
      * file de commandes directement ; si elle a une autre forme, on répond
      * « oui » : l'addition est renvoyée au serveur, ce qui est sans effet si
-     * rien n'a changé. */
+     * rien n'a changé. Avant Odoo 18 du 18/04/2025 (commit 70841f1fa), la
+     * file range les retraits sous le seul nom du champ (« lines »), pour
+     * toutes les additions à la fois : un retrait en attente sur l'une
+     * répond « oui » pour toutes (un envoi de trop, sans effet). */
     aiteCommandeEnAttente(order, commande, champ) {
         if (typeof order.getCommand === "function") {
             return order.getCommand(commande, champ);
         }
         const file = this.models.commands?.[order.model?.modelName || "pos.order"]?.[commande];
         if (file && typeof file.has === "function") {
-            return file.has(`${champ}_${order.id}`);
+            return file.has(`${champ}_${order.id}`) || file.has(champ);
         }
         return true;
     },
@@ -754,6 +761,13 @@ patch(PosStore.prototype, {
         if (this.aiteActif && !this.cashier) {
             return false;
         }
+        if (this.aiteActif) {
+            // Odoo 18 publié avant le 07/04/2025 (commit 3027a3b55) tient
+            // aussi pour « admin » l'employé lié au compte de la tablette :
+            // un serveur y aurait le prix, le Backend et les tickets. Comme
+            // les versions récentes : le rôle « manager » seul.
+            return this.cashier._role === "manager";
+        }
         return super.employeeIsAdmin;
     },
 
@@ -1058,6 +1072,20 @@ patch(PosStore.prototype, {
             }
         }
         return super.setTable(...arguments);
+    },
+
+    /** Les additions ouvertes de la table, même encore sans produit : une
+     * table ouverte (personnes saisies, `aiteOuvrirLAddition`) en est une.
+     * C'est la règle d'Odoo 18 depuis le 24/02/2026 (commit d9dfd8dcf,
+     * « transfer to booked table ») ; avant, seules comptaient les additions
+     * avec des lignes, et « Déplacer ou réunir » vers une table ouverte mais
+     * vide échouait (« destinationOrder is undefined ») ou supprimait
+     * l'addition déplacée. */
+    getActiveOrdersOnTable(table) {
+        if (!this.aiteActif) {
+            return super.getActiveOrdersOnTable(...arguments);
+        }
+        return this.models["pos.order"].filter((o) => o.table_id?.id === table.id && !o.finalized);
     },
 
     /** « Déplacer ou réunir » : la table d'arrivée s'ouvre sans code (la
@@ -1863,7 +1891,17 @@ patch(PosStore.prototype, {
             return super.addLineToOrder(...arguments);
         }
         if (product.isConfigurable() && configure) {
-            return super.addLineToOrder(vals, order, { ...opts, aiteControleStock: order }, configure);
+            // Odoo 18 publié avant le 02/05/2025 (commit 4baf55a5d) ne passe
+            // pas `opts` à `openConfigurator` : l'addition à contrôler y est
+            // aussi lue sur la caisse, le temps de cet ajout.
+            this.aiteControleStockVariante = order;
+            try {
+                return await super.addLineToOrder(
+                    vals, order, { ...opts, aiteControleStock: order }, configure
+                );
+            } finally {
+                this.aiteControleStockVariante = null;
+            }
         }
         if (!(await this.aiteProduitDisponible(order, product, this.aiteQuantiteAjoutee(vals, opts)))) {
             this.aiteNotifierEpuise(product);
@@ -1906,7 +1944,7 @@ patch(PosStore.prototype, {
      * nom, et rien n'est ajouté (Odoo n'ajoute rien sans réponse). */
     async openConfigurator(product, opts = {}) {
         const payload = await super.openConfigurator(...arguments);
-        const order = opts.aiteControleStock;
+        const order = opts.aiteControleStock || this.aiteControleStockVariante;
         if (!payload || !order) {
             return payload;
         }

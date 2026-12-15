@@ -375,12 +375,11 @@ registry.category("web_tour.tours").add("AiteAdditionApresRechargementTour", {
             ...Aite.ecranCommande(),
             Chrome.clickPlanButton(),
             ...Aite.planVerrouille(),
-            {
+            Aite.rechargement({
                 content: "recharger la caisse (un autre poste)",
                 trigger: "body",
                 run: () => window.location.reload(),
-                expectUnloadPage: true,
-            },
+            }),
             ...Aite.planVerrouille(),
             Aite.verifier("5B payée n'est plus chargée, 5BB l'est", () =>
                 (!posmodel.models["pos.order"].find((o) => nomDe(o) === "5B") && Boolean(additionNommee("5BB"))) ||

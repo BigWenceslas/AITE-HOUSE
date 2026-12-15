@@ -200,7 +200,39 @@ patch(PaymentScreen.prototype, {
             order.aite_parts_egales = order.aitePartageComplet()
                 ? order.aitePartageEnCours().nombre
                 : 0;
+            // « Encaissée par » (REST-02) : la personne identifiée à la
+            // validation. pos_hr ne l'écrit sur l'addition que depuis Odoo 18
+            // du 24/06/2025 (commit d53893e4d) ; avant, l'addition gardait la
+            // personne qui l'avait ouverte.
+            order.update({ employee_id: this.pos.get_cashier() });
         }
         return super.validateOrder(...arguments);
+    },
+
+    /** Odoo 18 publié avant le 07/04/2025 (commit 70416c427, paquets Debian)
+     * : avec « Impression automatique du reçu » et sans « Passer l'écran du
+     * reçu » (réglage du mode, partie 4.3), la caisse restait sur l'écran de
+     * paiement après « Valider » : ni reçu, ni retour au plan. La caisse
+     * passe ici à l'écran suivant, comme Odoo corrigé ; avec un Odoo qui le
+     * fait déjà, l'écran a changé et rien n'est refait. */
+    async afterOrderValidation() {
+        const order = this.currentOrder;
+        const suivant = this.nextScreen;
+        const config = this.pos.config;
+        const resteraitSurLePaiement =
+            this.pos.aiteActif &&
+            suivant === "ReceiptScreen" &&
+            order?.nb_print === 0 &&
+            config.iface_print_auto &&
+            !config.iface_print_skip_screen;
+        const resultat = await super.afterOrderValidation(...arguments);
+        if (
+            resteraitSurLePaiement &&
+            this.pos.mainScreen.component === PaymentScreen &&
+            this.pos.get_order() === order
+        ) {
+            this.pos.showScreen(suivant);
+        }
+        return resultat;
     },
 });
