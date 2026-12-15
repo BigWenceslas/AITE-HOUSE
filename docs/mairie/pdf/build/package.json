@@ -1,0 +1,8 @@
+{
+  "name": "aite-mairie-pdf-build",
+  "private": true,
+  "description": "Outils de rendu des PDF du dossier mairie (schémas Mermaid). Playwright est utilisé depuis l'installation globale.",
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "11.4.2"
+  }
+}
