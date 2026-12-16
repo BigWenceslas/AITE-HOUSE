@@ -205,7 +205,8 @@ class TestCarteFinale(TransactionCase):
         self.assertTrue(caisse.module_pos_restaurant)
         salle = caisse.floor_ids[:1]
         self.assertEqual(salle.name, "Salle")
-        self.assertEqual(sorted(salle.table_ids.mapped('table_number')), list(range(1, 13)))
+        self.assertEqual(sorted(salle.table_ids.mapped('table_number')), list(range(1, 82)),
+                         "une salle, tables 1 à 81")
         self.assertTrue(caisse.aite_grouper_familles)
         self.assertTrue(caisse.payment_method_ids.filtered('is_aite_credit'),
                         "l'ardoise du restaurant est sur la caisse")
@@ -256,7 +257,7 @@ class TestCarteFinale(TransactionCase):
         action = self.env['aite.resto.messager.carte'].action_poser_carte()
         message = action['params']['message']
         self.assertIn("%s : Carte posée : 199 produits en 41 familles (dont 1 hors caisse en "
-                      "attendant son prix : Salade au thon) ; salle : 12 tables."
+                      "attendant son prix : Salade au thon) ; salle : 81 tables."
                       % self.env.company.name, message)
         self.assertIn("Rien n'a été créé en double.", message)
         self.assertIn("La carte est à vous", message)
@@ -273,3 +274,31 @@ class TestCarteFinale(TransactionCase):
         menu = self.env.ref('aite_resto_messager.menu_poser_carte_messager')
         self.assertEqual(menu.name, "Poser la carte Le Messager")
         self.assertIn(self.env.ref('point_of_sale.group_pos_manager'), menu.groups_id)
+
+    def test_menu_poser_la_carte_visible_et_jouable_par_le_manager(self):
+        """Vérification du 16/12/2026 : le menu n'apparaissait chez PERSONNE,
+        pas même l'administrateur. Odoo masque un menu dont l'action vise un
+        modèle que l'utilisateur ne peut pas lire, et le modèle de la carte
+        (abstrait) n'a aucun droit d'accès. L'action vise désormais la
+        caisse : le manager du point de vente voit le menu et le joue ; une
+        caissière ne le voit pas."""
+        menu = self.env.ref('aite_resto_messager.menu_poser_carte_messager')
+        Utilisateurs = self.env['res.users'].with_context(no_reset_password=True)
+        manager = Utilisateurs.create({
+            'name': "Manager du restaurant", 'login': 'essai_manager_carte',
+            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('point_of_sale.group_pos_manager').id])]})
+        caissiere = Utilisateurs.create({
+            'name': "Caissière", 'login': 'essai_caissiere_carte',
+            'groups_id': [(6, 0, [self.env.ref('base.group_user').id,
+                                  self.env.ref('point_of_sale.group_pos_user').id])]})
+        Menus = self.env['ir.ui.menu']
+        self.assertIn(menu.id, Menus.with_user(manager)._visible_menu_ids(),
+                      "le manager du point de vente doit voir le menu")
+        self.assertNotIn(menu.id, Menus.with_user(caissiere)._visible_menu_ids())
+        # Le manager le joue : la notification dit ce qui s'est passé.
+        action = self.env.ref('aite_resto_messager.action_poser_carte_messager')
+        resultat = action.with_user(manager).with_context(
+            allowed_company_ids=self.env.company.ids).run()
+        self.assertEqual(resultat['tag'], 'display_notification')
+        self.assertIn("Carte posée : 199 produits", resultat['params']['message'])

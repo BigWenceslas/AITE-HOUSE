@@ -16,6 +16,13 @@
         <xpath expr="//div[hasclass('floor-screen')]" position="attributes">
             <attribute name="t-att-class">{'aite-mode': pos.aiteActif}</attribute>
         </xpath>
+        <!-- Une seule salle : la rangée du bouton « Salle » est masquée (la
+             feuille de style lit la classe) ; sa place revient au plan. Elle
+             reste là sans salle (bouton « + » d'Odoo), avec deux salles, et
+             en mode d'édition. -->
+        <xpath expr="//div[hasclass('floor-selector')]/.." position="attributes">
+            <attribute name="t-att-class">{'aite-une-salle': pos.aiteActif and !pos.isEditMode and pos.config.floor_ids.length === 1}</attribute>
+        </xpath>
         <xpath expr="//div[hasclass('floor-selector')]/.." position="after">
             <t t-if="pos.aiteActif">
                 <div t-if="aiteCaisseFermee"

@@ -234,10 +234,18 @@ Les familles de la carte (18.0.1.0.14) :
   sous-total ; total, taxes, paiements, partage à parts égales et note au
   client inchangés ; le ticket final sort au paiement si « Impression
   automatique du reçu » est coché.
+* le plus simple possible pour les serveurs, salle de 81 tables comprise
+  (18.0.1.0.17) : sur le plan, le numéro de chaque table est gros ; avec une
+  seule salle, la rangée du bouton « Salle » laisse sa place au plan ; la
+  légende tient sur une ligne ; sur petit écran (téléphone, tablette tenue en
+  portrait), la liste des tables est faite de cartes compactes ; le bouton de
+  la barre s'appelle « Table » et la fenêtre du numéro propose « Ouvrir » ;
+  « J'envoie » reste toujours écrit sur le bouton d'envoi (au-delà de deux
+  familles, avec un seul compteur : le nombre d'articles à envoyer).
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.16',
+    'version': '18.0.1.0.17',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

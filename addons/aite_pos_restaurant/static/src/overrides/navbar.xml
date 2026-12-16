@@ -11,6 +11,10 @@
          - « Installer l'application » et « Changer de vue de salle » masqués ;
          - « Cash In/Out » devient « Entrée ou sortie d'espèces » (partie 1.1 A),
            comme le titre de la fenêtre du code de ce geste.
+         - le bouton « Table » de la barre (taper un numéro de table) : sur
+           un Odoo 18 d'avant le printemps 2025 la traduction française
+           d'Odoo écrit « Tableau » ; le mot est écrit ici tel quel
+           (18.0.1.0.17), visé par sa place dans le bouton.
          Les conditions sont ajoutées à celles d'Odoo (add, separator) ; les
          entrées sont visées par leur action, pas par leur texte, sauf « Close
          Register » (comme pos_hr). -->
@@ -35,6 +39,9 @@
         </xpath>
         <xpath expr="//DropdownItem[@onSelected='() => this.pos.cashMove()']" position="attributes">
             <attribute name="t-if" add="!pos.aiteActif" separator=" and "/>
+        </xpath>
+        <xpath expr="//button[hasclass('table-free-order-label')]/span[@t-elif='!ui.isSmall']" position="attributes">
+            <attribute name="t-esc">'Table'</attribute>
         </xpath>
         <xpath expr="//DropdownItem[@onSelected='() => this.pos.cashMove()']" position="after">
             <DropdownItem t-if="showCashMoveButton and pos.aiteActif" onSelected="() => this.pos.cashMove()">

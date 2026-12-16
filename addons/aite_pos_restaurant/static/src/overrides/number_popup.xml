@@ -19,6 +19,12 @@
         <xpath expr="//t[@t-set-slot='footer']//button[@t-on-click='cancel']/t" position="attributes">
             <attribute name="t-esc">'Retour'</attribute>
         </xpath>
+        <!-- Le bouton qui valide le numéro tapé : « Jump » d'Odoo est traduit
+             « Sauter ». En mode, « Ouvrir » (18.0.1.0.17) : c'est ce que fait
+             le bouton, il ouvre la table. -->
+        <xpath expr="//t[@t-set-slot='footer']//button[@t-on-click='confirm']/t" position="attributes">
+            <attribute name="t-esc">pos.aiteActif ? 'Ouvrir' : (props.confirmButtonLabel || 'Ok')</attribute>
+        </xpath>
     </t>
 
 </templates>

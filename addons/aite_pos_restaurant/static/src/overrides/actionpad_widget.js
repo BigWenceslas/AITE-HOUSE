@@ -13,6 +13,13 @@ import "@pos_restaurant/overrides/components/product_screen/actionpad_widget/act
 import { MESSAGES, TEXTES } from "@aite_pos_restaurant/utils/messages";
 
 patch(ActionpadWidget.prototype, {
+    /** Le nombre d'articles à envoyer, toutes familles confondues : le seul
+     * compteur du bouton quand la commande touche plus de deux familles
+     * (actionpad_widget.xml). */
+    get aiteTotalAEnvoyer() {
+        const total = this.pos.categoryCount.reduce((somme, ligne) => somme + ligne.count, 0);
+        return this.env.utils.formatProductQty(total, false);
+    },
     async submitOrder() {
         if (!this.pos.aiteActif) {
             return super.submitOrder(...arguments);

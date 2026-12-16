@@ -5,13 +5,29 @@
          (partie 1.4). Le libellé « Order » est un <t> sans classe : il est
          visé par sa position sous button.submit-order (exception de la
          partie 2.4). Hors mode, les libellés d'Odoo restent (contenu par
-         défaut de t-out pour « Payment »). -->
+         défaut de t-out pour « Payment »).
+         En mode, « J'envoie » reste toujours écrit sur le bouton (18.0.1.0.17) :
+         Odoo retire le mot dès que la commande touche plus de deux familles,
+         et sur petit écran dès qu'il y a un produit ; le serveur ne lisait
+         alors que des compteurs sur son geste principal.
+         Une ou deux familles : le mot, puis le compteur de chaque famille,
+         comme avant. Plus de deux familles : le mot et un seul compteur, le
+         nombre d'articles à envoyer — le mot et quatre compteurs ne tiennent
+         pas dans le bouton d'une tablette de 1 024 pixels (essai du
+         16/12/2026 : noms coupés, compteurs hors du bouton). Le détail par
+         famille reste dans la notification « Envoyé : … ». -->
     <t t-name="aite_pos_restaurant.ActionpadWidget" t-inherit="point_of_sale.ActionpadWidget" t-inherit-mode="extension">
         <xpath expr="//button[hasclass('submit-order')]/t[1]" position="attributes">
             <attribute name="t-if">!pos.aiteActif and (!(ui.isSmall or displayCategoryCount.length > 2) or (!displayCategoryCount.length and ui.isSmall))</attribute>
         </xpath>
         <xpath expr="//button[hasclass('submit-order')]/t[1]" position="before">
-            <t t-if="pos.aiteActif and (!(ui.isSmall or displayCategoryCount.length > 2) or (!displayCategoryCount.length and ui.isSmall))">J'envoie</t>
+            <t t-if="pos.aiteActif"><span class="aite-j-envoie text-nowrap me-2">J'envoie</span></t>
+            <t t-if="pos.aiteActif and displayCategoryCount.length > 2">
+                <span class="aite-total-a-envoyer rounded px-2 py-0" style="background-color:rgba(0, 0, 0, 0.3);" t-esc="aiteTotalAEnvoyer"/>
+            </t>
+        </xpath>
+        <xpath expr="//button[hasclass('submit-order')]/div" position="attributes">
+            <attribute name="t-if">!(pos.aiteActif and displayCategoryCount.length > 2)</attribute>
         </xpath>
         <xpath expr="//div[hasclass('validation')]/div//button[hasclass('pay-order-button')]" position="attributes">
             <attribute name="t-out">pos.aiteActif ? "J'encaisse" : undefined</attribute>

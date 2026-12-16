@@ -25,11 +25,18 @@ Il pose ensuite, une seule fois :
 * la société « Restaurant Le Messager », à Douala, seulement si elle porte
   encore un nom par défaut à la première pose (un vrai nom n'est jamais
   changé, et jamais deux sociétés du même nom) ;
-* la caisse « Restaurant » au service à table contrôlé, avec une salle de
-  12 tables : c'est une configuration de départ, à ajuster par le client
-  (Point de Vente → Configuration → Plans de salle). La caisse n'est créée
+* la caisse « Restaurant » au service à table contrôlé, avec UNE salle de
+  81 tables numérotées de 1 à 81 (demande du client du 16/12/2026) : douze
+  tables par rangée, dans l'ordre des numéros, toutes visibles sans
+  défilement sur une tablette tenue en paysage ; le plan se retouche dans
+  Point de Vente → Configuration → Plans de salle. La caisse n'est créée
   qu'à la première pose : une mise à niveau ne crée jamais de caisse, de
   journal ni de mode de paiement ;
+* sur Odoo Enterprise, quand l'application « Écran de cuisine » est
+  installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
+  caisse, chacun avec ses familles (Bar = toutes les boissons), créés une
+  fois, jamais modifiés ensuite. NON ESSAYÉ SUR ODOO ENTERPRISE : à vérifier
+  devant les écrans avant le premier service ;
 * « Grouper les produits par famille sur l'addition et le ticket », coché
   une fois sur cette caisse ;
 * les familles de la caisse de la carte finale (41 familles sur trois niveaux
@@ -68,7 +75,25 @@ la base.
 Les imprimantes de préparation ne sont pas créées (adresses IP inconnues) :
 créer Chaud, Pizza, Froid, Bar et « Autre » (aucune famille, case « Prend tout
 ce qu'aucune autre imprimante ne prend ») ; la notification du menu « Poser la
-carte Le Messager » dit quelles familles cocher sur chacune.
+carte Le Messager » dit quelles familles cocher sur chacune. Quand les écrans
+de cuisine servent, les imprimantes sont facultatives : avec les deux, un
+plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
+cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
+restent la solution.
+
+Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
+----------------------------------------------------
+
+La salle passe au plan de 81 tables, une fois : les tables 13 à 81 sont créées ; les
+tables 1 à 12 restées telles que le module les avait posées prennent la place
+et la taille du nouveau plan ; une table que vous avez déplacée,
+redimensionnée, renumérotée, archivée ou supprimée n'est ni modifiée ni
+recréée (la notification la nomme) ; jamais deux tables du même numéro ; une
+table qui a une addition ouverte est seulement déplacée, et prend sa taille à
+la mise à niveau suivante. Si vous avez ajouté une salle à la caisse, les
+tables vont dans la salle qui porte les tables du module, pas dans la vôtre.
+Fermer les caisses avant de mettre à niveau, puis
+recharger la caisse sur chaque tablette.
 
 Les points à confirmer par le client sont écrits dans les notes internes des
 produits concernés (« À confirmer par le client : … »).
@@ -88,7 +113,8 @@ Point de Vente → Configuration → « Poser la carte Le Messager ») :
 * ne pose que ce qui manque ET que la base n'a jamais reçu (un produit ajouté
   à la carte par une version suivante du module) : ce que le client a archivé,
   sorti de la caisse ou supprimé ne revient pas (registre : paramètre système
-  aite_resto_messager.elements_poses) ;
+  aite_resto_messager.elements_poses) ; de même pour les tables de la salle
+  et les écrans de cuisine, une fois reçus ;
 * le menu n'agit que dans les sociétés de l'utilisateur.
 
 Un produit qui existait déjà sous le même nom (créé à la main avant la pose)
@@ -102,7 +128,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

@@ -39,7 +39,7 @@ class TestGardeFou(TransactionCase):
 
     def test_seconde_societe(self):
         """Une seconde société (plan comptable camerounais) reçoit sa caisse
-        « Restaurant », sa salle de 12 tables et le coût moyen de ses
+        « Restaurant », sa salle de 81 tables et le coût moyen de ses
         boissons ; les produits, partagés, ne sont pas créés en double."""
         produits = self.env['product.template'].search_count([])
         societe = self.env['res.company'].create({
@@ -50,7 +50,8 @@ class TestGardeFou(TransactionCase):
         caisse = self.env['pos.config'].search(
             [('company_id', '=', societe.id), ('aite_mode_restaurant', '=', True)])
         self.assertEqual(len(caisse), 1)
-        self.assertEqual(len(caisse.floor_ids[:1].table_ids), 12)
+        self.assertEqual(sorted(caisse.floor_ids[:1].table_ids.mapped('table_number')),
+                         list(range(1, 82)))
         self.assertEqual(self.env['product.template'].search_count([]), produits)
         biere = self.env.ref(MODULE_IDS + '.produit_castel_65cl')
         self.assertEqual(biere.with_company(societe).cost_method, 'average')

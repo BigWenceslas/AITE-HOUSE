@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_ecran_factice,ecran.factice,model_pos_preparation_display_display,point_of_sale.group_pos_manager,1,1,1,1
+access_etape_factice,etape.factice,model_pos_preparation_display_stage,point_of_sale.group_pos_manager,1,1,1,1

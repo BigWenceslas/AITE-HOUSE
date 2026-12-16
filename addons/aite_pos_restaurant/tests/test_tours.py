@@ -1496,3 +1496,45 @@ class TestToursAdditionFamillesRelecture(AiteToursFamillesCommon):
         self._avec_autre()
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteAutreHorsCuisineTour', login='pos_user')
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursUneSalle(AiteToursModeCommon):
+    """18.0.1.0.17 — « le plus simple possible pour les serveurs » (demande du
+    Messager, salle de 81 tables) : avec une seule salle, la rangée du bouton
+    « Salle » laisse sa place au plan ; numéros gros, légende sur une ligne,
+    liste compacte des petits écrans ; « Table », « Ouvrir » et « Retour » ;
+    « J'envoie » toujours écrit sur le bouton. La caisse est en français."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['res.lang']._activate_lang('fr_FR')
+        cls.pos_user.lang = 'fr_FR'
+        # Quatre familles : Odoo retire le mot du bouton d'envoi au-delà de deux.
+        Familles = cls.env['pos.category']
+        for famille, produit in (("Grillades", "Poisson braisé"), ("Pizzas", "Pizza Reine"),
+                                 ("Desserts", "Glace vanille")):
+            cls.env['product.template'].create({
+                'name': produit, 'list_price': 3000, 'available_in_pos': True,
+                'taxes_id': [(5, 0, 0)],
+                'pos_categ_ids': [(4, Familles.create({'name': famille}).id)]})
+
+    def test_une_salle(self):
+        salles = self.pos_config.floor_ids
+        self.assertEqual(len(salles), 2)
+        self.pos_config.floor_ids = [(6, 0, self.main_floor_table_5.floor_id.ids)]
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteUneSalleTour', login='pos_user')
+        addition = self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id), ('table_id.table_number', '=', 4)])
+        self.assertEqual(len(addition), 1)
+        self.assertEqual(addition.customer_count, 2)
+        self.assertEqual(addition.aite_ouverte_par_id, self.employes["Awa"])
+        self.assertEqual(sorted(addition.lines.mapped('full_product_name')),
+                         ["Coca-Cola", "Glace vanille", "Pizza Reine", "Poisson braisé"])
+
+    def test_deux_salles(self):
+        self.assertEqual(len(self.pos_config.floor_ids), 2)
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteDeuxSallesTour', login='pos_user')

@@ -89,7 +89,9 @@ class TestCarteDuClient(TransactionCase):
         self.assertEqual(pizzas.name, "Nos pizzas")
         self.assertEqual(categorie.property_cost_method, 'standard')
         self.assertFalse(caisse.aite_grouper_familles, "un réglage décoché le reste")
-        self.assertEqual(len(salle.table_ids), 10, "la salle est celle du client")
+        self.assertEqual(sorted(salle.table_ids.mapped('table_number')),
+                         [n for n in range(1, 82) if n not in (11, 12)],
+                         "la salle est celle du client : une table supprimée ne revient pas")
         self.assertFalse(self.env['pos.category'].search_count([('name', '=', "Kid's menu")]))
 
     def test_version_suivante_pose_seulement_le_nouveau(self):

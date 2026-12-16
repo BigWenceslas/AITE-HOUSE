@@ -8,9 +8,14 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
 - la société « Restaurant Le Messager », à Douala, seulement si elle porte
   encore un nom par défaut (un vrai nom n'est jamais changé) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
-  aite_pos_restaurant) : une salle de 12 tables, configuration de départ à
-  ajuster par le client, et « Grouper les produits par famille sur
-  l'addition et le ticket » coché une fois ;
+  aite_pos_restaurant) : UNE salle de 81 tables numérotées de 1 à 81 (demande
+  du client du 16/12/2026 ; plan dans models/plan_salle.py ; une base qui
+  avait reçu la salle de 12 tables passe à 81 à la mise à niveau, voir
+  ``_poser_salle``), et « Grouper les produits par famille sur l'addition et
+  le ticket » coché une fois ;
+- sur Odoo Enterprise, quand l'application « Écran de cuisine » est
+  installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
+  caisse, chacun avec ses familles (voir ``_poser_ecrans_cuisine``) ;
 - les familles de caisse (pos.category) et les catégories de produit
   (product.category) du même nom, dans le même arbre (3 niveaux au plus) ;
   « Bar » et ses sous-catégories en « Coût moyen (AVCO) » ;
@@ -39,6 +44,9 @@ import re
 import unicodedata
 
 from odoo import _, api, models
+
+from . import plan_ecrans, plan_salle
+from .plan_ecrans import MODELE_ECRAN, POSTES
 
 _logger = logging.getLogger(__name__)
 
@@ -220,6 +228,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         recus = set()
         crees = {'familles': 0, 'categories': 0, 'produits': 0, 'choix': 0, 'tables': 0,
                  'couts_moyens': 0}
+        salle = {}
         if caisse is None:
             caisse = self._caisse_restaurant(company)
         lies_differents = []
@@ -236,12 +245,16 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 company.city = "Douala"
         recus.add(cle_societe)
 
-        # --- la salle et ses 12 tables (une fois par caisse)
+        # --- la salle et ses 81 tables (une fois par caisse). « salle: » : la
+        # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ; « salle81: » :
+        # elle a reçu les 81 tables. Une base qui n'a que la première clé passe
+        # de 12 à 81 tables (``reprise``).
         if caisse:
-            cle_salle = 'salle:%d' % caisse.id
-            if cle_salle not in deja:
-                crees['tables'] = self._poser_salle(caisse)
-            recus.add(cle_salle)
+            cle_salle, cle_81 = 'salle:%d' % caisse.id, 'salle81:%d' % caisse.id
+            salle = self._poser_salle(caisse, reprise=cle_salle in deja,
+                                      deja_81=cle_81 in deja)
+            crees['tables'] = salle['creees']
+            recus |= {cle_salle, cle_81}
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -362,41 +375,356 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # seed_restaurant.py n'y posera jamais sa carte de démonstration.
         self.env['ir.config_parameter'].sudo().set_param('aite.carte_client', 'messager')
         premiere_fois = not any(e.startswith('produit:') for e in deja)
-        self._ecrire_registre(deja | recus)
-        return self._bilan(caisse, crees, premiere_fois, lies_differents)
 
-    def _poser_salle(self, caisse):
-        """La salle « Salle » de la caisse et ses 12 tables (3 rangées de 4 :
-        carrées de 4 places, rondes de 2, deux grandes de 6). Rien n'est créé
-        deux fois (table retrouvée par son numéro) ; rien n'est modifié, sauf
-        la table 1 posée d'office par Odoo, placée dans le plan. Rend le
-        nombre de tables créées."""
-        salle = caisse.floor_ids[:1]
+        # --- les écrans de cuisine (Odoo Enterprise), en dernier : les
+        # familles sont posées. Un échec n'annule jamais la carte.
+        ecrans, cles_ecrans = self._poser_ecrans_cuisine(caisse, deja)
+        recus |= cles_ecrans
+
+        self._ecrire_registre(deja | recus)
+        return self._bilan(caisse, crees, premiere_fois, lies_differents,
+                           salle=salle, ecrans=ecrans)
+
+    def _salle_de_la_caisse(self, caisse):
+        """La salle de ``caisse`` où le module pose ses tables : sa première
+        salle. Quand le client en a ajouté d'autres (Odoo les range par ordre
+        puis par nom : une salle « Bar » passe devant « Salle »), celle qui
+        porte le plus de tables dessinées par le module — au plan de 81
+        tables, ou restées au dessin d'origine des 12 ; à égalité, la
+        première. Sans cela, une mise à niveau poserait les tables 13 à 81
+        dans la salle ajoutée par le client."""
+        salles = caisse.floor_ids
+        if len(salles) < 2:
+            return salles
+        du_module = dict.fromkeys(salles.ids, 0)
+        for table in self.env['restaurant.table'].search(
+                [('floor_id', 'in', salles.ids), ('table_number', '>=', 1),
+                 ('table_number', '<=', plan_salle.NB_TABLES)]):
+            etat = plan_salle.etat_table(
+                table.table_number, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN})
+            if etat in plan_salle.ETATS_DU_MODULE:
+                du_module[table.floor_id.id] += 1
+        return max(salles, key=lambda salle: du_module[salle.id])   # à égalité : la première
+
+    def _poser_salle(self, caisse, reprise=False, deja_81=False):
+        """La salle de la caisse : UNE salle, tables 1 à 81, dans le plan de
+        models/plan_salle.py (12 colonnes × 7 rangées dans l'ordre des
+        numéros, tables carrées de 74 × 64 : les 81 tables tiennent sans
+        défilement sur une tablette en paysage).
+
+        La salle est la première salle de la caisse (« Salle », créée avec la
+        caisse), ou, si le client en a ajouté d'autres, celle qui porte les
+        tables du module (``_salle_de_la_caisse``) ; elle n'est créée que si
+        la caisse n'en a aucune.
+
+        Règle, table par table (numéros 1 à 81, dans l'ordre) :
+
+        - aucune table de la caisse ne porte ce numéro (toutes salles
+          confondues, tables archivées comprises) : elle est créée à sa place
+          du plan — jamais deux tables du même numéro ;
+        - ``reprise`` (mise à niveau d'une base qui avait reçu la salle de
+          12 tables, 18.0.1.0.1 ou avant) : une table 1 à 12 que le client a
+          supprimée ou renumérotée n'est PAS recréée ; une table 1 à 12 restée
+          exactement telle que le module l'avait posée (active, même salle,
+          même forme, mêmes places, même taille, même place) prend la place et
+          la taille du nouveau plan ; si une addition y est ouverte, seule sa
+          place change, et elle prend sa taille à la pose suivante, une fois
+          l'addition réglée (sauf si le client l'a touchée entre-temps) ;
+        - toute autre table existante — déplacée, redimensionnée, archivée,
+          rangée dans une autre salle par le client, ou créée par lui — n'est
+          JAMAIS modifiée : le bilan la nomme, à lui de la replacer.
+
+        ``deja_81`` : la base a déjà reçu les 81 tables ; plus rien n'est créé
+        ni replacé (une table supprimée ne revient pas), seules les tables
+        « seulement déplacées » sont finies.
+
+        Rend {'creees': nombre, 'replacees', 'finies', 'en_service',
+        'absentes', 'du_client': listes de numéros, 'passage': vrai si la
+        salle vient de passer de 12 à 81 tables, 'salle': la salle}."""
+        bilan = {'creees': 0, 'replacees': [], 'finies': [], 'en_service': [], 'absentes': [],
+                 'du_client': [], 'passage': reprise and not deja_81}
+        salle = self._salle_de_la_caisse(caisse)
         if not salle:
+            if deja_81:
+                return bilan    # le client a retiré la salle : elle ne revient pas
             salle = self.env['restaurant.floor'].create(
                 {'name': "Salle", 'pos_config_ids': [(4, caisse.id)]})
+        bilan['salle'] = salle
         Tables = self.env['restaurant.table'].with_context(active_test=False)
-        creees = 0
-        for i in range(12):
-            numero = i + 1
-            rangee, colonne = divmod(i, 4)
-            forme, places, largeur, hauteur = (
-                ('square', 4, 120, 120) if rangee == 0 else
-                ('round', 2, 110, 110) if rangee == 1 else
-                ('square', 6 if numero in (9, 10) else 4, 160 if numero in (9, 10) else 120, 120))
-            valeurs = {
-                'table_number': numero, 'floor_id': salle.id, 'shape': forme, 'seats': places,
-                'width': largeur, 'height': hauteur,
-                'position_h': 60 + 220 * colonne, 'position_v': 50 + 180 * rangee,
-            }
-            table = Tables.search([('floor_id', '=', salle.id), ('table_number', '=', numero)],
-                                  limit=1)
-            if not table:
-                Tables.create(valeurs)
-                creees += 1
-            elif numero == 1 and (table.position_h, table.position_v, table.seats) == (100, 100, 1):
-                table.write(valeurs)
-        return creees
+        salles = caisse.with_context(active_test=False).floor_ids | salle
+        par_numero = {}
+        for table in Tables.search([('floor_id', 'in', salles.ids),
+                                    ('table_number', '>=', 1),
+                                    ('table_number', '<=', plan_salle.NB_TABLES)], order='id'):
+            par_numero.setdefault(table.table_number, Tables.browse())
+            par_numero[table.table_number] |= table
+        candidates = Tables.browse([t.id for tables in par_numero.values() for t in tables])
+        en_service = set(self.env['pos.order'].sudo().search(
+            [('state', '=', 'draft'), ('table_id', 'in', candidates.ids)]).mapped('table_id').ids)
+        numeros = range(1, (plan_salle.NB_TABLES_ORIGINE if deja_81 else plan_salle.NB_TABLES) + 1)
+        for numero in numeros:
+            tables = par_numero.get(numero)
+            table, etat = Tables.browse(), None
+            if tables:
+                table = tables[:1]
+                etat = plan_salle.etat_table(
+                    numero, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN},
+                    active=table.active, dans_la_salle=table.floor_id == salle,
+                    seule=len(tables) == 1)
+            decision = plan_salle.decision_table(numero, etat, reprise or deja_81,
+                                                 addition_ouverte=table.id in en_service)
+            dessin = plan_salle.table_du_plan(numero)
+            if deja_81 and decision not in ('finir', 'attendre'):
+                continue
+            if decision == 'creer':
+                Tables.create(dict(dessin, table_number=numero, floor_id=salle.id))
+                bilan['creees'] += 1
+            elif decision == 'replacer':
+                table.write(dessin)
+                bilan['replacees'].append(numero)
+            elif decision == 'deplacer':
+                table.write({champ: dessin[champ] for champ in plan_salle.CHAMPS_POSITION})
+                bilan['en_service'].append(numero)
+            elif decision == 'finir':
+                table.write({champ: dessin[champ] for champ in plan_salle.CHAMPS_TAILLE})
+                bilan['finies'].append(numero)
+            elif decision == 'attendre':
+                bilan['en_service'].append(numero)
+            elif decision == 'absente':
+                bilan['absentes'].append(numero)
+            elif etat == 'client':
+                bilan['du_client'].append(numero)
+        return bilan
+
+    # ------------------------------------------------------------------
+    # Les écrans de cuisine (Odoo Enterprise)
+    # ------------------------------------------------------------------
+
+    def _familles_par_poste(self):
+        """({poste: familles de caisse}, familles sans poste). Chaque famille
+        de la base va au poste de sa plus proche famille de la carte (elle-même,
+        sinon son parent, en remontant), retrouvée par son identifiant externe :
+        une famille renommée par le client garde son poste, une sous-famille
+        qu'il a ajoutée sous une famille de la carte suit son parent. Une
+        famille hors de la carte n'a pas de poste."""
+        poste_de = {'famille_%s' % cle_de(nom): poste
+                    for nom, _parent, _rang, _couleur, poste in familles_a_plat()}
+        liens = self.env['ir.model.data'].sudo().search(
+            [('module', '=', MODULE_IDS), ('model', '=', 'pos.category')])
+        poste_par_id = {lien.res_id: poste_de[lien.name] for lien in liens if lien.name in poste_de}
+        Familles = self.env['pos.category'].sudo()
+        par_poste = {poste: Familles.browse() for poste in POSTES}
+        sans_poste = Familles.browse()
+        for famille in Familles.search([], order='id'):
+            noeud, vus = famille, set()
+            while noeud and noeud.id not in poste_par_id and noeud.id not in vus:
+                vus.add(noeud.id)
+                noeud = noeud.parent_id
+            poste = poste_par_id.get(noeud.id) if noeud else None
+            if poste in par_poste:
+                par_poste[poste] |= famille
+            else:
+                sans_poste |= famille
+        return par_poste, sans_poste
+
+    @api.model
+    def _champs_ecran(self):
+        """Les champs du modèle de l'écran de cuisine INSTALLÉ, réduits à ce
+        que ``plan_ecrans.plan_ecran`` regarde (rien n'est tenu pour acquis :
+        les sources d'Odoo Enterprise n'étaient pas disponibles)."""
+        return {
+            nom: {'type': champ.type,
+                  'comodele': getattr(champ, 'comodel_name', None),
+                  'requis': bool(champ.required),
+                  'defaut': champ.default is not None,
+                  'calcule': bool(champ.related or (champ.compute and champ.readonly))}
+            for nom, champ in self.env[MODELE_ECRAN]._fields.items()
+        }
+
+    def _ecrans_de_la_caisse(self, caisse, champ_caisses=None, archives=False):
+        """Les écrans de cuisine qui reçoivent les commandes de ``caisse``
+        (``archives`` : archivés compris) : ceux qui la nomment, et ceux qui
+        ne nomment aucune caisse (ils pourraient les prendre toutes). Rien si
+        le modèle n'existe pas ou n'a pas de lien vers la caisse."""
+        if MODELE_ECRAN not in self.env:
+            return None
+        Ecrans = self.env[MODELE_ECRAN].sudo().with_context(active_test=not archives)
+        if champ_caisses is None:
+            champ_caisses = plan_ecrans.plan_ecran(self._champs_ecran())[0]
+        if not champ_caisses:
+            return Ecrans.browse()
+        return Ecrans.search([]).filtered(
+            lambda e: not e[champ_caisses] or caisse in e[champ_caisses])
+
+    def _poser_ecrans_cuisine(self, caisse, deja):
+        """Crée UNE FOIS les quatre écrans de cuisine Chaud, Pizza, Froid, Bar
+        de ``caisse``, chacun avec les familles de son poste (chaque famille
+        ET chaque sous-famille, cochées une à une ; jamais deux écrans pour la
+        même famille). Rend ``(phrase de bilan, clés à retenir)``.
+
+        NON ESSAYÉ SUR ODOO ENTERPRISE (sources indisponibles) : essayé avec
+        un module factice du même nom (tests/restaurant/factice_enterprise).
+        D'où les précautions :
+
+        - le modèle n'existe pas (Odoo Community, ou application pas encore
+          installée) : rien n'est créé, le bilan le dit ;
+        - les champs sont choisis par leur nature (``plan_ecran``) ; s'il en
+          manque un, ou si le modèle exige un champ inconnu, rien n'est créé
+          et le bilan dit quoi régler à la main ;
+        - les étapes de l'écran ne sont jamais écrites : celles du modèle par
+          défaut ; le bilan le dit si un écran naît sans étape ;
+        - une fois : clé « ecran_cuisine:<caisse>:<poste> » du registre ; un
+          écran de ce nom qui reçoit déjà la caisse est gardé tel quel ; un
+          écran supprimé ensuite par le client ne revient pas ;
+        - AUCUN écran existant n'est modifié ; ceux qui reçoivent déjà la
+          caisse sont nommés dans le bilan (un plat s'y afficherait en double) ;
+        - tout se fait dans un point de sauvegarde : un échec n'annule pas la
+          carte, est écrit au journal du serveur et dit dans le bilan ; aucune
+          clé n'est alors retenue (nouvel essai à la pose suivante)."""
+        if not caisse:
+            return "", set()
+        cles = {poste: 'ecran_cuisine:%d:%s' % (caisse.id, poste) for poste in POSTES}
+        if MODELE_ECRAN not in self.env:
+            module = self.env['ir.module.module'].sudo().search(
+                [('name', '=', MODELE_ECRAN.split('.')[0])], limit=1)
+            if module.state in ('to install', 'to upgrade'):
+                return _(" Écrans de cuisine : l'application « Écran de cuisine » est en cours "
+                         "d'installation ; les quatre écrans Chaud, Pizza, Froid, Bar sont créés à "
+                         "la fin de l'installation."), set()
+            if module:
+                return _(" Écrans de cuisine : l'application « Écran de cuisine » est sur ce "
+                         "serveur mais n'est pas installée ; aucun écran n'est créé. Installez-la "
+                         "(Applications), les quatre écrans Chaud, Pizza, Froid, Bar seront créés ; "
+                         "en attendant, les imprimantes de préparation restent la solution."), set()
+            return _(" Écrans de cuisine : ce serveur n'a pas l'application « Écran de cuisine » "
+                     "(Odoo Enterprise) ; aucun écran n'est créé, les imprimantes de préparation "
+                     "restent la solution."), set()
+        a_poser = [poste for poste in POSTES if cles[poste] not in deja]
+        if not a_poser:
+            return "", set()
+        recus, crees, gardes, sans_etape = set(), [], [], []
+        try:
+            with self.env.cr.savepoint():
+                Ecrans = self.env[MODELE_ECRAN].sudo().with_context(active_test=False)
+                champs = self._champs_ecran()
+                champ_caisses, champ_familles, manques = plan_ecrans.plan_ecran(champs)
+                par_poste, sans_poste = self._familles_par_poste()
+                if manques:
+                    _logger.warning("Carte Le Messager — écrans de cuisine non créés, il manque : "
+                                    "%s (champs du modèle : %s)", ", ".join(manques),
+                                    ", ".join(sorted(champs)))
+                    return _(" Écrans de cuisine : non créés — sur cette version d'Odoo, le "
+                             "module de l'écran de cuisine n'a pas %(manques)s. Créez les quatre "
+                             "écrans à la main (application Écran de cuisine), familles à cocher "
+                             "ci-dessous, et prévenez AITE Consulting.",
+                             manques=", ".join(manques)), set()
+                couvrent = self._ecrans_de_la_caisse(caisse, champ_caisses, archives=True)
+                for poste in a_poser:
+                    existant = couvrent.filtered(
+                        lambda e, p=poste: (e.name or '').strip().casefold() == p.casefold())
+                    if existant:
+                        gardes.append(poste)
+                    elif par_poste[poste]:
+                        valeurs = {'name': poste,
+                                   champ_caisses: [(6, 0, caisse.ids)],
+                                   champ_familles: [(6, 0, par_poste[poste].ids)]}
+                        societe = champs.get('company_id') or {}
+                        if societe.get('type') == 'many2one' and not societe.get('calcule') \
+                                and societe.get('comodele') == 'res.company':
+                            valeurs['company_id'] = caisse.company_id.id
+                        ecran = Ecrans.create(valeurs)
+                        if ecran[champ_familles] != par_poste[poste] or ecran[champ_caisses] != caisse:
+                            raise ValueError(
+                                "l'écran « %s » n'a pas gardé sa caisse ou ses familles" % poste)
+                        if 'stage_ids' in champs and not ecran['stage_ids']:
+                            sans_etape.append(poste)
+                        crees.append((poste, len(par_poste[poste])))
+                    else:
+                        continue    # plus aucune famille de ce poste : pas d'écran vide
+                    recus.add(cles[poste])
+                autres = self._ecrans_de_la_caisse(caisse, champ_caisses).filtered(
+                    lambda e: e in couvrent and (e.name or '').strip().casefold() not in
+                    {poste.casefold() for poste in POSTES})
+                noms_autres = autres.mapped('name')
+                noms_sans_poste = sans_poste.mapped('name')
+        except Exception as erreur:  # noqa: BLE001 — la carte ne doit pas être annulée
+            _logger.exception("Carte Le Messager — écrans de cuisine")
+            return _(" Écrans de cuisine : non créés (%(erreur)s). La carte, elle, est posée ; "
+                     "prévenez AITE Consulting, puis rejouez Point de Vente → Configuration → "
+                     "« Poser la carte Le Messager ».", erreur=erreur), set()
+        phrase = ""
+        if crees:
+            phrase += _(" Écrans de cuisine créés pour la caisse « %(caisse)s » : %(liste)s — à "
+                        "vérifier devant les écrans avant le premier service.",
+                        caisse=caisse.name,
+                        liste=", ".join("%s (%s)" % (poste, nombre(n, "famille"))
+                                        for poste, n in crees))
+        if gardes:
+            phrase += _(" Écran%(s)s de cuisine déjà là, gardé%(s)s tel%(s)s quel%(s)s : %(liste)s.",
+                        s="s" if len(gardes) > 1 else "", liste=", ".join(gardes))
+        if sans_etape:
+            phrase += _(" Sans étape (à régler dans l'application Écran de cuisine) : %s.",
+                        ", ".join(sans_etape))
+        if noms_autres:
+            if len(noms_autres) == 1:
+                phrase += _(" Attention : 1 autre écran reçoit déjà cette caisse (%s) ; un plat "
+                            "peut s'y afficher en double : archivez-le s'il ne sert plus.",
+                            noms_autres[0])
+            else:
+                phrase += _(" Attention : %(n)d autres écrans reçoivent déjà cette caisse "
+                            "(%(liste)s) ; un plat peut s'y afficher en double : archivez-les "
+                            "s'ils ne servent plus.",
+                            n=len(noms_autres), liste=", ".join(noms_autres))
+        if noms_sans_poste and (crees or gardes):
+            phrase += _(" %(n)s hors de la carte n'%(est)s sur aucun écran (%(liste)s) : à cocher "
+                        "à la main sur un écran.",
+                        n=nombre(len(noms_sans_poste), "famille"),
+                        est="est" if len(noms_sans_poste) == 1 else "sont",
+                        liste=", ".join(noms_sans_poste))
+        return phrase, recus
+
+    def _register_hook(self):
+        """Fin du chargement des modules. Quand l'application « Écran de
+        cuisine » vient d'être installée ou mise à niveau dans CE chargement —
+        par exemple en même temps que ce module sur une base qui avait déjà
+        son plan comptable : la carte est alors posée avant que le modèle de
+        l'écran n'existe —, les écrans manquants sont créés ici, une fois, dans
+        le processus qui installe. Ne bloque jamais le démarrage."""
+        super()._register_hook()
+        registre = self.env.registry
+        if MODELE_ECRAN not in self.env or getattr(registre, '_aite_messager_ecrans_vus', False):
+            return
+        registre._aite_messager_ecrans_vus = True
+        if self.env[MODELE_ECRAN]._original_module not in registre.updated_modules:
+            return
+        try:
+            with self.env.cr.savepoint():
+                self.sudo()._poser_ecrans_partout()
+        except Exception:  # noqa: BLE001 — le serveur doit démarrer
+            _logger.exception("Carte Le Messager — écrans de cuisine : rejouer Point de Vente → "
+                              "Configuration → « Poser la carte Le Messager ».")
+
+    @api.model
+    def _poser_ecrans_partout(self):
+        """Les seuls écrans de cuisine, dans chaque société qui a déjà reçu
+        la carte (``_register_hook``). Rend les phrases de bilan."""
+        bilans = []
+        deja = self._registre()
+        recus = set()
+        for company in self.env['res.company'].sudo().search([]):
+            if not self._societe_posee(company, deja):
+                continue
+            env = self.env(context=dict(self.env.context, allowed_company_ids=[company.id]),
+                           su=True)
+            Carte = env[self._name]
+            phrase, cles = Carte._poser_ecrans_cuisine(Carte._caisse_restaurant(company), deja)
+            recus |= cles
+            if phrase:
+                _logger.info("Carte Le Messager — %s :%s", company.name, phrase)
+                bilans.append("%s :%s" % (company.name, phrase))
+        if recus:
+            self._ecrire_registre(deja | recus)
+        return bilans
 
     @staticmethod
     def _html(texte):
@@ -439,7 +767,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # Le bilan, dit au manager
     # ------------------------------------------------------------------
 
-    def _bilan(self, caisse, crees, premiere_fois, lies_differents=()):
+    def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans=""):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -457,7 +785,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 bilan += _(" (dont %(n)s hors caisse en attendant leur prix : %(noms)s)",
                            n=len(hors_caisse), noms=", ".join(hors_caisse.mapped('name')))
         if caisse:
-            bilan += _(" ; salle : %s.", nombre(len(caisse.floor_ids[:1].table_ids), "table"))
+            la_salle = (salle or {}).get('salle', self._salle_de_la_caisse(caisse))
+            bilan += _(" ; salle : %s.", nombre(len(la_salle.table_ids), "table"))
         else:
             bilan += _(" ; aucune caisse au service à table contrôlé : la salle n'est pas "
                        "posée (aucune caisse n'est créée par une mise à niveau).")
@@ -470,6 +799,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if crees['couts_moyens']:
             bilan += _(" %s en coût moyen (AVCO).", nombre(
                 crees['couts_moyens'], "catégorie de boissons passée", "catégories de boissons passées"))
+        bilan += self._bilan_salle(salle or {})
         bilan += _(" Rien n'a été créé en double.")
         if lies_differents:
             bilan += _(" %(n)s déjà dans la base sous le même nom, gardé%(s)s tel%(s)s quel%(s)s "
@@ -489,21 +819,86 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                        "produit que vous avez archivé, supprimé ou sorti de la caisse.")
         bilan += _(" La carte ne pose aucune donnée de test : l'équipe et ses codes, le stock de "
                    "départ et les prix d'achat sont à saisir par le restaurant.")
-        bilan += " " + self._bilan_imprimantes()
+        bilan += ecrans or ""
+        bilan += " " + self._bilan_imprimantes(caisse)
         return bilan
+
+    def _bilan_salle(self, salle):
+        """Ce que la pose a fait de la salle, quand ce n'est pas « rien » :
+        le passage de 12 à 81 tables, les tables du client laissées telles
+        quelles, celles qui ont une addition ouverte."""
+
+        def liste(numeros):
+            return ", ".join(str(n) for n in numeros)
+
+        def accord(numeros, singulier, pluriel):
+            return singulier if len(numeros) == 1 else pluriel
+
+        phrase = ""
+        if salle.get('passage'):
+            phrase += _(" La salle passe au plan de 81 tables (une salle, tables 1 à 81)")
+            if salle.get('replacees'):
+                phrase += _(" : %s d'origine replacées dans le nouveau plan",
+                            nombre(len(salle['replacees']), "table"))
+            phrase += "."
+        if salle.get('finies'):
+            phrase += _(" %(tables)s %(numeros)s : addition réglée, %(mise)s à la taille du plan.",
+                        tables=accord(salle['finies'], "Table", "Tables"),
+                        numeros=liste(salle['finies']),
+                        mise=accord(salle['finies'], "mise", "mises"))
+        if salle.get('du_client') and (salle.get('passage') or salle.get('creees')):
+            phrase += _(" %(tables)s %(numeros)s : %(a_vous)s, %(restees)s — vérifiez leur place "
+                        "sur le plan (Point de Vente → Configuration → Plans de salle).",
+                        tables=accord(salle['du_client'], "Table", "Tables"),
+                        numeros=liste(salle['du_client']),
+                        a_vous=accord(salle['du_client'],
+                                      "créée ou modifiée par vous", "créées ou modifiées par vous"),
+                        restees=accord(salle['du_client'], "elle est restée telle quelle",
+                                       "elles sont restées telles quelles"))
+        if salle.get('absentes'):
+            phrase += _(" %(tables)s %(numeros)s : vous %(les)s aviez %(supprimees)s ou "
+                        "%(renumerotees)s, %(pas_recreees)s.",
+                        tables=accord(salle['absentes'], "Table", "Tables"),
+                        numeros=liste(salle['absentes']),
+                        les=accord(salle['absentes'], "l'", "les"),
+                        supprimees=accord(salle['absentes'], "supprimée", "supprimées"),
+                        renumerotees=accord(salle['absentes'], "renumérotée", "renumérotées"),
+                        pas_recreees=accord(salle['absentes'], "elle n'est pas recréée",
+                                            "elles ne sont pas recréées"))
+        if salle.get('en_service'):
+            phrase += _(" %(tables)s %(numeros)s : une addition y est ouverte, %(deplacees)s ; "
+                        "%(prendront)s à la prochaine mise à niveau, ou par ce menu, une fois "
+                        "l'addition réglée.",
+                        tables=accord(salle['en_service'], "Table", "Tables"),
+                        numeros=liste(salle['en_service']),
+                        deplacees=accord(salle['en_service'], "elle est seulement déplacée",
+                                         "elles sont seulement déplacées"),
+                        prendront=accord(salle['en_service'], "elle prendra sa taille",
+                                         "elles prendront leur taille"))
+        if salle.get('passage') or salle.get('finies'):
+            phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
+        return phrase
 
     @staticmethod
     def _francs(montant):
         """2000 → « 2 000 F » (espace insécable fine remplacée par une espace)."""
         return "{:,.0f} F".format(montant or 0).replace(",", " ")
 
-    def _bilan_imprimantes(self):
+    def _bilan_imprimantes(self, caisse=None):
         """Quelles familles cocher sur chaque imprimante de préparation (les
-        imprimantes ne sont pas créées : leurs adresses IP sont inconnues)."""
+        imprimantes ne sont pas créées : leurs adresses IP sont inconnues).
+        Quand des écrans de cuisine reçoivent déjà la caisse, les imprimantes
+        deviennent facultatives : un plat sortirait sur l'écran ET sur papier."""
         par_imprimante = {}
         for noeud in charger_carte()['arbre']:
             par_imprimante.setdefault(noeud['imprimante'], []).append(noeud['nom'])
         morceaux = ["%s — %s" % (impr, ", ".join(noms)) for impr, noms in par_imprimante.items()]
+        if caisse and self._ecrans_de_la_caisse(caisse):
+            return _("Imprimantes de préparation : facultatives, les écrans de cuisine reçoivent "
+                     "les commandes (avec des imprimantes en plus, un plat sort sur l'écran ET sur "
+                     "papier). Familles de chaque poste, à cocher sur un écran ou une imprimante : "
+                     "%(liste)s ; imprimante Autre — aucune famille, case « Prend tout ce "
+                     "qu'aucune autre imprimante ne prend ».", liste=" ; ".join(morceaux))
         return _("Imprimantes de préparation à créer (Point de Vente → Configuration → "
                  "Imprimantes), une par poste, familles à cocher : %(liste)s ; Autre — aucune "
                  "famille, case « Prend tout ce qu'aucune autre imprimante ne prend ».",

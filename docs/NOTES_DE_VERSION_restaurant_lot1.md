@@ -552,6 +552,146 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     (aite_stock_dashboard), `TestOuvertureFermeture.test_personne_n_a_de_code`
     (aite_pos_restaurant).
 
+- **Restaurant Le Messager — salle de 81 tables, écrans de cuisine, serveur
+  au plus simple (16/12/2026)** (demandes du client : « 81 tables » — une
+  salle, tables 1 à 81 ; « que la gestion et l'utilisation soient le plus
+  simple possible, surtout pour les serveurs » ; « configurer directement
+  les catégories pour les écrans de cuisine » — son serveur est en Odoo
+  Enterprise : Chaud, Pizza, Froid, Bar).
+  Modules : `aite_resto_messager` 18.0.1.0.1 → **18.0.1.0.2**,
+  `aite_resto_messager_demo` 18.0.1.0.1 → **18.0.1.0.2** (même contenu,
+  suit la carte), `aite_pos_restaurant` 18.0.1.0.16 → **18.0.1.0.17**.
+  - **La salle : UNE salle « Salle », tables 1 à 81.** Douze tables par
+    rangée dans l'ordre des numéros (1 à 12, 13 à 24 … 73 à 81), tables
+    carrées de 74 × 64 pixels (plan : `models/plan_salle.py`). Mesuré dans
+    Chrome sur les deux versions d'Odoo 18 : les 81 tables sont visibles
+    sans défilement en 1 024 × 768 et en 1 280 × 800 (tablette tenue en
+    paysage). Le plan suit les numéros, pas la disposition réelle de la
+    salle : il se retouche dans Point de Vente → Configuration → Plans de
+    salle.
+  - **Mise à niveau d'une base qui avait la salle de 12 tables**
+    (18.0.1.0.1) : la salle passe à 81 tables, une fois. Les tables 13 à
+    81 sont créées ; une table 1 à 12 restée exactement telle que le module
+    l'avait posée prend la place et la taille du nouveau plan ; une table
+    que le client a déplacée, redimensionnée, renumérotée, archivée,
+    rangée dans une autre salle ou supprimée n'est ni modifiée ni recréée
+    (la notification la nomme, à lui de la replacer) ; jamais deux tables
+    du même numéro dans la caisse ; une table qui a une addition ouverte
+    est seulement déplacée et prend sa taille à la mise à niveau suivante,
+    une fois l'addition réglée. Si le client a ajouté une salle à la
+    caisse (« Bar », « Terrasse »), les tables vont dans la salle qui porte
+    les tables du module, pas dans la sienne — même quand la sienne passe
+    devant dans l'ordre d'Odoo (corrigé à la relecture : les tables 13 à 81
+    seraient parties dans la salle du client). Ensuite la salle est au
+    client : une table
+    supprimée ne revient pas. **Fermer les caisses avant de mettre à
+    niveau, recharger la caisse sur chaque tablette après** (la caisse lit
+    les tables à son chargement).
+  - **Écrans de cuisine (Odoo Enterprise).** À la pose de la carte, si
+    l'application « Écran de cuisine » (`pos_preparation_display`) est
+    installée, les quatre écrans **Chaud** (15 familles), **Pizza** (1),
+    **Froid** (8) et **Bar** (17 : toutes les boissons) sont créés une fois
+    pour la caisse « Restaurant », chaque famille et chaque sous-famille
+    cochée sur UN écran (y compris une sous-famille ajoutée par le client
+    sous une famille de la carte). Rien d'existant n'est modifié : un écran
+    de ce nom déjà là est gardé tel quel, un écran supprimé ne revient pas,
+    un autre écran qui reçoit déjà la caisse est signalé (« un plat peut
+    s'y afficher en double »). Si l'application est installée après la
+    carte, les écrans sont créés à la fin de son installation ; sinon le
+    menu Point de Vente → Configuration → « Poser la carte Le Messager »
+    les crée. Sur Odoo Community, aucun écran n'est créé et la notification
+    le dit : les imprimantes de préparation restent la solution. Avec les
+    écrans, les imprimantes deviennent facultatives (avec les deux, un plat
+    sort sur l'écran ET sur papier).
+    **NON ESSAYÉ SUR ODOO ENTERPRISE** : les sources d'Enterprise n'étaient
+    pas disponibles. Le code lit les champs du modèle installé et ne crée
+    rien s'il n'y trouve pas le nom, le lien vers la caisse et les
+    familles, ou s'il y trouve un champ obligatoire inconnu ; il a été
+    essayé avec un module factice du même nom
+    (`tests/restaurant/factice_enterprise/`, jamais livré). Voir
+    « À vérifier chez le client » ci-dessous.
+  - **Le serveur au plus simple** (`aite_pos_restaurant` 18.0.1.0.17, pour
+    toute caisse au service à table contrôlé) : le numéro de chaque table
+    est gros (27 pixels au lieu de 17) ; avec une seule salle, la rangée du
+    bouton « Salle » disparaît et rend 66 pixels au plan (elle revient
+    d'elle-même avec une deuxième salle) ; la légende tient sur une ligne à
+    1 024 pixels ; sur petit écran (téléphone, tablette tenue en portrait),
+    où Odoo remplace le plan par une liste, les cartes sont compactes
+    (environ 66 pixels au lieu de 120) ; le bouton de la barre s'appelle
+    « Table » (un Odoo 18 d'avant le printemps 2025 écrivait « Tableau ») et
+    la fenêtre du numéro propose « Ouvrir » au lieu de « Sauter » ;
+    « J'envoie » reste écrit sur le bouton d'envoi même quand la commande
+    touche plus de deux familles — il porte alors un seul compteur, le
+    nombre d'articles à envoyer (le mot et quatre compteurs ne tenaient pas
+    dans le bouton d'une tablette de 1 024 pixels : vu à l'essai, corrigé) ;
+    avec une ou deux familles, le compteur de chaque famille reste, et le
+    détail par famille est toujours dit par « Envoyé : … ». Aucune règle ne
+    change : codes, table d'un collègue, annulations, encaissement.
+  - **Consignes de mise en service** : tablettes tenues en **paysage** (en
+    portrait, une tablette de 800 pixels de large passe à la liste) ; un
+    serveur **touche sa table** (6 touchers avant le premier produit : la
+    table, 4 chiffres, le nombre de personnes) ; le bouton « Table » de la
+    barre, pour taper le numéro, est un secours (9 touchers) — un numéro
+    hors plan (95) ouvrirait une table à ce nom.
+  - **À vérifier chez le client, sur son Odoo Enterprise, avant le premier
+    service** : (1) Applications : « Écran de cuisine » installé ; (2)
+    exactement quatre écrans pour la caisse « Restaurant », chacun avec ses
+    étapes et ses familles, aucun autre écran sur cette caisse ; (3) table
+    81 : un Poulet DG, une pizza, une salade, une Castel, « J'envoie » —
+    chaque plat une fois, sur son écran, avec le numéro de table ; (4)
+    second envoi, note cuisine, note générale : seuls les changements
+    arrivent ; (5) **annulation d'UNE ligne déjà envoyée** (code du chef de
+    salle) : le plat disparaît-il de l'écran tout de suite, au « J'envoie »
+    suivant, ou jamais ? — c'est le seul chemin de la caisse qui ne passe
+    pas par la fonction d'envoi standard d'Odoo (il imprime son bon
+    d'annulation lui-même) ; il n'a pas été modifié faute de pouvoir
+    l'essayer ; (6) annulation d'une table entière, table déplacée, tables
+    réunies, addition divisée ; (7) écran éteint ou tablette hors réseau au
+    moment de « J'envoie » : la caisse dit « Envoyé » d'après ses
+    imprimantes, elle ne sait rien de l'écran ; (8) une famille créée plus
+    tard par le client est à cocher à la main sur un écran.
+  - **Non essayé** : Odoo Enterprise (rien) ; une tablette réelle (les
+    tailles sont des fenêtres de Chrome ; la précision du doigt sur des
+    tables de 74 × 64 pixels n'est pas mesurée) ; la caisse en plein écran
+    sur la tablette du client ; un téléphone réel — sur l'Odoo du client,
+    l'écran de commande déborde à droite à 390 pixels de large (défaut
+    d'Odoo corrigé dans les versions récentes) : pas de téléphone pour les
+    serveurs tant que le serveur n'est pas mis à jour.
+  - **Le menu « Poser la carte Le Messager » n'apparaissait chez personne**
+    (trouvé à la vérification finale du 16/12/2026, corrigé dans
+    `aite_resto_messager` 18.0.1.0.2) : ni le manager ni l'administrateur
+    ne le voyaient dans Point de Vente → Configuration. Odoo masque un menu
+    dont l'action vise un modèle que l'utilisateur ne peut pas lire, et le
+    modèle de la carte n'a aucun droit d'accès (défaut présent depuis la
+    première livraison du module ; aucun test ne regardait si le menu était
+    visible). L'action vise désormais la caisse : le manager du point de
+    vente voit le menu et le joue, une caissière ne le voit pas (test
+    `test_menu_poser_la_carte_visible_et_jouable_par_le_manager`). Ce menu
+    est celui que nomment les notifications (table qui avait une addition
+    ouverte, écrans de cuisine) : sans cette correction, seule une mise à
+    niveau du module rejouait la pose. Après cette correction, sur l'Odoo 18
+    du client et une base neuve : 695 tests pour les dix modules, 5 échecs
+    et 1 erreur, les mêmes échecs déjà connus ; sur l'Odoo 18 récent, les
+    44 tests d'`aite_resto_messager` passent (la suite des dix modules n'y
+    a pas été rejouée après cette correction).
+  - Tests : `TestSalle81`, `TestEcransCuisine` (aite_resto_messager),
+    `TestToursUneSalle` (aite_pos_restaurant, deux tours),
+    `tests/restaurant/test_messager_logic.py` (20 tests sans Odoo),
+    `TestEcransCuisineFactice` (module d'essai, jamais livré).
+    Résultats du 16/12/2026, bases neuves, les dix modules du lot : Odoo 18
+    du client (mars 2025) 693 tests, 5 échecs et 1 erreur ; Odoo 18 récent
+    693 tests, 6 échecs et 1 erreur — les échecs déjà connus avant ce
+    travail, aucun nouveau. Relecture du même jour : un test ajouté
+    (`TestSalle81.test_salle_ajoutee_par_le_client_qui_passe_devant`, avec
+    sa correction) ; Odoo 18 récent rejoué en entier, 694 tests, les mêmes
+    6 échecs et 1 erreur ; sur l'Odoo 18 du client, `aite_resto_messager`
+    rejoué seul, 44 tests, 0 échec. Avec le module factice : 57 tests,
+    0 échec sur les deux versions (avant cette correction). Joués en vrai sur les deux versions : la mise à
+    niveau d'une base 18.0.1.0.1 dont le client avait déplacé, archivé,
+    supprimé et renuméroté des tables (79 tables, aucun numéro en double,
+    une seconde mise à niveau ne change rien) ; le serveur 1001 qui ouvre la
+    table 81, ajoute une pizza et envoie.
+
 ### Corrections après livraison
 
 - **`aite_pos_restaurant` 18.0.1.0.11 — « Addition » sur une table divisée**

@@ -124,18 +124,56 @@ $aite-orange: rgb(255, 152, 0);
         background: $aite-orange !important;
         border-color: darken($aite-orange, 12%) !important;
     }
+    // Le numéro de la table, gros (18.0.1.0.17, plan de 81 tables du
+    // Messager : des tables de 74 × 64 pixels se lisent de loin). Odoo pose
+    // la taille par une classe utilitaire (`fs-4`) : `!important` la remplace.
+    .floor-map .table .label {
+        font-size: 1.7rem !important;
+        line-height: 1;
+    }
     // La durée sous le numéro ; le numéro remonte un peu pour lui laisser la
     // place (tables de 50 pixels, taille d'Odoo par défaut).
     .table .label.aite-avec-duree {
-        top: 38% !important;
+        top: 36% !important;
     }
     .table .aite-duree {
         bottom: 2px;
-        font-size: 0.8rem;
+        font-size: 0.9rem;
         line-height: 1;
     }
+    // Une seule salle : la rangée du bouton « Salle » ne sert à rien, sa
+    // place (66 pixels) revient au plan. Elle revient d'elle-même avec une
+    // deuxième salle (floor_screen.xml pose la classe).
+    > .aite-une-salle {
+        display: none !important;
+    }
+    // La légende tient sur une ligne à 1 024 pixels.
     .aite-legende {
-        font-size: 1rem;
+        font-size: 0.9rem;
+        padding-top: 0.35rem !important;
+        padding-bottom: 0.35rem !important;
+    }
+    // Petit écran (téléphone, tablette tenue en portrait) : Odoo y remplace
+    // le plan par une liste de cartes de 120 pixels de haut. En mode, des
+    // cartes compactes : toutes les tables d'une salle de 81 tables tiennent
+    // sur une tablette en portrait, et quatre fois plus sur un téléphone. La
+    // hauteur d'Odoo est un style en ligne : `!important` la remplace.
+    .floor-kanban {
+        grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)) !important;
+        gap: 0.5rem !important;
+        padding: 0.5rem !important;
+        .table {
+            min-height: 66px !important;
+        }
+    }
+    @media (max-width: 991.98px) {
+        // La légende passe à la ligne entre deux mots au lieu d'être coupée.
+        .aite-legende {
+            font-size: 0.8rem;
+        }
+        .aite-legende-partie {
+            white-space: normal !important;
+        }
     }
     .aite-pastille {
         display: inline-block;
