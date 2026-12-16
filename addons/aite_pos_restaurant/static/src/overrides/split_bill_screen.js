@@ -8,10 +8,19 @@
  *   serveur comme un déplacement : ni saisie, ni retrait ;
  * - la part (« 12B ») reçoit l'origine, le groupe (la première addition
  *   divisée), l'heure d'ouverture et « ouverte par » de l'addition divisée, et 0 personne : les personnes restent sur
- *   l'origine (Odoo lui en retire une). */
+ *   l'origine (Odoo lui en retire une) ;
+ * - le nom de la part suit la même règle que le nom d'un groupe
+ *   (`nomDuGroupeSuivant`) : le nom de l'addition divisée et la lettre qui
+ *   suit la plus grande lettre déjà ouverte, sinon « B ». La règle d'Odoo
+ *   prend pour une suite de « 1 » tout nom dont « tout sauf le dernier
+ *   caractère » vaut « 1 » : avec la table 13 ouverte, la part de la table 1
+ *   s'appelait « 14 ». Mêmes noms qu'avant dans les autres cas (« 12B »,
+ *   « 12C », « 12BB »). Après « Z », la règle d'Odoo reprend la main (son
+ *   refus au-delà de 26 parts). */
 import { patch } from "@web/core/utils/patch";
 import { SplitBillScreen } from "@pos_restaurant/app/split_bill_screen/split_bill_screen";
 import { MESSAGES, TEXTES } from "@aite_pos_restaurant/utils/messages";
+import { nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/groupes";
 
 patch(SplitBillScreen.prototype, {
     setup() {
@@ -36,6 +45,16 @@ patch(SplitBillScreen.prototype, {
         } finally {
             this.pos.aiteDeplacementEnCours = false;
         }
+    },
+    _getSplitOrderName(originalOrderName) {
+        if (!this.pos.aiteActif) {
+            return super._getSplitOrderName(...arguments);
+        }
+        const nomsOuverts = this.pos.get_open_orders().map((order) => this._getOrderName(order));
+        return (
+            nomDuGroupeSuivant(originalOrderName, nomsOuverts) ??
+            super._getSplitOrderName(...arguments)
+        );
     },
     async preSplitOrder(originalOrder, newOrder) {
         await super.preSplitOrder(...arguments);

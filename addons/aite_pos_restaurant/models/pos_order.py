@@ -8,10 +8,11 @@ n'appelle jamais ``pos.order.line._is_field_accepted`` : les champs qu'il
 tient seul sont donc retirés de la charge reçue (addition et commandes de
 ligne), et des écritures directes du compte de la caisse.
 
-- « Ouverte par » et « Addition d'origine » sont posés par la caisse à la
-  création de l'addition, puis figés ;
+- « Ouverte par », « Addition d'origine » et « Table du groupe » sont posés
+  par la caisse à la création de l'addition, puis figés ;
 - l'heure d'ouverture est posée par le serveur, à sa propre horloge, à la
-  première synchronisation qui porte au moins une personne ; ensuite il
+  première synchronisation qui porte au moins une personne, ou à la première
+  synchronisation d'un groupe (0 personne, voir plus bas) ; ensuite il
   n'accepte qu'une heure plus ancienne (réunion : la plus ancienne des deux
   tables ; part « 12B » : celle de l'origine) ;
 - « Encaissée par » est l'employé de l'addition au moment du paiement (pos_hr
@@ -43,6 +44,17 @@ Incrément 4 — annuler ce qui est parti (T9, T14, partie 4.2) :
 Hors du service à table contrôlé, rien de tout cela : la caisse n'est pas
 touchée.
 
+Plusieurs groupes sur une même table (demande du Messager : « sur une table,
+deux groupes qui consomment et peuvent avoir deux factures séparées ») : le
+premier groupe est l'addition de la table (« 12 ») ; un autre groupe est une
+addition SANS table, nommée « 12B », qui garde sa table dans ``Table du
+groupe`` (``aite_table_groupe_id``). Règle unique, ici comme en caisse :
+« c'est un groupe si ``aite_table_groupe_id`` est rempli ET ``table_id`` est
+vide ». Jamais deux additions en cours sur la même ``table_id`` : Odoo les
+confondrait (``_get_open_order``). Le groupe compte 0 personne et 0 table
+(``regles.compteurs`` n'est pas touché : il porte une origine), et il a sa
+propre heure d'ouverture, posée à son premier enregistrement.
+
 Incrément 6 — « Personnes et tables » (partie 5.2, T21) : quatre compteurs
 calculés et stockés sur chaque addition (``regles.compteurs``), que la caisse
 n'écrit jamais (``CHAMPS_SERVEUR``) ; une addition d'une caisse hors service à
@@ -70,7 +82,8 @@ CHAMPS_SERVEUR = (
     'aite_mode_restaurant',
 )
 # Posés par la caisse à la création, puis figés.
-CHAMPS_FIGES = ('aite_ouverte_par_id', 'aite_origine_uuid', 'aite_groupe_uuid')
+CHAMPS_FIGES = ('aite_ouverte_par_id', 'aite_origine_uuid', 'aite_groupe_uuid',
+                'aite_table_groupe_id')
 ETATS_REGLES = ('paid', 'done', 'invoiced')
 PRECISION = 6
 NATURES_AUTORISEES = ('produit', 'table', 'fermeture')
@@ -94,14 +107,27 @@ class PosOrder(models.Model):
         help="L'employé qui a validé le paiement avec son code.")
     aite_origine_uuid = fields.Char(
         string="Addition d'origine", readonly=True, copy=False,
-        help="Rempli sur une part née d'une division (12B).")
+        help="Rempli sur une part née d'une division (12B), et aussi sur un "
+             "groupe ouvert à une table déjà ouverte (« Nouveau groupe à cette "
+             "table ») : l'addition qui était affichée.")
     aite_groupe_uuid = fields.Char(
         string="Table divisée", readonly=True, copy=False,
         help="Rempli sur une part née d'une division : l'addition divisée la "
              "première fois (la table), pour toutes ses parts, parts de parts "
              "comprises (12B, 12BB). « Addition » montre ensemble les additions "
              "ouvertes d'un même groupe, même quand une part intermédiaire est "
-             "déjà payée.")
+             "déjà payée. Rempli aussi sur un groupe ouvert à une table déjà "
+             "ouverte : c'est alors sa propre clé, « Addition » n'imprime que "
+             "ce groupe (et ses parts s'il est divisé).")
+    aite_table_groupe_id = fields.Many2one(
+        'restaurant.table', string="Table du groupe", readonly=True, copy=False,
+        ondelete='set null', index='btree_not_null',
+        help="Rempli sur un groupe ouvert à une table déjà ouverte (« Nouveau "
+             "groupe à cette table », 12B) : la table où ce groupe est assis. "
+             "Le groupe n'a pas de table à lui (champ « Table » vide) : il a "
+             "ses commandes, ses bons et son paiement, compte 0 table et 0 "
+             "personne, et la table reste occupée sur le plan tant qu'il est "
+             "ouvert.")
     aite_parts_egales = fields.Integer(
         string="Partagée à parts égales", readonly=True, copy=False,
         help="Le nombre de personnes entre lesquelles la caissière a partagé "
@@ -269,7 +295,10 @@ class PosOrder(models.Model):
         actuelle = self.aite_heure_ouverture
         if heure and heure <= maintenant and (not actuelle or heure < actuelle):
             vals['aite_heure_ouverture'] = heure
-        elif not actuelle and personnes >= 1:
+        elif not actuelle and (personnes >= 1 or self._aite_est_un_groupe()):
+            # Un groupe (12B) a 0 personne : il a pourtant sa propre heure,
+            # posée ici à son premier enregistrement (l'alerte orange du plan
+            # suit le groupe ouvert le plus ancien).
             vals['aite_heure_ouverture'] = maintenant
 
         # « Encaissée par » : l'employé de l'addition au paiement.
@@ -284,6 +313,15 @@ class PosOrder(models.Model):
         self._aite_bilan_des_lignes(avant)
         for note in notes:
             self._message_log(body=note)
+
+    def _aite_est_un_groupe(self):
+        """Un groupe ouvert à une table déjà ouverte (12B) : il garde sa
+        table dans « Table du groupe » et n'a pas de table à lui (même règle
+        que ``PosStore.aiteEstUnGroupe`` en caisse). Porté ensuite sur une
+        table libre, il devient l'addition de cette table : ce n'est plus un
+        groupe."""
+        self.ensure_one()
+        return bool(self.aite_table_groupe_id) and not self.table_id
 
     @api.model
     def _aite_heure(self, valeur):

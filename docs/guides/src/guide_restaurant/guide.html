@@ -118,9 +118,10 @@
   <tr><td><b>Autoriser la vente sans table</b><br>(décoché)</td><td>« Décoché : chaque vente se fait sur une table ; le bouton « + » n'apparaît pas. Un numéro de table tapé qui n'est pas sur le plan ouvre une table à ce nom, avec son nombre de personnes. Coché : le bouton « + » ouvre une vente au comptoir ou à emporter, sans table ni nombre de personnes ; elle compte 0 personne et n'entre pas dans le nombre de tables. Seuls la caissière, le chef de salle et le manager peuvent l'ouvrir. Se change seulement caisse fermée. »</td></tr>
   <tr><td><b>Refuser la vente des produits épuisés</b><br>(coché)</td><td>« Coché : un produit dont vous suivez le stock (case « Suivre l'inventaire » de sa fiche, par exemple une bière) ne peut plus être ajouté à une table quand il n'en reste plus, en comptant ce qui est déjà parti sur les tables ouvertes ; il redevient vendable moins d'une minute après l'enregistrement d'une entrée de stock. Les produits sans suivi (plats, pizzas, café) se vendent toujours. Saisissez le stock de départ avant le premier service, sinon ces produits seront refusés. »</td></tr>
   <tr><td><b>Grouper les produits par famille sur l'addition et le ticket</b><br>(décoché ; coché par la carte Le Messager)</td><td>« Coché : sur l'addition (bouton « Addition », y compris les additions d'une table divisée) et sur le ticket remis au client (et sa réimpression), les produits sont rangés sous le nom de leur famille (Petit déjeuner, Plats, Pizzas &amp; burgers, Afternoon tea, Bar…), dans l'ordre des familles de la caisse ; chaque famille finit par « Sous-total Plats : 21 000 FCFA ». Les produits sans famille sont sous « Autres » ; le pourboire et la remise globale viennent ensuite, sans rubrique. Le total, les taxes, les paiements et la note au client ne changent pas. Au paiement, le ticket final sort seul si « Impression automatique du reçu » est coché (avec une imprimante de tickets) ; sinon, réimprimez-le depuis Commandes. Décoché : le ticket habituel, dans l'ordre de la saisie. S'applique quand la caisse est rouverte. »</td></tr>
+  <tr><td><b>Plusieurs groupes sur une même table</b><br>(décoché ; coché par la carte Le Messager)</td><td>« Coché : sur une table déjà ouverte, Actions → Nouveau groupe à cette table ouvre une seconde addition (12B), avec ses commandes, ses bons et son paiement. En touchant la table, le serveur choisit le groupe. Décoché : une table, une addition. Se change seulement caisse fermée. » (la case ne commande que le bouton : un groupe déjà ouvert se lit, se choisit et s'encaisse même si on la décoche)</td></tr>
 </table>
 
-<div class="encadre or"><p><span class="titre">Règle d'or —</span> réglez la case et « Autoriser la vente sans table » <b>avant d'ouvrir la caisse pour la première fois</b>. Après chaque fermeture, la tablette rouvre d'elle-même une session en « Contrôle à l'ouverture » qui grise ces deux réglages, et l'administrateur ne peut pas la supprimer. Le délai de l'orange et le refus des épuisés, eux, se changent à tout moment (ils s'appliquent à la réouverture).</p></div>
+<div class="encadre or"><p><span class="titre">Règle d'or —</span> réglez la case, « Autoriser la vente sans table » et « Plusieurs groupes sur une même table » <b>avant d'ouvrir la caisse pour la première fois</b>. Après chaque fermeture, la tablette rouvre d'elle-même une session en « Contrôle à l'ouverture » qui grise ces trois réglages, et l'administrateur ne peut pas la supprimer. Le délai de l'orange et le refus des épuisés, eux, se changent à tout moment (ils s'appliquent à la réouverture).</p></div>
 <div class="encadre"><p><span class="titre">Bon réflexe —</span> ne cochez jamais « Suivi des modifications de commandes » : avec des employés sans courriel, une baisse de quantité échoue, et le journal AITE suffit. Décocher « Se connecter avec Employés » ou « Est un bar/restaurant » est refusé tant que la case est cochée.</p></div>
 
 <h3>2.3 Ce que fait le manager avant le premier service</h3>
@@ -223,6 +224,26 @@
 </ol>
 <p class="petit">Mesuré : 15 touches pour une part d'un seul produit. Une part porte le numéro de la table suivi d'une lettre (« 4B ») ; elle reste rattachée à son origine et ne compte pas une seconde fois dans les tables et les personnes.</p>
 
+<h3>Deux groupes sur une même table, deux additions <span class="touches">2 touches pour ouvrir le second groupe</span></h3>
+<p>Deux groupes s'assoient à la même table, consomment chacun de leur côté et veulent chacun leur addition. Avec le réglage <b>« Plusieurs groupes sur une même table »</b> (la carte Le Messager le coche), ils sont séparés <b>dès la commande</b> : chaque groupe a ses commandes, ses bons, son addition et son paiement. Le premier groupe est la table elle-même (« 12 ») ; le second s'appelle « 12B », puis « 12C » et « 12D » (quatre groupes au plus).</p>
+<ol class="etapes">
+  <li><b>Le serveur ouvre la table comme d'habitude</b> : c'est le premier groupe. Rien ne change pour lui.</li>
+  <li><b>Le second groupe arrive</b> : le serveur touche la table, tape son code, puis <span class="b">Actions</span> → <span class="b">Nouveau groupe à cette table</span>. La caisse ne pose aucune question : elle affiche l'écran de commande vide de « Table 12B » et dit « Nouveau groupe : table 12B. Saisissez sa commande. » Il saisit les produits, <span class="b">J'envoie</span>. Le bon de cuisine dit « Table 12B ».</li>
+  <li><b>Sur le plan</b>, la table porte une pastille sombre <b>« ×2 »</b>. Quand on la touche, après le code, la fenêtre <b>« Table 12 — quel groupe ? »</b> montre un gros bouton par groupe : son nom, son nombre d'articles et son montant, ses deux premiers produits. Une touche de plus, et le bon groupe s'ouvre. <span class="b">Retour</span> n'ouvre rien.</li>
+  <li><b>L'addition d'un groupe</b> : la table, le code, le groupe, <span class="b">Addition</span>. Un seul ticket sort, celui du groupe, avec « Table 12B » en tête ; la caisse revient au plan.</li>
+  <li><b>La caissière encaisse un groupe</b> : la table, son code, le groupe, <span class="b">J'encaisse</span>, le mode de paiement, <span class="b">Valider</span> (9 touches, une de plus que pour une table simple). La table reste verte tant qu'un groupe est ouvert ; elle redevient grise quand tous sont réglés.</li>
+</ol>
+<table class="t">
+  <tr><th style="width:34%">Cas</th><th>Ce qui se passe</th></tr>
+  <tr><td>Il ne reste qu'un groupe ouvert</td><td>la table s'ouvre directement, sans fenêtre de choix, même si c'est « 12B » qui reste</td></tr>
+  <tr><td>Groupe ouvert par erreur, sans produit</td><td>touchez <span class="b">Plan</span> : il disparaît seul, rien n'est enregistré</td></tr>
+  <tr><td>Groupe à annuler</td><td>sur le groupe, <span class="b">Actions</span> → <span class="b">Annuler ce groupe</span> (avec des produits envoyés : code d'un chef de salle et motif, comme pour une table)</td></tr>
+  <tr><td>Réunir les deux groupes</td><td>sur « 12B », <span class="b">Actions</span> → <span class="b">Déplacer ou réunir</span>, puis toucher la table 12 (3 touches)</td></tr>
+  <tr><td>Un groupe change de table</td><td>même geste vers une table libre : la caisse demande le nombre de personnes, et le groupe devient l'addition de cette table</td></tr>
+  <tr><td>Depuis l'écran de commande</td><td>le bouton <span class="b">Table</span> de la barre, le numéro : la même fenêtre de choix, sans code</td></tr>
+</table>
+<p class="petit">Le second groupe ne demande pas le nombre de personnes et en compte 0 : si de nouvelles personnes s'assoient, corrigez <span class="b">N personnes</span> sur le premier groupe. Dans les rapports, « 12 » compte 1 table et ses personnes ; « 12B » compte ses articles et son montant, 0 table et 0 personne. Un groupe appartient au serveur de la table. Chaque groupe a sa propre heure d'ouverture ; sur le plan, la couleur et la durée sont celles du groupe ouvert le plus ancien. <span class="b">Diviser l'addition</span> reste possible sur chaque groupe ; une part divisée n'est pas un groupe (on ne la choisit pas en touchant la table). Mesuré par les tours automatiques des groupes : 2 touches pour ouvrir le second groupe depuis l'écran de la table, 6 pour revenir sur une table de deux groupes, 7 pour l'addition d'un groupe, 9 pour l'encaisser.</p>
+
 <h3>Partager à parts égales <span class="touches">3 + 1 touche par personne</span></h3>
 <p>Trois amis veulent payer chacun leur part d'une addition de 100 000 FCFA : vous n'avez rien à calculer.</p>
 <ol class="etapes">
@@ -311,6 +332,9 @@
   <tr><td>Changer le nombre de personnes</td><td><span class="b">4 personnes</span>, puis le bon nombre</td><td class="n">2</td></tr>
   <tr><td>Revenir au plan</td><td><span class="b">Plan</span> : l'addition est enregistrée à votre nom et le poste se verrouille</td><td class="n">1</td></tr>
   <tr><td>Diviser, déplacer ou réunir sa table</td><td><span class="b">Actions</span> → <span class="b">Diviser l'addition</span> ou <span class="b">Déplacer ou réunir</span></td><td class="n">—</td></tr>
+  <tr><td>Ouvrir un second groupe à sa table (si le réglage est coché)</td><td>la table, son code, <span class="b">Actions</span> → <span class="b">Nouveau groupe à cette table</span>, les produits, <span class="b">J'envoie</span></td><td class="n">8 + n</td></tr>
+  <tr><td>Revenir sur une table de deux groupes</td><td>la table, son code, le groupe dans la fenêtre « Table 12 — quel groupe ? »</td><td class="n">6</td></tr>
+  <tr><td>Imprimer l'addition d'un groupe</td><td>la table, son code, le groupe, <span class="b">Addition</span> (sur téléphone : <span class="b">Panier</span> → <span class="b">Actions</span> → <span class="b">Addition</span>, deux touches de plus)</td><td class="n">7</td></tr>
 </table>
 
 <h3>Un produit épuisé <span class="touches">1 touche, rien n'est ajouté</span></h3>
@@ -437,12 +461,14 @@
 <h2 class="saut">7. Le plan en couleurs</h2>
 <p>Le plan se met à jour seul toutes les 30 secondes, sans que personne ne touche l'écran. La légende, en bas de chaque plan, dit mot pour mot :</p>
 <p style="text-align:center; font-weight:bold">« Gris : libre · Vert : ouverte · Orange : ouverte depuis plus de 60 min, proposez l'addition · Pastille rouge : pas encore envoyé »</p>
+<p>Quand le réglage « Plusieurs groupes sur une même table » est coché, la légende finit par <b>« · ×2 : deux groupes »</b>.</p>
 <table class="t">
   <tr><th style="width:22%">Couleur</th><th>Ce qu'elle veut dire</th><th style="width:34%">Ce que fait l'équipe</th></tr>
   <tr><td><b>Gris</b></td><td>table libre</td><td>la toucher pour l'ouvrir (code, personnes)</td></tr>
   <tr><td><b style="color:#1e9d4a">Vert</b></td><td>table ouverte ; sous le numéro, la durée depuis l'ouverture (« 35 min », puis « 1 h 05 »), comptée depuis l'ouverture même après un déplacement</td><td>servir</td></tr>
   <tr><td><b style="color:#ED9720">Orange</b></td><td>ouverte depuis le délai réglé ou plus (60 minutes d'office)</td><td>proposer l'addition</td></tr>
   <tr><td><b style="color:#c62828">Pastille rouge</b></td><td>des produits de la table ne sont pas encore envoyés</td><td>le serveur de la table touche « J'envoie »</td></tr>
+  <tr><td><b>Pastille sombre « ×2 »</b> (« ×3 », « ×4 »)</td><td>la table a deux groupes ouverts (ou trois, ou quatre), chacun avec son addition ; la pastille rouge compte aussi les produits pas encore envoyés des groupes</td><td>toucher la table, taper son code, choisir le groupe</td></tr>
 </table>
 <figure class="moyen">
   <img src="../../../../captures/restaurant/08_plan_en_couleurs.jpg" alt="Plan en couleurs">
@@ -470,6 +496,8 @@
   <tr><td>« Rien n'est parti : un autre poste a modifié cette table. Vérifiez l'addition, puis touchez de nouveau « J'envoie ». »</td><td>deux postes sur la même table</td><td>relire l'addition, « J'envoie »</td></tr>
   <tr><td>« Toute l'addition est sélectionnée : il n'y a rien à diviser. Encaissez la table directement. »</td><td>division avec tous les produits</td><td>« J'encaisse » sur la table</td></tr>
   <tr><td>« La table 7 est celle de Nadège : la caissière ou un chef de salle peut réunir ces tables. »</td><td>un serveur réunit vers la table d'un collègue</td><td>appeler la caissière ou le chef de salle</td></tr>
+  <tr><td>« La table 12 a déjà 4 groupes. Encaissez un groupe avant d'en ouvrir un autre. »</td><td>« Nouveau groupe à cette table » sur une table qui a déjà quatre groupes ouverts</td><td>encaisser ou réunir un groupe, ou asseoir les nouveaux clients à une autre table</td></tr>
+  <tr><td>« Ce groupe est déjà à la table 12. »</td><td>« Déplacer ou réunir » d'un groupe (« 12B ») vers sa propre table, quand l'addition « 12 » est déjà payée</td><td>rien : le groupe y est déjà ; pour l'encaisser, « J'encaisse »</td></tr>
   <tr><td>« La vente sans table n'est pas ouverte ici. Ouvrez une table du plan. »</td><td>« + » refusé (réglage décoché ou niveau serveur)</td><td>ouvrir une table du plan</td></tr>
   <tr><td>« Seul un chef de salle ou le manager ferme la caisse. »</td><td>fermeture sous un code insuffisant</td><td>appeler le chef de salle</td></tr>
   <tr><td>« L'écart de caisse dépasse le maximum autorisé : seul le manager peut fermer. Recomptez, ou appelez le manager. »</td><td>écart au-delà du maximum réglé</td><td>recompter ; sinon le manager ferme</td></tr>
@@ -527,6 +555,7 @@
   <li>Le <b>prix et la remise d'une ligne envoyée</b> ne sont pas surveillés (la touche « Prix » est réservée au manager, les remises sont décochées).</li>
   <li>Une tablette doit être ouverte sous le <b>compte de la caisse</b> : sinon les traces « sans code » sont attribuées à un autre compte.</li>
   <li>Le pavé d'Odoo ignore deux touches trop rapprochées : ⌫ ⌫ tapé trop vite est perdu.</li>
+  <li><b>Plusieurs groupes sur une table</b> : quatre groupes au plus par table ; le second groupe compte 0 personne ; une table « 12 » annulée sans consommation dont le groupe « 12B » est encaissé compte 0 table dans les rapports ; deux postes qui ouvrent un groupe sur la même table, le second avant le premier « J'envoie » du premier, créent deux « 12B » (la fenêtre de choix montre les deux) ; un poste qui n'a pas encore reçu le groupe d'un autre poste ouvre la table sans proposer le choix ; le pavé du bouton « Table » ne tape que des chiffres (« 12 », puis le groupe dans la fenêtre). <b>À vérifier chez le client</b> : ce que l'écran de cuisine d'Odoo Enterprise affiche pour un groupe (« 12B » ou seulement le numéro de suivi).</li>
   <li>Non essayé à ce jour : <b>Odoo Enterprise</b> (écran de cuisine, réservation de tables), une imprimante de cuisine réelle, deux postes réels sur la même table, la tablette et le réseau du client. Au Messager, les quatre écrans de cuisine Chaud, Pizza, Froid, Bar sont créés avec leurs familles à la pose de la carte quand l'application « Écran de cuisine » est installée : à vérifier devant les écrans avant le premier service, en particulier l'annulation d'un plat déjà envoyé.</li>
 </ul>
 
@@ -550,6 +579,15 @@
   <tr><td>Caissière — encaisser au poste d'un serveur resté identifié</td><td class="n">7</td><td class="n">7</td></tr>
   <tr><td>Manager — prendre la main, puis encaisser</td><td class="n">8</td><td class="n">8</td></tr>
   <tr><td>Caissière — deux parts d'une addition divisée</td><td class="n">14 + n</td><td class="n">15 (n = 1)</td></tr>
+  <tr><td>Serveur — ouvrir un second groupe depuis l'écran de la table</td><td class="n">2</td><td class="n">2</td></tr>
+  <tr><td>Serveur — ouvrir un second groupe depuis le plan et envoyer</td><td class="n">8 + n</td><td class="n">9 (n = 1)</td></tr>
+  <tr><td>Serveur — revenir sur une table de deux groupes</td><td class="n">6</td><td class="n">6</td></tr>
+  <tr><td>Serveur — revenir sur une table à un seul groupe (même « 12B » resté seul)</td><td class="n">5</td><td class="n">5</td></tr>
+  <tr><td>Serveur — imprimer l'addition d'un groupe (tablette ; 9 sur téléphone)</td><td class="n">7</td><td class="n">7</td></tr>
+  <tr><td>Serveur — groupe ouvert par erreur, sans produit : « Plan »</td><td class="n">1</td><td class="n">1</td></tr>
+  <tr><td>Serveur — réunir un groupe à sa table</td><td class="n">3</td><td class="n">3</td></tr>
+  <tr><td>Caissière — encaisser un groupe</td><td class="n">9</td><td class="n">9</td></tr>
+  <tr><td>Caissière — encaisser un groupe au poste d'un serveur resté identifié</td><td class="n">7</td><td class="n">7</td></tr>
   <tr><td>Caissière — partager à parts égales (3 personnes)</td><td class="n">3 + 3</td><td class="n">—</td></tr>
   <tr><td>Chef — sortir des espèces</td><td class="n">7 + saisie</td><td class="n">18 (« 1000 » et « Monnaie »)</td></tr>
   <tr><td>Chef — fermer la caisse, sans table ouverte</td><td class="n">7 + chiffres</td><td class="n">11</td></tr>
@@ -557,7 +595,7 @@
   <tr><td>Manager — encaisser une table ouverte par un autre</td><td class="n">8</td><td class="n">8</td></tr>
   <tr><td>Une table servie de bout en bout</td><td class="n">27 + n</td><td class="n">30 (n = 3)</td></tr>
 </table>
-<p class="petit">Comptées sur Chrome à 1 280 × 800, pas encore sur la tablette du client. Ce guide est tiré du code du module (textes de la caisse, réglages, droits), des notes de version du lot 1 du restaurant et du cahier de recette (domaine R, 109 cas).</p>
+<p class="petit">Comptées sur Chrome à 1 280 × 800, pas encore sur la tablette du client. Les gestes des groupes sont mesurés par les tours automatiques des groupes (<code>AiteGroupe…Tour</code>), et rejoués à la main dans Chrome à 1 024 × 768. Ce guide est tiré du code du module (textes de la caisse, réglages, droits), des notes de version du lot 1 du restaurant et du cahier de recette (domaine R, 109 cas).</p>
 
 </body>
 </html>

@@ -3,7 +3,11 @@
  * Personnes : pos_restaurant remet 1 personne à toute addition qui en a 0, à
  * chaque chargement (`customer_count || 1`). Une part née d'une division
  * (« 12B ») et une vente sans table ont 0 personne (Q29, Q76) : un 0 venu du
- * serveur est gardé.
+ * serveur est gardé. Un groupe ouvert à une table déjà ouverte (« 12B »,
+ * `aite_table_groupe_id` rempli, pas de table) a 0 personne aussi, et il
+ * n'existe sur le serveur qu'à son premier envoi : relu de la mémoire du
+ * poste après un rechargement de la page, il garde son 0 (sinon il compterait
+ * une table et une personne de trop dans les rapports).
  *
  * Incrément 4 : filet de `removeOrderline` — une ligne dont une part est
  * partie en cuisine ou au bar ne se retire pas sans autorisation (rend faux,
@@ -37,11 +41,12 @@ patch(PosOrder.prototype, {
     setup(vals) {
         super.setup(...arguments);
         const config = this.config;
+        const groupe = Boolean(vals?.aite_table_groupe_id) && !vals.table_id;
         if (
             config?.aite_mode_restaurant &&
             config.module_pos_restaurant &&
             config.module_pos_hr &&
-            typeof vals?.id === "number" &&
+            (typeof vals?.id === "number" || groupe) &&
             vals.customer_count === 0
         ) {
             this.customer_count = 0;

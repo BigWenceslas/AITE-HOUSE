@@ -245,6 +245,21 @@ Les familles de la carte (18.0.1.0.14) :
   la barre s'appelle « Table » et la fenêtre du numéro propose « Ouvrir » ;
   « J'envoie » reste toujours écrit sur le bouton d'envoi (au-delà de deux
   familles, avec un seul compteur : le nombre d'articles à envoyer).
+* plusieurs groupes sur une même table (18.0.1.0.17), réglage de la caisse
+  « Plusieurs groupes sur une même table » (décoché d'office) : sur l'écran
+  d'une table, « Actions » → « Nouveau groupe à cette table » ouvre une
+  commande à part, nommée « 12B » (puis « 12C », « 12D » : quatre groupes au
+  plus, le premier est la table elle-même) ; chaque groupe a ses bons en
+  cuisine (« Table 12B »), son addition et son paiement ; sur le plan, la
+  table porte la pastille sombre « ×2 » et ne se libère que quand tous ses
+  groupes sont payés ; toucher une table de plusieurs groupes ouvre, après
+  le code, la fenêtre « Table 12 — quel groupe ? » ; une table à un seul
+  groupe s'ouvre comme avant, sans fenêtre ; un groupe vide disparaît au
+  retour au plan ; « Déplacer ou réunir » porte un groupe sur une table
+  libre, ou le réunit à une table ouverte (la sienne comprise) ; un groupe
+  se divise comme une table ; la fiche de l'addition dit « Table du
+  groupe ». Un groupe ne compte pas de personnes : elles restent sur la
+  table.
 
 Aucune dépendance au socle hôtelier.
 """,

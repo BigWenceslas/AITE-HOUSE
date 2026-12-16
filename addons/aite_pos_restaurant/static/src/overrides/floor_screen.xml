@@ -15,7 +15,15 @@
          (data-aite-basse) et la feuille de style y met le numéro, la durée
          et la pastille sur une ligne, dans la table. Une table basse et
          étroite (50 × 50, la taille d'Odoo par défaut) garde la durée sous
-         le numéro : rien ne tiendrait sur une ligne. -->
+         le numéro : rien ne tiendrait sur une ligne.
+         Plusieurs groupes sur une table : une pastille « ×2 » (« ×3 »,
+         « ×4 », classe aite-groupes ; jamais la classe « label », que les
+         tours d'Odoo lisent pour trouver une table). Dans une table basse,
+         elle vient dans la table, sous la durée ; ailleurs, à cheval sur le
+         coin en haut à gauche, comme la pastille rouge d'Odoo l'est sur le
+         coin en haut à droite : elle ne couvre ni le numéro ni la durée. La
+         légende dit « ×2 : deux groupes » si la case de la caisse est
+         cochée. -->
     <t t-name="aite_pos_restaurant.FloorScreen" t-inherit="pos_restaurant.FloorScreen" t-inherit-mode="extension">
         <!-- Marque du mode sur le plan : la feuille de style y masque le
              bouton « Obtenir des codes QR » de pos_self_order (installé
@@ -45,6 +53,7 @@
         <xpath expr="//div[hasclass('table')]" position="attributes">
             <attribute name="t-att-data-aite-alerte">pos.aiteActif ? aiteAlerte(table) : undefined</attribute>
             <attribute name="t-att-data-aite-basse">pos.aiteActif and !isKanban and table.height &lt; 56 and table.width >= 120 ? 'oui' : undefined</attribute>
+            <attribute name="t-att-data-aite-groupes">pos.aiteActif and aiteGroupes(table) or undefined</attribute>
         </xpath>
         <xpath expr="//div[hasclass('table')]//div[hasclass('label')]" position="attributes">
             <attribute name="t-att-class">{'aite-avec-duree': pos.aiteActif and aiteDuree(table)}</attribute>
@@ -55,14 +64,26 @@
                 <div t-if="aiteDureeTable"
                      class="aite-duree position-absolute start-50 translate-middle-x text-nowrap fw-bold"
                      t-esc="aiteDureeTable"/>
+                <t t-set="aiteGroupesTable" t-value="aiteGroupes(table)"/>
+                <div t-if="aiteGroupesTable and !isKanban and table.height &lt; 56 and table.width >= 120"
+                     class="aite-groupes text-nowrap fw-bold" t-esc="aiteGroupesTable"/>
+            </t>
+        </xpath>
+        <xpath expr="//div[hasclass('table')]/div[hasclass('info')]" position="after">
+            <t t-if="pos.aiteActif">
+                <t t-set="aiteGroupesTable" t-value="aiteGroupes(table)"/>
+                <div t-if="aiteGroupesTable and !(!isKanban and table.height &lt; 56 and table.width >= 120)"
+                     class="aite-groupes aite-groupes-coin position-absolute text-nowrap fw-bold z-2"
+                     t-esc="aiteGroupesTable"/>
             </t>
         </xpath>
         <xpath expr="//div[@t-ref='floor-map-scroll']" position="after">
             <div t-if="pos.aiteActif"
-                 class="aite-legende d-flex flex-wrap align-items-center gap-1 px-3 py-2 border-top bg-light">
+                 class="aite-legende d-flex flex-wrap align-items-center gap-1 px-3 py-2 border-top bg-light"
+                 t-att-class="{'aite-legende-groupes': pos.config.aite_groupes_table}">
                 <t t-foreach="aiteLegende" t-as="partie" t-key="partie.cle">
                     <t t-if="!partie_first"> · </t>
-                    <span class="aite-legende-partie text-nowrap"><span t-attf-class="aite-pastille aite-pastille-{{partie.cle}} me-1"/><t t-esc="partie.texte"/></span>
+                    <span class="aite-legende-partie text-nowrap"><span t-if="partie.pastille" class="aite-groupes fw-bold" t-esc="partie.pastille"/><span t-else="" t-attf-class="aite-pastille aite-pastille-{{partie.cle}} me-1"/><t t-esc="partie.texte"/></span>
                 </t>
             </div>
         </xpath>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- La fenêtre « Table 12 — quel groupe ? » : même cadre que la fenêtre
+         du code (sans en-tête d'Odoo, taille « sm », classe aite-code-popup),
+         un gros bouton par groupe, un seul « Retour ». Sélecteurs des tours :
+         classes aite-* et attribut data-aite-groupe (le nom du groupe :
+         « 12 », « 12B »). -->
+    <t t-name="aite_pos_restaurant.AiteGroupesPopup">
+        <Dialog header="false" footer="false" size="'sm'" contentClass="'aite-code-popup aite-groupes-popup'">
+            <h4 class="aite-code-titre text-center mb-3" t-esc="props.titre"/>
+            <div class="aite-groupes d-flex flex-column gap-2">
+                <t t-foreach="props.groupes" t-as="groupe" t-key="groupe.uuid">
+                    <button class="btn btn-primary btn-lg w-100 text-start aite-groupe"
+                            t-att-data-aite-groupe="groupe.nom"
+                            t-on-click="() => this.choisir(groupe)">
+                        <div class="aite-groupe-nom fw-bold" t-esc="textes.table(groupe.nom)"/>
+                        <div class="aite-groupe-detail" t-esc="groupe.detail"/>
+                        <div t-if="groupe.produits" class="aite-groupe-produits" t-esc="groupe.produits"/>
+                    </button>
+                </t>
+            </div>
+            <button class="btn btn-secondary btn-lg w-100 mt-3 aite-touche aite-code-retour"
+                    t-on-click="() => this.props.close()" t-esc="textes.retour"/>
+        </Dialog>
+    </t>
+
+</templates>

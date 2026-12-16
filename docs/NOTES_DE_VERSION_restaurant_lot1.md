@@ -749,7 +749,9 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     versions d'Odoo 18, `aite_resto_messager` en entier, le module factice
     et les tours du plan de salle : 67 tests, 0 échec ; sans Odoo
     (`tests/restaurant`) : 56 tests, 0 échec. La suite des dix modules n'a
-    pas été rejouée sur l'Odoo 18 récent après ce changement.
+    pas été rejouée sur l'Odoo 18 récent après ce changement seul ; elle
+    l'a été ensuite avec les groupes (voir « État final du 16/12/2026 »
+    dans la note suivante).
     Joués en vrai sur les deux versions : une base neuve (63 tables, les
     bons numéros, aucun doublon, aucun chevauchement, l'image des noms
     posée) ; la mise à niveau d'une base 18.0.1.0.1 aux 12 tables intactes
@@ -759,6 +761,234 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     ouvertes (les tables du client et les additions inchangées, aucun
     numéro en double, la notification nomme chaque table) ; le serveur 1001 qui ouvre la table
     105, ajoute une pizza et envoie ; le bouton « Table » avec 207.
+
+- **Restaurant Le Messager — deux groupes sur une même table, deux
+  additions (16/12/2026)**
+  (demande du client : « sur une table, deux groupes qui consomment et
+  peuvent avoir deux factures séparées » ; et toujours : le plus simple
+  possible pour les serveurs.)
+  Modules : `aite_pos_restaurant` **18.0.1.0.17** et `aite_resto_messager`
+  / `aite_resto_messager_demo` **18.0.1.0.2** — versions inchangées : elles
+  n'ont pas encore été livrées au client.
+  - **La fonction.** Les deux groupes sont séparés dès la commande. Le
+    premier groupe est la table elle-même (« 12 ») ; le serveur ouvre le
+    second par **Actions → Nouveau groupe à cette table** (2 touches depuis
+    l'écran de la table). La caisse ne pose aucune question : elle ouvre
+    l'écran de commande de « Table 12B » et dit « Nouveau groupe : table
+    12B. Saisissez sa commande. » Viennent ensuite « 12C » et « 12D » :
+    quatre groupes au plus par table. Chaque groupe a ses commandes, ses
+    bons de préparation (« Table 12B » en tête), son addition et son
+    paiement. Sur le plan, la table porte une pastille sombre « ×2 »
+    (« ×3 », « ×4 ») ; la couleur et la durée sont celles du groupe ouvert
+    le plus ancien ; la pastille rouge compte aussi les produits pas encore
+    envoyés des groupes. La table ne redevient grise que quand tous ses
+    groupes sont payés.
+  - **Choisir le groupe.** Toucher une table qui a plusieurs groupes
+    ouverts ouvre, après le code, la fenêtre « Table 12 — quel groupe ? » :
+    un gros bouton par groupe (son nom, son nombre d'articles, son montant,
+    ses deux premiers produits) et « Retour ». Une table à un seul groupe
+    s'ouvre comme avant, sans fenêtre — même si c'est « 12B » qui reste.
+    Depuis l'écran de commande, le bouton « Table » et le numéro ouvrent la
+    même fenêtre.
+  - **Les autres gestes.** « Addition » sur un groupe n'imprime que ce
+    groupe, puis la caisse revient au plan. Un groupe ouvert par erreur,
+    sans produit, disparaît en touchant « Plan » : rien n'est enregistré.
+    « Annuler ce groupe » (le bouton « Annuler la table », avec ce nom
+    sur un groupe) suit les mêmes règles : code d'un chef de salle et
+    motif dès qu'un produit est envoyé ; seul le groupe est annulé, la
+    table reste ouverte. « Déplacer
+    ou réunir » : vers sa table, le groupe est réuni à l'addition de la
+    table ; vers une table libre, il devient l'addition de cette table (la
+    caisse demande les personnes) ; vers sa propre table déjà payée, la
+    caisse dit « Ce groupe est déjà à la table 12. » Un groupe se divise
+    comme une table.
+  - **Le réglage.** Case « Plusieurs groupes sur une même table » de la
+    caisse (Point de Vente → Configuration → Paramètres), décochée
+    d'office : sans elle, rien ne change. `aite_resto_messager` la coche
+    **une fois** sur la caisse « Restaurant », à l'installation comme à la
+    mise à niveau, caisse ouverte ou non ; si le client la décoche, une
+    mise à niveau ne la recoche pas. À la main, la case ne se change que
+    caisse fermée. Décochée avec des groupes ouverts : le bouton
+    disparaît, les groupes existants restent lisibles et encaissables.
+  - **Touches** (table 1 + code 4), comptées par les tours et dans Chrome
+    à 1 024 × 768 sur les deux versions d'Odoo : ouvrir un second groupe
+    depuis l'écran de la table 2 ; depuis le plan 7, et 8 + n avec les
+    produits et « J'envoie » ; revenir sur une table de deux groupes 6
+    (5 pour une table simple) ; l'addition d'un groupe 7 sur tablette ;
+    groupe ouvert par erreur 1 ; réunir un groupe à sa table 3 ; la
+    caissière encaisse un groupe en 9 touches (8 pour une table simple).
+    **Sur téléphone, l'addition d'un groupe demande 9 touches, pas 8**
+    comme prévu : « Actions » est dans le volet du panier (« Panier » →
+    « Actions » → « Addition »).
+  - **Correction dans le même lot : le nom des parts de « Diviser
+    l'addition ».** Pour nommer une part, Odoo regarde les noms ouverts
+    dont « tout sauf le dernier caractère » vaut le numéro de la table :
+    la table 13 ouverte comptait donc pour la table 1, et la première
+    part de la table 1 s'appelait « 14 » (défaut d'Odoo, lu dans le code
+    des deux versions ; le bon de cuisine aurait dit « Table 14 »). Le nom
+    d'une part suit désormais la même règle que celui d'un groupe : « 1B »,
+    puis « 1C »… ; la part d'un groupe « 4B » s'appelle « 4BB ». Aucun tour
+    existant n'attendait un autre nom : aucun n'a été modifié.
+  - **Écran de commande à 1 024 px** : quand la rangée « Addition »,
+    « Client », « Note cuisine », « N personnes », « Actions » est trop
+    large, elle passe sur deux lignes au lieu de glisser sous les produits
+    (à 1 024 px, « Actions » était à moitié caché et ne se touchait pas —
+    trouvé pendant l'essai, présent avant ce travail).
+  - **La légende du plan** finit par « · ×2 : deux groupes » quand la case
+    est cochée. Pour tenir sur une ligne à 1 024 px avec les 63 tables, le
+    texte est court et la police de la légende suit la largeur de l'écran
+    (13,1 px à 1 024 px, 14,4 px à partir de 1 125 px) : mesurée à 32 px
+    de haut, une ligne, les 63 tables visibles sans défilement.
+  - **Décisions prises à la place du client** (à lui dire) : (1) le second
+    groupe ne demande pas les personnes et en compte 0 — si de nouvelles
+    personnes s'assoient, le serveur corrige « N personnes » sur le premier
+    groupe ; (2) le premier groupe garde le nom « 12 », sans mention
+    « 1er groupe » sur ses bons ; (3) quatre groupes au plus ; (4) le
+    groupe appartient au serveur de la table, aucun droit nouveau ; (5) un
+    groupe vide n'est pas enregistré ; (6) chaque groupe a sa propre heure,
+    le plan montre la plus ancienne ; (7) une pastille « ×2 », pas de table
+    coupée en deux ; (8) « Addition » sur un groupe n'imprime que ce
+    groupe ; (9) réunir = « Déplacer ou réunir » vers la table ; déplacer
+    la table n'emporte pas ses autres groupes ; (10) une part née de
+    « Diviser l'addition » ne se choisit pas en touchant la table (comme
+    avant : par son onglet) ; (11) les tables à emporter 300 à 304
+    acceptent aussi des groupes ; (12) la case est cochée même si la caisse
+    est ouverte au moment de la mise à niveau.
+  - **Limites.** Dans les rapports, « 12 » compte 1 table et ses
+    personnes ; « 12B » compte ses articles et son montant, 0 table et
+    0 personne : une table « 12 » annulée sans consommation dont le groupe
+    « 12B » est encaissé compte 0 table. Un groupe n'est connu du serveur,
+    donc des autres postes, qu'à son premier « J'envoie » (ou quand le
+    serveur quitte son écran avec un produit saisi) : deux postes qui
+    ouvrent un groupe sur la même table, le second avant ce premier envoi,
+    créent deux « 12B » (vu à l'essai avec dix secondes d'écart ; la
+    fenêtre montre les deux, et les deux bons disent « Table 12B »). Un
+    poste qui n'a pas encore reçu le groupe d'un autre poste ouvre la table
+    sans proposer le groupe, jusqu'à la synchronisation ; « Nouveau
+    groupe » relit le serveur avant de nommer.
+    Le nom « 12B » peut resservir dans la journée, une fois le premier
+    « 12B » payé. Le pavé du bouton « Table » n'a que des chiffres : on n'y
+    tape pas « 12B », on tape « 12 » et on choisit dans la fenêtre.
+    L'onglet « 12B » est visible dans la barre du haut, comme les parts
+    d'une table divisée. Sur l'Odoo du client, l'en-tête du ticket dit
+    « Tableau 12B » ou « Table 12B » selon la traduction d'Odoo de cette
+    version : le groupe a le même mot que les tables.
+  - **Ce qui n'a pas été essayé** : Odoo Enterprise (rien : ni l'écran de
+    cuisine, ni les autres modules « pos_ » d'Enterprise) ; une tablette,
+    un téléphone et une imprimante réels (Chrome sur ordinateur, fenêtres
+    de 1 024 × 768, 1 280 × 800 et 390 × 844 ; imprimantes simulées dans
+    les tours, aperçu d'Odoo dans l'essai) ; deux postes en même temps
+    sur un vrai réseau (le tour du poste en retard crée le groupe de
+    l'autre poste par un appel au serveur) ; « Partager à parts égales »
+    et l'ardoise sur un groupe ; le PDF du guide n'a pas été refait
+    (`docs/guides/src/guide_restaurant/guide.html` est à jour).
+  - **À vérifier chez le client, sur son Odoo Enterprise, avant le premier
+    service** (aucun de ces points n'a pu être lu ici) :
+    1. **L'écran de cuisine** : ce qu'il affiche pour une addition sans
+       table. Ouvrir un second groupe « 12B », un produit, « J'envoie »,
+       regarder la carte à l'écran : voit-on « 12B », ou seulement le
+       numéro de suivi ? C'est le point bloquant : si le groupe n'est pas
+       lisible en cuisine, il faut un petit module pont, écrit avec les
+       sources Enterprise.
+    2. Le même essai avec une part de « Diviser l'addition » et avec un
+       numéro tapé (« 99 »).
+    3. Après « réunir 12B dans 12 » : l'écran ne montre pas deux fois les
+       plats.
+    4. La liste des modules « pos_ » installés (Enterprise compris), pour
+       savoir si l'un d'eux change l'ouverture d'une table, le déplacement
+       d'une addition ou le plan.
+    5. La date exacte de la version d'Odoo du client (14/03 ou
+       19/03/2025).
+    6. Le mot d'Odoo en tête du ticket sur cette version (« Table » ou
+       « Tableau ») : le groupe a le même que les tables.
+    7. À l'écran : la lisibilité de « ×2 » sur le plan de 63 tables et sur
+       téléphone ; la légende sur une ligne à 1 024 px ; le passage de la
+       fenêtre du code à la fenêtre de choix, sans clignotement gênant.
+    8. Le délai d'arrivée d'un groupe sur les autres postes : mesuré à la
+       relecture dans Chrome, deux postes sur la même machine, entre
+       0,4 et 2 secondes après la correction décrite plus bas ; à mesurer
+       sur le réseau du restaurant.
+  - **Mise à niveau** : fermer les caisses si possible, déposer les
+    dossiers, redémarrer, Apps → **Mettre à niveau** `aite_pos_restaurant`
+    (les modules qui en dépendent, dont `aite_resto_messager`, suivent) ;
+    recharger la caisse sur chaque tablette. **Ne jamais mettre à niveau
+    `aite_resto_messager` seul** : Odoo annonce un succès, mais la pose
+    échoue (2 lignes d'erreur au journal, il reste 12 tables, la case des
+    groupes n'existe pas) ; mettre ensuite à niveau `aite_pos_restaurant`
+    répare tout (63 tables, case cochée, ventes intactes) — rejoué le
+    16/12/2026 sur l'Odoo 18 du client. Joué en vrai sur les deux
+    versions d'Odoo 18 : une base au code livré le 15/12
+    (`aite_pos_restaurant` 18.0.1.0.16, `aite_resto_messager` 18.0.1.0.1,
+    12 tables), une session de caisse ouverte, puis la mise à niveau :
+    63 tables, la case cochée sur « Restaurant », la session toujours
+    ouverte, 0 erreur au journal ; la case décochée à la main puis une
+    seconde mise à niveau : elle reste décochée.
+  - Tests : `TestGroupes`, `TestReglageGroupes` (16 tests Python),
+    `TestToursGroupes` (24 tests, 25 tours), `TestToursGroupesBons`
+    (2 tests, 2 tours, imprimantes simulées) dans `aite_pos_restaurant` ;
+    `TestReglageGroupesTable` (4 tests) dans `aite_resto_messager` :
+    46 tests nouveaux, dont 3 ajoutés à la relecture (voir plus bas).
+    Aucun tour existant n'a été modifié. Un seul test
+    existant a changé : `TestInstallation.test_l_ordre_des_reglages_du_restaurant`
+    fige la liste des réglages du restaurant ; elle compte un réglage de
+    plus (`aite_groupes_table`, après la vente sans table), et le test
+    vérifie aussi qu'il n'est visible qu'au service à table contrôlé.
+    Résultats du 16/12/2026 avant la relecture, bases neuves, les dix
+    modules du lot, sur les deux versions d'Odoo 18 : sur l'Odoo 18 du
+    client (mars 2025), 740 tests, 5 échecs et 1 erreur ; sur l'Odoo 18
+    récent, 740 tests, 6 échecs et 1 erreur — les échecs déjà connus avant
+    ce travail (697 tests avant, 43 nouveaux), aucun nouveau, aucun dans
+    les tests des groupes. Sans Odoo (`tests/restaurant`) : 56 tests,
+    0 échec.
+    Relecture du 16/12/2026 : trois défauts trouvés et corrigés, chacun
+    avec un test écrit d'abord (en échec avant la correction, vert après).
+    (1) Un groupe dont un produit était saisi mais pas encore envoyé, relu
+    de la mémoire du poste après un rechargement de la page, prenait
+    1 personne : une fois envoyé, il comptait 1 table et 1 personne de
+    trop dans les rapports. Il garde maintenant 0 personne
+    (`static/src/models/pos_order.js`), test
+    `test_groupe_recharge_avant_l_envoi`.
+    (2) Le plan des autres postes ne montrait pas tout de suite un groupe
+    créé ailleurs : le poste connaissait le groupe en moins d'une seconde,
+    mais « ×2 » et la pastille rouge du groupe n'apparaissaient qu'au tic
+    suivant du plan, jusqu'à 30 secondes plus tard sur l'Odoo du client.
+    Le plan est maintenant redessiné après chaque lecture des additions
+    des autres postes (`static/src/overrides/devices_synchronisation.js`),
+    test `test_groupe_d_un_autre_poste_sur_le_plan`.
+    (3) Après « Déplacer ou réunir » de deux additions déjà envoyées (un
+    groupe dans sa table, mais aussi deux tables ordinaires), « J'envoie »
+    affichait « -1 » : la cuisine recevait un bon « annulé » faux, puis le
+    même produit une seconde fois. Défaut de la réunion de l'Odoo 18 du
+    client (mars 2025), corrigé depuis par Odoo ; les groupes rendent la
+    réunion plus fréquente. La caisse remet maintenant la bonne marque sur
+    les produits versés avant d'enregistrer (`aiteMarquerLesProduitsVerses`
+    dans `static/src/store/pos_store.js`, sans effet sur l'Odoo récent),
+    test `test_reunir_un_groupe_n_envoie_rien`.
+    **État final du 16/12/2026**, code complet, bases neuves, les dix
+    modules du lot : sur l'Odoo 18 du client (mars 2025), 743 tests,
+    5 échecs et 1 erreur ; sur l'Odoo 18 récent, 743 tests, 6 échecs et
+    1 erreur — exactement les échecs déjà connus avant ce travail (697 tests
+    avant, 46 nouveaux), aucun nouveau, aucun dans les tests des groupes.
+    Module factice des écrans de cuisine, sur les deux versions : 15 tests,
+    0 échec. Sans Odoo (`tests/restaurant`) : 56 tests, 0 échec. Base au
+    code livré le 15/12 (12 tables, 60 ventes) puis mise à niveau de tous
+    les modules AITE sur l'Odoo du client : 0 erreur, 63 tables, la case
+    cochée, les 60 ventes inchangées, une seconde mise à niveau ne change
+    rien.
+    Joué en vrai dans Chrome sur les deux versions (base de démonstration
+    neuve, 1 024 × 768) : le serveur 1001 ouvre la table 12, envoie, ouvre
+    « 12B », envoie ; le plan montre « ×2 » ; la fenêtre de choix ;
+    l'addition de « 12B » seule (« Table 12B ») ; la caissière 2001
+    encaisse « 12B » puis « 12 » ; la table redevient libre ; sur le
+    serveur, deux additions payées de 5 000 FCFA, « 12 » avec 2 personnes,
+    « 12B » avec 0. Touches conformes à celles prévues, sauf l'addition
+    sur téléphone (9). Table basse 304 (120 × 46) avec « 1 h 15 », la
+    pastille rouge « 12 » et « ×2 » : rien ne se recouvre, tout reste dans
+    la table (« ×2 » se range sous la durée). Sur téléphone (390 × 844) :
+    « ×2 » au coin de la carte, la fenêtre de choix tient à l'écran
+    (boutons de 356 × 96). 0 erreur de console venue des modules (un seul
+    message : `/favicon.ico` introuvable sur l'Odoo du client, page de
+    connexion) ; 0 ligne d'erreur au journal des serveurs.
 
 ### Corrections après livraison
 

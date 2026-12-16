@@ -44,6 +44,11 @@ Il pose ensuite, une seule fois :
   devant les écrans avant le premier service ;
 * « Grouper les produits par famille sur l'addition et le ticket », coché
   une fois sur cette caisse ;
+* « Plusieurs groupes sur une même table », coché une fois sur cette caisse
+  (à l'installation, ou à la première mise à niveau qui apporte la
+  fonction, caisse ouverte ou non) : deux groupes à la même table, chacun
+  sa commande et son addition ; si le client le décoche ensuite, une mise à
+  niveau ne le recoche pas ;
 * les familles de la caisse de la carte finale (41 familles sur trois niveaux
   au plus : Petit déjeuner, Suppléments, Sandwiches, Salades, Entrées, Pizzas,
   Kid's menu, Poulet, Pâtes, Plats chauds, Fruits de mer, Grillades, Packs,

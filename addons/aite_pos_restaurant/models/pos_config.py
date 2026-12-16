@@ -85,6 +85,18 @@ AIDE_GROUPER_FAMILLES = (
     "de la saisie. S'applique quand la caisse est rouverte."
 )
 
+# Plusieurs groupes sur une même table (demande du Messager : « sur une table,
+# deux groupes qui consomment et peuvent avoir deux factures séparées »).
+# Décoché d'office ; la carte Le Messager le coche une fois. La case ne
+# commande que le bouton d'« Actions » : le plan et la fenêtre « quel
+# groupe ? » marchent dès qu'un groupe existe.
+AIDE_GROUPES_TABLE = (
+    "Coché : sur une table déjà ouverte, Actions → Nouveau groupe à cette table "
+    "ouvre une seconde addition (12B), avec ses commandes, ses bons et son "
+    "paiement. En touchant la table, le serveur choisit le groupe. Décoché : "
+    "une table, une addition. Se change seulement caisse fermée."
+)
+
 
 def phrase_delai(delai):
     """La phrase « ce qui va se passer » du délai, avec le nombre réglé
@@ -126,6 +138,9 @@ class PosConfig(models.Model):
     aite_grouper_familles = fields.Boolean(
         string="Grouper les produits par famille sur l'addition et le ticket",
         default=False, help=AIDE_GROUPER_FAMILLES)
+    aite_groupes_table = fields.Boolean(
+        string="Plusieurs groupes sur une même table", default=False,
+        help=AIDE_GROUPES_TABLE)
     # Les familles de la carte qu'aucune imprimante de préparation ne prend
     # (18.0.1.0.14) : affichées dans les réglages et sur chaque imprimante.
     aite_familles_orphelines = fields.Text(
@@ -306,8 +321,15 @@ class PosConfig(models.Model):
         # Aucune addition en cours ne change de règle en plein service : les
         # postes gardent les réglages chargés à l'ouverture, le serveur juge
         # sur ceux qui sont enregistrés.
-        return super()._get_forbidden_change_fields() + [
-            'aite_mode_restaurant', 'aite_vente_sans_table']
+        interdits = ['aite_mode_restaurant', 'aite_vente_sans_table']
+        # « Plusieurs groupes sur une même table » ne commande qu'un bouton :
+        # aucune règle du serveur ne le lit. Dans les réglages, il se change
+        # caisse fermée, comme les autres. La pose technique de la carte d'un
+        # client (contexte ``aite_pose_technique``) peut le cocher caisse
+        # ouverte : chaque poste le voit à son prochain chargement.
+        if not self.env.context.get('aite_pose_technique'):
+            interdits.append('aite_groupes_table')
+        return super()._get_forbidden_change_fields() + interdits
 
     # ------------------------------------------------------------------
     # La caisse « Restaurant » posée d'office (partie 4.4)

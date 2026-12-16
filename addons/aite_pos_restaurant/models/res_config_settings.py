@@ -22,6 +22,9 @@ class ResConfigSettings(models.TransientModel):
     # imprimante de préparation ne prend.
     pos_aite_grouper_familles = fields.Boolean(
         related='pos_config_id.aite_grouper_familles', readonly=False)
+    # Plusieurs groupes sur une même table (12, 12B) : se change caisse fermée.
+    pos_aite_groupes_table = fields.Boolean(
+        related='pos_config_id.aite_groupes_table', readonly=False)
     pos_aite_familles_orphelines = fields.Text(
         related='pos_config_id.aite_familles_orphelines')
     # La phrase « ce qui va se passer » du délai : le nombre suit le réglage,

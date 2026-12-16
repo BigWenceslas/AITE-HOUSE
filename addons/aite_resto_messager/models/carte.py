@@ -12,8 +12,10 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   le dessin du client du 16/12/2026 (plan dans models/plan_salle.py ; les
   noms des blocs sont sur l'image de fond de la salle ; une base qui avait
   reçu la salle de 12 tables passe au plan réel à la mise à niveau, voir
-  ``_poser_salle``), et « Grouper les produits par famille sur l'addition et
-  le ticket » coché une fois ;
+  ``_poser_salle``), « Grouper les produits par famille sur l'addition et
+  le ticket » coché une fois, et « Plusieurs groupes sur une même table »
+  coché une fois (demande du client : deux groupes à la même table, deux
+  factures séparées) ;
 - sur Odoo Enterprise, quand l'application « Écran de cuisine » est
   installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
   caisse, chacun avec ses familles (voir ``_poser_ecrans_cuisine``) ;
@@ -375,6 +377,20 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             if cle_grouper not in deja and not caisse.aite_grouper_familles:
                 caisse.aite_grouper_familles = True
             recus.add(cle_grouper)
+
+        # --- plusieurs groupes sur une même table, coché une fois (à
+        # l'installation, ou à la mise à niveau d'une base qui ne l'a jamais
+        # reçu) ; décoché ensuite par le client, il le reste. Ce réglage ne se
+        # change que caisse fermée dans les réglages ; il ne commande qu'un
+        # bouton, et la pose le coche même caisse ouverte (contexte
+        # ``aite_pose_technique``, lu par aite_pos_restaurant) : les postes
+        # le voient à leur prochain chargement. Sans cela, une mise à niveau
+        # faite caisse ouverte laisserait la fonction demandée éteinte.
+        cle_groupes = 'reglage:groupes_table:%d' % caisse.id
+        if caisse and 'aite_groupes_table' in caisse._fields:
+            if cle_groupes not in deja and not caisse.aite_groupes_table:
+                caisse.with_context(aite_pose_technique=True).aite_groupes_table = True
+            recus.add(cle_groupes)
 
         # La base porte la carte du client : la graine de développement
         # seed_restaurant.py n'y posera jamais sa carte de démonstration.

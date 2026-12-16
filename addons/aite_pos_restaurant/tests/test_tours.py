@@ -1555,3 +1555,405 @@ class TestToursUneSalle(AiteToursModeCommon):
         additions = self.env['pos.order'].search([
             ('config_id', '=', self.pos_config.id), ('table_id.table_number', 'in', (4, 5))])
         self.assertEqual(len(additions), 2)
+
+
+class AiteToursGroupesMixin:
+    """Lectures communes aux tours des groupes : la table 4 de la salle
+    principale, son addition et ses groupes (« 4B »…)."""
+
+    def _table_4(self):
+        table = self.main_floor_table_5.floor_id.table_ids.filtered(
+            lambda t: t.table_number == 4)
+        self.assertEqual(len(table), 1)
+        return table
+
+    def _additions_groupes(self, domaine=None):
+        return self.env['pos.order'].search(
+            [('config_id', '=', self.pos_config.id)] + (domaine or []), order='id')
+
+    def _addition_de_la_table(self, numero=4, etat='draft'):
+        return self._additions_groupes([('table_id.table_number', '=', numero),
+                                        ('state', '=', etat)])
+
+    def _groupe(self, nom, etat='draft'):
+        """Les additions sans table nommées ``nom`` (« 4B »)."""
+        return self._additions_groupes([('table_id', '=', False),
+                                        ('floating_order_name', '=', nom),
+                                        ('state', '=', etat)])
+
+    def _produits_de(self, addition):
+        return sorted(addition.lines.filtered(lambda l: l.qty > 0).mapped('product_id.name'))
+
+    def _est_un_groupe_de_la_table_4(self, groupe, origine=None):
+        """``groupe`` est un groupe de la table 4 : pas de table, lié à sa
+        table, 0 personne, sa propre clé, ouvert par Awa."""
+        self.assertEqual(len(groupe), 1)
+        self.assertFalse(groupe.table_id)
+        self.assertEqual(groupe.aite_table_groupe_id, self._table_4())
+        self.assertTrue(groupe._aite_est_un_groupe())
+        self.assertEqual(groupe.customer_count, 0)
+        self.assertEqual(groupe.aite_groupe_uuid, groupe.uuid)
+        self.assertEqual(groupe.aite_ouverte_par_id, self.employes["Awa"])
+        self.assertTrue(groupe.aite_heure_ouverture)
+        if origine:
+            self.assertEqual(groupe.aite_origine_uuid, origine.uuid)
+
+    def _annulations(self):
+        return self.env['aite.restaurant.annulation'].search(
+            [('config_id', '=', self.pos_config.id)], order='id')
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursGroupes(AiteToursGroupesMixin, AiteToursModeCommon):
+    """Plusieurs groupes sur une même table (demande du Messager : « deux
+    groupes qui consomment et peuvent avoir deux factures séparées »). La
+    case « Plusieurs groupes sur une même table » est cochée. Chaque tour
+    (groupes_tour.js) est suivi de vérifications sur le serveur. Moussa
+    (2222, serveur) est le collègue qui n'a pas accès à la table d'Awa."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.pos_config.aite_groupes_table = True
+        cls.employes["Moussa"] = cls.env['hr.employee'].create({
+            'name': "Moussa", 'pin': '2222', 'aite_niveau_caisse': 'serveur',
+            'company_id': cls.env.company.id})
+
+    def _table_et_groupe(self):
+        """Après un tour qui ouvre la table 4 (Coca-Cola) et « 4B » : les
+        deux additions, vérifiées."""
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        groupe = self._groupe('4B')
+        self._est_un_groupe_de_la_table_4(groupe, table)
+        return table, groupe
+
+    def test_ouvrir_un_second_groupe(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeOuvrirTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        # L'addition de la table n'a pas bougé : ses personnes, son produit.
+        self.assertEqual(table.customer_count, 2)
+        self.assertFalse(table.aite_table_groupe_id)
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        # Le groupe : son produit, envoyé, au journal des saisies au nom d'Awa.
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        self.assertIn(groupe.lines.uuid, groupe.last_order_preparation_change)
+        self.assertEqual(self._saisies(groupe), [("Water", 1.0, "Awa")])
+        self.assertEqual(self._saisies(table), [("Coca-Cola", 1.0, "Awa")])
+        # Deux additions, pas plus (aucune addition vide laissée derrière).
+        self.assertEqual(len(self._additions_groupes()), 2)
+
+    def test_table_a_un_groupe_sans_fenetre(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeSansFenetreTour', login='pos_user')
+        additions = self._additions_groupes()
+        self.assertEqual(len(additions), 1)
+        self.assertEqual(additions.table_id, self._table_4())
+        self.assertEqual(self._produits_de(additions), ["Coca-Cola", "Water"])
+
+    def test_choix_du_groupe(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeChoixTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        # Les produits sont sur le bon groupe.
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(self._produits_de(groupe), ["Minute Maid", "Water"])
+        self.assertEqual(self._saisies(groupe),
+                         [("Water", 1.0, "Awa"), ("Minute Maid", 1.0, "Awa")])
+
+    def test_choix_depuis_l_ecran_de_commande(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeChoixCommandeTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        # La table 5, quittée par le bouton « Table », est enregistrée.
+        table_5 = self._addition_de_la_table(5)
+        self.assertEqual(table_5.customer_count, 3)
+        self.assertEqual(self._produits_de(table_5), ["Coca-Cola"])
+
+    def test_addition_du_groupe(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeAdditionTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+
+    def test_groupe_paye_avant_la_table(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupePayeAvantTour', login='pos_user')
+        self.assertFalse(self._additions_groupes([('state', '=', 'draft')]))
+        table = self._addition_de_la_table(etat='paid')
+        groupe = self._groupe('4B', 'paid')
+        self.assertEqual(len(table), 1)
+        self.assertEqual(len(groupe), 1)
+        self.assertLess(groupe.payment_ids[0].id, table.payment_ids[0].id)
+        self.assertEqual(groupe.aite_table_groupe_id, self._table_4())
+        self.assertEqual(groupe.aite_encaissee_par_id, self.employes["Carine"])
+        self.assertEqual(table.aite_encaissee_par_id, self.employes["Carine"])
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+
+    def test_table_payee_avant_le_groupe(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteTablePayeeAvantTour', login='pos_user')
+        self.assertFalse(self._additions_groupes([('state', '=', 'draft')]))
+        table = self._addition_de_la_table(etat='paid')
+        groupe = self._groupe('4B', 'paid')
+        self.assertEqual(len(table), 1)
+        self.assertEqual(len(groupe), 1)
+        self.assertLess(table.payment_ids[0].id, groupe.payment_ids[0].id)
+        # Le groupe resté seul n'a jamais reçu la table ni de personnes.
+        self.assertFalse(groupe.table_id)
+        self.assertEqual(groupe.customer_count, 0)
+
+    def test_pastilles_du_plan(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupePastillesTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(groupe.lines.mapped('qty'), [2.0])
+        troisieme = self._groupe('4C')
+        self._est_un_groupe_de_la_table_4(troisieme, table)
+        self.assertEqual(self._produits_de(troisieme), ["Minute Maid"])
+
+    def test_groupe_vide_disparait(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeVideTour', login='pos_user')
+        # Rien sur le serveur que l'addition de la table.
+        additions = self._additions_groupes()
+        self.assertEqual(len(additions), 1)
+        self.assertEqual(additions.table_id, self._table_4())
+        self.assertEqual(additions.state, 'draft')
+        self.assertFalse(self._annulations())
+
+    def test_reunir_le_groupe_a_sa_table(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeReunirTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        self.assertEqual(self._produits_de(table), ["Coca-Cola", "Water"])
+        self.assertEqual(table.customer_count, 2)
+        # Plus de groupe ouvert ; réunir n'est pas annuler : rien au journal
+        # des annulations.
+        self.assertFalse(self._additions_groupes([('table_id', '=', False),
+                                                  ('state', '=', 'draft')]))
+        self.assertFalse(self._annulations())
+        reste = self._groupe('4B', 'cancel')
+        if reste:
+            self.assertTrue(reste.aite_fusionnee)
+
+    def test_annuler_un_groupe(self):
+        """« Annuler ce groupe », des produits envoyés : code d'un chef de
+        salle et motif. Seul le groupe est annulé ; la table reste ouverte."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeAnnulerTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(table.customer_count, 2)
+        self.assertFalse(self._groupe('4B'))
+        annule = self._groupe('4B', 'cancel')
+        self.assertEqual(len(annule), 1)
+        self.assertFalse(annule.aite_fusionnee)
+        self._est_un_groupe_de_la_table_4(annule)
+        # Le journal des annulations : le produit du groupe, au nom « 4B »,
+        # demandé par Awa, autorisé par le chef de salle.
+        annulations = self._annulations()
+        self.assertEqual(annulations.mapped('produit_nom'), ["Water"])
+        self.assertEqual(annulations.mapped('table_nom'), ["4B"])
+        self.assertEqual(annulations.order_id, annule)
+        self.assertEqual(annulations.serveur_nom, "Awa")
+        self.assertEqual(annulations.superieur_nom, "Paul")
+
+    def test_groupe_porte_sur_une_table_libre(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupePorteTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        # « 4B » est devenu l'addition de la table 2 : ce n'est plus un groupe.
+        portee = self._addition_de_la_table(2)
+        self.assertEqual(len(portee), 1)
+        self.assertEqual(portee.customer_count, 3)
+        self.assertEqual(self._produits_de(portee), ["Water"])
+        self.assertFalse(portee._aite_est_un_groupe())
+        self.assertFalse(self._additions_groupes([('table_id', '=', False),
+                                                  ('state', '=', 'draft')]))
+        self.assertFalse(self._annulations())
+
+    def test_groupe_deja_a_cette_table(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeDejaLaTour', login='pos_user')
+        self.assertEqual(len(self._addition_de_la_table(etat='paid')), 1)
+        self.assertFalse(self._addition_de_la_table())
+        groupe = self._groupe('4B')
+        self.assertEqual(len(groupe), 1)
+        self.assertFalse(groupe.table_id)
+        self.assertEqual(groupe.aite_table_groupe_id, self._table_4())
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        self.assertFalse(self._annulations())
+
+    def test_groupe_d_un_collegue(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeCollegueTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        # Rien n'a été écrit au nom de Moussa.
+        self.assertNotIn("Moussa", [nom for (_p, _q, nom) in self._saisies(table | groupe)])
+
+    def test_maximum_de_groupes(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeMaximumTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        groupes = self._additions_groupes([('table_id', '=', False), ('state', '=', 'draft')])
+        self.assertEqual(groupes.mapped('floating_order_name'), ['4B', '4C', '4D'])
+        self.assertEqual(groupes.aite_table_groupe_id, self._table_4())
+        self.assertEqual(len(self._additions_groupes()), 4)
+
+    def test_reglage_decoche(self):
+        """La case décochée alors qu'un groupe existe : plus de bouton, mais
+        le groupe se lit, se choisit et s'encaisse."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeOuvrirTour', login='pos_user')
+        self.pos_config.with_context(aite_pose_technique=True).aite_groupes_table = False
+        self.start_pos_tour('AiteGroupeReglageDecocheTour', login='pos_user')
+        self.assertEqual(len(self._addition_de_la_table()), 1)
+        groupe = self._groupe('4B', 'paid')
+        self.assertEqual(len(groupe), 1)
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+
+    def test_groupes_apres_rechargement(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeRechargementTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(self._produits_de(groupe), ["Minute Maid", "Water"])
+
+    def test_groupe_recharge_avant_l_envoi(self):
+        """La page est rechargée avant le premier envoi du groupe : relu de
+        la mémoire du poste, il garde 0 personne et compte 0 table."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeRechargeAvantEnvoiTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        self.assertEqual((groupe.aite_tables, groupe.aite_personnes), (0, 0))
+        self.assertEqual(table.customer_count, 2, "les personnes restent sur la table")
+
+    def test_poste_en_retard_groupe(self):
+        """Un autre poste ouvre « 4B » pendant que celui-ci affiche la table
+        4 : « Nouveau groupe » relit le serveur et nomme le sien « 4C »."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeAutrePosteTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        autre = self._groupe('4B')
+        self.assertEqual(len(autre), 1)
+        self.assertEqual(self._produits_de(autre), ["Water"])
+        self.assertEqual(autre.aite_table_groupe_id, self._table_4())
+        sien = self._groupe('4C')
+        self._est_un_groupe_de_la_table_4(sien, table)
+        self.assertEqual(self._produits_de(sien), ["Minute Maid"])
+        self.assertEqual(len(self._additions_groupes()), 3)
+
+    def test_groupe_d_un_autre_poste_sur_le_plan(self):
+        """Un autre poste ouvre « 4B » pendant que celui-ci montre le plan :
+        à l'arrivée de la notification d'Odoo, le plan montre « ×2 » sur la
+        table 4 tout de suite, sans attendre le tic de sa minuterie
+        (30 secondes)."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeArriveSurLePlanTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        autre = self._groupe('4B')
+        self.assertEqual(len(autre), 1)
+        self.assertEqual(self._produits_de(autre), ["Water"])
+        self.assertEqual(autre.aite_table_groupe_id, self._table_4())
+        self.assertEqual(len(self._additions_groupes()), 2)
+
+    def test_fermeture_avec_un_groupe(self):
+        session = self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeFermetureTour', login='pos_user')
+        self.assertEqual(session.state, 'closed')
+        self.assertEqual(session.aite_fermee_par_id, self.employes["Paul"])
+        additions = self._additions_groupes([('session_id', '=', session.id)])
+        self.assertEqual(len(additions), 2)
+        self.assertEqual(set(additions.mapped('state')), {'cancel'})
+        traces = self._annulations()
+        self.assertEqual(len(traces), 2)
+        self.assertEqual(set(traces.mapped('type_annulation')), {'fermeture'})
+        self.assertEqual(sorted(traces.mapped('table_nom')), ["4", "4B"])
+        self.assertEqual(sorted(traces.mapped('produit_nom')), ["Coca-Cola", "Water"])
+
+    def test_diviser_avec_un_groupe(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeDiviserTour', login='pos_user')
+        table, groupe = self._table_et_groupe()
+        self.assertEqual(self._produits_de(table), ["Coca-Cola"])
+        self.assertEqual(self._produits_de(groupe), ["Water"])
+        # La part de la table : « 4C » ; ce n'est pas un groupe.
+        part = self._groupe('4C')
+        self.assertEqual(len(part), 1)
+        self.assertFalse(part.aite_table_groupe_id)
+        self.assertEqual(part.aite_origine_uuid, table.uuid)
+        self.assertEqual(self._produits_de(part), ["Water"])
+        # La part du groupe : « 4BB », avec la clé du groupe (« Addition »
+        # sur « 4B » imprime « 4B » et « 4BB », pas la table).
+        part_du_groupe = self._groupe('4BB')
+        self.assertEqual(len(part_du_groupe), 1)
+        self.assertFalse(part_du_groupe.aite_table_groupe_id)
+        self.assertEqual(part_du_groupe.aite_origine_uuid, groupe.uuid)
+        self.assertEqual(part_du_groupe.aite_groupe_uuid, groupe.uuid)
+        self.assertEqual(self._produits_de(part_du_groupe), ["Minute Maid"])
+
+    def test_regle_nom_du_groupe(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteRegleNomDuGroupeTour', login='pos_user')
+
+    def test_part_de_la_table_1_avec_la_table_13_ouverte(self):
+        """La table 1 divisée pendant que la table 13 est ouverte : la part
+        s'appelle « 1B ». Odoo seul la nommait « 14 »."""
+        table_1 = self.env['restaurant.table'].search([
+            ('floor_id', 'in', self.pos_config.floor_ids.ids), ('table_number', '=', 1)])
+        self.assertEqual(len(table_1), 1)
+        self.env['restaurant.table'].create({
+            'table_number': 13, 'floor_id': table_1.floor_id.id, 'seats': 4,
+            'position_h': 350, 'position_v': 150})
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AitePartTable1Tour', login='pos_user')
+        self.assertEqual(len(self._groupe('1B', 'paid')), 1)
+        self.assertFalse(self._additions_groupes([('floating_order_name', '=', '14')]))
+        self.assertEqual(len(self._addition_de_la_table(13)), 1)
+        self.assertEqual(self._produits_de(self._addition_de_la_table(1)), ["Coca-Cola"])
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursGroupesBons(AiteToursGroupesMixin, AiteToursBonsCommon):
+    """Le bon de préparation d'un groupe dit « Table 4B »."""
+
+    def test_bon_du_groupe(self):
+        self.pos_config.aite_groupes_table = True
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeBonTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        groupe = self._groupe('4B')
+        self._est_un_groupe_de_la_table_4(groupe, table)
+        self.assertEqual(self._produits_de(groupe), ["Coca-Cola"])
+
+    def test_reunir_un_groupe_n_envoie_rien(self):
+        """Tout est parti au bar ; « 4B » est réuni à sa table : rien ne
+        repart, ni bon « annulé », ni second bon du même produit."""
+        self.pos_config.aite_groupes_table = True
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteGroupeReunirBonsTour', login='pos_user')
+        table = self._addition_de_la_table()
+        self.assertEqual(len(table), 1)
+        self.assertEqual(self._produits_de(table), ["Coca-Cola", "Water"])
+        # Sur le serveur, chaque produit déjà envoyé porte la marque d'une
+        # ligne de CETTE addition : un autre poste n'a rien à renvoyer non plus.
+        envoye = json.loads(table.last_order_preparation_change or '{}')
+        marques = {ligne['uuid'] for ligne in envoye.get('lines', envoye).values()
+                   if ligne.get('quantity')}
+        self.assertEqual(marques, set(table.lines.mapped('uuid')))

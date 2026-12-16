@@ -8,7 +8,9 @@
          (une addition ouverte avant la mise à niveau a des saisies sans
          « ouverte par »). Incrément 4 : le bouton « Annulations » (le journal des
          annulations filtré sur l'addition, pour qui lit ce rapport) et « Réunie
-         à une autre table » sur une addition absorbée par une réunion. -->
+         à une autre table » sur une addition absorbée par une réunion.
+         « Table du groupe » sur un groupe ouvert à une table déjà ouverte
+         (12B), qui n'a pas de table à lui. -->
     <record id="view_pos_pos_form_aite_restaurant" model="ir.ui.view">
         <field name="name">pos.order.form.aite.restaurant</field>
         <field name="model">pos.order</field>
@@ -30,6 +32,8 @@
                        options="{'no_open': True}"/>
                 <field name="aite_heure_ouverture" invisible="not aite_heure_ouverture"/>
                 <field name="aite_encaissee_par_id" invisible="not aite_encaissee_par_id"
+                       options="{'no_open': True}"/>
+                <field name="aite_table_groupe_id" invisible="not aite_table_groupe_id"
                        options="{'no_open': True}"/>
                 <field name="aite_fusionnee" invisible="not aite_fusionnee"/>
                 <field name="aite_parts_egales" invisible="not aite_parts_egales"/>

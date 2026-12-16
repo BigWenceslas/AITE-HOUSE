@@ -60,6 +60,24 @@
  *   décider si le reste connu est de 2 ou moins (T20) ou ne suffit pas : la
  *   caisse ne refuse qu'après une relecture qui a abouti. Hors connexion, ou
  *   si la relecture n'aboutit pas, on vend (Q59).
+ *
+ * Plusieurs groupes sur une même table (demande du Messager : « sur une
+ * table, deux groupes qui consomment et peuvent avoir deux factures
+ * séparées ») :
+ * - le premier groupe est l'addition de la table (« 12 ») ; un autre groupe
+ *   est une addition SANS table, nommée « 12B », « 12C », « 12D », qui garde
+ *   sa table dans `aite_table_groupe_id`. Règle unique : « c'est un groupe si
+ *   `aite_table_groupe_id` est rempli ET `table_id` est vide ». Jamais deux
+ *   additions ouvertes sur la même table : Odoo les confondrait ;
+ * - « Actions » → « Nouveau groupe à cette table » (`aiteNouveauGroupe`) :
+ *   aucune question, l'écran de commande vide du groupe ; il n'existe sur le
+ *   serveur qu'à son premier envoi (« J'envoie », ou l'écran quitté avec un
+ *   produit saisi) ;
+ * - toucher une table qui a deux groupes ou plus : après le code, la fenêtre
+ *   « Table 12 — quel groupe ? » (`aiteChoisirGroupe`) ; une table à un seul
+ *   groupe se comporte comme avant ;
+ * - la table reste occupée tant qu'un groupe est ouvert ; le ticket d'un
+ *   groupe porte « Table 12B ».
  */
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/store/pos_store";
@@ -73,6 +91,8 @@ import "@pos_hr/overrides/models/pos_store";
 import "@pos_restaurant/overrides/models/pos_store";
 import { AiteCodePopup } from "@aite_pos_restaurant/components/code_popup/code_popup";
 import { AiteAnnulationPopup } from "@aite_pos_restaurant/components/annulation_popup/annulation_popup";
+import { AiteGroupesPopup } from "@aite_pos_restaurant/components/groupes_popup/groupes_popup";
+import { GROUPES_MAXIMUM, nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/groupes";
 import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
 import { partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
 import { alerte } from "@aite_pos_restaurant/utils/alerte";
@@ -476,6 +496,7 @@ patch(PosStore.prototype, {
                 // (la personne est prise à l'appel), puis le poste se verrouille.
                 this.aiteQuitterAddition();
                 this.aiteVerrouiller();
+                this.aiteOublierGroupesVides();
             }
             return super.showScreen(name, props);
         }
@@ -928,7 +949,15 @@ patch(PosStore.prototype, {
      * de commande ; « Retour » n'ouvre rien. L'addition est alors posée à ce
      * nombre, « ouverte par » la personne identifiée, réservée (occupée sur
      * tous les postes, même sans produit) et enregistrée aussitôt : le
-     * serveur pose l'heure d'ouverture. */
+     * serveur pose l'heure d'ouverture.
+     *
+     * Une table qui a deux groupes ou plus (« 12 », « 12B ») : la fenêtre
+     * « Table 12 — quel groupe ? » vient après le code et AVANT que la
+     * personne soit identifiée (« Retour » : personne n'est identifié) ;
+     * depuis l'écran de commande, la même fenêtre, sans code. Le groupe
+     * retenu, s'il n'est pas l'addition de la table, s'ouvre comme un onglet
+     * (`aiteOuvrirGroupe`), sans passer par Odoo, qui poserait une addition
+     * neuve sur la table. Rien de cela pendant la suite d'un déplacement. */
     async setTableFromUi(table, orderUuid = null) {
         if (!this.aiteActif) {
             return super.setTableFromUi(...arguments);
@@ -952,6 +981,7 @@ patch(PosStore.prototype, {
         }
         const tete = table.parent_id ? table.getParent() : table;
         let personnes = 0;
+        let groupe = null; // le groupe retenu, s'il y en a plusieurs à la table
         if (this.mainScreen.component?.name === "FloorScreen") {
             if (this.aiteSuiteTransfert) {
                 this.aiteSuiteTransfert = false;
@@ -967,8 +997,14 @@ patch(PosStore.prototype, {
                 if (!resultat) {
                     return;
                 }
-                await this.aiteDevenir(resultat.employe, resultat.code);
                 personnes = resultat.personnes;
+                if (!personnes) {
+                    groupe = await this.aiteGroupeAOuvrir(tete, resultat.employe);
+                    if (groupe === false) {
+                        return; // « Retour » : personne n'est identifié
+                    }
+                }
+                await this.aiteDevenir(resultat.employe, resultat.code);
             }
         } else {
             if (this.aiteIdentificationEnCours) {
@@ -981,7 +1017,15 @@ patch(PosStore.prototype, {
                 if (!personnes) {
                     return; // « Retour » : on reste sur l'addition en cours
                 }
+            } else {
+                groupe = await this.aiteGroupeAOuvrir(tete, this.cashier);
+                if (groupe === false) {
+                    return; // « Retour » : on reste sur l'addition en cours
+                }
             }
+        }
+        if (groupe && !groupe.table_id && !groupe.finalized) {
+            return this.aiteOuvrirGroupe(groupe);
         }
         const resultat = await super.setTableFromUi(...arguments);
         if (personnes) {
@@ -991,8 +1035,13 @@ patch(PosStore.prototype, {
     },
 
     /** Vrai si la table (ou sa table parente) n'a aucune addition ouverte sur
-     * ce poste. */
+     * ce poste, ni aucun groupe (« 12B » resté seul après le paiement de
+     * « 12 » : la table est encore occupée, on ne redemande pas le nombre de
+     * personnes). */
     aiteTableLibre(tete) {
+        if (this.aiteGroupesDeLaTable(tete).some((o) => !o.table_id)) {
+            return false;
+        }
         // Libre seulement si le plan la montre libre aussi : sur une version
         // plus ancienne d'Odoo 18, la table peut être verte sur le plan sans
         // que la liste des additions du poste la contienne encore (constat du
@@ -1104,7 +1153,13 @@ patch(PosStore.prototype, {
      *   d'ouverture la plus ancienne est gardée (Q29) ;
      * - une addition sans table et sans personne (part « 12B », vente sans
      *   table) portée sur une table libre : l'étape personnes seule ;
-     *   « Retour » : rien n'est déplacé. */
+     *   « Retour » : rien n'est déplacé.
+     *
+     * Les groupes : chaque groupe bouge seul. « 12B » vers la table 12 qui a
+     * son addition : versé dans « 12 » (le chemin de toute réunion). « 12B »
+     * vers la table 12 qui n'a plus d'addition à elle : R33, rien ne bouge.
+     * « 12B » vers une table libre : l'étape personnes, il devient l'addition
+     * de cette table. */
     async transferOrder(orderUuid, destinationTable) {
         if (!this.aiteActif) {
             return super.transferOrder(...arguments);
@@ -1123,6 +1178,20 @@ patch(PosStore.prototype, {
             this.notification.add(MESSAGES.R19(destinationTable.table_number, collegue.name), {
                 type: "danger",
             });
+            this.aiteRetourApresTransfert = orderUuid;
+            return;
+        }
+        // Un groupe (« 12B ») porté sur SA table, qui n'a plus d'addition à
+        // elle : il y est déjà. Rien ne bouge (R33), retour au groupe.
+        const teteArrivee = destinationTable.parent_id
+            ? destinationTable.getParent()
+            : destinationTable;
+        if (
+            !destination &&
+            this.aiteEstUnGroupe(order) &&
+            order.aite_table_groupe_id.id === teteArrivee.id
+        ) {
+            this.notification.add(MESSAGES.R33(teteArrivee.table_number), { type: "danger" });
             this.aiteRetourApresTransfert = orderUuid;
             return;
         }
@@ -1156,12 +1225,29 @@ patch(PosStore.prototype, {
                 ) {
                     destination.update({ aite_heure_ouverture: heureSource });
                 }
+                this.aiteMarquerLesProduitsVerses(destination);
                 await this.aiteSynchroniser(destination, { deplacement: true });
             }
         } finally {
             this.aiteDeplacementEnCours = false;
         }
         this.aiteSuiteTransfert = true;
+    },
+
+    /** Après une réunion : chaque produit déjà envoyé porte la marque de SA
+     * ligne dans l'addition d'arrivée. L'Odoo 18 publié avant l'été 2025
+     * laissait sur le produit versé la marque de la ligne de départ, qui
+     * n'existe plus : « J'envoie » le croyait retiré (un bon « annulé »), puis
+     * ajouté (un second bon du même produit). Sur un Odoo plus récent, la
+     * marque est déjà la bonne : rien n'est changé. */
+    aiteMarquerLesProduitsVerses(order) {
+        const envoyes = order.last_order_preparation_change?.lines || {};
+        for (const ligne of order.lines) {
+            const envoye = envoyes[ligne.preparationKey];
+            if (envoye && envoye.uuid !== ligne.uuid) {
+                envoye.uuid = ligne.uuid;
+            }
+        }
     },
 
     /** Après un déplacement refusé (R19) ou abandonné (« Retour » à l'étape
@@ -1177,6 +1263,277 @@ patch(PosStore.prototype, {
         this.selectedTable = order.table_id || null;
         this.set_order(order);
         return this.showScreen("ProductScreen");
+    },
+
+    // ------------------------------------------------------------------
+    // Plusieurs groupes sur une même table
+    // ------------------------------------------------------------------
+
+    /** La règle unique : un groupe (« 12B ») est une addition sans table qui
+     * garde sa table dans `aite_table_groupe_id`. Porté sur une table, ce
+     * n'est plus un groupe : c'est l'addition de cette table. */
+    aiteEstUnGroupe(order) {
+        return Boolean(order && order.aite_table_groupe_id && !order.table_id);
+    },
+
+    /** La table d'une addition : la sienne, sinon celle de son groupe ; rien
+     * pour une part divisée, un numéro tapé ou une vente sans table. */
+    aiteTableDe(order) {
+        if (order?.table_id) {
+            return order.table_id;
+        }
+        return this.aiteEstUnGroupe(order) ? order.aite_table_groupe_id : null;
+    },
+
+    /** Les groupes ouverts d'une table (ou de sa table parente) : l'addition
+     * qui porte la table, puis les groupes liés à cette table, dans l'ordre
+     * du numéro du serveur (un groupe pas encore enregistré vient après). Un
+     * groupe vide jamais enregistré ne compte pas : il disparaît seul. Une
+     * part née de « Diviser l'addition » n'est pas un groupe. */
+    aiteGroupesDeLaTable(table) {
+        const tete = table?.parent_id ? table.getParent() : table;
+        if (!tete) {
+            return [];
+        }
+        const rang = (o) => (typeof o.id === "number" ? o.id : Infinity);
+        const ouvertes = this.models["pos.order"]
+            .filter((o) => !o.finalized)
+            .sort((a, b) => rang(a) - rang(b));
+        return [
+            ...ouvertes.filter((o) => o.table_id?.id === tete.id),
+            ...ouvertes.filter(
+                (o) =>
+                    this.aiteEstUnGroupe(o) &&
+                    o.aite_table_groupe_id.id === tete.id &&
+                    (typeof o.id === "number" || o.lines.length > 0)
+            ),
+        ];
+    },
+
+    /** Occupée sur le plan : la table a son addition (la règle d'Odoo), ou
+     * un groupe encore ouvert (« 12 » payée, « 12B » pas encore). */
+    aiteTableOccupee(table) {
+        return (
+            Boolean(this.tableHasOrders(table)) ||
+            this.aiteGroupesDeLaTable(table).some((o) => !o.table_id)
+        );
+    },
+
+    /** Minutes depuis l'ouverture du groupe ouvert le plus ancien de la
+     * table (chaque groupe a sa propre heure), ou `null` : table libre, ou
+     * aucun groupe encore enregistré. */
+    aiteMinutesDeLaTable(table) {
+        let minutes = null;
+        for (const order of this.aiteGroupesDeLaTable(table)) {
+            const siennes = this.aiteMinutesOuverte(order);
+            if (siennes !== null && (minutes === null || siennes > minutes)) {
+                minutes = siennes;
+            }
+        }
+        return minutes;
+    },
+
+    /** Ce qu'un bouton de la fenêtre de choix dit d'un groupe : son nom, ses
+     * articles et son montant, ses deux premiers produits. */
+    aiteResumeDuGroupe(order) {
+        const lignes = order.lines.filter((line) => line.qty > 0);
+        const articles = lignes.reduce((somme, line) => somme + line.qty, 0);
+        const noms = [];
+        for (const line of lignes) {
+            const nom = line.product_id?.display_name || line.full_product_name || "";
+            if (nom && !noms.includes(nom)) {
+                noms.push(nom);
+            }
+        }
+        return {
+            uuid: order.uuid,
+            nom: String(this.aiteNomAddition(order)),
+            detail: TEXTES.groupeDetail(
+                articles,
+                this.env.utils.formatCurrency(order.get_total_with_tax())
+            ),
+            produits: TEXTES.groupeProduits(noms),
+        };
+    },
+
+    /** La fenêtre « Table 12 — quel groupe ? » : rend l'addition touchée, ou
+     * faux (« Retour »). Une seule fenêtre à la fois, comme celle du code. */
+    async aiteChoisirGroupe(table, groupes) {
+        if (this.aiteIdentificationEnCours) {
+            return false;
+        }
+        this.aiteIdentificationEnCours = true;
+        try {
+            const uuid = await makeAwaitable(this.dialog, AiteGroupesPopup, {
+                titre: TITRES.quelGroupe(table.table_number),
+                groupes: groupes.map((order) => this.aiteResumeDuGroupe(order)),
+            });
+            const choisi = uuid && groupes.find((order) => order.uuid === uuid);
+            return choisi && !choisi.finalized ? choisi : false;
+        } finally {
+            this.aiteIdentificationEnCours = false;
+        }
+    },
+
+    /** Pour une table touchée qui est déjà ouverte : quel groupe ouvrir pour
+     * `employe` ? Rend `null` (aucun groupe : le chemin d'avant), l'addition
+     * à ouvrir, ou faux (« Retour » dans la fenêtre de choix).
+     * - un seul groupe : lui, sans fenêtre (même si c'est « 12B » resté
+     *   seul) ;
+     * - deux ou plus : la fenêtre de choix, sauf si `employe` n'a accès à
+     *   aucun (la table d'un collègue) : le premier est rendu, et le point de
+     *   passage `showScreen` répond R4, sans fenêtre. */
+    async aiteGroupeAOuvrir(tete, employe) {
+        const groupes = this.aiteGroupesDeLaTable(tete);
+        if (groupes.length <= 1) {
+            return groupes[0] || null;
+        }
+        const partout = this.aiteEmployePeut(employe, "table_collegue");
+        const accessible = (order) =>
+            partout ||
+            !order.aite_ouverte_par_id ||
+            order.aite_ouverte_par_id.id === employe?.id;
+        if (!groupes.some(accessible)) {
+            return groupes[0];
+        }
+        return this.aiteChoisirGroupe(tete, groupes);
+    },
+
+    /** Ouvre un groupe sans table, comme le toucher de son onglet
+     * (`OrderTabs.selectFloatingOrder` d'Odoo) : aucune table choisie,
+     * l'addition courante, puis son écran mémorisé par le point de passage
+     * `showScreen` (table d'un collègue : R4). */
+    aiteOuvrirGroupe(order) {
+        this.selectedTable = null;
+        this.set_order(order);
+        const ecran = order.get_screen_data()?.name || "ProductScreen";
+        return this.showScreen(
+            ecran,
+            ecran === "PaymentScreen" ? { orderUuid: order.uuid } : {}
+        );
+    },
+
+    /** Vrai si « Nouveau groupe à cette table » est proposé pour l'addition
+     * affichée : la case de la caisse est cochée, et l'addition porte une
+     * table ou est un groupe (pas une part divisée, un numéro tapé ni une
+     * vente sans table). */
+    aitePeutOuvrirUnGroupe(order = this.get_order()) {
+        return Boolean(
+            this.aiteActif && this.config.aite_groupes_table && this.aiteTableDe(order)
+        );
+    },
+
+    /** « Actions » → « Nouveau groupe à cette table » : une addition sans
+     * table, nommée « 12B » (puis « 12C », « 12D »), liée à la table de
+     * l'addition affichée. Aucune question : l'écran de commande vide du
+     * groupe, 0 personne, « ouverte par » le serveur de la table.
+     *
+     * - Avant : ce qui a été saisi sur l'addition quittée est enregistré,
+     *   puis le serveur est relu (un autre poste a pu ouvrir un groupe) ;
+     *   hors connexion, on continue avec ce que le poste connaît.
+     * - Quatre groupes au plus par table (R32).
+     * - Un groupe vide, jamais enregistré, resté sur ce poste pour cette
+     *   table est repris au lieu d'en créer un autre.
+     * - Le groupe n'est ni réservé ni enregistré : il n'existe sur le
+     *   serveur qu'à son premier envoi (« J'envoie », ou l'écran quitté avec
+     *   un produit saisi), et disparaît seul au retour au plan s'il est
+     *   resté vide. Jusque-là, un autre poste ne le connaît pas : s'il ouvre
+     *   lui aussi un groupe à cette table, il le nomme « 12B » de son côté.
+     * - `selectedTable` est vidé AVANT `add_new_order` : sinon Odoo poserait
+     *   la table sur l'addition neuve, et la confondrait avec « 12 ». */
+    async aiteNouveauGroupe() {
+        const affichee = this.get_order();
+        const table = this.aiteTableDe(affichee);
+        if (!this.aitePeutOuvrirUnGroupe(affichee) || this.aiteGroupeEnCreation) {
+            return;
+        }
+        const tete = table.parent_id ? table.getParent() : table;
+        this.aiteGroupeEnCreation = true; // second toucher pendant la relecture
+        try {
+            await this.aiteQuitterAddition(affichee);
+            try {
+                if (this.deviceSync?.readDataFromServer) {
+                    await this.deviceSync.readDataFromServer();
+                } else {
+                    await this.syncAllOrders({ table_ids: [tete.id] });
+                }
+            } catch {
+                // hors connexion : l'état connu du poste fait foi
+            }
+            if (this.get_order() !== affichee || !this.cashier) {
+                return; // l'écran a changé pendant la relecture
+            }
+            const numero = String(tete.table_number);
+            const vide = this.models["pos.order"].find(
+                (o) =>
+                    !o.finalized &&
+                    this.aiteEstUnGroupe(o) &&
+                    o.aite_table_groupe_id.id === tete.id &&
+                    typeof o.id !== "number" &&
+                    o.lines.length === 0
+            );
+            if (this.aiteGroupesDeLaTable(tete).length >= GROUPES_MAXIMUM) {
+                this.notification.add(MESSAGES.R32(numero), { type: "danger" });
+                return;
+            }
+            const nomsOuverts = this.models["pos.order"]
+                .filter((o) => !o.finalized && o !== vide)
+                .map((o) => String(this.aiteNomAddition(o)));
+            const nom = nomDuGroupeSuivant(numero, nomsOuverts);
+            if (!nom) {
+                // Toutes les lettres jusqu'à « Z » sont prises par des parts
+                // divisées encore ouvertes : pas de nom pour un groupe de plus.
+                this.notification.add(MESSAGES.R32(numero), { type: "danger" });
+                return;
+            }
+            this.selectedTable = null;
+            const groupe = vide || this.add_new_order();
+            if (vide) {
+                this.set_order(vide);
+            }
+            groupe.floating_order_name = nom;
+            groupe.update({
+                aite_table_groupe_id: tete,
+                aite_origine_uuid: affichee.uuid,
+                aite_groupe_uuid: groupe.uuid,
+                aite_ouverte_par_id: affichee.aite_ouverte_par_id || this.cashier,
+            });
+            groupe.setCustomerCount(0);
+            this.notification.add(TEXTES.groupeOuvert(nom), { type: "success" });
+            return this.showScreen("ProductScreen");
+        } finally {
+            this.aiteGroupeEnCreation = false;
+        }
+    },
+
+    /** Au retour au plan : un groupe vide, jamais enregistré, qui n'est pas
+     * l'addition affichée (celle-là, Odoo la retire lui-même) ne reste pas
+     * dans les onglets du poste. */
+    aiteOublierGroupesVides() {
+        const courante = this.get_order();
+        const vides = this.models["pos.order"].filter(
+            (o) =>
+                o !== courante &&
+                !o.finalized &&
+                this.aiteEstUnGroupe(o) &&
+                typeof o.id !== "number" &&
+                o.lines.length === 0
+        );
+        for (const order of vides) {
+            this.removeOrder(order, false);
+        }
+    },
+
+    /** Le ticket d'un groupe dit à quel groupe il est : « Table 12B » (une
+     * facture séparée). Odoo ne met la table en tête que pour une addition
+     * qui en porte une ; le gabarit du ticket lit `table` dans les deux
+     * versions d'Odoo 18. */
+    getReceiptHeaderData(order) {
+        const json = super.getReceiptHeaderData(...arguments);
+        if (this.aiteActif && this.aiteEstUnGroupe(order) && order.floating_order_name) {
+            json.table = order.floating_order_name;
+        }
+        return json;
     },
 
     // ------------------------------------------------------------------

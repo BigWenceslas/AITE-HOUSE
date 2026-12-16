@@ -17,7 +17,11 @@
  *   `aiteAdditionsDuGroupe`) partent à l'imprimante, un ticket par addition,
  *   dans l'ordre de création ; sans imprimante, une seule fenêtre les montre
  *   empilées (`AiteAdditionsPopup`). Sans division, une seule addition : le
- *   comportement d'avant (l'aperçu d'Odoo sans imprimante). */
+ *   comportement d'avant (l'aperçu d'Odoo sans imprimante) ;
+ * - plusieurs groupes sur une table : « Nouveau groupe à cette table » ferme
+ *   « Actions » puis ouvre le groupe (`pos.aiteNouveauGroupe`) ; « Addition »
+ *   sur un groupe (« 12B ») n'imprime que ce groupe, puis le poste revient au
+ *   plan, comme pour une table : on retrouve le groupe en touchant sa table. */
 import { patch } from "@web/core/utils/patch";
 import { ControlButtons } from "@point_of_sale/app/screens/product_screen/control_buttons/control_buttons";
 import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/order_receipt";
@@ -59,6 +63,10 @@ patch(ControlButtons.prototype, {
             return;
         }
         return super.clickRefund(...arguments);
+    },
+    aiteNouveauGroupe() {
+        this.dialog.closeAll(); // « Actions »
+        return this.pos.aiteNouveauGroupe();
     },
     async clickTableGuests() {
         if (!this.pos.aiteActif) {
@@ -102,8 +110,9 @@ patch(ControlButtons.prototype, {
             // L'addition d'une table est partie à l'imprimante : retour au plan
             // verrouillé. Une part divisée (« 4B ») n'a pas de table : sur le
             // plan, on ne la retrouverait pas ; la caisse reste sur elle, pour
-            // l'encaisser (constat du client).
-            if (order?.table_id) {
+            // l'encaisser (constat du client). Un groupe (« 4B ») se retrouve
+            // en touchant sa table : retour au plan, comme pour une table.
+            if (order?.table_id || this.pos.aiteEstUnGroupe(order)) {
                 this.pos.showScreen("FloorScreen");
             }
         } else if (additions.length > 1) {

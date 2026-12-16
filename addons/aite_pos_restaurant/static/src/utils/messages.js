@@ -79,6 +79,10 @@ export const MESSAGES = {
               `ouvrez une fois ${adresses.map((ip) => "https://" + ip).join(", ")} dans le ` +
               `navigateur et acceptez le certificat de l'imprimante, puis revenez à la caisse.`
             : ""),
+    // Plusieurs groupes sur une même table (demande du Messager).
+    R32: (table) =>
+        `La table ${table} a déjà 4 groupes. Encaissez un groupe avant d'en ouvrir un autre.`,
+    R33: (table) => `Ce groupe est déjà à la table ${table}.`,
     R11: (produit) =>
         `Plus de ${produit} en stock. Si la bouteille est bien là, demandez au manager ` +
         `d'enregistrer l'entrée de stock${ESP}: la vente repassera aussitôt.`,
@@ -94,6 +98,8 @@ export const TITRES = {
     rapport: "Votre code — rapport des ventes",
     prendreLaMain: `Qui prend la main${ESP}? Tapez votre code`,
     personnes: (numero) => `Table ${numero} — combien de personnes${ESP}?`,
+    /** La table a plusieurs groupes (« 12 », « 12B ») : lequel ouvrir. */
+    quelGroupe: (numero) => `Table ${numero} — quel groupe${ESP}?`,
     /** Une vente sans table (« + ») : le numéro de son onglet. */
     venteSansTable: (numero) => `Vente sans table ${numero} — votre${ESP}code`,
     // Incrément 4 : la fenêtre d'annulation
@@ -143,6 +149,24 @@ export const TEXTES = {
     diviser: "Diviser l'addition",
     deplacer: "Déplacer ou réunir",
     annulerLaTable: "Annuler la table",
+    // Plusieurs groupes sur une même table (demande du Messager).
+    nouveauGroupe: "Nouveau groupe à cette table",
+    /** Sur un groupe (« 12B »), « Annuler la table » dit ce qu'il annule. */
+    annulerCeGroupe: "Annuler ce groupe",
+    groupeOuvert: (nom) => `Nouveau groupe${ESP}: table ${nom}. Saisissez sa commande.`,
+    /** Un bouton de la fenêtre « quel groupe ? » : « 3 articles · 12 500 FCFA »,
+     * « 1 article · 2 500 FCFA », « Aucun produit ». Le montant arrive au
+     * format de la caisse. */
+    groupeDetail: (articles, montant) => {
+        if (!(articles > 0)) {
+            return "Aucun produit";
+        }
+        const compte = articles === 1 ? "1 article" : `${nombre(articles)} articles`;
+        return `${compte} · ${montant}`;
+    },
+    /** Les deux premiers produits du groupe, puis « … » s'il y en a d'autres. */
+    groupeProduits: (noms) =>
+        noms.length > 2 ? `${noms.slice(0, 2).join(", ")}, …` : noms.join(", "),
     creerLaPart: "Créer l'addition à part",
     // « Addition » sur une table divisée : toutes les additions ouvertes.
     additionsOuvertes: (nombreDAdditions) =>
@@ -193,7 +217,9 @@ export const TEXTES = {
     annuler: "annuler",
     // Incrément 5 : la légende du plan (partie 1.4), une partie par couleur
     // (la feuille de style pose une pastille de la couleur devant chacune).
-    legendeParties: (delai) => [
+    // `groupes` (réglage « Plusieurs groupes sur une même table » coché) : une
+    // partie de plus, dont la pastille est le « ×2 » du plan lui-même.
+    legendeParties: (delai, groupes = false) => [
         { cle: "libre", texte: `Gris${ESP}: libre` },
         { cle: "vert", texte: `Vert${ESP}: ouverte` },
         {
@@ -201,11 +227,16 @@ export const TEXTES = {
             texte: `Orange${ESP}: ouverte depuis plus de ${delai}${ESP}min, proposez l'addition`,
         },
         { cle: "pastille", texte: `Pastille rouge${ESP}: pas encore envoyé` },
+        ...(groupes ? [{ cle: "groupes", pastille: "×2", texte: TEXTES.legendeGroupes }] : []),
     ],
-    /** « Gris : libre · Vert : ouverte · Orange : … · Pastille rouge : … ». */
-    legende: (delai) =>
-        TEXTES.legendeParties(delai)
-            .map((partie) => partie.texte)
+    /** La suite de la pastille « ×2 » de la légende : « ×2 : deux groupes à la
+     * table ». */
+    legendeGroupes: `${ESP}: deux groupes`,
+    /** « Gris : libre · Vert : ouverte · Orange : … · Pastille rouge : … »
+     * (et « · ×2 : deux groupes » avec `groupes`). */
+    legende: (delai, groupes = false) =>
+        TEXTES.legendeParties(delai, groupes)
+            .map((partie) => `${partie.pastille || ""}${partie.texte}`)
             .join(" · "),
     // Partager à parts égales (demande du Messager : « diviser la facture à
     // part égale par le nombre de personnes qui doivent payer »). Les

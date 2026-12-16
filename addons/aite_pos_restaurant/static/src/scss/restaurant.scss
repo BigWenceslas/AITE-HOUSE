@@ -67,6 +67,34 @@
     }
 }
 
+// Plusieurs groupes sur une même table : la fenêtre « Table 12 — quel
+// groupe ? » (AiteGroupesPopup). Un gros bouton par groupe, sur trois
+// lignes : le nom, « 3 articles · 12 500 FCFA », les deux premiers produits.
+.aite-groupes-popup {
+    .aite-groupe {
+        min-height: 4.5rem;
+        white-space: normal;
+    }
+    .aite-groupe-nom {
+        font-size: 1.6rem;
+        line-height: 1.2;
+    }
+    .aite-groupe-detail {
+        font-size: 1.15rem;
+    }
+    .aite-groupe-produits {
+        font-size: 1rem;
+        opacity: 0.85;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .aite-code-retour {
+        min-height: 3.25rem;
+        font-size: 1.25rem;
+    }
+}
+
 .product-screen {
     .aite-commande-etat {
         white-space: nowrap;
@@ -74,7 +102,14 @@
         text-overflow: ellipsis;
     }
     // Rangée principale : « 4 personnes », « Addition », « Client », « Note
-    // cuisine », « Actions » sur une ligne à 1 280 px.
+    // cuisine », « Actions » sur une ligne à 1 280 px. Sur une tablette de
+    // 1 024 px, les cinq boutons ne tiennent pas sur une ligne : « Actions »
+    // glissait sous les produits (on n'en voyait que le début) et « Client »
+    // était écrasé. La rangée passe alors sur deux lignes, chaque bouton
+    // entier.
+    &.aite-mode .pads .control-buttons {
+        flex-wrap: wrap;
+    }
     &.aite-mode .pads .control-buttons .btn {
         font-size: 1rem;
         padding-left: 0.5rem;
@@ -186,6 +221,54 @@ $aite-orange: rgb(255, 152, 0);
             margin-right: 3px;
         }
     }
+    // Plusieurs groupes sur une même table : la pastille « ×2 » (« ×3 »,
+    // « ×4 »), sombre, pour ne pas se confondre avec la pastille rouge
+    // d'Odoo (un nombre de produits). Hors table basse, elle est à cheval sur
+    // le coin en haut à gauche, comme la pastille rouge l'est sur le coin en
+    // haut à droite : elle ne couvre ni le numéro ni la durée, même sur une
+    // table de 50 pixels.
+    .aite-groupes {
+        display: inline-block;
+        padding: 1px 0.3rem;
+        border-radius: 0.6rem;
+        background: rgba(0, 0, 0, 0.75);
+        color: #fff;
+        font-size: 0.85rem;
+        line-height: 1.1;
+    }
+    .table .aite-groupes-coin {
+        top: -8px;
+        left: -6px;
+    }
+    // Dans une table basse, la pastille vient dans la table, sous la durée :
+    // le numéro à gauche sur les deux lignes, la durée et la pastille à
+    // droite, l'une sous l'autre. Sur une seule ligne, « 304 », « 1 h 15 »,
+    // « ×2 » et la pastille rouge ne tiennent pas dans 120 pixels.
+    .floor-map .table[data-aite-basse][data-aite-groupes] .info {
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto;
+        justify-content: center;
+        align-content: center;
+        align-items: center;
+        justify-items: center;
+        column-gap: 0.3rem;
+        row-gap: 1px;
+        .label {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+        }
+        .aite-duree {
+            grid-column: 2;
+            grid-row: 1;
+        }
+        .aite-groupes {
+            grid-column: 2;
+            grid-row: 2;
+            font-size: 0.8rem;
+            line-height: 1;
+        }
+    }
     // Une seule salle : la rangée du bouton « Salle » ne sert à rien, sa
     // place (66 pixels) revient au plan. Elle revient d'elle-même avec une
     // deuxième salle (floor_screen.xml pose la classe).
@@ -197,6 +280,17 @@ $aite-orange: rgb(255, 152, 0);
         font-size: 0.9rem;
         padding-top: 0.35rem !important;
         padding-bottom: 0.35rem !important;
+    }
+    // Avec « ×2 : deux groupes » (case « Plusieurs groupes sur une même
+    // table »), la légende a une partie de plus : à 1 024 pixels elle
+    // passerait sur deux lignes, et le plan des 63 tables défilerait. Ses
+    // lettres suivent donc la largeur de l'écran (13,1 px à 1 024, la taille
+    // habituelle de 14,4 px à partir de 1 125), et ses marges de côté sont
+    // plus petites.
+    .aite-legende.aite-legende-groupes {
+        font-size: clamp(0.8rem, 1.28vw, 0.9rem);
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
     }
     // Petit écran (téléphone, tablette tenue en portrait) : Odoo y remplace
     // le plan par une liste de cartes de 120 pixels de haut. En mode, des

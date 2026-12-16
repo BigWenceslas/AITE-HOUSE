@@ -10,7 +10,11 @@
            ils restent dans « Actions » ;
          - « Actions » : « Diviser l'addition », « Déplacer ou réunir »,
            « Annuler la table » remplacent les boutons d'Odoo (visés par leur
-           icône, jamais par leur texte) ; « Liste de prix » disparaît.
+           icône, jamais par leur texte) ; « Liste de prix » disparaît ;
+         - plusieurs groupes sur une table (case de la caisse) : « Nouveau
+           groupe à cette table », juste avant « Diviser l'addition », quand
+           l'addition affichée porte une table ou est un groupe (« 12B ») ;
+           sur un groupe, « Annuler la table » devient « Annuler ce groupe ».
          Hors mode, les boutons d'Odoo restent tels quels. -->
     <!-- Sans icône : à 1 280 px, la rangée principale tient en une ligne avec
          « Client », « Note cuisine » et « Actions » (restaurant.scss). -->
@@ -48,6 +52,14 @@
         <xpath expr="//button[i[hasclass('fa-files-o')]]" position="attributes">
             <attribute name="t-if" add="!pos.aiteActif" separator=" and "/>
         </xpath>
+        <xpath expr="//button[i[hasclass('fa-files-o')]]" position="before">
+            <button t-if="pos.aitePeutOuvrirUnGroupe(pos.get_order())"
+                    class="btn btn-secondary btn-lg py-5 aite-nouveau-groupe-btn"
+                    t-on-click="() => this.aiteNouveauGroupe()">
+                <i class="fa fa-users me-1" role="img" aria-label="Groupe" title="Groupe"/>
+                <t t-esc="aiteTextes.nouveauGroupe"/>
+            </button>
+        </xpath>
         <xpath expr="//button[i[hasclass('fa-files-o')]]" position="after">
             <button t-if="pos.aiteActif and pos.config.iface_splitbill"
                     class="btn btn-secondary btn-lg py-5"
@@ -80,7 +92,7 @@
             <button t-if="pos.aiteActif" class="btn btn-secondary btn-lg py-5"
                     t-on-click="() => this.pos.onDeleteOrder(this.pos.get_order())">
                 <i class="fa fa-trash me-1" role="img" aria-label="Annuler" title="Annuler"/>
-                <t t-esc="aiteTextes.annulerLaTable"/>
+                <t t-esc="pos.aiteEstUnGroupe(pos.get_order()) ? aiteTextes.annulerCeGroupe : aiteTextes.annulerLaTable"/>
             </button>
         </xpath>
     </t>

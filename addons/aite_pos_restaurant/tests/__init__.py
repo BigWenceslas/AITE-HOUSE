@@ -10,4 +10,5 @@ from . import test_rapports
 from . import test_stock
 from . import test_impression
 from . import test_familles
+from . import test_groupes
 from . import test_tours
