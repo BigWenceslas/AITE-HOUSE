@@ -124,9 +124,10 @@ $aite-orange: rgb(255, 152, 0);
         background: $aite-orange !important;
         border-color: darken($aite-orange, 12%) !important;
     }
-    // Le numéro de la table, gros (18.0.1.0.17, plan de 81 tables du
-    // Messager : des tables de 74 × 64 pixels se lisent de loin). Odoo pose
-    // la taille par une classe utilitaire (`fs-4`) : `!important` la remplace.
+    // Le numéro de la table, gros (18.0.1.0.17, plan de 63 tables du
+    // Messager : des tables larges et basses, de 150 × 41 pixels, se lisent
+    // de loin). Odoo pose la taille par une classe utilitaire (`fs-4`) :
+    // `!important` la remplace.
     .floor-map .table .label {
         font-size: 1.7rem !important;
         line-height: 1;
@@ -140,6 +141,50 @@ $aite-orange: rgb(255, 152, 0);
         bottom: 2px;
         font-size: 0.9rem;
         line-height: 1;
+    }
+    // Table basse et large (moins de 56 pixels de haut, au moins 120 de
+    // large ; floor_screen.xml pose `data-aite-basse`) : le numéro et la
+    // durée ne tiennent pas l'un sous l'autre. Ils passent sur une ligne
+    // (mesuré : « 304 », « 1 h 15 » et la pastille tiennent dans 120 × 41
+    // pixels), et la pastille rouge d'Odoo — un
+    // rond de 32 pixels à cheval sur le coin, qui mordrait sur la table
+    // voisine dans un plan serré — vient dans la table, à droite, plus
+    // petite. Les trois se partagent la largeur sans jamais se recouvrir : le
+    // numéro garde toute sa place, la durée cède la sienne en dernier
+    // recours. Les classes utilitaires d'Odoo (position, taille) sont en
+    // `!important` : il le faut ici aussi.
+    .floor-map .table[data-aite-basse] {
+        flex-direction: row !important;
+        .info {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            min-width: 0;
+        }
+        .label {
+            position: static !important;
+            transform: none !important;
+            flex: none;
+        }
+        .label.aite-avec-duree {
+            font-size: 1.5rem !important;
+        }
+        .aite-duree {
+            position: static !important;
+            transform: none !important;
+            min-width: 0;
+            overflow: hidden;
+            font-size: 0.8rem;
+        }
+        .order-count {
+            position: static !important;
+            transform: none !important;
+            flex: none;
+            width: 1.5rem !important;
+            height: 1.5rem !important;
+            margin-right: 3px;
+        }
     }
     // Une seule salle : la rangée du bouton « Salle » ne sert à rien, sa
     // place (66 pixels) revient au plan. Elle revient d'elle-même avec une
@@ -155,9 +200,10 @@ $aite-orange: rgb(255, 152, 0);
     }
     // Petit écran (téléphone, tablette tenue en portrait) : Odoo y remplace
     // le plan par une liste de cartes de 120 pixels de haut. En mode, des
-    // cartes compactes : toutes les tables d'une salle de 81 tables tiennent
-    // sur une tablette en portrait, et quatre fois plus sur un téléphone. La
-    // hauteur d'Odoo est un style en ligne : `!important` la remplace.
+    // cartes compactes : les 63 tables de la salle du Messager tiennent sur
+    // une tablette en portrait, et quatre fois plus de tables qu'avant sur
+    // un téléphone. La hauteur d'Odoo est un style en ligne : `!important`
+    // la remplace.
     .floor-kanban {
         grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)) !important;
         gap: 0.5rem !important;

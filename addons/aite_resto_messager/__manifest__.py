@@ -26,10 +26,15 @@ Il pose ensuite, une seule fois :
   encore un nom par défaut à la première pose (un vrai nom n'est jamais
   changé, et jamais deux sociétés du même nom) ;
 * la caisse « Restaurant » au service à table contrôlé, avec UNE salle de
-  81 tables numérotées de 1 à 81 (demande du client du 16/12/2026) : douze
-  tables par rangée, dans l'ordre des numéros, toutes visibles sans
-  défilement sur une tablette tenue en paysage ; le plan se retouche dans
-  Point de Vente → Configuration → Plans de salle. La caisse n'est créée
+  63 tables en 7 blocs, placées comme sur le dessin du client du 16/12/2026
+  (l'entrée du public en haut, le comptoir en bas) : Comptoir 1 à 4, Hall 1
+  5 à 17, Bridge 18 à 21, Hall 2 22 à 34, VIP 2 100 à 111, VIP 1 200 à 211,
+  À emporter 300 à 304. Toutes les tables sont visibles sans défilement sur
+  une tablette tenue en paysage ; les noms des blocs sont écrits sur l'image
+  de fond de la salle (data/fond_salle.png, jamais posée à la place d'une
+  image du client) ; places par table, à corriger : Hall 4, VIP 2, Bridge 2,
+  Comptoir 1, À emporter 1. Le plan se retouche dans Point de Vente →
+  Configuration → Plans de salle. La caisse n'est créée
   qu'à la première pose : une mise à niveau ne crée jamais de caisse, de
   journal ni de mode de paiement ;
 * sur Odoo Enterprise, quand l'application « Écran de cuisine » est
@@ -84,16 +89,18 @@ restent la solution.
 Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
 ----------------------------------------------------
 
-La salle passe au plan de 81 tables, une fois : les tables 13 à 81 sont créées ; les
-tables 1 à 12 restées telles que le module les avait posées prennent la place
-et la taille du nouveau plan ; une table que vous avez déplacée,
-redimensionnée, renumérotée, archivée ou supprimée n'est ni modifiée ni
-recréée (la notification la nomme) ; jamais deux tables du même numéro ; une
-table qui a une addition ouverte est seulement déplacée, et prend sa taille à
-la mise à niveau suivante. Si vous avez ajouté une salle à la caisse, les
-tables vont dans la salle qui porte les tables du module, pas dans la vôtre.
-Fermer les caisses avant de mettre à niveau, puis
-recharger la caisse sur chaque tablette.
+La salle passe au plan réel (63 tables en 7 blocs), une fois : les tables 1
+à 12 restées telles que le module les avait posées prennent la place, la
+taille, la forme et les places du plan (même si une addition y est ouverte :
+l'addition reste sur la table) ; tous les autres numéros du plan sont créés
+s'ils n'existent nulle part dans la caisse ; une table que vous avez
+déplacée, redimensionnée, renumérotée, archivée ou supprimée n'est ni
+modifiée ni recréée (la notification la nomme) ; jamais deux tables du même
+numéro. Si vous avez ajouté une salle à la caisse, les tables vont dans la
+salle qui porte les tables du module, pas dans la vôtre. Les noms des blocs
+sont posés en image de fond, sauf si la salle en a déjà une. Fermer les
+caisses avant de mettre à niveau, puis recharger la caisse sur chaque
+tablette.
 
 Les points à confirmer par le client sont écrits dans les notes internes des
 produits concernés (« À confirmer par le client : … »).

@@ -149,6 +149,62 @@ class TestEcransCuisineFactice(TransactionCase):
                       "(15 familles), Pizza (1 famille), Froid (8 familles) — à vérifier", bilan)
         self.assertIn("Écran de cuisine déjà là, gardé tel quel : Bar.", bilan)
         self.assertIn('ecran_cuisine:%d:Bar' % self.caisse.id, self._registre())
+        # L'écran du client n'a que les bières : les 16 autres familles du
+        # poste Bar ne sont sur aucun écran, le bilan les nomme.
+        bar = self._ref('famille_bar')
+        manquent = self.env['pos.category'].search(
+            [('id', 'child_of', bar.id)], order='id') - self._ref('famille_bieres')
+        self.assertEqual(len(manquent), 16)
+        self.assertNotIn("Bières", manquent.mapped('name'))
+        self.assertIn("Poste Bar : 16 familles ne sont cochées sur aucun écran de cette caisse "
+                      "(%s) : à cocher à la main sur l'écran « Bar »."
+                      % ", ".join(manquent.mapped('name')), bilan)
+        self.assertNotIn("Poste Chaud", bilan, "un écran créé par nous a toutes ses familles")
+        self.assertNotIn("sans aucune famille cochée", bilan)
+
+    def test_ecran_garde_tel_quel_familles_cochees_ailleurs(self):
+        """Les familles du poste sont comptées sur TOUS les écrans en service
+        de la caisse : cochées sur un autre écran, elles ne manquent pas ; un
+        écran du même nom archivé ne les montre à personne."""
+        self._oublier_les_ecrans()
+        bar = self._ref('famille_bar')
+        boissons = self.env['pos.category'].search([('id', 'child_of', bar.id)])
+        vins = self._ref('famille_vins')
+        self.Ecrans.create({
+            'name': "Bar", 'pos_config_ids': [(6, 0, self.caisse.ids)],
+            'category_ids': [(6, 0, (boissons - vins).ids)]})
+        cave = self.Ecrans.create({
+            'name': "Cave", 'pos_config_ids': [(6, 0, self.caisse.ids)],
+            'category_ids': [(6, 0, vins.ids)]})
+        self.Ecrans.create({
+            'name': "Pizza", 'active': False, 'pos_config_ids': [(6, 0, self.caisse.ids)],
+            'category_ids': [(6, 0, self._ref('famille_pizzas').ids)]})
+        bilan = self._mettre_a_niveau()
+        self.assertIn("Écrans de cuisine déjà là, gardés tels quels : Pizza, Bar.", bilan)
+        self.assertNotIn("Poste Bar", bilan, "tout le poste Bar est coché, sur deux écrans")
+        self.assertIn("Poste Pizza : 1 famille n'est cochée sur aucun écran de cette caisse "
+                      "(Pizzas) : à cocher à la main sur l'écran « Pizza ».", bilan)
+        self.assertEqual(cave.category_ids, vins, "jamais modifié")
+        self.assertFalse(self._ecran('Pizza').active, "jamais remis en service")
+        # Rejouée : les clés sont retenues, plus rien n'est dit ni fait.
+        avant = self._photo()
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._photo(), avant)
+        self.assertNotIn("Poste Pizza", bilan)
+
+    def test_ecran_garde_tel_quel_et_ecran_sans_famille(self):
+        """Un écran sans aucune famille cochée : nous ne savons pas ce qu'il
+        reçoit sur le vrai module ; le bilan le dit sans rien affirmer."""
+        self._oublier_les_ecrans()
+        self.Ecrans.create({'name': "Froid", 'pos_config_ids': [(6, 0, self.caisse.ids)]})
+        bilan = self._mettre_a_niveau()
+        self.assertIn("Écran de cuisine déjà là, gardé tel quel : Froid.", bilan)
+        self.assertIn("Poste Froid : 8 familles ne sont cochées sur aucun écran de cette caisse (",
+                      bilan)
+        self.assertIn("(Écran sans aucune famille cochée : Froid — selon la version d'Odoo, un "
+                      "tel écran peut recevoir toutes les familles : à vérifier devant l'écran.)",
+                      bilan)
+        self.assertFalse(self._ecran('Froid').category_ids, "jamais modifié")
 
     def test_autre_ecran_sur_la_meme_caisse_signale(self):
         self._oublier_les_ecrans()

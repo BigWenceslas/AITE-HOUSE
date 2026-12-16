@@ -8,9 +8,10 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
 - la société « Restaurant Le Messager », à Douala, seulement si elle porte
   encore un nom par défaut (un vrai nom n'est jamais changé) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
-  aite_pos_restaurant) : UNE salle de 81 tables numérotées de 1 à 81 (demande
-  du client du 16/12/2026 ; plan dans models/plan_salle.py ; une base qui
-  avait reçu la salle de 12 tables passe à 81 à la mise à niveau, voir
+  aite_pos_restaurant) : UNE salle de 63 tables en 7 blocs, placées comme sur
+  le dessin du client du 16/12/2026 (plan dans models/plan_salle.py ; les
+  noms des blocs sont sur l'image de fond de la salle ; une base qui avait
+  reçu la salle de 12 tables passe au plan réel à la mise à niveau, voir
   ``_poser_salle``), et « Grouper les produits par famille sur l'addition et
   le ticket » coché une fois ;
 - sur Odoo Enterprise, quand l'application « Écran de cuisine » est
@@ -36,6 +37,7 @@ qu'une version suivante du module ajoute à la carte.
 Toutes les écritures sont techniques, en ``sudo()`` (le manager du
 restaurant n'a pas les droits produit ni comptabilité).
 """
+import base64
 import functools
 import json
 import logging
@@ -57,6 +59,8 @@ MODULE_IDS = '__aite_resto_messager__'
 REGISTRE = 'aite_resto_messager.elements_poses'
 CHEMIN_CARTE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                             'carte_finale.json')
+CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
+                           'fond_salle.png')
 NOMS_PAR_DEFAUT = ("My Company", "YourCompany", "Ma société", "Votre société",
                    "Mon entreprise", "Restaurant de démonstration")
 NOM_SOCIETE = "Restaurant Le Messager"
@@ -245,16 +249,17 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 company.city = "Douala"
         recus.add(cle_societe)
 
-        # --- la salle et ses 81 tables (une fois par caisse). « salle: » : la
-        # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ; « salle81: » :
-        # elle a reçu les 81 tables. Une base qui n'a que la première clé passe
-        # de 12 à 81 tables (``reprise``).
+        # --- la salle et ses tables (une fois par caisse). « salle: » : la
+        # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ;
+        # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs).
+        # Une base qui n'a que la première clé passe des 12 tables au plan
+        # réel (``reprise``).
         if caisse:
-            cle_salle, cle_81 = 'salle:%d' % caisse.id, 'salle81:%d' % caisse.id
+            cle_salle, cle_plan = 'salle:%d' % caisse.id, 'salle_plan:%d' % caisse.id
             salle = self._poser_salle(caisse, reprise=cle_salle in deja,
-                                      deja_81=cle_81 in deja)
+                                      deja_plan=cle_plan in deja)
             crees['tables'] = salle['creees']
-            recus |= {cle_salle, cle_81}
+            recus |= {cle_salle, cle_plan}
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -389,35 +394,36 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         """La salle de ``caisse`` où le module pose ses tables : sa première
         salle. Quand le client en a ajouté d'autres (Odoo les range par ordre
         puis par nom : une salle « Bar » passe devant « Salle »), celle qui
-        porte le plus de tables dessinées par le module — au plan de 81
-        tables, ou restées au dessin d'origine des 12 ; à égalité, la
-        première. Sans cela, une mise à niveau poserait les tables 13 à 81
-        dans la salle ajoutée par le client."""
+        porte le plus de tables dessinées par le module — au plan réel, ou
+        restées au dessin d'origine des 12 ; à égalité, la première. Sans
+        cela, une mise à niveau poserait les tables du plan dans la salle
+        ajoutée par le client."""
         salles = caisse.floor_ids
         if len(salles) < 2:
             return salles
         du_module = dict.fromkeys(salles.ids, 0)
         for table in self.env['restaurant.table'].search(
-                [('floor_id', 'in', salles.ids), ('table_number', '>=', 1),
-                 ('table_number', '<=', plan_salle.NB_TABLES)]):
+                [('floor_id', 'in', salles.ids), ('table_number', 'in', plan_salle.NUMEROS)]):
             etat = plan_salle.etat_table(
                 table.table_number, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN})
             if etat in plan_salle.ETATS_DU_MODULE:
                 du_module[table.floor_id.id] += 1
         return max(salles, key=lambda salle: du_module[salle.id])   # à égalité : la première
 
-    def _poser_salle(self, caisse, reprise=False, deja_81=False):
-        """La salle de la caisse : UNE salle, tables 1 à 81, dans le plan de
-        models/plan_salle.py (12 colonnes × 7 rangées dans l'ordre des
-        numéros, tables carrées de 74 × 64 : les 81 tables tiennent sans
-        défilement sur une tablette en paysage).
+    def _poser_salle(self, caisse, reprise=False, deja_plan=False):
+        """La salle de la caisse : UNE salle, les 63 tables du plan réel
+        (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 17, Bridge 18 à 21,
+        Hall 2 22 à 34, VIP 2 100 à 111, VIP 1 200 à 211, À emporter 300 à
+        304), placées comme sur le dessin du client ; elles tiennent sans
+        défilement sur une tablette tenue en paysage.
 
         La salle est la première salle de la caisse (« Salle », créée avec la
         caisse), ou, si le client en a ajouté d'autres, celle qui porte les
         tables du module (``_salle_de_la_caisse``) ; elle n'est créée que si
         la caisse n'en a aucune.
 
-        Règle, table par table (numéros 1 à 81, dans l'ordre) :
+        Règle, table par table (les numéros du plan, du plus petit au plus
+        grand) :
 
         - aucune table de la caisse ne porte ce numéro (toutes salles
           confondues, tables archivées comprises) : elle est créée à sa place
@@ -426,27 +432,32 @@ class AiteRestoMessagerCarte(models.AbstractModel):
           12 tables, 18.0.1.0.1 ou avant) : une table 1 à 12 que le client a
           supprimée ou renumérotée n'est PAS recréée ; une table 1 à 12 restée
           exactement telle que le module l'avait posée (active, même salle,
-          même forme, mêmes places, même taille, même place) prend la place et
-          la taille du nouveau plan ; si une addition y est ouverte, seule sa
-          place change, et elle prend sa taille à la pose suivante, une fois
-          l'addition réglée (sauf si le client l'a touchée entre-temps) ;
+          même forme, mêmes places, même taille, même place) prend la place,
+          la taille, la forme et les places du plan réel — même avec une
+          addition ouverte : ce ne sont que des champs de dessin, l'addition
+          reste sur la table (le bilan le dit) ;
         - toute autre table existante — déplacée, redimensionnée, archivée,
           rangée dans une autre salle par le client, ou créée par lui — n'est
           JAMAIS modifiée : le bilan la nomme, à lui de la replacer.
 
-        ``deja_81`` : la base a déjà reçu les 81 tables ; plus rien n'est créé
-        ni replacé (une table supprimée ne revient pas), seules les tables
-        « seulement déplacées » sont finies.
+        Les noms des blocs sont écrits sur l'image de fond de la salle
+        (data/fond_salle.png), posée en même temps que le plan si la salle
+        n'a pas d'image : une image mise par le client n'est jamais remplacée.
 
-        Rend {'creees': nombre, 'replacees', 'finies', 'en_service',
-        'absentes', 'du_client': listes de numéros, 'passage': vrai si la
-        salle vient de passer de 12 à 81 tables, 'salle': la salle}."""
-        bilan = {'creees': 0, 'replacees': [], 'finies': [], 'en_service': [], 'absentes': [],
-                 'du_client': [], 'passage': reprise and not deja_81}
+        ``deja_plan`` : la base a déjà reçu le plan réel ; plus rien n'est
+        créé, replacé ni posé (une table supprimée, une image retirée ne
+        reviennent pas).
+
+        Rend {'creees': nombre, 'replacees', 'en_service', 'absentes',
+        'du_client': listes de numéros, 'passage': vrai si la salle vient de
+        passer des 12 tables au plan réel, 'fond': 'pose', 'du_client' ou
+        rien, 'salle': la salle}."""
+        bilan = {'creees': 0, 'replacees': [], 'en_service': [], 'absentes': [],
+                 'du_client': [], 'passage': reprise and not deja_plan, 'fond': None}
+        if deja_plan:
+            return bilan    # la salle est au client
         salle = self._salle_de_la_caisse(caisse)
         if not salle:
-            if deja_81:
-                return bilan    # le client a retiré la salle : elle ne revient pas
             salle = self.env['restaurant.floor'].create(
                 {'name': "Salle", 'pos_config_ids': [(4, caisse.id)]})
         bilan['salle'] = salle
@@ -454,15 +465,13 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         salles = caisse.with_context(active_test=False).floor_ids | salle
         par_numero = {}
         for table in Tables.search([('floor_id', 'in', salles.ids),
-                                    ('table_number', '>=', 1),
-                                    ('table_number', '<=', plan_salle.NB_TABLES)], order='id'):
+                                    ('table_number', 'in', plan_salle.NUMEROS)], order='id'):
             par_numero.setdefault(table.table_number, Tables.browse())
             par_numero[table.table_number] |= table
         candidates = Tables.browse([t.id for tables in par_numero.values() for t in tables])
         en_service = set(self.env['pos.order'].sudo().search(
             [('state', '=', 'draft'), ('table_id', 'in', candidates.ids)]).mapped('table_id').ids)
-        numeros = range(1, (plan_salle.NB_TABLES_ORIGINE if deja_81 else plan_salle.NB_TABLES) + 1)
-        for numero in numeros:
+        for numero in plan_salle.NUMEROS:
             tables = par_numero.get(numero)
             table, etat = Tables.browse(), None
             if tables:
@@ -471,29 +480,28 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                     numero, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN},
                     active=table.active, dans_la_salle=table.floor_id == salle,
                     seule=len(tables) == 1)
-            decision = plan_salle.decision_table(numero, etat, reprise or deja_81,
-                                                 addition_ouverte=table.id in en_service)
+            decision = plan_salle.decision_table(numero, etat, reprise)
             dessin = plan_salle.table_du_plan(numero)
-            if deja_81 and decision not in ('finir', 'attendre'):
-                continue
             if decision == 'creer':
                 Tables.create(dict(dessin, table_number=numero, floor_id=salle.id))
                 bilan['creees'] += 1
             elif decision == 'replacer':
                 table.write(dessin)
                 bilan['replacees'].append(numero)
-            elif decision == 'deplacer':
-                table.write({champ: dessin[champ] for champ in plan_salle.CHAMPS_POSITION})
-                bilan['en_service'].append(numero)
-            elif decision == 'finir':
-                table.write({champ: dessin[champ] for champ in plan_salle.CHAMPS_TAILLE})
-                bilan['finies'].append(numero)
-            elif decision == 'attendre':
-                bilan['en_service'].append(numero)
+                if table.id in en_service:
+                    bilan['en_service'].append(numero)
             elif decision == 'absente':
                 bilan['absentes'].append(numero)
             elif etat == 'client':
                 bilan['du_client'].append(numero)
+        # Les noms des blocs : l'image de fond, jamais à la place de celle du client.
+        if 'floor_background_image' in salle._fields:
+            if salle.with_context(bin_size=False).floor_background_image:
+                bilan['fond'] = 'du_client'
+            else:
+                with open(CHEMIN_FOND, 'rb') as fichier:
+                    salle.floor_background_image = base64.b64encode(fichier.read())
+                bilan['fond'] = 'pose'
         return bilan
 
     # ------------------------------------------------------------------
@@ -574,8 +582,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         - les étapes de l'écran ne sont jamais écrites : celles du modèle par
           défaut ; le bilan le dit si un écran naît sans étape ;
         - une fois : clé « ecran_cuisine:<caisse>:<poste> » du registre ; un
-          écran de ce nom qui reçoit déjà la caisse est gardé tel quel ; un
-          écran supprimé ensuite par le client ne revient pas ;
+          écran de ce nom qui reçoit déjà la caisse est gardé tel quel — le
+          bilan nomme alors les familles de ce poste qui ne sont cochées sur
+          AUCUN écran de la caisse (à cocher à la main : nous ne touchons pas
+          à l'écran du client) ; un écran supprimé ensuite par le client ne
+          revient pas ;
         - AUCUN écran existant n'est modifié ; ceux qui reçoivent déjà la
           caisse sont nommés dans le bilan (un plat s'y afficherait en double) ;
         - tout se fait dans un point de sauvegarde : un échec n'annule pas la
@@ -603,6 +614,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if not a_poser:
             return "", set()
         recus, crees, gardes, sans_etape = set(), [], [], []
+        non_cochees, sans_famille = [], []
         try:
             with self.env.cr.savepoint():
                 Ecrans = self.env[MODELE_ECRAN].sudo().with_context(active_test=False)
@@ -647,6 +659,16 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                     {poste.casefold() for poste in POSTES})
                 noms_autres = autres.mapped('name')
                 noms_sans_poste = sans_poste.mapped('name')
+                # Un écran du même nom gardé tel quel : les familles de son
+                # poste qui ne sont cochées sur aucun écran (en service) de
+                # la caisse — personne ne les verrait en cuisine.
+                if gardes:
+                    en_service = self._ecrans_de_la_caisse(caisse, champ_caisses)
+                    cochees = en_service.mapped(champ_familles)
+                    non_cochees = [(poste, (par_poste[poste] - cochees).mapped('name'))
+                                   for poste in gardes if par_poste[poste] - cochees]
+                    sans_famille = en_service.filtered(
+                        lambda e: not e[champ_familles]).mapped('name')
         except Exception as erreur:  # noqa: BLE001 — la carte ne doit pas être annulée
             _logger.exception("Carte Le Messager — écrans de cuisine")
             return _(" Écrans de cuisine : non créés (%(erreur)s). La carte, elle, est posée ; "
@@ -662,6 +684,17 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if gardes:
             phrase += _(" Écran%(s)s de cuisine déjà là, gardé%(s)s tel%(s)s quel%(s)s : %(liste)s.",
                         s="s" if len(gardes) > 1 else "", liste=", ".join(gardes))
+        for poste, noms in non_cochees:
+            phrase += _(" Poste %(poste)s : %(n)s %(ne_sont)s sur aucun écran de cette caisse "
+                        "(%(liste)s) : à cocher à la main sur l'écran « %(poste)s ».",
+                        poste=poste, n=nombre(len(noms), "famille"),
+                        ne_sont="n'est cochée" if len(noms) == 1 else "ne sont cochées",
+                        liste=", ".join(noms))
+        if non_cochees and sans_famille:
+            phrase += _(" (Écran%(s)s sans aucune famille cochée : %(liste)s — selon la version "
+                        "d'Odoo, un tel écran peut recevoir toutes les familles : à vérifier "
+                        "devant l'écran.)",
+                        s="s" if len(sans_famille) > 1 else "", liste=", ".join(sans_famille))
         if sans_etape:
             phrase += _(" Sans étape (à régler dans l'application Écran de cuisine) : %s.",
                         ", ".join(sans_etape))
@@ -825,8 +858,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
     def _bilan_salle(self, salle):
         """Ce que la pose a fait de la salle, quand ce n'est pas « rien » :
-        le passage de 12 à 81 tables, les tables du client laissées telles
-        quelles, celles qui ont une addition ouverte."""
+        le passage des 12 tables au plan réel, les tables du client laissées
+        telles quelles, celles qui avaient une addition ouverte, l'image de
+        fond."""
 
         def liste(numeros):
             return ", ".join(str(n) for n in numeros)
@@ -836,16 +870,22 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         phrase = ""
         if salle.get('passage'):
-            phrase += _(" La salle passe au plan de 81 tables (une salle, tables 1 à 81)")
+            phrase += _(" La salle passe au plan du restaurant (%(tables)s en %(blocs)d blocs : "
+                        "%(noms)s)", tables=nombre(plan_salle.NB_TABLES, "table"),
+                        blocs=len(plan_salle.BLOCS),
+                        noms=", ".join(nom for nom, _places in plan_salle.BLOCS.values()))
             if salle.get('replacees'):
-                phrase += _(" : %s d'origine replacées dans le nouveau plan",
-                            nombre(len(salle['replacees']), "table"))
+                phrase += _(" : %(n)s d'origine %(replacees)s dans le plan",
+                            n=nombre(len(salle['replacees']), "table"),
+                            replacees=accord(salle['replacees'], "replacée", "replacées"))
             phrase += "."
-        if salle.get('finies'):
-            phrase += _(" %(tables)s %(numeros)s : addition réglée, %(mise)s à la taille du plan.",
-                        tables=accord(salle['finies'], "Table", "Tables"),
-                        numeros=liste(salle['finies']),
-                        mise=accord(salle['finies'], "mise", "mises"))
+        if salle.get('en_service'):
+            phrase += _(" %(tables)s %(numeros)s : une addition y est ouverte ; %(replacees)s "
+                        "quand même, l'addition reste dessus.",
+                        tables=accord(salle['en_service'], "Table", "Tables"),
+                        numeros=liste(salle['en_service']),
+                        replacees=accord(salle['en_service'], "elle est replacée",
+                                         "elles sont replacées"))
         if salle.get('du_client') and (salle.get('passage') or salle.get('creees')):
             phrase += _(" %(tables)s %(numeros)s : %(a_vous)s, %(restees)s — vérifiez leur place "
                         "sur le plan (Point de Vente → Configuration → Plans de salle).",
@@ -865,17 +905,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                         renumerotees=accord(salle['absentes'], "renumérotée", "renumérotées"),
                         pas_recreees=accord(salle['absentes'], "elle n'est pas recréée",
                                             "elles ne sont pas recréées"))
-        if salle.get('en_service'):
-            phrase += _(" %(tables)s %(numeros)s : une addition y est ouverte, %(deplacees)s ; "
-                        "%(prendront)s à la prochaine mise à niveau, ou par ce menu, une fois "
-                        "l'addition réglée.",
-                        tables=accord(salle['en_service'], "Table", "Tables"),
-                        numeros=liste(salle['en_service']),
-                        deplacees=accord(salle['en_service'], "elle est seulement déplacée",
-                                         "elles sont seulement déplacées"),
-                        prendront=accord(salle['en_service'], "elle prendra sa taille",
-                                         "elles prendront leur taille"))
-        if salle.get('passage') or salle.get('finies'):
+        if salle.get('fond') == 'du_client':
+            phrase += _(" La salle a déjà une image de fond : elle est gardée ; les noms des "
+                        "blocs (Hall 1, VIP 1…) n'y sont pas écrits.")
+        if salle.get('passage'):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
         return phrase
 

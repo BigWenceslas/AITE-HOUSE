@@ -15,7 +15,7 @@ de recette. Jamais en production** : pour la base du client, installer
 
 Installer ce seul module installe tout : la carte finale de production
 (aite_resto_messager : la caisse au service à table contrôlé et sa salle de
-81 tables, l'ardoise,
+63 tables en 7 blocs, l'ardoise,
 l'analyse des ventes, les tableaux de bord Direction, Achats, Stock &
 Inventaire et analyse de la caisse), puis génère une fois des données
 FICTIVES, pour que chaque tableau de bord affiche des chiffres :

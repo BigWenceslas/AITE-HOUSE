@@ -8,6 +8,7 @@ froid : ``-i aite_resto_messager --without-demo=all``, langue fr_FR.
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import html2plaintext
 
+from odoo.addons.aite_resto_messager.models import plan_salle
 from odoo.addons.aite_resto_messager.models.carte import (
     MODULE_IDS, NOM_SOCIETE, charger_carte, cle_de, familles_a_plat)
 
@@ -205,8 +206,9 @@ class TestCarteFinale(TransactionCase):
         self.assertTrue(caisse.module_pos_restaurant)
         salle = caisse.floor_ids[:1]
         self.assertEqual(salle.name, "Salle")
-        self.assertEqual(sorted(salle.table_ids.mapped('table_number')), list(range(1, 82)),
-                         "une salle, tables 1 à 81")
+        self.assertEqual(sorted(salle.table_ids.mapped('table_number')),
+                         list(plan_salle.NUMEROS), "une salle, les 63 tables du plan réel")
+        self.assertEqual(len(salle.table_ids), 63)
         self.assertTrue(caisse.aite_grouper_familles)
         self.assertTrue(caisse.payment_method_ids.filtered('is_aite_credit'),
                         "l'ardoise du restaurant est sur la caisse")
@@ -257,7 +259,7 @@ class TestCarteFinale(TransactionCase):
         action = self.env['aite.resto.messager.carte'].action_poser_carte()
         message = action['params']['message']
         self.assertIn("%s : Carte posée : 199 produits en 41 familles (dont 1 hors caisse en "
-                      "attendant son prix : Salade au thon) ; salle : 81 tables."
+                      "attendant son prix : Salade au thon) ; salle : 63 tables."
                       % self.env.company.name, message)
         self.assertIn("Rien n'a été créé en double.", message)
         self.assertIn("La carte est à vous", message)

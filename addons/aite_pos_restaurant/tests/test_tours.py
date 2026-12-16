@@ -1501,10 +1501,11 @@ class TestToursAdditionFamillesRelecture(AiteToursFamillesCommon):
 @tagged('post_install', '-at_install', 'aite_pos_restaurant')
 class TestToursUneSalle(AiteToursModeCommon):
     """18.0.1.0.17 — « le plus simple possible pour les serveurs » (demande du
-    Messager, salle de 81 tables) : avec une seule salle, la rangée du bouton
-    « Salle » laisse sa place au plan ; numéros gros, légende sur une ligne,
-    liste compacte des petits écrans ; « Table », « Ouvrir » et « Retour » ;
-    « J'envoie » toujours écrit sur le bouton. La caisse est en français."""
+    Messager, grande salle de 63 tables) : avec une seule salle, la rangée du
+    bouton « Salle » laisse sa place au plan ; numéros gros, légende sur une
+    ligne, liste compacte des petits écrans ; « Table », « Ouvrir » et
+    « Retour » ; « J'envoie » toujours écrit sur le bouton ; une table basse
+    porte numéro, durée et pastille sur une ligne. La caisse est en français."""
 
     @classmethod
     def setUpClass(cls):
@@ -1538,3 +1539,19 @@ class TestToursUneSalle(AiteToursModeCommon):
         self.assertEqual(len(self.pos_config.floor_ids), 2)
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteDeuxSallesTour', login='pos_user')
+
+    def test_table_basse(self):
+        """Une table de 150 × 41 pixels (celles du plan du Messager) : le
+        numéro et la durée ne tiennent pas l'un sous l'autre ; ils sont sur
+        une ligne avec la pastille, dans la table. La table 5, haute, garde
+        le numéro au-dessus de la durée."""
+        table_4 = self.main_floor_table_5.floor_id.table_ids.filtered(
+            lambda t: t.table_number == 4)
+        self.assertEqual(len(table_4), 1)
+        table_4.write({'width': 150, 'height': 41, 'shape': 'square'})
+        self.main_floor_table_5.write({'width': 110, 'height': 110})
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteTableBasseTour', login='pos_user')
+        additions = self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id), ('table_id.table_number', 'in', (4, 5))])
+        self.assertEqual(len(additions), 2)

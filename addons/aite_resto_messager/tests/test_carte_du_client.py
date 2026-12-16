@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 
-from odoo.addons.aite_resto_messager.models import carte as module_carte
+from odoo.addons.aite_resto_messager.models import carte as module_carte, plan_salle
 from odoo.addons.aite_resto_messager.models.carte import MODULE_IDS, REGISTRE, charger_carte
 
 
@@ -90,7 +90,7 @@ class TestCarteDuClient(TransactionCase):
         self.assertEqual(categorie.property_cost_method, 'standard')
         self.assertFalse(caisse.aite_grouper_familles, "un réglage décoché le reste")
         self.assertEqual(sorted(salle.table_ids.mapped('table_number')),
-                         [n for n in range(1, 82) if n not in (11, 12)],
+                         [n for n in plan_salle.NUMEROS if n not in (11, 12)],
                          "la salle est celle du client : une table supprimée ne revient pas")
         self.assertFalse(self.env['pos.category'].search_count([('name', '=', "Kid's menu")]))
 
