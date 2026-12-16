@@ -260,10 +260,19 @@ Les familles de la carte (18.0.1.0.14) :
   se divise comme une table ; la fiche de l'addition dit « Table du
   groupe ». Un groupe ne compte pas de personnes : elles restent sur la
   table.
+* la rangée du bas « J'envoie / J'encaisse » tient toujours dans le volet de
+  gauche (18.0.1.0.18) : une famille au nom long (« Sodas & jus en
+  bouteille ») ne sort plus du bouton d'envoi et ne pousse plus
+  « J'encaisse » hors du volet sur une tablette de 1 024 pixels. Les
+  familles à envoyer sont écrites sous le mot « J'envoie », sur toute la
+  largeur du bouton : un nom moyen (« Vins blancs », « Grillades ») reste
+  entier, un nom très long est coupé par des points de suspension, le mot
+  et les compteurs restent entiers, et la rangée garde sa hauteur (le pavé
+  de chiffres ne bouge pas).
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.17',
+    'version': '18.0.1.0.18',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

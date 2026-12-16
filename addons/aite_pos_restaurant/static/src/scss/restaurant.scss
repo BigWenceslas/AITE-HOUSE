@@ -116,6 +116,48 @@
         padding-right: 0.5rem;
         white-space: nowrap;
     }
+    // Rangée du bas « J'envoie / J'encaisse » (18.0.1.0.18). Odoo écrit sur
+    // une seule ligne le mot du bouton puis, à sa droite, le nom et le
+    // compteur de chaque famille à envoyer. Les boîtes flexibles qui portent
+    // ces noms ne pouvaient pas devenir plus étroites que leur contenu : sur
+    // une tablette de 1 024 px, un nom long (« Sodas & jus en bouteille »)
+    // sortait du bouton, les compteurs passaient sur « J'encaisse » et la
+    // rangée dépassait du volet de gauche. Couper le nom ne suffit pas : à
+    // côté du mot, il ne reste que 46 px, et « Vins blancs » comme « Vins
+    // rouges » deviennent « Vins … ».
+    // En mode, les familles passent donc SOUS le mot « J'envoie », sur toute
+    // la largeur du bouton : à 1 024 px, 141 px par nom au lieu de 46. Un
+    // nom encore trop long se coupe par des points de suspension ; le mot et
+    // les compteurs restent entiers. Les marges du bouton sont resserrées
+    // pour que le mot et deux familles tiennent dans la hauteur de la
+    // rangée : le pavé de chiffres ne bouge pas quand une famille s'ajoute.
+    // Hors du mode, rien ne change.
+    // La boîte des deux boutons et le bouton d'envoi peuvent rétrécir
+    // jusqu'à leur part de la rangée.
+    &.aite-mode .actionpad .validation > div,
+    &.aite-mode .actionpad .submit-order {
+        min-width: 0;
+    }
+    &.aite-mode .actionpad .submit-order {
+        flex-wrap: wrap;
+        align-content: center;
+        row-gap: 1px;
+        padding: 0.1875rem 0.5rem !important;
+        // La hauteur d'Odoo (70 px), écrite en rem : avec une police de base
+        // agrandie dans le navigateur, le bouton garde la même hauteur avec
+        // une ou deux familles.
+        min-height: 4.375rem;
+        .aite-j-envoie {
+            line-height: 1.15;
+        }
+        // La colonne des familles : une ligne à elle, toute la largeur.
+        > div {
+            flex: 0 0 100%;
+            min-width: 0;
+            align-items: stretch !important;
+            gap: 1px !important;
+        }
+    }
 }
 
 // Incrément 4 : la fenêtre d'annulation (combien, code, motif). Le pavé et

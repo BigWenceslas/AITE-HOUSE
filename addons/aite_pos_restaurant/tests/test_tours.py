@@ -1557,6 +1557,78 @@ class TestToursUneSalle(AiteToursModeCommon):
         self.assertEqual(len(additions), 2)
 
 
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursEnvoiNomLong(AiteToursModeCommon):
+    """18.0.1.0.18 — la rangée du bas « J'envoie / J'encaisse » avec une
+    famille au nom long à envoyer (« Sodas & jus en bouteille », carte du
+    Messager). Sur une tablette de 1 024 pixels, le nom sortait du bouton
+    d'envoi, les compteurs passaient sur « J'encaisse » et la rangée dépassait
+    du volet de gauche. Depuis, les familles sont écrites sous le mot
+    « J'envoie », sur toute la largeur du bouton : un nom moyen (« Vins
+    blancs ») reste entier, un nom long ne perd que quelques lettres, et la
+    rangée garde sa hauteur.
+
+    Les tours d'Odoo tournent d'office dans une fenêtre de 1 366 × 768, où le
+    volet de gauche est plus large (500 pixels au lieu de 400) : chaque test
+    pose donc lui-même la taille de la fenêtre (``browser_size``), et le tour
+    la vérifie à sa première étape. La caisse est en français."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env['res.lang']._activate_lang('fr_FR')
+        cls.pos_user.lang = 'fr_FR'
+        Familles = cls.env['pos.category']
+        for famille, produit in (("Sodas & jus en bouteille", "Soda orange"),
+                                 ("Pizzas", "Pizza Reine"),
+                                 ("Grillades", "Poisson braisé"),
+                                 ("Vins blancs", "Vin blanc sec"),
+                                 ("Vins rouges", "Vin rouge"),
+                                 ("Jus frais, milkshakes & smoothies", "Jus d'ananas")):
+            cls.env['product.template'].create({
+                'name': produit, 'list_price': 3000, 'available_in_pos': True,
+                'taxes_id': [(5, 0, 0)],
+                'pos_categ_ids': [(4, Familles.create({'name': famille}).id)]})
+
+    def _rangee_du_bas(self, taille, tour):
+        self.browser_size = taille
+        self._ouvrir_la_caisse()
+        self.start_pos_tour(tour, login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(len(addition), 1)
+        quantites = {}
+        for ligne in addition.lines:
+            quantites[ligne.full_product_name] = quantites.get(ligne.full_product_name, 0) + ligne.qty
+        self.assertEqual(quantites, {
+            "Pizza Reine": 1, "Poisson braisé": 1, "Soda orange": 12,
+            "Vin blanc sec": 1, "Vin rouge": 1, "Jus d'ananas": 1})
+
+    def test_tablette_de_1024(self):
+        """Tablette en paysage, 1 024 × 768 : le cas du Messager."""
+        self._rangee_du_bas('1024x768', 'AiteEnvoiNomLong1024Tour')
+
+    def test_ecran_de_1280(self):
+        self._rangee_du_bas('1280x800', 'AiteEnvoiNomLong1280Tour')
+
+    def test_retour_du_paiement_1024(self):
+        """Après un « Retour » depuis l'écran de paiement, Odoo laisse sa
+        flèche de retour dans la rangée du bas : elle prend 56 pixels. Sur
+        la tablette de 1 024 pixels, avec les familles écrites à côté du mot
+        « J'envoie », il ne restait que 18 pixels par nom : « Pizzas »
+        devenait « P… ». Écrites sous le mot, elles gardent la largeur du
+        bouton : « Pizzas » reste entier, la flèche d'Odoo reste en place."""
+        self.browser_size = '1024x768'
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteEnvoiRetourPaiement1024Tour', login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(len(addition), 1)
+        self.assertEqual(addition.state, 'draft')
+        quantites = {}
+        for ligne in addition.lines:
+            quantites[ligne.full_product_name] = quantites.get(ligne.full_product_name, 0) + ligne.qty
+        self.assertEqual(quantites, {"Pizza Reine": 2, "Soda orange": 1})
+
+
 class AiteToursGroupesMixin:
     """Lectures communes aux tours des groupes : la table 4 de la salle
     principale, son addition et ses groupes (« 4B »…)."""

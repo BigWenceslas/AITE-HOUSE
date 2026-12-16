@@ -1050,6 +1050,141 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
   comprises) ; le coût (`standard_price`) dépend de la société : importer
   dans la société du restaurant. La mise à niveau suivante ne touche à rien
   de ce qui a été importé.
+- **`aite_pos_restaurant` 18.0.1.0.18 — la rangée « J'envoie /
+  J'encaisse » débordait avec une famille au nom long (16/12/2026)**
+  (constat à l'essai du 16/12/2026, après la livraison de la 18.0.1.0.17 :
+  table 12B, un Coca-Cola 33 cl et une Pizza Marguerite, tablette de
+  1 024 pixels de large.)
+  `aite_resto_messager` et `aite_resto_messager_demo` passent de 18.0.1.0.2
+  à **18.0.1.0.3** sans aucun changement de contenu : seulement pour que
+  cette livraison porte un nouveau numéro.
+  - **Le défaut.** Sur l'écran de commande, dès qu'une famille au nom long
+    était à envoyer (« Sodas & jus en bouteille », seule ou avec une
+    autre), le nom sortait du bouton « J'envoie », les compteurs
+    s'écrivaient sur « J'encaisse » et la rangée dépassait du volet de
+    gauche. Mesuré à 1 024 × 768, sur les deux versions d'Odoo : volet de
+    0 à 400 px, « J'envoie » de 8 à 215 px, « J'encaisse » de 223 à
+    **422 px**, le nom de 104 à 251 px, les compteurs de 259 à 281 px. À
+    1 280 × 800, la rangée restait dans le volet (500 px) mais le nom et
+    les compteurs sortaient aussi du bouton. Sur un téléphone (390 px),
+    « J'encaisse » sortait de l'écran (jusqu'à 478 px).
+  - **La cause.** Odoo écrit sur une seule ligne le mot du bouton puis, à
+    sa droite, le nom et le compteur de chaque famille. Le nom est dans un
+    libellé fait pour être coupé (`text-truncate`), mais les boîtes
+    flexibles qui le contiennent gardent leur largeur minimale d'office :
+    elles ne deviennent jamais plus étroites que leur contenu, et le nom
+    n'est jamais coupé. Le défaut vient du gabarit d'Odoo : une caisse hors
+    du mode déborde de la même façon.
+  - **Une première correction, abandonnée.** Laisser ces boîtes rétrécir
+    (`min-width: 0`) suffit à couper le nom, mais à côté du mot « J'envoie »
+    il ne reste que **46 px** par nom sur une tablette de 1 024 pixels :
+    30 des 41 familles de la carte étaient coupées, et « Vins blancs »
+    comme « Vins rouges » s'écrivaient tous deux « Vins … ». Après un
+    « Retour » depuis l'écran de paiement (Odoo laisse alors sa flèche de
+    retour dans la rangée, 56 px), il ne restait que 18 px : « Pizzas »
+    devenait « P… ». Le serveur ne pouvait plus lire ce qu'il envoyait.
+  - **La correction retenue.** Du style seulement
+    (`static/src/scss/restaurant.scss`), ni gabarit ni JavaScript, aucune
+    règle de la caisse, et seulement en « service à table contrôlé »
+    (`.product-screen.aite-mode`) : les familles sont écrites **sous** le
+    mot « J'envoie », sur toute la largeur du bouton. Les marges du bouton
+    sont resserrées pour que le mot et deux familles tiennent dans la
+    hauteur de la rangée : elle ne change pas quand une famille s'ajoute,
+    le pavé de chiffres ne bouge pas sous le doigt. Un nom encore trop long
+    se coupe par des points de suspension ; « J'envoie » et les compteurs
+    restent entiers ; les deux boutons gardent la même largeur. La flèche
+    de retour d'Odoo n'est pas touchée.
+  - **Mesuré après la correction**, dans Chrome, base de démonstration.
+    À 1 024 × 768 : « J'envoie » de 8 à 196 px, « J'encaisse » de 204 à
+    392 px, volet de 400 px, rangée de 70 px de haut dans tous les cas ;
+    **141 px par nom** (133 avec un compteur à deux chiffres) : « Vins
+    blancs » (72 px) et « Vins rouges » (74 px) entiers, « Sodas & jus en
+    bouteille » (148 px) coupé de quelques lettres (« Sodas & jus en
+    bou… »), « Jus frais, milkshakes & smoothies » (210 px) coupé à
+    138 px. À 1 280 × 800 : 191 px par nom, « Sodas & jus en bouteille »
+    entier ; seul le nom le plus long de la carte est coupé. Sur un
+    téléphone (390 × 844) : la rangée tient dans l'écran et « Vins
+    blancs » est entier. Au-delà de deux familles (le mot et un seul
+    compteur) et après l'envoi, le bouton garde la disposition d'avant.
+  - **Les tests.** `TestToursEnvoiNomLong` (3 tests, tours
+    `AiteEnvoiNomLong1024Tour`, `AiteEnvoiNomLong1280Tour` et
+    `AiteEnvoiRetourPaiement1024Tour`,
+    `static/tests/tours/envoi_nom_long_tour.js`) mesure dans le navigateur :
+    nom long seul, nom long et nom court, compteur à deux chiffres, trois
+    familles, plus rien à envoyer, « Vins blancs » et « Vins rouges »
+    (entiers), le nom le plus long de la carte (coupé par des points de
+    suspension, au moins 120 px lisibles), puis la rangée après un
+    « Retour » depuis l'écran de paiement (« Pizzas » entier malgré la
+    flèche d'Odoo). À chaque mesure : les deux boutons dans le volet, de
+    même largeur, rien hors du bouton d'envoi, mot et compteurs entiers,
+    hauteur de la rangée inchangée. Les tours d'Odoo tournent d'office à
+    1 366 × 768, où le volet fait 500 px : chaque test pose donc la taille
+    de la fenêtre (`browser_size`, 1 024 × 768 et 1 280 × 800) et le tour
+    la vérifie.
+  - **Hors du mode.** Une caisse de restaurant sans « service à table
+    contrôlé » garde le rendu d'Odoo, y compris son débordement avec un nom
+    long, qui n'est pas corrigé hors du mode.
+  - **Ce qui n'est pas mesuré.** Aucune tablette réelle (Chrome sur
+    ordinateur) ; ni Safari ni Firefox ; ni autre langue que le français ;
+    ni Odoo Enterprise. Le nom coupé ne s'affiche pas en entier au toucher
+    (pas d'infobulle) : le détail par famille reste dans la notification
+    « Envoyé : … ».
+  - **Mise à niveau.** Redémarrer Odoo, puis mettre à niveau
+    `aite_pos_restaurant` (Applications → « Mettre à niveau ») ;
+    `aite_resto_messager` et `aite_resto_messager_demo` suivent et portent
+    le nouveau numéro, sans rien changer à la base. Recharger ensuite la
+    caisse sur chaque tablette (fermer l'onglet, rouvrir la caisse).
+    Aucune donnée n'est modifiée.
+  - **Résultats des essais (16/12/2026).**
+    - Suite complète des dix modules du lot, bases neuves : sur l'Odoo 18
+      du client (mars 2025), **746 tests, 5 échecs et 1 erreur** ; sur
+      l'Odoo 18 récent, **746 tests, 6 échecs et 1 erreur** — exactement
+      les échecs déjà connus (liste inchangée), aucun nouveau. Ces deux
+      suites ont tourné avant deux retouches finales (la hauteur minimale
+      du bouton écrite en `rem`, sans effet à la taille de police normale ;
+      une étape de test limitée à 1 024 pixels) ; `TestToursEnvoiNomLong`
+      et `TestToursUneSalle` ont été rejoués ensuite sur le code final :
+      6 tests, 0 échec, sur les deux versions.
+    - Les tests refusent bien l'ancien code : `TestToursEnvoiNomLong` sur
+      le code livré (18.0.1.0.17), 3 échecs sur 3 avec les messages du
+      défaut ; sur la première correction abandonnée, 3 échecs sur 3
+      (« Sodas & jus en bouteille » à 46 px, « Vins blancs » pas entier).
+    - Contre-vérification dans Chrome, Odoo 18 du client, base mise à
+      niveau depuis le code livré : 23 cas à chacune des quatre tailles
+      1 024 × 768, 1 280 × 800, 768 × 1 024 et 390 × 844, **aucun en
+      défaut** (au code livré : 14, 10, 4 et 15 cas en défaut). Rangée de
+      70 px et pavé de chiffres à la même place dans tous les cas ;
+      « J'envoie » et « J'encaisse » répondent au toucher sur toute leur
+      surface ; 0 erreur de console. Sur l'Odoo 18 récent : 19 cas par
+      taille, aucun en défaut, y compris avec le zoom du navigateur à
+      125 %.
+    - Les 41 familles de la carte sur le bouton : à 1 024 pixels, 38
+      s'écrivent en entier ; 3 sont coupées (« Formules petit déjeuner »
+      de 6 px, « Sodas & jus en bouteille » de 7 px, « Jus frais,
+      milkshakes & smoothies » de 69 px). À 1 280 pixels, 40 en entier.
+      Sur un téléphone de 390 pixels, 33 en entier.
+    - Hors du mode : toutes les boîtes et tous les styles calculés de la
+      page identiques avec et sans la correction (1 024 et 1 280, Odoo 18
+      récent). Autres écrans en mode (plan, division, paiement, tickets) :
+      aucun élément touché.
+    - Mise à niveau depuis le code livré, Odoo 18 du client, en ligne de
+      commande (`-u aite_pos_restaurant`) avec trois additions ouvertes
+      dont un groupe « 12B » : 0 erreur, versions 18.0.1.0.18 et
+      18.0.1.0.3, 63 tables, réglage des groupes conservé, les 60 ventes
+      de test et les additions ouvertes inchangées ; une seconde mise à
+      niveau ne change rien.
+  - **À savoir.** Avec deux familles, le texte du bouton est serré (4 px
+    au-dessus du mot et sous le dernier compteur). Le mot « J'envoie »
+    monte de 10 à 20 px selon le nombre de familles ; le bouton, lui, ne
+    bouge pas. Sur un bouton large (1 280 pixels, tablette en portrait),
+    le compteur est aligné à droite, loin d'un nom court. Avec une police
+    de base agrandie dans le navigateur (20 px au lieu de 16), la rangée
+    passe à 87,5 px, dans tous les cas. Les largeurs en pixels valent pour
+    la police du système de l'essai (Inter) : une tablette qui en a une
+    autre donnera d'autres chiffres (essayé avec quatre autres polices :
+    aucun défaut, « Vins blancs » et « Vins rouges » toujours entiers).
+    Non essayé : une ligne annulée après envoi, une vraie tablette, Odoo
+    Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

@@ -140,7 +140,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.2',
+    'version': '18.0.1.0.3',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
