@@ -240,8 +240,9 @@ Les familles de la carte (18.0.1.0.14) :
   porte son numéro, sa durée et la pastille rouge sur une ligne, dans la
   table ; avec une
   seule salle, la rangée du bouton « Salle » laisse sa place au plan ; la
-  légende tient sur une ligne ; sur petit écran (téléphone, tablette tenue en
-  portrait), la liste des tables est faite de cartes compactes ; le bouton de
+  légende tient sur une ligne ; sur petit écran (téléphone ; jusqu'en
+  18.0.1.0.18, aussi une tablette tenue en portrait), la liste des tables
+  est faite de cartes compactes ; le bouton de
   la barre s'appelle « Table » et la fenêtre du numéro propose « Ouvrir » ;
   « J'envoie » reste toujours écrit sur le bouton d'envoi (au-delà de deux
   familles, avec un seul compteur : le nombre d'articles à envoyer).
@@ -269,10 +270,32 @@ Les familles de la carte (18.0.1.0.14) :
   entier, un nom très long est coupé par des points de suspension, le mot
   et les compteurs restent entiers, et la rangée garde sa hauteur (le pavé
   de chiffres ne bouge pas).
+* le plan de salle sur la tablette du Messager (18.0.1.0.19 ; Lenovo Tab 3
+  8 Plus, 8 pouces, Chrome sur Android 7, 960 × 600 points) : cette
+  tablette affichait la liste des tables, en paysage comme en portrait, au
+  lieu du plan dessiné (Odoo passe en liste sous 992 pixels de fenêtre). En
+  service à table contrôlé, la liste ne reste que sur un téléphone (écran de
+  moins de 480 points de petit côté, quelle que soit la fenêtre) ; partout
+  ailleurs, le plan dessiné — tables à leur place et noms des blocs — est
+  mis à l'échelle de la place : en entier, sans défilement, calé en haut,
+  centré en largeur, agrandi d'une fois et demie au plus. Le choix et
+  l'échelle suivent la rotation, le plein écran et la fenêtre, sans
+  recharger (la liste du téléphone suit aussi la largeur de la fenêtre) ;
+  le choix « liste » resté dans le navigateur ne compte plus. Les petits
+  textes des tables gardent une taille lisible à l'écran quelle que soit
+  l'échelle (numéro 13 points au moins ; durée, « ×2 » et chiffre de la
+  pastille rouge 11 points au moins) ; sous l'échelle 0,5 (tablette avec
+  ses barres), la durée n'est plus écrite. Sur une tablette ou un
+  téléphone, le toucher qui suit le chargement met la caisse en plein
+  écran (sans les barres d'Android et de Chrome : 960 × 600 au lieu de
+  960 × 430) ; la demande part après le clic, une fois la table touchée
+  ouverte ; après une sortie du plein écran (bouton retour), le toucher
+  suivant le redemande. Un ordinateur à la souris n'est jamais mis en plein
+  écran.
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.18',
+    'version': '18.0.1.0.19',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

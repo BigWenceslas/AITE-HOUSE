@@ -593,9 +593,12 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     fait défiler avec les tables : chaque nom reste au-dessus de son bloc.
     Elle est posée seulement si la salle n'a pas d'image : **une image mise
     par le client n'est jamais remplacée** (la notification le dit, les
-    noms n'y sont alors pas écrits). Dans la liste des petits écrans
-    (téléphone, tablette en portrait), Odoo n'affiche pas l'image : les
-    tables y sont rangées par numéro, sans nom de bloc.
+    noms n'y sont alors pas écrits). Dans la liste du téléphone (et,
+    jusqu'à `aite_pos_restaurant` 18.0.1.0.18, d'une tablette tenue en
+    portrait ou de moins de 992 pixels de large), Odoo n'affiche pas
+    l'image : les tables y sont rangées par numéro, sans nom de bloc. Depuis
+    la 18.0.1.0.19, une tablette garde le plan dessiné, mis à l'échelle de
+    son écran, l'image avec (voir « Corrections après livraison »).
   - **Mesuré dans Chrome, sur les deux versions d'Odoo 18** (mêmes
     chiffres) : en 1 024 × 768 (zone du plan 1 024 × 633) et en 1 280 × 800
     (zone 1 280 × 665), les 63 tables sont entièrement visibles, sans
@@ -669,7 +672,8 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     avec une seule salle, la rangée du bouton « Salle » disparaît et rend
     66 pixels au plan (elle revient d'elle-même avec une deuxième salle) ;
     la légende tient sur une ligne à 1 024 pixels ; sur petit écran
-    (téléphone, tablette tenue en portrait), où Odoo remplace le plan par
+    (téléphone ; jusqu'en 18.0.1.0.18, aussi une tablette tenue en
+    portrait), où Odoo remplace le plan par
     une liste, les cartes sont compactes (environ 66 pixels au lieu de
     120) ; le bouton de la barre s'appelle « Table » (un Odoo 18 d'avant le
     printemps 2025 écrivait « Tableau ») et la fenêtre du numéro propose
@@ -690,9 +694,13 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     densité (l'image est dessinée à 1 pixel par pixel de plan, Odoo ne
     sait pas afficher une image plus fine à cette taille) ; une table
     d'origine qui a une addition ouverte est replacée tout de suite.
-  - **Consignes de mise en service** : tablettes tenues en **paysage**, au
-    moins 1 024 × 768 (en portrait, une tablette de 800 pixels de large
-    passe à la liste par numéro, sans les blocs) ; un serveur **touche sa
+  - **Consignes de mise en service** : la tablette se tient en paysage ou
+    en portrait (depuis la 18.0.1.0.19, le plan dessiné est mis à
+    l'échelle de l'écran ; le paysage donne les plus grandes tables : sur la
+    tablette du Messager, 91 × 31 points en paysage contre 71 × 24 en
+    portrait) ; toucher l'écran une fois (la phrase du haut ou un endroit
+    vide) met la caisse en plein écran ; seul
+    un téléphone affiche la liste par numéro, sans les blocs ; un serveur **touche sa
     table** (6 touchers avant le premier produit : la table, 4 chiffres, le
     nombre de personnes) ; le bouton « Table » de la barre, pour taper le
     numéro (« 207 », « Ouvrir »), est un secours — un numéro hors plan (95)
@@ -1185,6 +1193,149 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     aucun défaut, « Vins blancs » et « Vins rouges » toujours entiers).
     Non essayé : une ligne annulée après envoi, une vraie tablette, Odoo
     Enterprise.
+- **`aite_pos_restaurant` 18.0.1.0.19 — le plan de salle en plein écran sur
+  la tablette du Messager (17/12/2026)** (constat du client sur sa
+  tablette : une Lenovo Tab 3 8 Plus, 8 pouces, 1 920 × 1 200 pixels,
+  Android 7, donc Chrome 119 au plus ; Chrome la voit comme 960 × 600
+  points, dont 960 × 430 pour la page avec les barres d'Android et de
+  Chrome.)
+  - **Le défaut.** La caisse affichait la liste des tables rangées par
+    numéro, sans les blocs, en paysage comme en portrait, au lieu du plan
+    dessiné. Odoo choisit la liste quand la fenêtre fait moins de
+    992 pixels de large au chargement (ou quand le navigateur a gardé le
+    choix « liste »), et ne revient jamais sur ce choix ; il ne sait pas
+    non plus réduire le plan (1 016 × 621 pixels) à la taille de l'écran.
+  - **La décision du client : « Plan en plein écran ».** En service à table
+    contrôlé :
+    - le **plan dessiné** (tables à leur place, noms des blocs) s'affiche
+      sur une tablette, quelle que soit la largeur, en paysage comme en
+      portrait. Il est **mis à l'échelle** de la place laissée par la
+      barre, la phrase « Touchez une table, puis tapez votre code. » et la
+      légende : échelle = la plus petite de (largeur / 1 016) et
+      (hauteur / 621), une fois et demie au plus ; calé en haut, centré en
+      largeur, sans défilement. Les tables et l'image des noms sont réduites
+      ensemble : elles restent accordées. Toucher une table réduite ouvre
+      cette table. Tant que l'échelle n'est pas calculée, le plan reste
+      masqué (il n'apparaît plus un instant à sa taille réelle) ; la taille
+      de l'image est lue une fois pour toute la vie de la caisse ;
+    - les **petits textes des tables gardent une taille lisible** à
+      l'écran, quelle que soit l'échelle : numéro 13 points au moins ;
+      durée, « ×2 » et chiffre de la pastille rouge 11 points au moins ;
+      pastille rouge de 16 points au moins. Sous l'échelle 0,5 (tablette
+      avec ses barres, avant le plein écran), la durée n'est plus écrite :
+      elle ne tiendrait pas à côté du numéro et des pastilles ; la couleur
+      dit toujours l'état ;
+    - la **liste** ne reste que sur un **téléphone** : un écran de moins de
+      480 points de petit côté, à pointeur tactile, mesuré sur l'écran de
+      l'appareil (`window.screen`), pas sur la fenêtre : il ne dépend ni des
+      barres ni de l'orientation. Les téléphones ont de 320 à 440 points de
+      petit côté, les plus petites tablettes 600 ;
+    - le choix, l'échelle et la largeur de la liste sont refaits quand la
+      taille change (rotation, entrée et sortie du plein écran, fenêtre),
+      sans recharger, et au retour sur le plan ; le choix « liste » resté
+      dans le navigateur de la tablette ne compte plus ;
+    - **plein écran au premier toucher** sur une tablette ou un téléphone
+      (Chrome ne l'accepte que juste après un geste de l'utilisateur) : les
+      barres disparaissent, la page passe de 960 × 430 à 960 × 600. Le
+      toucher n'empêche rien : la demande part après le clic, une fois la
+      table touchée ouverte (le plan peut alors grandir sans que le clic
+      tombe sur une autre table). Après une sortie du plein écran (bouton
+      retour d'Android, rechargement), le toucher suivant le redemande. Un
+      ordinateur à la souris n'est jamais mis en plein écran. Le plein écran
+      marche en http (la caisse du client est servie en
+      http://192.168.1.186:8069) : l'API n'est pas réservée aux pages
+      sécurisées ; vérifié dans Chrome sur une adresse http hors de la
+      machine (`isSecureContext` faux) ;
+    - une **image de salle bien plus grande** que les tables (plus d'un
+      quart au-delà de leur étendue, une photo ou un scan par exemple) ne
+      fait pas rapetisser les tables : elle est coupée au cadre des tables.
+      Une image de salle doit donc être dessinée à 1 pixel par pixel de plan
+      (comme celle du Messager, 1 016 × 621).
+  - **Mesuré dans Chrome, sur les deux versions d'Odoo 18** (mêmes
+    chiffres ; 63 tables entières, aucun défilement, aucun chevauchement,
+    chaque table à sa place du dessin, chaque nom de bloc à sa place
+    au-dessus de son bloc, phrase et légende entières ; la légende tient
+    sur une ligne à 960 pixels) :
+
+    | Fenêtre | Cas | Échelle | Plus petite table | Durée à l'écran |
+    |---|---|---|---|---|
+    | 960 × 430 | tablette du client, barres visibles | 0,481 | 58 × 20 points (10,4 × 3,5 mm) | non écrite |
+    | 960 × 600 | la même en plein écran | 0,755 | 91 × 31 points (16,3 × 5,6 mm) | 11 points |
+    | 600 × 830 / 600 × 960 | portrait, barres / plein écran | 0,591 | 71 × 24 points (12,7 × 4,3 mm) | 11 points |
+    | 1 024 × 768 | tablette en paysage | 1,008 | 121 × 41 points (avant : 1, au même endroit) | 12,9 points |
+    | 1 280 × 800 | tablette en paysage | 1,071 | 129 × 44 points, plan centré | 13,7 points |
+    | 1 280 × 650 | fenêtre basse | 0,829 | 100 × 34 points (avant : le plan défilait) | 11 points |
+    | 1 366 × 768 | ordinateur à la souris | 1,019 | pas de plein écran | 13 points |
+    | 390 × 844 | téléphone | liste | cartes de 67 × 66 points | 14,4 points |
+
+    En portrait, le plan entier tient en haut de l'écran, plus petit ; le
+    bas de l'écran reste vide (441 points à 600 × 960). Rotation 960 × 600
+    → 600 × 960 → 960 × 600 sans recharger : le plan suit. Téléphone chargé
+    en paysage puis tourné (et l'inverse) : la liste prend la largeur de la
+    fenêtre, sans défilement en largeur. La table 12 à deux groupes,
+    orange, avec un produit pas encore envoyé : numéro, durée, pastille
+    rouge et « ×2 » dans la table, sans se recouvrir, à toutes les tailles.
+    Une image de salle deux fois trop grande (2 032 × 1 242) laisse
+    l'échelle à 0,755 à 960 × 600 (elle la ferait tomber à 0,357 sans la
+    règle du quart).
+  - **Les tests.** `AitePlanTabletteTour` (fenêtre de 960 × 600, où Odoo
+    mettait la liste) : plan à l'échelle sans défilement, table touchée
+    ouverte, numéro, durée et pastille lisibles à l'écran, liste à la
+    largeur de la fenêtre sur un écran de téléphone imité, retour du plan
+    malgré un style « liste » imposé, plein écran demandé après un toucher
+    et jamais à la souris (espion). `AiteModeInactifTour` vérifie qu'une
+    caisse hors mode garde le plan d'Odoo (aucune échelle).
+    `AiteUneSalleTour` vérifie que le plan est à l'échelle de sa place
+    (1 366 × 768) ; `AiteTableBasseTour` compare la hauteur des tables en
+    pixels du plan (échelle déduite).
+  - **Hors du mode.** Une caisse sans « service à table contrôlé » garde
+    exactement le comportement d'Odoo (liste sous 992 pixels, plan à sa
+    taille, pas de plein écran).
+  - **À savoir.** Sur la tablette du Messager en plein écran, une table
+    fait 5,6 mm de haut pour 16,3 mm de large ; deux rangées d'un hall sont
+    séparées de 4,5 points (0,8 mm), deux rangées de VIP 1, VIP 2 ou
+    À emporter de 3 points (0,5 mm) ; en portrait, 3,5 et 2,4 points ; avec
+    les barres, 2,9 et 1,9 points. Avant le premier toucher (barres
+    visibles), le plan est plus petit et la durée n'est pas écrite :
+    **consigne aux serveurs, toucher d'abord la phrase du haut ou un
+    endroit vide** pour passer en plein écran, puis viser sa table. Laisser
+    la « Taille d'affichage » d'Android de la tablette **par défaut** :
+    agrandie de plus d'un quart, l'écran compterait moins de 480 points et
+    la caisse passerait en liste. Sur la tablette (moins de 992 pixels), le
+    bouton « Table » de la barre n'a que son icône (table entourée de
+    chaises). Les autres écrans de la caisse (commande, paiement,
+    fermeture) ne changent pas : à 960 pixels, Odoo les met dans sa
+    disposition « petit écran » (la commande en deux volets, « Payer » et
+    « Panier »). **Non essayé sur la vraie tablette** (Chrome 119 ; le code
+    n'emploie rien de plus récent que Chrome 80) : premier toucher sur une
+    table loin du coin (104, 22), rotation, bouton retour ; ni sur Odoo
+    Enterprise.
+  - **Mise à niveau.** Redémarrer Odoo, puis mettre à niveau
+    `aite_pos_restaurant` ; recharger la caisse sur chaque tablette.
+    Aucune donnée n'est modifiée.
+  - **Résultats des essais (17/12/2026).** Tests d'`aite_pos_restaurant` et
+    d'`aite_resto_messager` (tours compris), bases neuves, avant (code de la
+    18.0.1.0.18 : 411 tests) et après (412 tests, avec
+    `test_plan_tablette`) : sur l'Odoo 18 du client (mars 2025), **3 échecs
+    avant et les 3 mêmes après** ; sur l'Odoo 18 récent, **5 échecs avant,
+    4 après** (les mêmes, moins `test_deplacement_apres_un_abandon`,
+    instable) — aucun nouvel échec ; `TestToursUneSalle` (dont
+    `test_plan_tablette`) et `TestTours.test_mode_inactif` passent sur les
+    deux. Les échecs déjà présents, sans lien avec ce correctif :
+    `TestFamilles.test_familles_orphelines`,
+    `TestToursPartsEgalesHorsMode.test_pas_de_partage_hors_mode`,
+    `TestToursAdditionFamilles.test_addition_groupee`, et sur l'Odoo récent
+    `TestRapportDeFermeture.test_sans_facturation_odoo_refuse_le_rapport_de_session`.
+    `tests/restaurant/test_messager_logic.py` : 27 tests, tous passent. Mise
+    à niveau des deux bases du banc (`-u aite_pos_restaurant`, trois
+    additions ouvertes dont un groupe « 12B ») : 0 erreur. Mesures et
+    captures : 14 cas par version (les tailles du tableau, le premier
+    toucher, la rotation de la tablette et du téléphone, un
+    « floorPlanStyle » resté à « kanban », une adresse http hors de la
+    machine), aucun en défaut, 0 erreur de console (hors l'icône du site,
+    absente du serveur d'essai de l'Odoo du client). Au premier toucher
+    d'une table (104, 22), l'ordre est : `touchend`, clic de la table, puis
+    demande de plein écran.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

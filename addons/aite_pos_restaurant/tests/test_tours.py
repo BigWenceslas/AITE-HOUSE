@@ -1503,7 +1503,8 @@ class TestToursUneSalle(AiteToursModeCommon):
     """18.0.1.0.17 — « le plus simple possible pour les serveurs » (demande du
     Messager, grande salle de 63 tables) : avec une seule salle, la rangée du
     bouton « Salle » laisse sa place au plan ; numéros gros, légende sur une
-    ligne, liste compacte des petits écrans ; « Table », « Ouvrir » et
+    ligne, plan à l'échelle de sa place (18.0.1.0.19), liste compacte du
+    téléphone ; « Table », « Ouvrir » et
     « Retour » ; « J'envoie » toujours écrit sur le bouton ; une table basse
     porte numéro, durée et pastille sur une ligne. La caisse est en français."""
 
@@ -1539,6 +1540,24 @@ class TestToursUneSalle(AiteToursModeCommon):
         self.assertEqual(len(self.pos_config.floor_ids), 2)
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteDeuxSallesTour', login='pos_user')
+
+    def test_plan_tablette(self):
+        """18.0.1.0.19 — la tablette du Messager (960 × 600 points en plein
+        écran : Odoo y mettait la liste des tables) : le plan dessiné, à
+        l'échelle de sa place, sans défilement ; la table touchée s'ouvre ;
+        numéro, durée et pastille lisibles à l'écran ; la liste sur un écran
+        de téléphone, à la largeur de la fenêtre ; le plan revient malgré un
+        style « kanban » resté choisi ; plein écran demandé après un toucher,
+        jamais à la souris."""
+        table_4 = self.main_floor_table_5.floor_id.table_ids.filtered(
+            lambda t: t.table_number == 4)
+        table_4.write({'width': 150, 'height': 41, 'shape': 'square'})
+        self._ouvrir_la_caisse()
+        self.browser_size = '960x600'
+        self.start_pos_tour('AitePlanTabletteTour', login='pos_user')
+        addition = self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id), ('table_id.table_number', '=', 4)])
+        self.assertEqual(len(addition), 1)
 
     def test_table_basse(self):
         """Une table de 150 × 41 pixels (celles du plan du Messager) : le

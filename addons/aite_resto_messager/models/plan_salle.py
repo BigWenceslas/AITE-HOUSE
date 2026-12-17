@@ -12,7 +12,10 @@ il est testé tel quel par tests/restaurant/test_messager_logic.py.
 
 Le dessin est calé sur la zone du plan d'une tablette tenue en paysage de
 1 024 × 768 (1 024 × 633 pixels une fois la barre, la phrase d'état et la
-légende déduites) : les 63 tables y tiennent sans défilement. Les tables sont
+légende déduites) : les 63 tables y tiennent sans défilement, à leur taille.
+Sur un autre écran (la tablette du Messager : 960 × 600 en plein écran ; une
+tablette tenue en portrait), la caisse met le plan — tables et image des
+noms — à l'échelle de la place (aite_pos_restaurant 18.0.1.0.19). Les tables sont
 larges et basses (150 × 41 à 46 pixels) : c'est le prix de 13 tables l'une
 sous l'autre dans chaque hall.
 
@@ -70,7 +73,7 @@ _DESSIN = (
 TABLES = {numero: (bloc, gauche, haut, largeur, hauteur)
           for numero, bloc, gauche, haut, largeur, hauteur in _DESSIN}
 # Les numéros du plan, du plus petit au plus grand : l'ordre de création des
-# tables, donc celui de la liste des petits écrans (Odoo la trie par ordre de
+# tables, donc celui de la liste du téléphone (Odoo la trie par ordre de
 # création).
 NUMEROS = tuple(sorted(TABLES))
 NB_TABLES = len(NUMEROS)

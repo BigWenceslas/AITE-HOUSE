@@ -96,6 +96,7 @@ import { GROUPES_MAXIMUM, nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/
 import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
 import { partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
 import { alerte } from "@aite_pos_restaurant/utils/alerte";
+import { demanderPleinEcran, estUnTelephone } from "@aite_pos_restaurant/utils/ecran";
 
 /** Écrans qui demandent quelqu'un d'identifié (point de passage `showScreen`). */
 const ECRANS_A_CODE = ["ProductScreen", "PaymentScreen", "TicketScreen"];
@@ -116,6 +117,75 @@ patch(PosStore.prototype, {
         return Boolean(
             config?.aite_mode_restaurant && config.module_pos_restaurant && config.module_pos_hr
         );
+    },
+
+    // ------------------------------------------------------------------
+    // Le plan sur la tablette ; le plein écran (18.0.1.0.19)
+    // ------------------------------------------------------------------
+
+    /** Odoo choisit plan ou liste une fois, au chargement, d'après la
+     * largeur de la fenêtre (liste sous 992 pixels) ou le choix gardé par le
+     * navigateur (`floorPlanStyle`). En mode, le choix suit l'écran de
+     * l'appareil (`aiteChoisirStylePlan`) et la caisse demande le plein
+     * écran au premier toucher. */
+    async afterProcessServerData() {
+        const resultat = await super.afterProcessServerData(...arguments);
+        if (this.aiteActif) {
+            this.aiteChoisirStylePlan();
+            this.aitePleinEcranAuToucher();
+        }
+        return resultat;
+    },
+
+    /** La liste des tables sur un téléphone, le plan dessiné partout
+     * ailleurs (le plan se met à l'échelle de la place : FloorScreen). Le
+     * choix gardé par le navigateur est ignoré : sur la tablette du Messager,
+     * un « floorPlanStyle » resté à « kanban » la bloquait en liste, et le
+     * bouton qui le change est masqué en mode. Rappelé quand la taille de la
+     * fenêtre change et au retour sur le plan. */
+    aiteChoisirStylePlan() {
+        if (!this.aiteActif || this.isEditMode) {
+            return;
+        }
+        const style = estUnTelephone() ? "kanban" : "default";
+        if (this.floorPlanStyle !== style) {
+            this.floorPlanStyle = style;
+        }
+    },
+
+    /** Plein écran au premier toucher : les barres d'Android et de Chrome
+     * prennent 170 points sur les 600 de la tablette en paysage. Chrome
+     * n'accepte la demande que juste après un geste de l'utilisateur (un
+     * toucher lui donne ce droit pour quelques secondes).
+     * - Seul un doigt compte : un `touchend` marque le toucher, et le clic qui
+     *   le suit (moins d'une seconde après) déclenche la demande. À la souris,
+     *   aucun `touchend` : un ordinateur n'est jamais mis en plein écran.
+     * - La demande part APRÈS le traitement du clic (écoute en capture sur la
+     *   fenêtre, qu'aucun élément ne peut arrêter, puis `setTimeout`) : la
+     *   table sous le doigt est déjà ouverte quand la page grandit et que le
+     *   plan change d'échelle ; le clic ne peut pas tomber sur une autre
+     *   table. Rien n'est arrêté ni empêché.
+     * - Sortie du plein écran (bouton retour d'Android, rechargement) : le
+     *   toucher suivant le redemande. */
+    aitePleinEcranAuToucher() {
+        if (this.aiteEcouteToucher) {
+            return;
+        }
+        let dernierToucher = 0;
+        this.aiteEcouteToucher = () => {
+            dernierToucher = Date.now();
+        };
+        this.aiteEcouteClic = () => {
+            if (this.aiteActif && Date.now() - dernierToucher < 1000) {
+                dernierToucher = 0;
+                setTimeout(() => demanderPleinEcran(), 0);
+            }
+        };
+        document.addEventListener("touchend", this.aiteEcouteToucher, {
+            capture: true,
+            passive: true,
+        });
+        window.addEventListener("click", this.aiteEcouteClic, { capture: true, passive: true });
     },
 
     // ------------------------------------------------------------------

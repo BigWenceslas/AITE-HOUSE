@@ -431,7 +431,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 17, Bridge 18 à 21,
         Hall 2 22 à 34, VIP 2 100 à 111, VIP 1 200 à 211, À emporter 300 à
         304), placées comme sur le dessin du client ; elles tiennent sans
-        défilement sur une tablette tenue en paysage.
+        défilement, à leur taille, sur une tablette de 1 024 × 768 tenue en
+        paysage, et la caisse met le plan à l'échelle d'un écran plus petit
+        ou tenu en portrait (aite_pos_restaurant 18.0.1.0.19).
 
         La salle est la première salle de la caisse (« Salle », créée avec la
         caisse), ou, si le client en a ajouté d'autres, celle qui porte les

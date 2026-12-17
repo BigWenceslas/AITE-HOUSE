@@ -30,7 +30,9 @@ Il pose ensuite, une seule fois :
   (l'entrée du public en haut, le comptoir en bas) : Comptoir 1 à 4, Hall 1
   5 à 17, Bridge 18 à 21, Hall 2 22 à 34, VIP 2 100 à 111, VIP 1 200 à 211,
   À emporter 300 à 304. Toutes les tables sont visibles sans défilement sur
-  une tablette tenue en paysage ; les noms des blocs sont écrits sur l'image
+  une tablette, en paysage comme en portrait (la caisse met le plan à
+  l'échelle de l'écran : aite_pos_restaurant 18.0.1.0.19 ; sur un
+  téléphone, la liste des tables) ; les noms des blocs sont écrits sur l'image
   de fond de la salle (data/fond_salle.png, jamais posée à la place d'une
   image du client) ; places par table, à corriger : Hall 4, VIP 2, Bridge 2,
   Comptoir 1, À emporter 1. Le plan se retouche dans Point de Vente →

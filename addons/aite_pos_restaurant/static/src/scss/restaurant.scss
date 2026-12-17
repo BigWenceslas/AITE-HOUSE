@@ -334,24 +334,134 @@ $aite-orange: rgb(255, 152, 0);
         padding-left: 0.5rem !important;
         padding-right: 0.5rem !important;
     }
-    // Petit écran (téléphone, tablette tenue en portrait) : Odoo y remplace
-    // le plan par une liste de cartes de 120 pixels de haut. En mode, des
-    // cartes compactes : les 63 tables de la salle du Messager tiennent sur
-    // une tablette en portrait, et quatre fois plus de tables qu'avant sur
-    // un téléphone. La hauteur d'Odoo est un style en ligne : `!important`
-    // la remplace.
+    // Le plan à l'échelle de l'écran (18.0.1.0.19 ; floor_screen.js et
+    // .xml) : la boîte qui défile chez Odoo ne défile plus ; la boîte du plan
+    // (taille du dessin mis à l'échelle) est centrée en largeur ; l'image de
+    // fond d'Odoo, posée sur elle à sa taille naturelle, est remplacée par
+    // l'image dessinée dans la boîte des tables, réduite avec elles.
+    .aite-zone-ajustee {
+        overflow: hidden !important;
+    }
+    .floor-map.aite-plan-ajuste {
+        background-image: none !important;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .aite-fond-salle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        overflow: hidden;
+        pointer-events: none;
+        user-select: none;
+        img {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: none;
+        }
+    }
+    // Tant que l'échelle n'est pas calculée (taille de l'image pas encore
+    // lue), le plan est masqué : il n'apparaît pas un instant à sa taille
+    // réelle avant de rétrécir.
+    .floor-map.aite-plan-attente {
+        visibility: hidden;
+    }
+    // Les petits textes des tables gardent une taille lisible à l'écran,
+    // quelle que soit l'échelle du plan : leur police (en pixels du plan) est
+    // divisée par l'échelle (`--aite-echelle`, posée sur la boîte des tables),
+    // avec la taille habituelle pour plancher. À l'écran : numéro 13 points
+    // au moins, durée, « ×2 » et chiffre de la pastille rouge 11 points au
+    // moins, pastille rouge de 16 points au moins. Sur la tablette du
+    // Messager en plein écran (échelle 0,755), cela fait 14,6 pixels de plan
+    // pour la durée au lieu de 12,8. `max()` est écrit tel quel (unquote) :
+    // c'est le navigateur qui le calcule.
+    .floor-map.aite-plan-ajuste .table {
+        .label {
+            font-size: unquote("max(1.7rem, calc(13px / var(--aite-echelle, 1)))") !important;
+        }
+        .aite-duree {
+            font-size: unquote("max(0.9rem, calc(11px / var(--aite-echelle, 1)))");
+        }
+        .aite-groupes {
+            font-size: unquote("max(0.85rem, calc(11px / var(--aite-echelle, 1)))");
+        }
+        .order-count {
+            font-size: unquote("max(0.75rem, calc(11px / var(--aite-echelle, 1)))");
+            width: unquote("max(2rem, calc(16px / var(--aite-echelle, 1)))") !important;
+            height: unquote("max(2rem, calc(16px / var(--aite-echelle, 1)))") !important;
+        }
+        &[data-aite-basse] {
+            .label.aite-avec-duree {
+                font-size: unquote("max(1.5rem, calc(13px / var(--aite-echelle, 1)))") !important;
+            }
+            .aite-duree {
+                font-size: unquote("max(0.8rem, calc(11px / var(--aite-echelle, 1)))");
+            }
+            .order-count {
+                width: unquote("max(1.5rem, calc(16px / var(--aite-echelle, 1)))") !important;
+                height: unquote("max(1.5rem, calc(16px / var(--aite-echelle, 1)))") !important;
+            }
+        }
+        // Durée et « ×2 » l'une sous l'autre, dans 35 pixels de haut (table
+        // de 41, moins ses bords) : en portrait (échelle 0,59), les deux font
+        // 18,6 pixels de plan. La pastille est donc sans marge haute ni
+        // basse, sa boîte un peu plus basse que sa police (le « ×2 » n'a ni
+        // jambage ni accent), et 2 pixels la séparent de la durée.
+        &[data-aite-basse][data-aite-groupes] .info {
+            row-gap: 2px;
+            .aite-groupes {
+                font-size: unquote("max(0.8rem, calc(11px / var(--aite-echelle, 1)))");
+                line-height: 0.9;
+                padding-top: 0;
+                padding-bottom: 0;
+            }
+        }
+    }
+    // Sous l'échelle 0,5 (tablette avec ses barres, avant le plein écran), la
+    // durée n'est plus écrite : elle ne tiendrait pas, à une taille lisible, à
+    // côté du numéro et des pastilles. La couleur dit toujours l'état.
+    .floor-map.aite-sans-duree .table {
+        .aite-duree {
+            display: none !important;
+        }
+        .label.aite-avec-duree {
+            top: 50% !important;
+        }
+    }
+    // Téléphone : Odoo y remplace le plan par une liste de cartes de
+    // 120 pixels de haut. En mode, des cartes compactes : quatre fois plus de
+    // tables qu'avant sur un téléphone. La hauteur d'Odoo est un style en
+    // ligne : `!important` la remplace. (Jusqu'en 18.0.1.0.18, une tablette
+    // tenue en portrait passait aussi en liste ; elle garde désormais le plan
+    // dessiné, mis à l'échelle.)
+    // La pastille rouge, à cheval sur le coin en haut à droite de la carte,
+    // en dépasse d'un rond de 1 rem : la liste a 1 rem de marge en haut et à
+    // droite, pour qu'elle ne soit pas coupée au bord de l'écran (et que la
+    // liste ne défile pas en largeur). À 390 points, 5 cartes par rangée,
+    // comme avant.
     .floor-kanban {
         grid-template-columns: repeat(auto-fill, minmax(66px, 1fr)) !important;
         gap: 0.5rem !important;
-        padding: 0.5rem !important;
+        padding: 1rem 1rem 0.5rem 0.5rem !important;
         .table {
             min-height: 66px !important;
+        }
+        // « ×2 » un peu plus haut sur le coin : il ne touche plus le numéro.
+        .table .aite-groupes-coin {
+            top: -10px;
         }
     }
     @media (max-width: 991.98px) {
         // La légende passe à la ligne entre deux mots au lieu d'être coupée.
-        .aite-legende {
-            font-size: 0.8rem;
+        // En 12 pixels, avec des marges de côté réduites, elle tient sur une
+        // ligne à 960 pixels (tablette du Messager en paysage) : 21 pixels de
+        // plus pour le plan.
+        .aite-legende,
+        .aite-legende.aite-legende-groupes {
+            font-size: 0.75rem;
+            padding-left: 0.5rem !important;
+            padding-right: 0.5rem !important;
         }
         .aite-legende-partie {
             white-space: normal !important;

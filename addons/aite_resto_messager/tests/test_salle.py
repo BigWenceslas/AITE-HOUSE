@@ -128,7 +128,7 @@ class TestSalle(TransactionCase):
                          "l'image de fond livrée, telle quelle (jamais retaillée)")
 
     def test_base_neuve_tables_creees_dans_l_ordre_des_numeros(self):
-        """Sur un petit écran, Odoo liste les tables par ordre de création :
+        """Sur un téléphone, Odoo liste les tables par ordre de création :
         l'ordre de création est l'ordre des numéros (la table 1 est celle
         qu'Odoo pose d'office avec la salle)."""
         tables = self.salle.table_ids.sorted('id')

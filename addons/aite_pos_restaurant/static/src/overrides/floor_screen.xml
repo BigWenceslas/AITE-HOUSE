@@ -77,6 +77,37 @@
                      t-esc="aiteGroupesTable"/>
             </t>
         </xpath>
+        <!-- Le plan à l'échelle de l'écran (18.0.1.0.19 ; floor_screen.js,
+             aiteAjusterPlan). La boîte du plan prend la taille du dessin mis
+             à l'échelle, centrée ; la boîte qui défile chez Odoo ne défile
+             plus (aite-zone-ajustee : un arrondi d'un pixel ferait sinon
+             paraître une barre, qui rétrécirait la place, et l'échelle
+             changerait encore). La boîte des tables est réduite d'un bloc
+             (transform) et porte l'image des noms des blocs, à sa taille
+             naturelle sous les tables : tables et noms restent accordés à
+             toute échelle. L'image de fond d'Odoo, sur la boîte du plan, est
+             alors masquée par la feuille de style ; une image bien plus
+             grande que la salle dessinée est coupée au cadre du dessin
+             (aiteStyleFond). Tant que l'échelle n'est pas calculée, le plan
+             est masqué (aite-plan-attente) ; sous l'échelle 0,5, la durée
+             n'est plus écrite (aite-sans-duree). data-aite-echelle : pour les
+             tours et les mesures. -->
+        <xpath expr="//div[@t-ref='floor-map-scroll']" position="attributes">
+            <attribute name="t-att-class">{'aite-zone-ajustee': aitePlan.ajuste}</attribute>
+        </xpath>
+        <xpath expr="//div[@t-ref='floor-map-ref']" position="attributes">
+            <attribute name="t-att-class">{'aite-plan-ajuste': aitePlan.ajuste, 'aite-plan-attente': aitePlanEnAttente, 'aite-sans-duree': aiteSansDuree}</attribute>
+            <attribute name="t-att-data-aite-echelle">aitePlan.ajuste ? aitePlan.echelle.toFixed(4) : undefined</attribute>
+        </xpath>
+        <xpath expr="//div[@t-ref='map'][@t-att-class]" position="attributes">
+            <attribute name="t-att-style">aitePlan.ajuste ? aiteStyleTables : undefined</attribute>
+        </xpath>
+        <xpath expr="//div[@t-ref='map'][@t-att-class]/t[@t-foreach]" position="before">
+            <div t-if="aitePlan.ajuste and activeFloor.floor_background_image"
+                 class="aite-fond-salle" t-att-style="aiteStyleFond">
+                <img t-att-src="floorBackround" alt="" draggable="false"/>
+            </div>
+        </xpath>
         <xpath expr="//div[@t-ref='floor-map-scroll']" position="after">
             <div t-if="pos.aiteActif"
                  class="aite-legende d-flex flex-wrap align-items-center gap-1 px-3 py-2 border-top bg-light"

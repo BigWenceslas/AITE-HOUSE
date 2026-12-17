@@ -4,8 +4,8 @@
  * n'a qu'une salle :
  * - la rangée du bouton « Salle » est masquée, sa place revient au plan ;
  * - le numéro de chaque table est gros, la légende tient sur une ligne ;
- * - la liste des petits écrans (téléphone, tablette en portrait) est faite de
- *   cartes compactes ;
+ * - le plan est mis à l'échelle de sa place, sans défilement (18.0.1.0.19) ;
+ * - la liste du téléphone est faite de cartes compactes ;
  * - le bouton « Table » de la barre s'appelle « Table », la fenêtre du numéro
  *   propose « Ouvrir » et « Retour » ;
  * - « J'envoie » reste écrit sur le bouton quand la commande touche plus de
@@ -48,6 +48,24 @@ registry.category("web_tour.tours").add("AiteUneSalleTour", {
                 const ecart = plan.getBoundingClientRect().top - etat.getBoundingClientRect().bottom;
                 return Math.abs(ecart) < 2 || `écart de ${ecart} px`;
             }),
+            Aite.verifier("le plan est à l'échelle de sa place, sans défilement (18.0.1.0.19)", () => {
+                const plan = document.querySelector(".floor-screen .floor-map");
+                const zone = plan.parentElement;
+                const cadre = zone.getBoundingClientRect();
+                const s = parseFloat(plan.dataset.aiteEchelle);
+                const dehors = [...plan.querySelectorAll(".table")].filter((table) => {
+                    const b = table.getBoundingClientRect();
+                    return b.left < cadre.left - 0.5 || b.right > cadre.right + 0.5 || b.top < cadre.top - 0.5 || b.bottom > cadre.bottom + 0.5;
+                });
+                return (
+                    (s > 0 &&
+                        s <= 1.5 &&
+                        getComputedStyle(zone).overflowY === "hidden" &&
+                        !dehors.length &&
+                        posmodel.floorPlanStyle === "default") ||
+                    `échelle ${s}, ${dehors.length} table(s) dehors, défilement ${getComputedStyle(zone).overflowY}`
+                );
+            }),
             Aite.verifier("le numéro des tables est gros", () => {
                 const numero = document.querySelector(".floor-map .table .label");
                 const taille = parseFloat(getComputedStyle(numero).fontSize);
@@ -60,9 +78,9 @@ registry.category("web_tour.tours").add("AiteUneSalleTour", {
                 );
                 return (hauts.length === 4 && new Set(hauts).size === 1) || JSON.stringify(hauts);
             }),
-            // Petit écran : Odoo remplace le plan par une liste de cartes.
+            // Téléphone : la caisse remplace le plan par une liste de cartes.
             {
-                content: "la liste des petits écrans",
+                content: "la liste du téléphone",
                 trigger: "body",
                 run: () => {
                     posmodel.floorPlanStyle = "kanban";
@@ -177,6 +195,12 @@ function boiteDuTexte(element) {
     return plage.getBoundingClientRect();
 }
 
+/** L'échelle du plan (18.0.1.0.19 : le plan est mis à l'échelle de sa
+ * place) ; les tailles du dessin se comparent en pixels du plan. */
+function echelle() {
+    return parseFloat(document.querySelector(".floor-screen .floor-map")?.dataset.aiteEchelle) || 1;
+}
+
 const dans = (a, b) =>
     a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
 const seCroisent = (a, b) =>
@@ -223,7 +247,7 @@ function lisible(numero, { duree, pastille = false, disposition }) {
                 return "durée coupée";
             }
             const enLigne = boites["durée"].left >= boites["numéro"].right - 0.5;
-            const enColonne = boites["durée"].top >= boites["numéro"].bottom - 8;
+            const enColonne = boites["durée"].top >= boites["numéro"].bottom - 8 * echelle();
             return (disposition === "ligne" ? enLigne && !enColonne : enColonne && !enLigne) || "mauvaise disposition";
         }
     );
@@ -238,7 +262,7 @@ registry.category("web_tour.tours").add("AiteTableBasseTour", {
                 const haute = tableDuPlan(5);
                 return (
                     (basse.dataset.aiteBasse === "oui" &&
-                        Math.round(basse.getBoundingClientRect().height) === 41 &&
+                        Math.round(basse.getBoundingClientRect().height / echelle()) === 41 &&
                         haute.dataset.aiteBasse === undefined) ||
                     `${basse.dataset.aiteBasse} / ${haute.dataset.aiteBasse}`
                 );
@@ -294,5 +318,176 @@ registry.category("web_tour.tours").add("AiteTableBasseTour", {
                 );
                 return !autres.some((el) => seCroisent(pastille, el.getBoundingClientRect())) || "elle mord";
             }),
+        ].flat(),
+});
+
+/** 18.0.1.0.19 — la tablette du Messager (Lenovo de 8 pouces : 960 × 600
+ * points en plein écran). Odoo y mettait la liste des tables (fenêtre de
+ * moins de 992 pixels) ; en mode, la caisse décide par l'écran de l'appareil.
+ * AitePlanTabletteTour, dans une fenêtre de 960 × 600 :
+ * - le plan dessiné, à l'échelle de sa place, sans défilement ;
+ * - la table touchée s'ouvre (fenêtre du code de CETTE table) ;
+ * - durée, pastille rouge et numéro gardent une taille lisible à l'écran ;
+ * - un écran de téléphone (imité) donne la liste, à la largeur de la
+ *   fenêtre ; retour à l'écran de la tablette : le plan, même si le style
+ *   « kanban » était resté choisi (ancien choix gardé par le navigateur) ;
+ * - plein écran demandé après un toucher (au clic qui le suit), jamais à
+ *   la souris. */
+function zoneDuPlan() {
+    return document.querySelector(".floor-screen .floor-map")?.parentElement;
+}
+
+function planAlEchelle() {
+    return Aite.verifier("le plan dessiné, à l'échelle de sa place, sans défilement", () => {
+        const plan = document.querySelector(".floor-screen .floor-map");
+        const zone = zoneDuPlan();
+        if (!plan || !zone || document.querySelector(".floor-screen .floor-kanban")) {
+            return "pas de plan dessiné";
+        }
+        const cadre = zone.getBoundingClientRect();
+        const s = parseFloat(plan.dataset.aiteEchelle);
+        const tables = [...plan.querySelectorAll(".table")].map((table) => table.getBoundingClientRect());
+        const dehors = tables.filter(
+            (b) => b.left < cadre.left - 0.5 || b.right > cadre.right + 0.5 || b.top < cadre.top - 0.5 || b.bottom > cadre.bottom + 0.5
+        ).length;
+        const croisees = tables.filter((a, i) => tables.slice(i + 1).some((b) => seCroisent(a, b))).length;
+        return (
+            (window.innerWidth < 992 &&
+                posmodel.floorPlanStyle === "default" &&
+                s > 0 &&
+                s <= 1.5 &&
+                getComputedStyle(zone).overflowY === "hidden" &&
+                zone.scrollWidth <= zone.clientWidth + 1 &&
+                tables.length > 0 &&
+                !dehors &&
+                !croisees &&
+                !plan.classList.contains("aite-plan-attente")) ||
+            `fenêtre ${window.innerWidth}, style ${posmodel.floorPlanStyle}, échelle ${s}, ${dehors} dehors, ${croisees} croisées`
+        );
+    });
+}
+
+/** Imite l'écran d'un téléphone (390 × 844, tactile) ou rend l'écran réel. */
+function ecranDeTelephone(oui) {
+    if (oui) {
+        const paysage = () => window.innerWidth >= window.innerHeight;
+        window.__aiteEcran = {
+            matchMedia: window.matchMedia,
+            width: Object.getOwnPropertyDescriptor(Screen.prototype, "width"),
+            height: Object.getOwnPropertyDescriptor(Screen.prototype, "height"),
+        };
+        Object.defineProperty(Screen.prototype, "width", { get: () => (paysage() ? 844 : 390), configurable: true });
+        Object.defineProperty(Screen.prototype, "height", { get: () => (paysage() ? 390 : 844), configurable: true });
+        const origine = window.matchMedia.bind(window);
+        window.matchMedia = (requete) =>
+            requete === "(pointer: coarse)" ? { matches: true, media: requete } : origine(requete);
+    } else if (window.__aiteEcran) {
+        Object.defineProperty(Screen.prototype, "width", window.__aiteEcran.width);
+        Object.defineProperty(Screen.prototype, "height", window.__aiteEcran.height);
+        window.matchMedia = window.__aiteEcran.matchMedia;
+        delete window.__aiteEcran;
+    }
+    window.dispatchEvent(new Event("resize"));
+}
+
+function espionPleinEcran(oui) {
+    const racine = document.documentElement;
+    if (oui) {
+        window.__aitePlein = { demandes: 0, origine: racine.requestFullscreen };
+        // Chrome sans interface peut dire le plein écran indisponible.
+        Object.defineProperty(document, "fullscreenEnabled", { get: () => true, configurable: true });
+        racine.requestFullscreen = () => {
+            window.__aitePlein.demandes++;
+            return Promise.resolve();
+        };
+    } else {
+        racine.requestFullscreen = window.__aitePlein.origine;
+        delete document.fullscreenEnabled;
+    }
+}
+
+function demandesDePleinEcran(attendu, content) {
+    return Aite.verifier(content, () => window.__aitePlein.demandes === attendu || `${window.__aitePlein.demandes} demande(s)`);
+}
+
+registry.category("web_tour.tours").add("AitePlanTabletteTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            planAlEchelle(),
+            // Toucher une table du plan à l'échelle ouvre CETTE table.
+            FloorScreen.clickTable("4"),
+            Aite.titreDeLaFenetre(Aite.titre("table", "4")),
+            ...Aite.taperCode("1111"),
+            ...Aite.personnes(2),
+            ...Aite.ecranCommande(),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Chrome.clickPlanButton(),
+            ...Aite.planVerrouille(),
+            planAlEchelle(),
+            { content: "la pastille de la table 4", trigger: ".floor-map .table .order-count:visible" },
+            Aite.verifier("numéro, durée et pastille rouge lisibles à l'écran", () => {
+                const s = echelle();
+                const table = tableDuPlan(4);
+                const aLEcran = (sel) => parseFloat(getComputedStyle(table.querySelector(sel)).fontSize) * s;
+                const duree = table.querySelector(".aite-duree");
+                const dureeLisible = s < 0.5 ? getComputedStyle(duree).display === "none" : aLEcran(".aite-duree") >= 10.9;
+                const cadre = table.getBoundingClientRect();
+                const pastille = table.querySelector(".order-count").getBoundingClientRect();
+                return (
+                    (aLEcran(".label") >= 12.9 && dureeLisible && aLEcran(".order-count") >= 10.9 && dans(pastille, cadre)) ||
+                    `échelle ${s} : numéro ${aLEcran(".label")}, durée ${aLEcran(".aite-duree")}, pastille ${aLEcran(".order-count")}`
+                );
+            }),
+            // Un téléphone : la liste, à la largeur de la fenêtre (elle la
+            // suit quand la fenêtre change, rotation comprise).
+            { content: "écran de téléphone", trigger: "body", run: () => ecranDeTelephone(true) },
+            { content: "la liste est affichée", trigger: ".floor-screen .floor-kanban .table" },
+            Aite.verifier("la liste a la largeur de la fenêtre, sans défilement en largeur", () => {
+                const plan = document.querySelector(".floor-screen .floor-map");
+                const zone = zoneDuPlan();
+                return (
+                    (posmodel.floorPlanStyle === "kanban" &&
+                        Math.abs(plan.getBoundingClientRect().width - window.innerWidth) < 1 &&
+                        zone.scrollWidth <= zone.clientWidth + 1 &&
+                        !plan.dataset.aiteEchelle) ||
+                    `liste ${plan.getBoundingClientRect().width} dans ${window.innerWidth}, contenu ${zone.scrollWidth}/${zone.clientWidth}`
+                );
+            }),
+            // Retour à l'écran de la tablette : le plan revient.
+            { content: "écran de tablette", trigger: "body", run: () => ecranDeTelephone(false) },
+            { content: "le plan est revenu", trigger: ".floor-screen:not(:has(.floor-kanban)) .floor-map[data-aite-echelle] .table" },
+            planAlEchelle(),
+            // Le style « kanban » resté choisi (localStorage d'Odoo) ne bloque
+            // plus la tablette en liste : il est refait au changement de taille.
+            {
+                content: "style « kanban » imposé",
+                trigger: "body",
+                run: () => {
+                    posmodel.floorPlanStyle = "kanban";
+                    window.dispatchEvent(new Event("resize"));
+                },
+            },
+            { content: "le plan est revenu (2)", trigger: ".floor-screen:not(:has(.floor-kanban)) .floor-map[data-aite-echelle] .table" },
+            planAlEchelle(),
+            // Plein écran : demandé après un toucher, jamais à la souris.
+            { content: "espion du plein écran", trigger: "body", run: () => espionPleinEcran(true) },
+            {
+                content: "un clic à la souris",
+                trigger: ".floor-screen .aite-plan-etat",
+                run: () => document.querySelector(".floor-screen .aite-plan-etat").click(),
+            },
+            demandesDePleinEcran(0, "aucune demande de plein écran à la souris"),
+            {
+                content: "un toucher (touchend, puis le clic)",
+                trigger: ".floor-screen .aite-plan-etat",
+                run: () => {
+                    const phrase = document.querySelector(".floor-screen .aite-plan-etat");
+                    phrase.dispatchEvent(new Event("touchend", { bubbles: true }));
+                    phrase.click();
+                },
+            },
+            demandesDePleinEcran(1, "une demande de plein écran après le toucher"),
+            { content: "fin de l'espion", trigger: "body", run: () => espionPleinEcran(false) },
         ].flat(),
 });
