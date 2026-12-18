@@ -309,12 +309,48 @@ Les familles de la carte (18.0.1.0.14) :
   40 points de haut à l'écran (tables « À emporter » du Messager) garde sa
   durée, écrite sous le numéro. Une seule salle : comme avant, la rangée des
   onglets est masquée.
-* 18.0.1.0.21 : la caisse ne change pas. Les modes de paiement d'une
-  caisse « Restaurant » neuve restent Espèces et Mobile Money (Q56) pour
-  tous les clients ; seul le test qui le vérifie tient compte de la carte du
-  Restaurant Le Messager quand elle est installée dans la même base
-  (aite_resto_messager 18.0.1.0.6 ajoute à sa caisse Orange Money et
-  Banque, réponse de ce client à Q56 du 18/12/2026).
+* modes de paiement (18.0.1.0.21) : ceux d'une caisse « Restaurant »
+  neuve restent Espèces et Mobile Money (Q56) pour tous les clients ; seul
+  le test qui le vérifie tient compte de la carte du Restaurant Le Messager
+  quand elle est installée dans la même base (aite_resto_messager
+  18.0.1.0.6 ajoute à sa caisse Orange Money et Banque, réponse de ce
+  client à Q56 du 18/12/2026).
+* dessin portrait du plan (18.0.1.0.21 ; demande du Messager : « trop
+  d'espace vide, les tables sont trop petites », les serveurs tiennent la
+  tablette en portrait) : une salle peut avoir, en plus de son dessin
+  d'Odoo (paysage), un dessin portrait — un cadre (largeur × hauteur), une
+  place portrait par table et, si on veut, une image portrait (champs
+  aite_portrait_* des salles et des tables, envoyés à la caisse ; visibles
+  en mode développeur sur la fiche de la table et de la salle). Quand la
+  place du plan est plus haute que large (tablette tenue en portrait), la
+  caisse montre le dessin portrait, mis à l'échelle de la place comme le
+  paysage ; en paysage, rien ne change. La caisse bascule d'un dessin à
+  l'autre à la rotation, sans recharger. Une place portrait ne vaut que
+  pour la place paysage et la salle qu'avait la table quand elle a été
+  posée, à 10 pixels près (un glissement involontaire dans « Modifier le
+  plan » ne compte pas) : une table ajoutée, déplacée, redimensionnée ou
+  changée de salle (sur ce poste ou un autre) n'a plus de place portrait,
+  et toute sa salle est alors montrée en paysage, comme avant — jamais une
+  table cachée ou posée sur une autre ; la caisse écrit alors sous le plan
+  quelle table en est la cause (« Plan affiché en largeur : la table 40
+  n'a pas de place sur le dessin portrait… Prévenez le responsable. »).
+  Une salle dont deux places portrait se chevauchent reste aussi en
+  paysage. Une place portrait tapée à la main sur la fiche de la table
+  prend d'elle-même sa référence. « Modifier le plan » montre toujours le
+  dessin paysage d'Odoo, à sa taille. La liste du téléphone ne change pas.
+  Le style des tables d'Odoo est gardé tel quel : la place portrait lui est
+  ajoutée. Cette version ajoute des colonnes : la mise à niveau se fait par
+  « -u aite_pos_restaurant » (qui met aussi à niveau aite_resto_messager).
+* ticket de 80 mm à sa vraie taille et centré (18.0.1.0.21) : la page
+  d'impression n'a plus de marge (@page { margin: 0 ; padding: 0 }) et le
+  ticket (70 mm de large) est centré dans la largeur du papier. Mesuré dans
+  Chromium (impression en PDF sans marge forcée) : sur un papier de 80 mm,
+  le texte commençait à 17,2 mm du bord gauche et était réduit à 72 % ; il
+  est à sa vraie taille, avec environ 5 mm de blanc de chaque côté — la
+  zone que la tête d'une imprimante de 80 mm (72 mm imprimables)
+  n'atteint pas, pour qu'aucune lettre ne soit coupée (sur un papier
+  déclaré de 72 mm : moins de 1 mm). Les additions imprimées ensemble
+  (« Imprimer les additions ») sont toujours une par page.
 
 Aucune dépendance au socle hôtelier.
 """,

@@ -1913,6 +1913,104 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     société créée par programme). **Non essayé** sur la base du client, la
     vraie tablette ni sur Odoo Enterprise.
 
+- **`aite_pos_restaurant` 18.0.1.0.21, `aite_resto_messager` 18.0.1.0.6 — le
+  plan en portrait sur la tablette, le ticket de 80 mm sans marges
+  (18/12/2026)** (demande du Messager : « Il y a trop d'espace vide et les
+  tables sont trop petites. Il faut augmenter la taille ; les employés vont
+  travailler avec cette orientation de l'écran » — tablette tenue en
+  portrait ; et, pour le ticket, « trop d'espace entre les bordures et
+  l'écriture »). Mêmes versions que les quatre modes de paiement (entrée
+  précédente) : la livraison n'était pas encore partie, les deux travaux
+  sont livrés ensemble.
+  - **Avant** : en portrait, la caisse montrait le dessin paysage réduit à
+    l'échelle 0,59 : sur 600 × 960 points, le plan occupait le haut de
+    l'écran et laissait 436 points vides dessous (56 % de la place du plan
+    vide) ; tables de Hall de 89 × 24 points, soit 4,3 mm de haut.
+  - **Après** : quand la place du plan est plus haute que large, la caisse
+    montre un dessin portrait de la salle, organisé comme le dessin du
+    client (Hall 1 à gauche, Hall 2 à droite, entrée en haut, VIP 1,
+    Bridge, VIP 2 et Comptoir au milieu, mêmes numéros dans le même
+    ordre). En paysage (960 × 600, 1366 × 768), rien ne change. La caisse
+    bascule à la rotation, sans recharger. Une table ajoutée ou déplacée
+    (de plus de 10 pixels) : sa salle revient au dessin paysage (jamais
+    une table cachée ou posée sur une autre), la caisse nomme la table
+    sous le plan, et le bilan de la pose le dit avec la marche à suivre.
+    « Modifier le plan » : dessin paysage d'Odoo, comme avant. Téléphone :
+    la liste, comme avant.
+  - **Mesures** (tablette du Messager, Lenovo Tab 3 8 Plus, 8 pouces,
+    1920 × 1200 pixels, vue en 600 × 960 points ; base neuve, Odoo du
+    client) :
+
+    | Écran                          | Avant                          | Après                           |
+    |--------------------------------|--------------------------------|---------------------------------|
+    | Salle, portrait 600 × 960      | échelle 0,59 ; 56 % vide       | échelle 1 ; 5,6 % vide          |
+    | Table de Hall                  | 89 × 24 points (15,9 × 4,3 mm) | 120 × 54 points (21,5 × 9,7 mm) |
+    | Table du centre (VIP, Bridge)  | 89 × 27 points (15,9 × 4,9 mm) | 74 × 67 points (13,3 × 12,0 mm) |
+    | À emporter, portrait 600 × 960 | 87 × 62 points ; 56 % vide     | 106 × 119 points (19,0 × 21,4 mm) ; 6 % vide |
+    | Salle, portrait 600 × 830      | échelle 0,59 ; 47 % vide       | échelle 0,84 ; Hall 101 × 45 points (18,1 × 8,2 mm) |
+    | Salle, paysage 960 × 600       | Hall 112 × 31 points           | identique, au pixel près        |
+
+    En 600 × 830 (barre du navigateur visible), la hauteur limite le
+    dessin : 13 tables empilées dans 673 points ; il reste environ 16 % de
+    vide sur les côtés.
+  - **Le mécanisme** (`aite_pos_restaurant`, générique) : champs
+    `aite_portrait_*` des salles (cadre largeur × hauteur, image portrait)
+    et des tables (place portrait et sa référence : la place paysage et la
+    salle au moment de la pose), envoyés à la caisse, visibles en mode
+    développeur ; une place portrait tapée à la main prend d'elle-même sa
+    référence ; `static/src/utils/plan_portrait.js` (fonctions pures,
+    essayées sous node) ; cette version ajoute des colonnes.
+  - **La pose** (`aite_resto_messager`, à chaque pose : installation, mise
+    à niveau, menu « Poser la carte Le Messager », après les deux salles
+    et avant les modes de paiement) : « Salle » reçoit un cadre portrait
+    de 600 × 800 et l'image portrait des noms des blocs
+    (`data/fond_salle_portrait.png`, seulement si son image paysage est
+    celle du module) ; « À emporter » un dessin de 5 colonnes × 6 rangées ;
+    seule la place portrait d'une table restée à sa place du plan du
+    module est écrite ; une table du client n'est jamais touchée et le
+    bilan la nomme. Lancée par « -u aite_resto_messager » seul alors
+    qu'`aite_pos_restaurant` n'est pas à jour, la pose ne fait rien et le
+    bilan demande « -u aite_pos_restaurant ».
+  - **Ticket de 80 mm** : il est désormais imprimé à sa vraie taille,
+    centré dans la largeur du papier, sans la marge de la page
+    (`@page { margin: 0 ; padding: 0 }`). Mesuré sur le PDF imprimé par le
+    navigateur : sur 80 mm, le texte du ticket allait de 17,2 mm à gauche
+    à 15,2 mm à droite, réduit ; il va maintenant de 6,9 mm à 7,1 mm, à sa
+    vraie taille (ticket d'espèces : 4,8 et 5,0 mm ; sur du 72 mm : 3,2 et
+    3,0 mm). Le résultat sur le papier dépend aussi du pilote de
+    l'imprimante (format de papier déclaré, marges non imprimables) : à
+    vérifier par un ticket d'essai sur l'Xprinter du restaurant.
+  - **Mise à niveau** : `-u aite_pos_restaurant` (qui met aussi à niveau
+    `aite_resto_messager` ; « -u aite_resto_messager » seul ne suffit pas
+    pour cette version, sur aucun des deux Odoo) ; rejouée, elle ne
+    réécrit rien.
+  - **Fusion des deux travaux** (modes de paiement et dessin portrait, faits
+    en parallèle depuis 18.0.1.0.5) : `_poser` pose le dessin portrait puis
+    les modes de paiement ; un seul conflit, dans `models/carte.py`, résolu
+    en gardant les deux. Vérifié après la fusion : tests sans Odoo
+    110 (tous passent, dont `plan_portrait.js` sous node) ; bases neuves,
+    467 tests (`/aite_pos_restaurant,/aite_resto_messager`) : Odoo du
+    client 3 échecs, Odoo récent 4 échecs, les mêmes qu'avant (aucun
+    nouveau ; `test_plan_portrait` et les 20 tests des modes de paiement
+    passent) ; mise à niveau réelle par `-u aite_pos_restaurant` depuis
+    9a9fee2 (18.0.1.0.3), 639b1f6 (18.0.1.0.5) et 2a2152e (les modes seuls)
+    sur l'Odoo du client (depuis 639b1f6 aussi sur l'Odoo récent), base de
+    démonstration, caisse ouverte avec une vente en Espèces et une en
+    Mobile Money : 1er passage caisse ouverte — dessin portrait posé (58 et
+    30 tables sur 58 et 30, cadres 600 × 800, image portrait), modes non
+    touchés et notification ; fermeture ; 2e passage — Orange Money et
+    Banque ajoutés, dessin portrait inchangé (même empreinte) ; 3e passage
+    sans aucun changement ; plan paysage (md5 de la géométrie) identique
+    avant et après depuis 639b1f6 et 2a2152e, et depuis 9a9fee2 égal à
+    celui des deux autres (renumérotation et « À emporter » des
+    migrations existantes) ; paiements passés identiques ; 0 ERROR.
+    Captures 600 × 960 (Salle, À emporter, écran de paiement) et 960 × 600
+    sur la base venue de 639b1f6 : portrait à l'échelle 1, 5,6 % vide,
+    Hall 120 × 54, aucun chevauchement ; paysage à l'échelle 0,7488 comme
+    avant.
+  - **Non essayé** sur la base du client, la vraie tablette (rotation,
+    plein écran, au doigt), l'imprimante du restaurant ni Odoo Enterprise.
+
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 
 Un service complet, de l'ouverture de la caisse à sa fermeture, puis le

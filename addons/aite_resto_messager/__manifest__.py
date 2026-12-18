@@ -44,7 +44,9 @@ Il pose ensuite, une seule fois :
   Toutes les tables d'une salle sont visibles sans défilement sur une
   tablette, en paysage comme en portrait (la caisse met le plan de chaque
   salle à l'échelle de l'écran : aite_pos_restaurant 18.0.1.0.20 ; sur un
-  téléphone, la liste des tables de la salle choisie) ; places par table, à
+  téléphone, la liste des tables de la salle choisie) ; chaque salle a
+  aussi un dessin portrait, montré quand la tablette est tenue en hauteur
+  (voir « Dessin portrait de la salle — 18.0.1.0.6 ») ; places par table, à
   corriger : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1. Le plan se
   retouche dans Point de Vente → Configuration → Plans de salle. La caisse
   n'est créée qu'à la première pose : une mise à niveau ne crée jamais de
@@ -172,6 +174,52 @@ les espèces, et contrôlez Orange Money, Mobile Money et Banque d'après les
 relevés de l'opérateur et de la banque. Odoo rend la monnaie en espèces même
 quand le montant tapé dépasse l'addition sur Orange Money, Mobile Money ou
 Banque : sur ces trois modes, tapez le montant exact reçu.
+
+Dessin portrait de la salle — 18.0.1.0.6
+----------------------------------------
+
+Les serveurs tiennent la tablette en portrait : en paysage, la salle
+« Salle » n'occupait que le haut de l'écran (436 points vides dessous sur
+600 × 960), tables de Hall de 4,3 mm de haut. À chaque pose (installation,
+mise à niveau, menu « Poser la carte ») :
+
+* la salle « Salle » reçoit un dessin portrait de 600 × 800 : HALL 1 à
+  gauche, HALL 2 à droite, l'entrée du public en haut, VIP 1, BRIDGE,
+  VIP 2 et COMPTOIR au milieu, mêmes numéros dans le même ordre ; tables
+  de Hall de 120 × 54 points (21,5 × 9,7 mm sur la tablette tenue en
+  portrait, plein écran ; numéro, durée et pastilles sur une ligne, dans
+  la table, comme en paysage), tables du milieu de 74 × 67 (13,3 ×
+  12,0 mm) ; le dessin portrait est déduit du dessin paysage, bloc par
+  bloc (rangées, colonnes et espaces entre groupes gardés) ;
+* la salle « À emporter » reçoit un dessin portrait de 5 colonnes × 6
+  rangées : tables de 106 × 119 points (19,0 × 21,4 mm) ;
+* les noms des blocs sont écrits dans une image portrait
+  (data/fond_salle_portrait.png, lettres de 16 pixels), posée seulement si
+  la salle n'a pas d'image portrait et que son image paysage est celle du
+  module (sinon le bilan le dit).
+
+Une table n'est jamais déplacée ni redimensionnée : seule sa place
+portrait est écrite, si elle est à sa place du plan du module (à 10
+pixels près) et qu'elle n'en a pas, que la sienne ne vaut plus rien ou
+qu'elle vient d'un dessin portrait livré avant ; une place portrait mise à
+la main n'est jamais touchée. Une table ajoutée, déplacée ou
+redimensionnée par vous ne reçoit pas de place portrait : le bilan la
+nomme, dit que sa salle reste en paysage sur une tablette tenue en
+portrait, et comment y remédier (la remettre à sa place, l'archiver, ou
+lui donner une place portrait sur sa fiche, en mode développeur) ; les
+tables qui attendent leur nouveau numéro ou leur passage dans la salle
+« À emporter » sont nommées à part. Le cadre et l'image portrait sont
+posés une fois par salle (registre salle_portrait:<salle>) et remplacés
+quand ce sont ceux d'un dessin livré avant ; retirés ou changés par vous,
+ils ne reviennent pas. Lancée par « -u aite_resto_messager » seul, alors
+qu'aite_pos_restaurant n'est pas à jour, la pose ne fait rien et le bilan
+demande « -u aite_pos_restaurant ».
+
+Mise à niveau vers 18.0.1.0.6 : par « -u aite_pos_restaurant » (qui met
+aussi ce module à niveau), et non par « -u aite_resto_messager » seul ;
+rejouée, elle ne réécrit rien. Les modes de paiement et le dessin portrait
+sont posés par la même mise à niveau. Après la mise à niveau : recharger
+la caisse sur chaque tablette.
 
 Mise à niveau depuis 18.0.1.0.3 ou 18.0.1.0.4 — 18.0.1.0.5
 ----------------------------------------------------------

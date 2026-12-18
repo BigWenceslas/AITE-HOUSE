@@ -96,4 +96,46 @@
         </field>
     </record>
 
+    <!-- Le dessin portrait du plan de salle (tablette tenue en portrait ;
+         models/restaurant_table.py) : les places portrait d'une table et le
+         cadre et l'image portrait d'une salle, en mode développeur, à côté
+         de la place paysage qu'Odoo y montre déjà. C'est là qu'on donne sa
+         place portrait à une table ajoutée par le client (sans elle, la
+         salle s'affiche en largeur sur une tablette tenue en portrait, et la
+         caisse le dit sous le plan), ou qu'on remplace l'image des noms des
+         blocs. Les plans de salle se règlent depuis les réglages du Point de
+         Vente : ces vues sont rangées ici avec eux. -->
+    <record id="aite_restaurant_table_form_portrait" model="ir.ui.view">
+        <field name="name">restaurant.table.form.aite.portrait</field>
+        <field name="model">restaurant.table</field>
+        <field name="inherit_id" ref="pos_restaurant.view_restaurant_table_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group col="4" string="Place sur le dessin portrait (tablette tenue en portrait)"
+                       groups="base.group_no_one">
+                    <field name="aite_portrait_x"/>
+                    <field name="aite_portrait_y"/>
+                    <field name="aite_portrait_largeur"/>
+                    <field name="aite_portrait_hauteur"/>
+                    <field name="aite_portrait_ref" readonly="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="aite_restaurant_floor_form_portrait" model="ir.ui.view">
+        <field name="name">restaurant.floor.form.aite.portrait</field>
+        <field name="model">restaurant.floor</field>
+        <field name="inherit_id" ref="pos_restaurant.view_restaurant_floor_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='table_ids']" position="before">
+                <group col="4" string="Dessin portrait (tablette tenue en portrait)"
+                       groups="base.group_no_one">
+                    <field name="aite_portrait_largeur"/>
+                    <field name="aite_portrait_hauteur"/>
+                    <field name="aite_portrait_fond" widget="image" options="{'size': [60, 76]}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

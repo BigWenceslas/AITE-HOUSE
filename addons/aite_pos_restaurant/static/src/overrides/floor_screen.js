@@ -44,7 +44,25 @@
  * jamais une salle à l'échelle de la précédente. La phrase d'état est
  * écrite dans la rangée des onglets des salles, plus basse que celle
  * d'Odoo (floor_screen.xml, restaurant.scss) : le plan garde la place qu'il
- * a avec une seule salle. */
+ * a avec une seule salle.
+ *
+ * Le dessin portrait (demande du Messager : tablette tenue en portrait,
+ * « trop d'espace vide et les tables sont trop petites ») : quand la place
+ * du plan est plus haute que large et que la salle a un dessin portrait
+ * utilisable (utils/plan_portrait.js : chaque table a sa place portrait, est
+ * encore à sa place paysage de référence, n'est réunie à aucune autre, et
+ * aucune ne se chevauche), les tables sont dessinées à leur place portrait,
+ * sur l'image de fond portrait de la salle, dans le cadre portrait de la
+ * salle ; l'échelle se calcule de la même façon. Sinon, rien ne change : le
+ * dessin paysage, mis à l'échelle. Le choix est refait avec l'échelle
+ * (rotation, plein écran, changement de salle, table ajoutée ou déplacée
+ * ailleurs), sans recharger ; tant que le dessin affiché n'est pas celui
+ * qu'il faut, le plan reste masqué (jamais des tables à la place portrait
+ * avec l'échelle du paysage, ni l'inverse). Une salle qui a un dessin
+ * portrait (cadre posé) mais s'affiche en largeur sur un écran plus haut que
+ * large dit pourquoi, sous le plan (`aitePhrasePaysage` : la table ajoutée
+ * ou déplacée qui en est la cause). En mode « Modifier le plan », comme
+ * avant : le dessin paysage d'Odoo, à sa taille (c'est lui qu'on modifie). */
 import { patch } from "@web/core/utils/patch";
 import { onMounted, onWillUnmount, useEffect, useExternalListener, useState } from "@odoo/owl";
 import { FloorScreen } from "@pos_restaurant/app/floor_screen/floor_screen";
@@ -53,6 +71,12 @@ import { TEXTES } from "@aite_pos_restaurant/utils/messages";
 import { pastilleDesGroupes } from "@aite_pos_restaurant/utils/groupes";
 import { TIC } from "@aite_pos_restaurant/utils/alerte";
 import { ECHELLE_MAX, ECHELLE_SANS_DUREE, HAUTEUR_DUREE } from "@aite_pos_restaurant/utils/ecran";
+import {
+    causePaysage,
+    phrasePaysage,
+    placesPortrait,
+    zoneEnPortrait,
+} from "@aite_pos_restaurant/utils/plan_portrait";
 
 /** Taille naturelle des images de salle, par adresse, gardée pour toute la
  * vie de la caisse : au retour sur le plan (après chaque commande), l'échelle
@@ -79,7 +103,17 @@ patch(FloorScreen.prototype, {
         let minuterie = null;
         // Le plan à l'échelle : `ajuste` dit si l'échelle est appliquée.
         // `salle` : la salle pour laquelle l'échelle a été calculée.
-        this.aitePlan = useState({ ajuste: false, echelle: 1, largeur: 0, hauteur: 0, salle: null });
+        // `portrait` : le dessin portrait est affiché ; `zonePortrait` : la
+        // place du plan, à la dernière mesure, est plus haute que large.
+        this.aitePlan = useState({
+            ajuste: false,
+            echelle: 1,
+            largeur: 0,
+            hauteur: 0,
+            salle: null,
+            portrait: false,
+            zonePortrait: false,
+        });
         let observateur = null;
         // Rotation, entrée et sortie du plein écran, fenêtre agrandie : le
         // choix plan ou liste (l'écran a pu changer : fenêtre portée sur un
@@ -96,6 +130,19 @@ patch(FloorScreen.prototype, {
                 }
             },
             () => [this.pos.isEditMode]
+        );
+        // Une table de la salle affichée change de place ou de taille, est
+        // ajoutée ou retirée (autre poste, « Modifier le plan ») : le dessin
+        // portrait peut devenir possible ou ne plus l'être ; le choix et
+        // l'échelle sont refaits (le plan est masqué entre-temps :
+        // aitePlanEnAttente).
+        useEffect(
+            () => {
+                if (this.aitePlanAjustable) {
+                    this.aiteAjusterPlan();
+                }
+            },
+            () => [this.aitePlanAjustable && this.aitePortraitVoulu]
         );
         onMounted(() => {
             plan = this.floorMapRef.el;
@@ -169,8 +216,7 @@ patch(FloorScreen.prototype, {
     /** Taille naturelle de l'image de salle (`null` tant qu'elle n'est pas
      * lue ; le plan est refait quand elle arrive). Lue une fois par adresse,
      * pour toute la vie de la caisse. */
-    aiteTailleDeLImage() {
-        const adresse = this.floorBackround;
+    aiteTailleDeLImage(adresse = this.floorBackround) {
         let taille = TAILLES_DES_IMAGES.get(adresse);
         if (!taille) {
             taille = { pret: false, largeur: 0, hauteur: 0, attente: new Set() };
@@ -217,6 +263,103 @@ patch(FloorScreen.prototype, {
         return largeur > 0 && hauteur > 0 ? { largeur, hauteur } : null;
     },
 
+    /** La taille du dessin portrait (`places` : placesPortrait), en pixels du
+     * dessin : le cadre portrait de la salle, agrandi au besoin jusqu'au coin
+     * bas-droit des tables ; l'image portrait l'agrandit si elle déborde un
+     * peu (au plus d'un quart), comme en paysage. `null` tant que la taille
+     * de l'image n'est pas connue. */
+    aiteTailleDuDessinPortrait(places) {
+        const salle = this.activeFloor;
+        const tables = [...places.values()];
+        let largeur = Math.max(salle.aite_portrait_largeur || 0, ...tables.map((p) => p.x + p.largeur));
+        let hauteur = Math.max(salle.aite_portrait_hauteur || 0, ...tables.map((p) => p.y + p.hauteur));
+        if (salle.aite_portrait_fond) {
+            const image = this.aiteTailleDeLImage(this.aiteFondPortrait);
+            if (!image) {
+                return null;
+            }
+            if (image.largeur <= largeur * IMAGE_DEPASSEMENT_MAX) {
+                largeur = Math.max(largeur, image.largeur);
+            }
+            if (image.hauteur <= hauteur * IMAGE_DEPASSEMENT_MAX) {
+                hauteur = Math.max(hauteur, image.hauteur);
+            }
+        }
+        return largeur > 0 && hauteur > 0 ? { largeur, hauteur } : null;
+    },
+
+    /** Les places portrait des tables de la salle affichée (Map), ou `null`
+     * si elle n'a pas de dessin portrait utilisable (utils/plan_portrait.js). */
+    get aitePlacesDeLaSalle() {
+        return this.activeFloor ? placesPortrait(this.activeTables) : null;
+    },
+
+    /** Le dessin portrait est celui qu'il faut : place du plan plus haute que
+     * large (dernière mesure), salle au dessin portrait utilisable. */
+    get aitePortraitVoulu() {
+        return Boolean(this.aitePlan.zonePortrait && this.aitePlacesDeLaSalle);
+    },
+
+    /** Les places portrait à dessiner (Map table → place), ou `null` : le
+     * dessin paysage. Lu une fois par rendu (floor_screen.xml). */
+    get aitePlacesAffichees() {
+        if (!this.aitePlan.ajuste || !this.aitePlan.portrait || this.aitePlan.salle !== this.activeFloor?.id) {
+            return null;
+        }
+        return this.aitePlacesDeLaSalle;
+    },
+
+    /** La place d'une table à l'écran, en pixels du dessin affiché : sa place
+     * portrait, ou celle d'Odoo (paysage). */
+    aiteGeo(table, places) {
+        const place = places?.get(table);
+        if (place) {
+            return { x: place.x, y: place.y, l: place.largeur, h: place.hauteur };
+        }
+        return { x: table.getX(), y: table.getY(), l: table.width, h: table.height };
+    },
+
+    /** Table basse et large (18.0.1.0.17) : numéro, durée et pastille sur une
+     * ligne. Lue sur le dessin affiché. */
+    aiteBasse(table, places) {
+        const { l, h } = this.aiteGeo(table, places);
+        return h < 56 && l >= 120;
+    },
+
+    /** Sous le plan, quand la salle a un dessin portrait (son cadre est
+     * posé) mais reste en paysage alors que la place est plus haute que
+     * large : la table (ou les deux tables qui se recouvrent) qui en est la
+     * cause, pour que le responsable la corrige. Vide sinon. */
+    get aitePhrasePaysage() {
+        const salle = this.activeFloor;
+        if (
+            !this.aitePlan.ajuste ||
+            this.aitePlan.portrait ||
+            !this.aitePlan.zonePortrait ||
+            !salle ||
+            this.aitePlan.salle !== salle.id ||
+            !(salle.aite_portrait_largeur > 0 && salle.aite_portrait_hauteur > 0)
+        ) {
+            return "";
+        }
+        return phrasePaysage(causePaysage(this.activeTables));
+    },
+
+    get aiteFondPortrait() {
+        return this.activeFloor?.aite_portrait_fond
+            ? "data:image/png;base64," + this.activeFloor.aite_portrait_fond
+            : null;
+    },
+
+    /** L'image dessinée sous les tables : celle du dessin affiché (en
+     * portrait, l'image portrait, ou aucune). */
+    get aiteFondAffiche() {
+        if (this.aitePlan.portrait) {
+            return this.aiteFondPortrait;
+        }
+        return this.activeFloor?.floor_background_image ? this.floorBackround : null;
+    },
+
     /** Met le plan à l'échelle de sa boîte. La boîte du plan (`.floor-map`)
      * prend la taille du dessin réduit (ou agrandi) : elle ne dépasse pas, et
      * Odoo n'a rien à faire défiler. Les tables et l'image sont dessinées à
@@ -231,7 +374,17 @@ patch(FloorScreen.prototype, {
             return;
         }
         const zone = this.floorScrollBox.el;
-        const dessin = zone && this.aiteTailleDuDessin();
+        if (!zone) {
+            return;
+        }
+        // Le dessin : portrait si la place est plus haute que large et que la
+        // salle en a un utilisable ; sinon paysage.
+        const zonePortrait = zoneEnPortrait(zone.clientWidth, zone.clientHeight);
+        const places = zonePortrait ? placesPortrait(this.activeTables) : null;
+        const dessin = places ? this.aiteTailleDuDessinPortrait(places) : this.aiteTailleDuDessin();
+        if (this.aitePlan.zonePortrait !== zonePortrait) {
+            this.aitePlan.zonePortrait = zonePortrait;
+        }
         if (!dessin) {
             // Autre salle, dont l'image n'est pas encore lue : le plan est
             // masqué en attendant (il n'est jamais montré à l'échelle de la
@@ -255,6 +408,7 @@ patch(FloorScreen.prototype, {
             largeur: dessin.largeur,
             hauteur: dessin.hauteur,
             salle: this.activeFloor.id,
+            portrait: Boolean(places),
         });
         this.state.floorWidth = `${Math.floor(dessin.largeur * echelle)}px`;
         this.state.floorHeight = `${Math.floor(dessin.hauteur * echelle)}px`;
@@ -282,7 +436,9 @@ patch(FloorScreen.prototype, {
     get aitePlanEnAttente() {
         return (
             this.aitePlanAjustable &&
-            (!this.aitePlan.ajuste || this.aitePlan.salle !== this.activeFloor.id)
+            (!this.aitePlan.ajuste ||
+                this.aitePlan.salle !== this.activeFloor.id ||
+                this.aitePlan.portrait !== this.aitePortraitVoulu)
         );
     },
 
@@ -305,12 +461,13 @@ patch(FloorScreen.prototype, {
      * tient sous le numéro (18.0.1.0.20 : les tables de la salle « À
      * emporter » du Messager, 148 × 105, font encore 65 × 46 points sur la
      * tablette avec ses barres, à l'échelle 0,44). */
-    aiteSansDuree(table) {
+    aiteSansDuree(table, places) {
         if (!this.aitePlan.ajuste || this.aitePlan.echelle >= ECHELLE_SANS_DUREE) {
             return false;
         }
-        const basse = table.height < 56 && table.width >= 120;
-        return basse || table.height * this.aitePlan.echelle < HAUTEUR_DUREE;
+        const { l, h } = this.aiteGeo(table, places);
+        const basse = h < 56 && l >= 120;
+        return basse || h * this.aitePlan.echelle < HAUTEUR_DUREE;
     },
 
     /** La réduction de la boîte des tables. La boîte a la taille du dessin

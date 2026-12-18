@@ -62,11 +62,24 @@
                      t-esc="aiteTextes.planEtat"/>
             </t>
         </xpath>
+        <!-- Le dessin portrait (tablette tenue en portrait ; floor_screen.js,
+             utils/plan_portrait.js) : en portrait, chaque table est dessinée
+             à sa place portrait (aitePortraitTable). Le style d'Odoo est
+             gardé tel qu'il est ; la taille et la place portrait sont
+             AJOUTÉES à sa suite (attribut « add », séparé par un saut de
+             ligne, qu'Odoo ne fait que replier) : elles l'emportent sur
+             celles d'Odoo, et une retouche future du style d'Odoo n'est pas
+             perdue. En paysage, rien n'est ajouté. Une table « basse »
+             l'est sur le dessin affiché. -->
+        <xpath expr="//div[hasclass('table')]" position="before">
+            <t t-set="aitePortraitTable" t-value="aitePlaces and !isKanban and aitePlaces.get(table)"/>
+        </xpath>
         <xpath expr="//div[hasclass('table')]" position="attributes">
+            <attribute name="t-attf-style" separator="&#10;" add="{{aitePortraitTable ? `; width: ${aitePortraitTable.largeur}px; height: ${aitePortraitTable.hauteur}px; top: ${aitePortraitTable.y}px; left: ${aitePortraitTable.x}px;` : ''}}"/>
             <attribute name="t-att-data-aite-alerte">pos.aiteActif ? aiteAlerte(table) : undefined</attribute>
-            <attribute name="t-att-data-aite-basse">pos.aiteActif and !isKanban and table.height &lt; 56 and table.width >= 120 ? 'oui' : undefined</attribute>
+            <attribute name="t-att-data-aite-basse">pos.aiteActif and !isKanban and aiteBasse(table, aitePlaces) ? 'oui' : undefined</attribute>
             <attribute name="t-att-data-aite-groupes">pos.aiteActif and aiteGroupes(table) or undefined</attribute>
-            <attribute name="t-att-data-aite-sans-duree">pos.aiteActif and aiteSansDuree(table) ? 'oui' : undefined</attribute>
+            <attribute name="t-att-data-aite-sans-duree">pos.aiteActif and aiteSansDuree(table, aitePlaces) ? 'oui' : undefined</attribute>
         </xpath>
         <xpath expr="//div[hasclass('table')]//div[hasclass('label')]" position="attributes">
             <attribute name="t-att-class">{'aite-avec-duree': pos.aiteActif and aiteDuree(table)}</attribute>
@@ -78,14 +91,14 @@
                      class="aite-duree position-absolute start-50 translate-middle-x text-nowrap fw-bold"
                      t-esc="aiteDureeTable"/>
                 <t t-set="aiteGroupesTable" t-value="aiteGroupes(table)"/>
-                <div t-if="aiteGroupesTable and !isKanban and table.height &lt; 56 and table.width >= 120"
+                <div t-if="aiteGroupesTable and !isKanban and aiteBasse(table, aitePlaces)"
                      class="aite-groupes text-nowrap fw-bold" t-esc="aiteGroupesTable"/>
             </t>
         </xpath>
         <xpath expr="//div[hasclass('table')]/div[hasclass('info')]" position="after">
             <t t-if="pos.aiteActif">
                 <t t-set="aiteGroupesTable" t-value="aiteGroupes(table)"/>
-                <div t-if="aiteGroupesTable and !(!isKanban and table.height &lt; 56 and table.width >= 120)"
+                <div t-if="aiteGroupesTable and !(!isKanban and aiteBasse(table, aitePlaces))"
                      class="aite-groupes aite-groupes-coin position-absolute text-nowrap fw-bold z-2"
                      t-esc="aiteGroupesTable"/>
             </t>
@@ -106,22 +119,38 @@
              n'est plus écrite, sauf dans une table haute qui reste assez
              grande à l'écran (data-aite-sans-duree sur chaque table,
              18.0.1.0.20). data-aite-echelle : pour les tours et les
-             mesures. -->
+             mesures ; data-aite-dessin : « portrait » ou « paysage », le
+             dessin affiché. En portrait, l'image sous les tables est l'image
+             portrait de la salle (ou aucune). -->
         <xpath expr="//div[@t-ref='floor-map-scroll']" position="attributes">
             <attribute name="t-att-class">{'aite-zone-ajustee': aitePlan.ajuste}</attribute>
         </xpath>
         <xpath expr="//div[@t-ref='floor-map-ref']" position="attributes">
             <attribute name="t-att-class">{'aite-plan-ajuste': aitePlan.ajuste, 'aite-plan-attente': aitePlanEnAttente}</attribute>
             <attribute name="t-att-data-aite-echelle">aitePlan.ajuste ? aitePlan.echelle.toFixed(4) : undefined</attribute>
+            <attribute name="t-att-data-aite-dessin">aitePlan.ajuste ? (aitePlan.portrait ? 'portrait' : 'paysage') : undefined</attribute>
         </xpath>
         <xpath expr="//div[@t-ref='map'][@t-att-class]" position="attributes">
             <attribute name="t-att-style">aitePlan.ajuste ? aiteStyleTables : undefined</attribute>
         </xpath>
         <xpath expr="//div[@t-ref='map'][@t-att-class]/t[@t-foreach]" position="before">
-            <div t-if="aitePlan.ajuste and activeFloor.floor_background_image"
-                 class="aite-fond-salle" t-att-style="aiteStyleFond">
-                <img t-att-src="floorBackround" alt="" draggable="false"/>
+            <t t-set="aitePlaces" t-value="aitePlacesAffichees"/>
+            <t t-set="aiteFond" t-value="aitePlan.ajuste and aiteFondAffiche"/>
+            <div t-if="aiteFond" class="aite-fond-salle" t-att-style="aiteStyleFond">
+                <img t-att-src="aiteFond" alt="" draggable="false"/>
             </div>
+        </xpath>
+        <!-- Sous le plan, dans sa place : pourquoi une salle qui a un
+             dessin portrait reste en largeur sur un écran plus haut que large
+             (aitePhrasePaysage). Dans la place du plan, sous la boîte du
+             plan : elle ne change pas la taille de la place, donc ni
+             l'échelle ni le choix du dessin, et ne couvre aucune table. Un
+             dessin paysage plus large que haut, mis à l'échelle d'une place
+             plus haute que large, laisse toujours de la place dessous (au
+             Messager, la moitié de l'écran). -->
+        <xpath expr="//div[@t-ref='floor-map-ref']" position="after">
+            <div t-if="aitePhrasePaysage" class="aite-plan-paysage text-center text-muted small px-3 py-2"
+                 t-esc="aitePhrasePaysage"/>
         </xpath>
         <xpath expr="//div[@t-ref='floor-map-scroll']" position="after">
             <div t-if="pos.aiteActif"

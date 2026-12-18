@@ -15,3 +15,4 @@ from . import restaurant_motif
 from . import restaurant_annulation
 from . import report_sale_details
 from . import pos_printer
+from . import restaurant_table
