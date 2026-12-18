@@ -1705,8 +1705,9 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
   mode de paiement »). Modules : `aite_resto_messager` 18.0.1.0.5 →
   **18.0.1.0.6**, `aite_resto_messager_demo` 18.0.1.0.4 → **18.0.1.0.5**
   (ventes de test dans les quatre modes), `aite_pos_restaurant`
-  18.0.1.0.20 → **18.0.1.0.21** (un test seulement : la caisse générique
-  garde Espèces et Mobile Money).
+  18.0.1.0.20 → **18.0.1.0.21** (pour les modes, un test seulement : la
+  caisse générique garde Espèces et Mobile Money ; la même version apporte
+  aussi le dessin portrait et le ticket de 80 mm, entrée suivante).
   - **Les modes de la caisse « Restaurant »**, dans cet ordre à l'écran de
     paiement : **Orange Money**, **Mobile Money**, **Banque**, **Espèces**
     (puis « Ardoise client », que seul le manager voit). Tous saisis à la
@@ -1882,7 +1883,9 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     sur les deux ; 60 ventes : Espèces 32, Mobile Money 15, Orange Money 6,
     Banque 6, Ardoise 1. Mise à niveau réelle depuis 639b1f6 (18.0.1.0.5),
     base de démonstration, sur les deux versions (`-u aite_pos_restaurant`
-    sur l'Odoo du client, `-u aite_resto_messager` sur l'Odoo récent) :
+    sur l'Odoo du client, `-u aite_resto_messager` sur l'Odoo récent ;
+    c'était avant le dessin portrait : pour cette livraison,
+    `-u aite_pos_restaurant` sur les deux Odoo) :
     session POS/00007 ouverte avec une addition en Espèces (4 000) et une
     en Mobile Money (6 000) ; deux mises à niveau caisse ouverte : rc 0,
     notification « … est ouverte (session POS/00007) … », modes, journaux,
@@ -1987,12 +1990,16 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
   - **Fusion des deux travaux** (modes de paiement et dessin portrait, faits
     en parallèle depuis 18.0.1.0.5) : `_poser` pose le dessin portrait puis
     les modes de paiement ; un seul conflit, dans `models/carte.py`, résolu
-    en gardant les deux. Vérifié après la fusion : tests sans Odoo
+    en gardant les deux. Quand une pose change à la fois le plan et les
+    modes (mise à niveau caisse fermée, le cas recommandé), la notification
+    ne dit qu'une fois de recharger la caisse, après le texte des modes :
+    « Rechargez la caisse sur chaque tablette pour voir le nouveau plan et
+    les nouveaux boutons ». Vérifié après la fusion : tests sans Odoo
     110 (tous passent, dont `plan_portrait.js` sous node) ; bases neuves,
-    467 tests (`/aite_pos_restaurant,/aite_resto_messager`) : Odoo du
+    468 tests (`/aite_pos_restaurant,/aite_resto_messager`) : Odoo du
     client 3 échecs, Odoo récent 4 échecs, les mêmes qu'avant (aucun
-    nouveau ; `test_plan_portrait` et les 20 tests des modes de paiement
-    passent) ; mise à niveau réelle par `-u aite_pos_restaurant` depuis
+    nouveau ; `test_plan_portrait` et les 21 tests des modes de paiement,
+    dont celui de la consigne unique, passent) ; mise à niveau réelle par `-u aite_pos_restaurant` depuis
     9a9fee2 (18.0.1.0.3), 639b1f6 (18.0.1.0.5) et 2a2152e (les modes seuls)
     sur l'Odoo du client (depuis 639b1f6 aussi sur l'Odoo récent), base de
     démonstration, caisse ouverte avec une vente en Espèces et une en

@@ -164,7 +164,8 @@ de changer les modes de paiement d'une caisse dont la session est ouverte.
 La mise à niveau se termine normalement et la notification le dit : fermez
 la caisse (« Fermer la caisse », contrôle de fermeture), puis relancez
 « Poser la carte Le Messager » (Point de Vente → Configuration) ou la mise à
-niveau : les modes sont ajoutés alors. Ensuite, les modes sont à vous : un
+niveau (« -u aite_pos_restaurant », voir « Mise à niveau vers 18.0.1.0.6 »
+ci-dessous) : les modes sont ajoutés alors. Ensuite, les modes sont à vous : un
 mode que vous retirez de la caisse n'est pas remis (la notification le dit ;
 un mode seulement renommé n'est pas « retiré »), un ordre que vous changez
 est gardé ; Espèces ou Mobile Money déjà retirés avant la mise à niveau ne
@@ -217,9 +218,14 @@ demande « -u aite_pos_restaurant ».
 
 Mise à niveau vers 18.0.1.0.6 : par « -u aite_pos_restaurant » (qui met
 aussi ce module à niveau), et non par « -u aite_resto_messager » seul ;
-rejouée, elle ne réécrit rien. Les modes de paiement et le dessin portrait
-sont posés par la même mise à niveau. Après la mise à niveau : recharger
-la caisse sur chaque tablette.
+rejouée, elle ne réécrit rien. Caisse fermée, la même mise à niveau pose
+le dessin portrait et les modes de paiement, et la notification se termine
+par une seule consigne : recharger la caisse sur chaque tablette pour voir
+le nouveau plan et les nouveaux boutons. Caisse ouverte, seul le dessin
+portrait est posé : les modes attendent la pose suivante, une fois la
+caisse fermée (voir « Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou
+18.0.1.0.5 — 18.0.1.0.6 »). Après la mise à niveau : recharger la caisse
+sur chaque tablette.
 
 Mise à niveau depuis 18.0.1.0.3 ou 18.0.1.0.4 — 18.0.1.0.5
 ----------------------------------------------------------

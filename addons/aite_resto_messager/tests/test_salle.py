@@ -366,9 +366,9 @@ class TestSalle(TransactionCase):
         self.assertFalse(self._table(105).aite_portrait_valide)
         self.assertFalse(self._table_emporter(325).aite_portrait_valide)
         self.assertNotIn("Dessin portrait", bilan)
-        self.assertIn("Salle « Salle » : tables 40, 105 n'ont pas de place sur le dessin portrait",
+        self.assertIn("Salle « Salle » : les tables 40, 105 n'ont pas de place sur le dessin portrait",
                       bilan)
-        self.assertIn("Salle « À emporter » : table 325 n'a pas de place sur le dessin portrait",
+        self.assertIn("Salle « À emporter » : la table 325 n'a pas de place sur le dessin portrait",
                       bilan)
         self.assertIn("en paysage", bilan)
         self.assertNotIn("Rechargez", bilan)
@@ -547,7 +547,7 @@ class TestSalle(TransactionCase):
         self.assertIn("Salle « Salle » : les tables 13 à 34 attendent leur nouveau numéro (voir "
                       "ci-dessus) : elles recevront leur place sur le dessin portrait à la pose "
                       "qui les renumérotera", bilan)
-        self.assertIn("Salle « Salle » : table 35 n'a pas de place sur le dessin portrait "
+        self.assertIn("Salle « Salle » : la table 35 n'a pas de place sur le dessin portrait "
                       "(ajoutée, déplacée ou redimensionnée)", bilan)
         self.assertNotIn("tables 13 à 35", bilan)
 
@@ -1143,7 +1143,7 @@ class TestSalle(TransactionCase):
         # seul le dessin portrait la nomme (elle est à la place choisie par le
         # client, pas à celle du dessin : la salle reste en paysage sur une
         # tablette tenue en portrait).
-        avant_portrait = bilan.split("Imprimantes")[0].split(" Salle « À emporter » : table 303 n'a pas")
+        avant_portrait = bilan.split("Imprimantes")[0].split(" Salle « À emporter » : la table 303 n'a pas")
         self.assertEqual(len(avant_portrait), 2, bilan)
         self.assertNotIn("303", avant_portrait[0])
         self.assertIn("table 303 n'a pas de place sur le dessin portrait", bilan)

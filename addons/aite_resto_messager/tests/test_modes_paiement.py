@@ -203,6 +203,29 @@ class TestModesPaiement(TransactionCase):
         self.assertEqual(self.env['account.journal'].search_count(
             [('company_id', '=', self.company.id), ('name', '=', "Orange Money")]), 1)
 
+    def test_mise_a_niveau_plan_et_modes_une_seule_consigne(self):
+        """La mise à niveau pose à la fois une place portrait (table 7, sans
+        place comme avant le dessin portrait) et les modes : une seule
+        consigne de recharger la caisse, après le texte des modes, qui cite
+        le plan et les boutons."""
+        self._revenir_a_0105()
+        table_7 = self.env['restaurant.table'].search(
+            [('floor_id', 'in', self.caisse.floor_ids.ids), ('table_number', '=', 7)])
+        self.assertEqual(len(table_7), 1)
+        table_7.write({'aite_portrait_x': 0, 'aite_portrait_y': 0, 'aite_portrait_largeur': 0,
+                       'aite_portrait_hauteur': 0, 'aite_portrait_ref': False})
+
+        bilan = self._mettre_a_niveau()
+
+        self.assertTrue(table_7.aite_portrait_largeur)
+        self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
+                      "1 table.", bilan)
+        self.assertEqual(bilan.count("Rechargez"), 1, bilan)
+        self.assertNotIn("pour voir le nouveau plan.", bilan)
+        self.assertIn("Rechargez la caisse sur chaque tablette pour voir le nouveau plan et les "
+                      "nouveaux boutons.", bilan)
+        self.assertLess(bilan.index("Ordre des boutons"), bilan.index("Rechargez"))
+
     def test_mode_orange_money_deja_cree_par_le_client(self):
         """Le client avait créé « Orange money » à la main (hors de la caisse) :
         il est repris tel quel, pas renommé, pas de second mode ; son journal

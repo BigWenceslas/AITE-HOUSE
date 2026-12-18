@@ -1409,7 +1409,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                             "portrait à la pose suivante), archivez%(la)s si %(elle)s ne %(sert)s "
                             "plus, ou donnez-%(lui)s une place portrait sur %(sa)s fiche (mode "
                             "développeur, ou AITE Consulting).",
-                            nom=r['nom'], tables="table" if n == 1 else "tables",
+                            nom=r['nom'], tables="la table" if n == 1 else "les tables",
                             numeros=plages(r['sans_portrait']),
                             verbe="n'a" if n == 1 else "n'ont",
                             cause="ajoutée, déplacée ou redimensionnée" if n == 1
@@ -1758,8 +1758,15 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             bilan += _(" %s en coût moyen (AVCO).", nombre(
                 crees['couts_moyens'], "catégorie de boissons passée", "catégories de boissons passées"))
         phrase_salle = self._bilan_salle(salle or {})
-        bilan += phrase_salle
-        bilan += self._bilan_modes(modes or {}, recharger="Rechargez la caisse" not in phrase_salle)
+        # Le plan et les boutons changent ensemble (le cas courant d'une mise
+        # à niveau caisse fermée) : une seule consigne de recharger, après le
+        # texte des modes, qui cite les deux.
+        recharger_plan = _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
+        plan = phrase_salle.endswith(recharger_plan)
+        phrase_modes = self._bilan_modes(modes or {}, plan=plan)
+        if plan and "Rechargez la caisse" in phrase_modes:
+            phrase_salle = phrase_salle[:-len(recharger_plan)]
+        bilan += phrase_salle + phrase_modes
         if (modes or {}).get('non_repris'):
             # Un mode du client qui ne pouvait pas servir : le bilan vient de
             # dire qu'un second mode de ce nom est créé.
@@ -1856,11 +1863,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
         return phrase
 
-    def _bilan_modes(self, modes, recharger=True):
+    def _bilan_modes(self, modes, plan=False):
         """Ce que la pose a fait des modes de paiement
         (``_poser_modes_paiement``), et ce qu'il reste au client à faire quand
-        la caisse était ouverte. ``recharger`` : dire de recharger la caisse
-        (le bilan de la salle ne l'a pas déjà dit)."""
+        la caisse était ouverte. ``plan`` : le plan a changé aussi ; la
+        consigne de recharger la caisse cite alors le plan et les boutons (le
+        bilan de la salle retire la sienne)."""
         if not modes:
             return ""
         noms = plan_paiement.NOMS
@@ -1997,9 +2005,13 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                         "« %(caisse)s », %(modes)s %(suit)s aussi cet ordre.",
                         caisse=autre.name, modes=guillemets(partages),
                         suit=accord(partages, "suit", "suivent"))
-        if recharger and not modes.get('premiere'):
-            phrase += _(" Rechargez la caisse sur chaque tablette pour voir %s.",
-                        _("les nouveaux boutons") if morceaux else _("le nouvel ordre des boutons"))
+        if not modes.get('premiere'):
+            boutons = _("les nouveaux boutons") if morceaux else _("le nouvel ordre des boutons")
+            if plan:
+                phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan "
+                            "et %s.", boutons)
+            else:
+                phrase += _(" Rechargez la caisse sur chaque tablette pour voir %s.", boutons)
         return phrase
 
     def _bilan_emporter(self, emporter):
