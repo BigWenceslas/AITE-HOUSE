@@ -9,13 +9,15 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   encore un nom par défaut (un vrai nom n'est jamais changé) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
   aite_pos_restaurant) : UNE salle de 63 tables en 7 blocs, placées comme sur
-  le dessin du client du 16/12/2026 (plan dans models/plan_salle.py ; les
-  noms des blocs sont sur l'image de fond de la salle ; une base qui avait
-  reçu la salle de 12 tables passe au plan réel à la mise à niveau, voir
-  ``_poser_salle``), « Grouper les produits par famille sur l'addition et
-  le ticket » coché une fois, et « Plusieurs groupes sur une même table »
-  coché une fois (demande du client : deux groupes à la même table, deux
-  factures séparées) ;
+  le dessin du client du 16/12/2026, numérotées 1 à 35 sans 13 (plan dans
+  models/plan_salle.py ; les noms des blocs sont sur l'image de fond de la
+  salle ; une base qui avait reçu la salle de 12 tables passe au plan réel à
+  la mise à niveau, voir ``_poser_salle`` ; une base qui avait reçu le plan
+  18.0.1.0.3, numéroté 1 à 34, est renumérotée sans 13, voir
+  ``_renumeroter_sans_13``), « Grouper les produits par famille sur
+  l'addition et le ticket » coché une fois, et « Plusieurs groupes sur une
+  même table » coché une fois (demande du client : deux groupes à la même
+  table, deux factures séparées) ;
 - sur Odoo Enterprise, quand l'application « Écran de cuisine » est
   installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
   caisse, chacun avec ses familles (voir ``_poser_ecrans_cuisine``) ;
@@ -253,15 +255,25 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         # --- la salle et ses tables (une fois par caisse). « salle: » : la
         # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ;
-        # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs).
-        # Une base qui n'a que la première clé passe des 12 tables au plan
-        # réel (``reprise``).
+        # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs) ;
+        # « salle_sans_13: » : elle a reçu ce plan numéroté sans 13
+        # (18.0.1.0.4). Une base qui n'a que la première clé passe des 12
+        # tables au plan réel, directement sans 13 (``reprise``) ; une base
+        # qui a les deux premières (plan 18.0.1.0.2 ou 18.0.1.0.3, numéroté 1
+        # à 34) est renumérotée. La troisième clé n'est écrite qu'une fois la
+        # renumérotation finie : tant qu'une table attend que le client
+        # libère un numéro, chaque pose (mise à niveau ou menu) reprend là où
+        # elle s'était arrêtée.
         if caisse:
             cle_salle, cle_plan = 'salle:%d' % caisse.id, 'salle_plan:%d' % caisse.id
+            cle_sans_13 = 'salle_sans_13:%d' % caisse.id
             salle = self._poser_salle(caisse, reprise=cle_salle in deja,
-                                      deja_plan=cle_plan in deja)
+                                      deja_plan=cle_plan in deja,
+                                      deja_sans_13=cle_sans_13 in deja)
             crees['tables'] = salle['creees']
             recus |= {cle_salle, cle_plan}
+            if not salle.get('bloquees'):
+                recus.add(cle_sans_13)
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -410,30 +422,33 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         """La salle de ``caisse`` où le module pose ses tables : sa première
         salle. Quand le client en a ajouté d'autres (Odoo les range par ordre
         puis par nom : une salle « Bar » passe devant « Salle »), celle qui
-        porte le plus de tables dessinées par le module — au plan réel, ou
-        restées au dessin d'origine des 12 ; à égalité, la première. Sans
-        cela, une mise à niveau poserait les tables du plan dans la salle
-        ajoutée par le client."""
+        porte le plus de tables dessinées par le module — au plan réel, au
+        plan 18.0.1.0.3 sous leur ancien numéro, ou restées au dessin
+        d'origine des 12 ; à égalité, la première. Sans cela, une mise à
+        niveau poserait les tables du plan dans la salle ajoutée par le
+        client."""
         salles = caisse.floor_ids
         if len(salles) < 2:
             return salles
         du_module = dict.fromkeys(salles.ids, 0)
+        numeros = sorted(set(plan_salle.NUMEROS) | set(plan_salle.NUMEROS_0103))
         for table in self.env['restaurant.table'].search(
-                [('floor_id', 'in', salles.ids), ('table_number', 'in', plan_salle.NUMEROS)]):
+                [('floor_id', 'in', salles.ids), ('table_number', 'in', numeros)]):
             etat = plan_salle.etat_table(
                 table.table_number, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN})
             if etat in plan_salle.ETATS_DU_MODULE:
                 du_module[table.floor_id.id] += 1
         return max(salles, key=lambda salle: du_module[salle.id])   # à égalité : la première
 
-    def _poser_salle(self, caisse, reprise=False, deja_plan=False):
+    def _poser_salle(self, caisse, reprise=False, deja_plan=False, deja_sans_13=False):
         """La salle de la caisse : UNE salle, les 63 tables du plan réel
-        (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 17, Bridge 18 à 21,
-        Hall 2 22 à 34, VIP 2 100 à 111, VIP 1 200 à 211, À emporter 300 à
-        304), placées comme sur le dessin du client ; elles tiennent sans
-        défilement, à leur taille, sur une tablette de 1 024 × 768 tenue en
-        paysage, et la caisse met le plan à l'échelle d'un écran plus petit
-        ou tenu en portrait (aite_pos_restaurant 18.0.1.0.19).
+        (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18,
+        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 111, VIP 1 200 à 211,
+        À emporter 300 à 304 — aucune table 13), placées comme sur le dessin
+        du client ; elles tiennent sans défilement, à leur taille, sur une
+        tablette de 1 024 × 768 tenue en paysage, et la caisse met le plan à
+        l'échelle d'un écran plus petit ou tenu en portrait
+        (aite_pos_restaurant 18.0.1.0.19).
 
         La salle est la première salle de la caisse (« Salle », créée avec la
         caisse), ou, si le client en a ajouté d'autres, celle qui porte les
@@ -464,15 +479,21 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         ``deja_plan`` : la base a déjà reçu le plan réel ; plus rien n'est
         créé, replacé ni posé (une table supprimée, une image retirée ne
-        reviennent pas).
+        reviennent pas). Seule exception : la base l'avait reçu numéroté 1 à
+        34 (18.0.1.0.2 ou 18.0.1.0.3) et la renumérotation sans 13 n'est pas
+        finie (``deja_sans_13`` faux) : ses tables 13 à 34 restées à leur
+        place sont renumérotées (``_renumeroter_sans_13``).
 
         Rend {'creees': nombre, 'replacees', 'en_service', 'absentes',
         'du_client': listes de numéros, 'passage': vrai si la salle vient de
         passer des 12 tables au plan réel, 'fond': 'pose', 'du_client' ou
-        rien, 'salle': la salle}."""
+        rien, 'salle': la salle} ; après une renumérotation, les clés de
+        ``_renumeroter_sans_13``."""
         bilan = {'creees': 0, 'replacees': [], 'en_service': [], 'absentes': [],
                  'du_client': [], 'passage': reprise and not deja_plan, 'fond': None}
         if deja_plan:
+            if not deja_sans_13:
+                bilan.update(self._renumeroter_sans_13(caisse))
             return bilan    # la salle est au client
         salle = self._salle_de_la_caisse(caisse)
         if not salle:
@@ -520,6 +541,106 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 with open(CHEMIN_FOND, 'rb') as fichier:
                     salle.floor_background_image = base64.b64encode(fichier.read())
                 bilan['fond'] = 'pose'
+        return bilan
+
+    def _renumeroter_sans_13(self, caisse):
+        """Sur une base qui avait reçu le plan de 63 tables numéroté 1 à 34
+        (18.0.1.0.2 ou 18.0.1.0.3) : la numérotation passe à 1 à 35 sans 13
+        (demande du client du 18/12/2026). Chaque table 13 à 34 restée à sa
+        place du plan 18.0.1.0.3 (une seule table de ce numéro dans la caisse,
+        active, dans la salle du module, même place et même taille ; la forme
+        et les places assises ne comptent pas, elles ne sont pas touchées)
+        prend le numéro suivant : seul son numéro change — c'est le même
+        enregistrement, à la même place (la place du numéro suivant dans le
+        nouveau plan), et ses additions, ouvertes ou payées, restent dessus.
+        Les numéros sont écrits du plus grand au plus petit (34 → 35
+        d'abord) : jamais deux tables du même numéro
+        (``plan_salle.renumerotation``).
+
+        Jamais touchée : une table 13 à 34 que le client a déplacée,
+        redimensionnée, archivée, rangée dans une autre salle, ou dont le
+        numéro est porté par deux tables (le bilan la nomme : elle garde son
+        numéro) ; une table dont le numéro cible est encore porté par une
+        autre table de la caisse (elle attend : le bilan dit quel numéro
+        libérer, et la pose suivante la renumérote). Aucune table n'est créée
+        ni supprimée, l'image de fond ne change pas (elle ne porte que les
+        noms des blocs). Une table déjà renumérotée ne l'est jamais deux fois
+        (``plan_salle.etat_renumerotation``).
+
+        Rend {'renumerotees': [(ancien, nouveau)], 'bloquees': [(ancien,
+        nouveau)] en attente, 'gardees': anciens numéros des tables du client,
+        'obstacles': [(numéro, table)] qui bloquent, 'reste_13': une table
+        active porte le 13, 'manquants': numéros 14 à 35 qu'aucune table
+        active ne porte, 'en_service_sans_13': nouveaux numéros des tables
+        renumérotées qui portent une addition ouverte, 'groupes': [(nom du
+        groupe ouvert, nouveau numéro de sa table)], 'flottantes': noms des
+        additions ouvertes sans table qui commencent par un numéro 13 à 35,
+        'sans_13': vrai, 'salle': la salle}."""
+        bilan = {'renumerotees': [], 'bloquees': [], 'gardees': [], 'obstacles': [],
+                 'reste_13': False, 'manquants': [], 'en_service_sans_13': [], 'groupes': [],
+                 'flottantes': [], 'sans_13': True}
+        salle = self._salle_de_la_caisse(caisse)
+        if not salle:
+            return bilan
+        bilan['salle'] = salle
+        Tables = self.env['restaurant.table'].with_context(active_test=False)
+        salles = caisse.with_context(active_test=False).floor_ids | salle
+
+        def tables_par_numero():
+            par_numero = {}
+            for table in Tables.search([('floor_id', 'in', salles.ids)], order='id'):
+                par_numero.setdefault(table.table_number, Tables.browse())
+                par_numero[table.table_number] |= table
+            return par_numero
+
+        par_numero = tables_par_numero()
+        intactes = {}
+        for ancien in plan_salle.A_RENUMEROTER:
+            tables = par_numero.get(ancien)
+            if not tables:
+                continue    # supprimée par le client, ou déjà renumérotée
+            table = tables[:1]
+            etat = plan_salle.etat_renumerotation(
+                ancien, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN},
+                active=table.active, dans_la_salle=table.floor_id == salle,
+                seule=len(tables) == 1)
+            if etat == 'a_renumeroter':
+                intactes[ancien] = table
+            elif etat == 'client':
+                bilan['gardees'].append(ancien)
+        a_faire, bilan['bloquees'] = plan_salle.renumerotation(intactes, par_numero)
+        bilan['obstacles'] = [(numero, par_numero[numero][:1])
+                              for numero in plan_salle.obstacles(bilan['bloquees'])]
+        a_renumeroter = Tables.browse([intactes[ancien].id for ancien, _nouveau in a_faire])
+        for ancien, nouveau in a_faire:     # du plus grand au plus petit
+            intactes[ancien].table_number = nouveau
+            bilan['renumerotees'].append((ancien, nouveau))
+
+        actives = [numero for numero, tables in tables_par_numero().items()
+                   if any(tables.mapped('active'))]
+        bilan['reste_13'] = plan_salle.NUMERO_RETIRE in actives
+        bilan['manquants'] = plan_salle.manquants_sans_13(actives)
+
+        # Les additions ouvertes (brouillons) touchées par le changement.
+        Commandes = self.env['pos.order'].sudo()
+        ouvertes = Commandes.search([('state', '=', 'draft'), ('config_id', '=', caisse.id)])
+        bilan['en_service_sans_13'] = sorted(
+            set(ouvertes.filtered(lambda c: c.table_id in a_renumeroter).table_id.mapped(
+                'table_number')))
+        groupe = 'aite_table_groupe_id' in Commandes._fields
+        if groupe:
+            bilan['groupes'] = sorted(
+                (c.floating_order_name or "", c.aite_table_groupe_id.table_number)
+                for c in ouvertes if c.aite_table_groupe_id in a_renumeroter)
+        if a_faire:
+            for commande in ouvertes:
+                nom = (commande.floating_order_name or "").strip()
+                debut = re.match(r'\d+', nom)
+                if commande.table_id or (groupe and commande.aite_table_groupe_id) or not debut:
+                    continue
+                if plan_salle.NUMERO_RETIRE <= int(debut.group()) <= 35:
+                    bilan['flottantes'].append(nom)
+            bilan['flottantes'].sort()
         return bilan
 
     # ------------------------------------------------------------------
@@ -926,8 +1047,114 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if salle.get('fond') == 'du_client':
             phrase += _(" La salle a déjà une image de fond : elle est gardée ; les noms des "
                         "blocs (Hall 1, VIP 1…) n'y sont pas écrits.")
-        if salle.get('passage'):
+        if salle.get('sans_13'):
+            phrase += self._bilan_sans_13(salle)
+        if salle.get('passage') or salle.get('renumerotees'):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
+        return phrase
+
+    def _bilan_sans_13(self, salle):
+        """Ce que la renumérotation sans 13 a fait (``_renumeroter_sans_13``),
+        et ce qu'il reste au client à faire quand elle n'est pas finie."""
+        plages = plan_salle.plages
+
+        def fleches(paires):
+            return ", ".join("%d → %d" % paire for paire in paires)
+
+        def accord(elements, singulier, pluriel):
+            return singulier if len(elements) == 1 else pluriel
+
+        renumerotees, bloquees = salle.get('renumerotees') or [], salle.get('bloquees') or []
+        gardees = salle.get('gardees') or []
+        if not (renumerotees or bloquees or gardees):
+            return ""
+        if not bloquees and not salle.get('reste_13'):
+            phrase = _(" La salle passe aux numéros 1 à 35 sans 13 (après 12, c'est 14).")
+        elif salle.get('reste_13'):
+            phrase = _(" La salle n'est pas encore entièrement numérotée sans 13 : il reste une "
+                       "table 13.")
+        else:
+            phrase = _(" La salle n'est pas encore entièrement numérotée sans 13.")
+        if renumerotees:
+            phrase += _(" %(tables)s %(renumerotees)s, à la même place (%(liste)s) ; les "
+                        "additions, ouvertes ou payées, restent sur leur table.",
+                        tables=nombre(len(renumerotees), "table"),
+                        renumerotees=accord(renumerotees, "renumérotée", "renumérotées"),
+                        liste=fleches(sorted(renumerotees)))
+        if salle.get('en_service_sans_13'):
+            phrase += _(" %(tables)s %(numeros)s : une addition y est ouverte, elle continue "
+                        "sous le nouveau numéro.",
+                        tables=accord(salle['en_service_sans_13'], "Table", "Tables"),
+                        numeros=plages(salle['en_service_sans_13']))
+        if salle.get('groupes'):
+            groupes = salle['groupes']
+            noms = []
+            for nom, table in groupes:      # une boucle : _() lit la langue dans self
+                noms.append(_("%(nom)s (désormais à la table %(table)d)", nom=nom, table=table))
+            phrase += _(" %(groupes)s %(noms)s : %(garde)s jusqu'à l'encaissement, et %(bons)s "
+                        "encore ce nom.",
+                        groupes=accord(groupes, "Le groupe ouvert", "Les groupes ouverts"),
+                        noms=", ".join(noms),
+                        garde=accord(groupes, "il garde son nom", "ils gardent leur nom"),
+                        bons=accord(groupes, "ses bons portent", "leurs bons portent"))
+        if salle.get('flottantes'):
+            flottantes = salle['flottantes']
+            phrase += _(" %(additions)s %(noms)s : %(garde)s — vérifiez avec la salle à quelle "
+                        "table %(elles)s.",
+                        additions=accord(flottantes, "L'addition ouverte sans table",
+                                         "Les additions ouvertes sans table"),
+                        noms=", ".join(flottantes),
+                        garde=accord(flottantes,
+                                     "son nom commence par un numéro qui a changé, il ne change "
+                                     "pas", "leur nom commence par un numéro qui a changé, il "
+                                     "ne change pas"),
+                        elles=accord(flottantes, "elle est", "elles sont"))
+        if gardees:
+            phrase += _(" %(tables)s %(numeros)s : %(modifiees)s par vous (%(quoi)s), %(garde)s "
+                        "— le module ne touche jamais une table que vous avez modifiée. Si "
+                        "besoin, renumérotez-%(les)s vous-même au numéro suivant (Point de Vente "
+                        "→ Configuration → Plans de salle), en commençant par le plus grand "
+                        "numéro.",
+                        tables=accord(gardees, "Table", "Tables"), numeros=plages(gardees),
+                        modifiees=accord(gardees, "modifiée", "modifiées"),
+                        quoi=_("déplacée, redimensionnée, archivée, rangée dans une autre salle "
+                               "ou numéro porté par deux tables"),
+                        garde=accord(gardees, "elle garde son numéro", "elles gardent leur numéro"),
+                        les=accord(gardees, "la", "les"))
+        if bloquees:
+            anciens = sorted(ancien for ancien, _n in bloquees)
+            haut = anciens[-1]
+            pourquoi = _("la %(haut)d ne peut pas devenir %(cible)d", haut=haut, cible=haut + 1)
+            if haut - 1 in anciens:
+                pourquoi += _(", ni donc la %(dessous)d devenir %(haut)d, et ainsi de suite",
+                              dessous=haut - 1, haut=haut)
+            la_salle = salle.get('salle')
+            obstacles = []
+            for numero, table in salle.get('obstacles') or []:
+                if table and not table.active:
+                    obstacles.append(_("la table %d (archivée)", numero))
+                elif table and la_salle and table.floor_id != la_salle:
+                    obstacles.append(_("la table %(numero)d (salle %(salle)s)",
+                                       numero=numero, salle=table.floor_id.name))
+                else:
+                    obstacles.append(_("la table %d", numero))
+            phrase += _(" %(tables)s %(numeros)s : %(attendent)s, car le numéro suivant est "
+                        "encore porté par une autre table (%(pourquoi)s). Pour finir, donnez un autre numéro à %(obstacles)s (Point de "
+                        "Vente → Configuration → Plans de salle), puis relancez Point de Vente → "
+                        "Configuration → « Poser la carte Le Messager » (ou la mise à jour du "
+                        "module) : les tables en attente seront alors renumérotées à leur tour.",
+                        tables=accord(anciens, "Table", "Tables"), numeros=plages(anciens),
+                        attendent=accord(anciens, "elle garde son numéro pour l'instant",
+                                         "elles gardent leur numéro pour l'instant"),
+                        pourquoi=pourquoi,
+                        obstacles=", ".join(obstacles))
+        if salle.get('manquants'):
+            phrase += _(" Aucune table ne porte %(le)s %(numeros)s pour l'instant.",
+                        le=accord(salle['manquants'], "le numéro", "les numéros"),
+                        numeros=plages(salle['manquants']))
+        if renumerotees:
+            phrase += _(" Les bons et tickets déjà imprimés, et le journal des saisies et des "
+                        "annulations, gardent l'ancien numéro.")
         return phrase
 
     @staticmethod

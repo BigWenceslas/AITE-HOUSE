@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Restaurant Le Messager — le plan réel de la salle (63 tables en 7 blocs) et
-les écrans de cuisine, tests sans Odoo.
+Restaurant Le Messager — le plan réel de la salle (63 tables en 7 blocs,
+numérotées 1 à 35 sans 13), le passage de l'ancienne numérotation (1 à 34) à
+la nouvelle, et les écrans de cuisine, tests sans Odoo.
 
 ``addons/aite_resto_messager/models/plan_salle.py`` et ``plan_ecrans.py`` sont
 des fichiers Python purs, sans import d'Odoo : ils sont chargés tels quels, et
@@ -36,17 +37,28 @@ plan_ecrans, CHEMIN_ECRANS = _charger('plan_ecrans')
 ZONES = {'1024x768': (1024, 633), '1280x800': (1280, 665)}
 
 # Le plan attendu, écrit ici une seconde fois, bloc par bloc, tel que le
-# client l'a dessiné : {bloc: rangées de numéros, de gauche à droite et de
-# haut en bas}.
+# client l'a dessiné, sans table 13 (demande du 18/12/2026 : « après 12 c'est
+# 14 jusqu'à 35 ») : {bloc: rangées de numéros, de gauche à droite et de haut
+# en bas}.
 DESSIN_DU_CLIENT = {
     'comptoir': [[4, 3, 2, 1]],
-    'hall1': [[n] for n in range(17, 4, -1)],
-    'bridge': [[18, 19], [21, 20]],
-    'hall2': [[n] for n in range(34, 21, -1)],
+    'hall1': [[n] for n in (18, 17, 16, 15, 14, 12, 11, 10, 9, 8, 7, 6, 5)],
+    'bridge': [[19, 20], [22, 21]],
+    'hall2': [[n] for n in range(35, 22, -1)],
     'vip2': [[111, 110, 109, 108], [107, 106, 105, 104], [103, 102, 101, 100]],
     'vip1': [[211, 210, 209, 208], [207, 206, 205, 204], [203, 202, 201, 200]],
     'emporter': [[300, 301, 302, 303, 304]],
 }
+# Le même plan tel que le module le posait en 18.0.1.0.2 et 18.0.1.0.3
+# (numéros 1 à 34, avec 13) : seuls les halls et le Bridge changent.
+DESSIN_0103 = dict(
+    DESSIN_DU_CLIENT,
+    hall1=[[n] for n in range(17, 4, -1)],
+    bridge=[[18, 19], [21, 20]],
+    hall2=[[n] for n in range(34, 21, -1)],
+)
+NUMEROS_ATTENDUS = (list(range(1, 13)) + list(range(14, 36)) + list(range(100, 112))
+                    + list(range(200, 212)) + list(range(300, 305)))
 PLACES = {'comptoir': 1, 'hall1': 4, 'bridge': 2, 'hall2': 4, 'vip2': 2, 'vip1': 2, 'emporter': 1}
 
 
@@ -76,11 +88,12 @@ class TestPlanReel(unittest.TestCase):
 
     def test_63_tables_les_bons_numeros(self):
         self.assertEqual(plan_salle.NB_TABLES, 63)
-        self.assertEqual(list(plan_salle.NUMEROS),
-                         list(range(1, 35)) + list(range(100, 112)) + list(range(200, 212))
-                         + list(range(300, 305)))
+        self.assertEqual(list(plan_salle.NUMEROS), NUMEROS_ATTENDUS)
         self.assertEqual(len(set(plan_salle.NUMEROS)), 63, "aucun numéro en double")
-        self.assertIsNone(plan_salle.table_du_plan(35))
+        self.assertNotIn(13, plan_salle.NUMEROS, "aucune table 13")
+        self.assertIsNone(plan_salle.table_du_plan(13))
+        self.assertIsNotNone(plan_salle.table_du_plan(35))
+        self.assertIsNone(plan_salle.table_du_plan(36))
         self.assertIsNone(plan_salle.table_du_plan(81))
         self.assertIsNone(plan_salle.table_du_plan(0))
 
@@ -252,7 +265,7 @@ class TestRepriseDes12Tables(unittest.TestCase):
         self.assertEqual(plan_salle.etat_table(1, plan_salle.table_du_plan(1)), 'plan')
 
     def test_decisions_base_neuve(self):
-        for numero in (1, 12, 13, 34, 100, 211, 304):
+        for numero in (1, 12, 14, 35, 100, 211, 304):
             self.assertEqual(plan_salle.decision_table(numero, None, False), 'creer')
         self.assertEqual(plan_salle.decision_table(1, 'odoo', False), 'replacer')
         # Une table créée à la main avant la pose reste au client, même si elle
@@ -270,7 +283,7 @@ class TestRepriseDes12Tables(unittest.TestCase):
         self.assertEqual(d(11, None, True), 'absente')
         self.assertEqual(d(12, None, True), 'absente')
         # Les autres numéros du plan, jamais reçus : créés.
-        for numero in (13, 34, 100, 211, 300, 304):
+        for numero in (14, 35, 100, 211, 300, 304):
             self.assertEqual(d(numero, None, True), 'creer')
         # Un numéro déjà porté (table renumérotée par le client) : jamais de doublon.
         self.assertEqual(d(105, 'client', True), 'laisser')
@@ -290,6 +303,197 @@ class TestRepriseDes12Tables(unittest.TestCase):
         for numero in range(1, 13):
             self.assertNotEqual(plan_salle.table_d_origine(numero),
                                 plan_salle.table_du_plan(numero), numero)
+
+
+class TestSans13(unittest.TestCase):
+    """18.0.1.0.4 — le client ne veut pas de table 13 : la numérotation passe
+    de 1 à 34 à 1 à 35 sans 13. Une base qui avait reçu le plan 18.0.1.0.2
+    ou 18.0.1.0.3 est renumérotée à la mise à niveau, sans rien déplacer."""
+
+    def test_l_ancien_dessin_est_garde(self):
+        """Le plan 18.0.1.0.3, bloc par bloc, tel qu'il était livré."""
+        self.assertEqual(list(plan_salle.NUMEROS_0103),
+                         list(range(1, 35)) + list(range(100, 112)) + list(range(200, 212))
+                         + list(range(300, 305)))
+        for bloc, rangees in DESSIN_0103.items():
+            for rangee in rangees:
+                for numero in rangee:
+                    self.assertEqual(plan_salle.TABLES_0103[numero][0], bloc, numero)
+        self.assertEqual(plan_salle.table_du_plan_0103(17)['position_v'], 16, "17 en haut")
+        self.assertEqual(plan_salle.table_du_plan_0103(5)['position_v'], 16 + 47 * 12)
+        self.assertIsNone(plan_salle.table_du_plan_0103(35))
+
+    def test_meme_place_numero_suivant(self):
+        """Chaque table 13 à 34 de l'ancien plan est, à la même place, la
+        table du numéro suivant dans le nouveau ; les autres n'ont pas bougé."""
+        for numero in range(13, 35):
+            self.assertEqual(plan_salle.table_du_plan_0103(numero),
+                             plan_salle.table_du_plan(numero + 1), numero)
+            self.assertEqual(plan_salle.TABLES_0103[numero][0],
+                             plan_salle.TABLES[numero + 1][0], "même bloc : %d" % numero)
+        for numero in plan_salle.NUMEROS:
+            if numero < 13 or numero > 35:
+                self.assertEqual(plan_salle.table_du_plan_0103(numero),
+                                 plan_salle.table_du_plan(numero), numero)
+        self.assertEqual(plan_salle.A_RENUMEROTER, tuple(range(13, 35)))
+        # Mêmes places en tout : l'image des noms des blocs ne change pas.
+        self.assertEqual(sorted(plan_salle.TABLES.values()),
+                         sorted(plan_salle.TABLES_0103.values()))
+
+    def test_etat_d_une_table_de_l_ancien_plan(self):
+        ancienne = plan_salle.table_du_plan_0103(20)
+        self.assertEqual(plan_salle.etat_table(20, ancienne), 'plan_0103')
+        # Une fois renumérotée, à la même place, elle est au plan.
+        self.assertEqual(plan_salle.etat_table(21, ancienne), 'plan')
+        self.assertEqual(plan_salle.etat_table(13, plan_salle.table_du_plan_0103(13)),
+                         'plan_0103')
+        # Hors des numéros qui changent, les deux plans sont les mêmes : « plan ».
+        for numero in (1, 12, 100, 304):
+            self.assertEqual(plan_salle.etat_table(numero, plan_salle.table_du_plan_0103(numero)),
+                             'plan', numero)
+        # Déplacée, redimensionnée, archivée, dans une autre salle, en double : au client.
+        for champ_, valeur in (('position_h', 9), ('position_v', 17), ('width', 151),
+                               ('height', 40), ('seats', 6), ('shape', 'round')):
+            self.assertEqual(plan_salle.etat_table(20, dict(ancienne, **{champ_: valeur})),
+                             'client', champ_)
+        self.assertEqual(plan_salle.etat_table(20, ancienne, active=False), 'client')
+        self.assertEqual(plan_salle.etat_table(20, ancienne, dans_la_salle=False), 'client')
+        self.assertEqual(plan_salle.etat_table(20, ancienne, seule=False), 'client')
+        self.assertIn('plan_0103', plan_salle.ETATS_DU_MODULE)
+
+    def _rejouer(self, occupes, a_faire):
+        """Écrit les renumérotations une à une : jamais deux tables du même
+        numéro, même un instant. Rend les numéros à la fin."""
+        numeros = list(occupes)
+        for ancien, nouveau in a_faire:
+            self.assertNotIn(nouveau, numeros, "%d → %d : numéro déjà pris" % (ancien, nouveau))
+            numeros[numeros.index(ancien)] = nouveau
+        self.assertEqual(len(numeros), len(set(numeros)))
+        return sorted(numeros)
+
+    def test_tout_intact_du_plus_grand_au_plus_petit(self):
+        occupes = list(plan_salle.NUMEROS_0103)
+        a_faire, bloquees = plan_salle.renumerotation(set(range(13, 35)), occupes)
+        self.assertEqual(bloquees, [])
+        self.assertEqual(a_faire, [(n, n + 1) for n in range(34, 12, -1)])
+        self.assertEqual(a_faire[0], (34, 35), "34 → 35 d'abord")
+        self.assertEqual(self._rejouer(occupes, a_faire), list(plan_salle.NUMEROS))
+
+    def test_table_du_client_laissee_et_numero_cible_pris(self):
+        """La table 20 modifiée par le client garde son numéro : la 19 ne
+        peut pas prendre 20, ni la 18 prendre 19… jusqu'à la 13. Les tables
+        21 à 34 passent à 22 à 35."""
+        occupes = list(plan_salle.NUMEROS_0103)
+        intactes = set(range(13, 35)) - {20}
+        a_faire, bloquees = plan_salle.renumerotation(intactes, occupes)
+        self.assertEqual(a_faire, [(n, n + 1) for n in range(34, 20, -1)])
+        self.assertEqual(bloquees, [(n, n + 1) for n in range(19, 12, -1)])
+        numeros = self._rejouer(occupes, a_faire)
+        self.assertEqual(numeros, sorted(set(range(1, 21)) | set(range(22, 36))
+                                         | set(range(100, 112)) | set(range(200, 212))
+                                         | set(range(300, 305))))
+
+    def test_numero_35_deja_pris_par_le_client(self):
+        occupes = list(plan_salle.NUMEROS_0103) + [35]
+        a_faire, bloquees = plan_salle.renumerotation(set(range(13, 35)), occupes)
+        self.assertEqual(a_faire, [])
+        self.assertEqual(bloquees[0], (34, 35))
+        self.assertEqual(len(bloquees), 22)
+
+    def test_tables_supprimees_par_le_client(self):
+        """Les tables 34 et 20 supprimées : rien n'est recréé, les autres
+        prennent le numéro suivant (la 33 devient 34, la 19 devient 20)."""
+        occupes = [n for n in plan_salle.NUMEROS_0103 if n not in (20, 34)]
+        intactes = set(range(13, 35)) - {20, 34}
+        a_faire, bloquees = plan_salle.renumerotation(intactes, occupes)
+        self.assertEqual(bloquees, [])
+        self.assertIn((33, 34), a_faire)
+        self.assertIn((19, 20), a_faire)
+        numeros = self._rejouer(occupes, a_faire)
+        self.assertNotIn(13, numeros)
+        self.assertNotIn(35, numeros, "la 34 supprimée ne revient pas sous le numéro 35")
+        self.assertNotIn(21, numeros, "la 20 supprimée ne revient pas sous le numéro 21")
+
+    def test_une_table_13_du_client_reste(self):
+        """La table 13 déplacée par le client garde son numéro (le bilan le
+        dit) ; la 14 devient 15 quand même."""
+        occupes = list(plan_salle.NUMEROS_0103)
+        a_faire, bloquees = plan_salle.renumerotation(set(range(14, 35)), occupes)
+        self.assertEqual(bloquees, [])
+        self.assertEqual(a_faire[-1], (14, 15))
+        self.assertIn(13, self._rejouer(occupes, a_faire))
+
+    def test_hors_des_numeros_qui_changent_rien(self):
+        a_faire, bloquees = plan_salle.renumerotation({5, 12, 35, 104}, plan_salle.NUMEROS_0103)
+        self.assertEqual((a_faire, bloquees), ([], []))
+
+    def test_rejouee_sur_le_nouveau_plan_rien(self):
+        """Une table déjà au nouveau plan n'est jamais « de l'ancien plan » :
+        une renumérotation rejouée ne fait rien."""
+        intactes = {n for n in range(13, 35)
+                    if plan_salle.etat_table(n, plan_salle.table_du_plan(n) or {}) == 'plan_0103'}
+        self.assertEqual(intactes, set())
+
+    def test_etat_pour_la_renumerotation(self):
+        """Seules la place et la taille comptent : la forme et les places
+        assises changées par le client n'empêchent pas la renumérotation
+        (elles ne sont pas touchées)."""
+        ancienne = plan_salle.table_du_plan_0103(20)
+        etat = plan_salle.etat_renumerotation
+        self.assertEqual(etat(20, ancienne), 'a_renumeroter')
+        self.assertEqual(etat(20, dict(ancienne, seats=6, shape='round')), 'a_renumeroter')
+        self.assertEqual(etat(21, ancienne), 'faite', "déjà renumérotée : jamais deux fois")
+        self.assertEqual(etat(21, dict(ancienne, seats=6)), 'faite')
+        for champ_, valeur in (('position_h', 9), ('position_v', 17), ('width', 151),
+                               ('height', 40)):
+            self.assertEqual(etat(20, dict(ancienne, **{champ_: valeur})), 'client', champ_)
+        self.assertEqual(etat(20, ancienne, active=False), 'client')
+        self.assertEqual(etat(20, ancienne, dans_la_salle=False), 'client')
+        self.assertEqual(etat(20, ancienne, seule=False), 'client')
+        self.assertEqual(etat(35, plan_salle.table_du_plan(35)), 'faite')
+        self.assertEqual(etat(5, plan_salle.table_du_plan(5)), 'faite')
+
+    def test_aucune_place_de_l_ancien_plan_n_est_celle_du_meme_numero(self):
+        """Pour 13 à 35, la place d'un numéro dans l'ancien plan n'est jamais
+        sa place dans le nouveau : une table renumérotée ne peut pas passer
+        pour une table à renuméroter (aucun double décalage, même rejouée)."""
+        for numero in range(13, 36):
+            ancienne = plan_salle.table_du_plan_0103(numero)
+            nouvelle = plan_salle.table_du_plan(numero)
+            if ancienne and nouvelle:
+                self.assertNotEqual(
+                    [ancienne[c] for c in plan_salle.CHAMPS_PLACE],
+                    [nouvelle[c] for c in plan_salle.CHAMPS_PLACE], numero)
+        for numero in range(14, 36):
+            self.assertEqual(plan_salle.etat_renumerotation(numero, plan_salle.table_du_plan(numero)),
+                             'faite', numero)
+
+    def test_reprise_apres_un_blocage(self):
+        """La 34 déplacée par le client bloque les 13 à 33. Le client la
+        renumérote 35 : une nouvelle pose finit le travail, sans doublon."""
+        occupes = list(plan_salle.NUMEROS_0103)
+        a_faire, bloquees = plan_salle.renumerotation(set(range(13, 34)), occupes)
+        self.assertEqual(a_faire, [])
+        self.assertEqual(plan_salle.obstacles(bloquees), [34])
+        occupes[occupes.index(34)] = 35          # le client, à la main
+        a_faire, bloquees = plan_salle.renumerotation(set(range(13, 34)), occupes)
+        self.assertEqual(bloquees, [])
+        self.assertEqual(self._rejouer(occupes, a_faire), list(plan_salle.NUMEROS))
+
+    def test_obstacles(self):
+        self.assertEqual(plan_salle.obstacles([]), [])
+        self.assertEqual(plan_salle.obstacles([(n, n + 1) for n in range(34, 12, -1)]), [35])
+        # Deux obstacles : la 27 du client et la 20 (archivée).
+        bloquees = [(26, 27), (25, 26), (19, 20), (18, 19)]
+        self.assertEqual(plan_salle.obstacles(bloquees), [20, 27])
+
+    def test_manquants_et_plages(self):
+        self.assertEqual(plan_salle.manquants_sans_13(plan_salle.NUMEROS), [])
+        self.assertEqual(plan_salle.manquants_sans_13(plan_salle.NUMEROS_0103), [35])
+        self.assertEqual(plan_salle.plages([13, 14, 15, 20, 22, 23]), "13 à 15, 20, 22, 23")
+        self.assertEqual(plan_salle.plages(range(14, 27)), "14 à 26")
+        self.assertEqual(plan_salle.plages([21]), "21")
+        self.assertEqual(plan_salle.plages([]), "")
 
 
 def champ(type_='char', comodele=None, requis=False, defaut=False, calcule=False):

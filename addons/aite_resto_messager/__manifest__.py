@@ -27,9 +27,11 @@ Il pose ensuite, une seule fois :
   changé, et jamais deux sociétés du même nom) ;
 * la caisse « Restaurant » au service à table contrôlé, avec UNE salle de
   63 tables en 7 blocs, placées comme sur le dessin du client du 16/12/2026
-  (l'entrée du public en haut, le comptoir en bas) : Comptoir 1 à 4, Hall 1
-  5 à 17, Bridge 18 à 21, Hall 2 22 à 34, VIP 2 100 à 111, VIP 1 200 à 211,
-  À emporter 300 à 304. Toutes les tables sont visibles sans défilement sur
+  (l'entrée du public en haut, le comptoir en bas), numérotées sans 13 (demande
+  du client du 18/12/2026 : après 12, c'est 14) : Comptoir 1 à 4, Hall 1
+  5 à 12 et 14 à 18 (la 18 en haut), Bridge 19 à 22 (19 20 / 22 21), Hall 2
+  23 à 35 (la 35 en haut), VIP 2 100 à 111, VIP 1 200 à 211, À emporter 300
+  à 304 ; aucune table 13. Toutes les tables sont visibles sans défilement sur
   une tablette, en paysage comme en portrait (la caisse met le plan à
   l'échelle de l'écran : aite_pos_restaurant 18.0.1.0.19 ; sur un
   téléphone, la liste des tables) ; les noms des blocs sont écrits sur l'image
@@ -93,6 +95,37 @@ plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
 cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
 restent la solution.
 
+Mise à niveau depuis 18.0.1.0.2 ou 18.0.1.0.3 (tables 1 à 34) — 18.0.1.0.4
+--------------------------------------------------------------------------
+
+Le client ne veut pas de table 13 : la salle passe aux numéros 1 à 35 sans 13,
+sans rien déplacer. Chaque table 13 à 34 restée à sa place du plan livré
+(active, dans la salle du module, seule à porter son numéro, même place, même
+taille ; ses places assises et sa forme peuvent avoir été changées, elles ne
+sont pas touchées) prend le numéro suivant : 34 devient 35, 33 devient 34…
+13 devient 14, écrits du plus grand au plus petit pour ne jamais avoir deux
+tables du même numéro. C'est la même table (seul son numéro change) : ses
+additions, ouvertes ou payées, restent dessus. Aucune table n'est créée ni
+supprimée, l'image des noms des blocs ne change pas.
+
+Une table que vous avez déplacée, redimensionnée, archivée, rangée dans une
+autre salle, ou dont le numéro est porté par deux tables, garde son numéro
+(la notification la nomme ; renumérotez-la vous-même si besoin). Si le
+numéro suivant d'une table est encore porté par une autre table, elle garde
+le sien pour l'instant, et les tables de numéro plus petit aussi : rien
+n'est créé en double. La notification dit alors quel numéro libérer ; une
+fois libéré, relancez « Poser la carte Le Messager » (Point de Vente →
+Configuration) ou la mise à niveau : les tables en attente sont renumérotées
+à leur tour. Tant qu'il reste une table 13 ou une table en attente, la
+notification ne dit pas « sans 13 ».
+
+Les bons et tickets déjà imprimés et le journal des saisies et des
+annulations gardent l'ancien numéro ; un groupe (« 20B ») ou une part
+encore ouverts gardent leur nom jusqu'à l'encaissement (la notification dit
+à quelle table ils sont désormais). Avant de mettre à niveau : encaisser
+toutes les additions et fermer les caisses ; après : recharger la caisse sur
+chaque tablette.
+
 Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
 ----------------------------------------------------
 
@@ -103,7 +136,8 @@ l'addition reste sur la table) ; tous les autres numéros du plan sont créés
 s'ils n'existent nulle part dans la caisse ; une table que vous avez
 déplacée, redimensionnée, renumérotée, archivée ou supprimée n'est ni
 modifiée ni recréée (la notification la nomme) ; jamais deux tables du même
-numéro. Si vous avez ajouté une salle à la caisse, les tables vont dans la
+numéro. Les tables sont posées directement sans 13 (1 à 12, puis 14 à 35).
+Si vous avez ajouté une salle à la caisse, les tables vont dans la
 salle qui porte les tables du module, pas dans la vôtre. Les noms des blocs
 sont posés en image de fond, sauf si la salle en a déjà une. Fermer les
 caisses avant de mettre à niveau, puis recharger la caisse sur chaque
@@ -142,7 +176,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.3',
+    'version': '18.0.1.0.4',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

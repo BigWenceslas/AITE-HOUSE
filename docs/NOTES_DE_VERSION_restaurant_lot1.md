@@ -579,6 +579,11 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     - **VIP 2**, 100 à 111 : trois rangées de quatre (111 110 109 108 /
       107 106 105 104 / 103 102 101 100) ;
     - **Comptoir**, 1 à 4 : la rangée du bas (4 3 2 1).
+    **Depuis la 18.0.1.0.4 (18/12/2026), il n'y a plus de table 13** : aux
+    mêmes places, Hall 1 18 à 14 puis 12 à 5, Bridge 19 20 / 22 21, Hall 2
+    35 à 23 (voir « Corrections après livraison ») ; les numéros cités
+    ci-dessus et ci-dessous pour les halls et le Bridge sont ceux de la
+    18.0.1.0.2.
     Le plan est dans `models/plan_salle.py` (place et taille de chaque
     table : 150 × 41 pixels dans les halls, 150 × 46 au centre, 120 × 46 à
     emporter). Places : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1 —
@@ -1336,6 +1341,156 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     absente du serveur d'essai de l'Odoo du client). Au premier toucher
     d'une table (104, 22), l'ordre est : `touchend`, clic de la table, puis
     demande de plein écran.
+
+- **`aite_resto_messager` 18.0.1.0.4 — plus de table 13 (18/12/2026)**
+  (demande du client : « Le client souhaite qu'on retire le chiffre 13.
+  Donc après 12 c'est 14 jusqu'à 35. »)
+  - **Le plan.** Toujours 63 tables, aux mêmes places, dans les mêmes
+    blocs ; seuls les numéros 13 à 34 changent, chacun prend le suivant :
+    - **Hall 1**, de haut en bas : 18 17 16 15 14 12 11 10 9 8 7 6 5 ;
+    - **Bridge** : 19 20 / 22 21 (même serpentin qu'avant) ;
+    - **Hall 2**, de haut en bas : 35 à 23 ;
+    - Comptoir (1 à 4), VIP 1 (200 à 211), VIP 2 (100 à 111), À emporter
+      (300 à 304) : inchangés.
+    Aucune table ne porte le numéro 13. Sur le téléphone, la liste va de 1 à
+    12, puis 14 à 35. L'image des noms des blocs (`data/fond_salle.png`) ne
+    change pas : elle ne porte que les noms, et les places sont les mêmes
+    (refaite par `data/fabriquer_fond_salle.py` : fichier identique, octet
+    pour octet). Une base neuve reçoit directement ce plan ; une base qui
+    avait la salle de 12 tables (18.0.1.0.1) passe directement à ce plan.
+  - **Mise à niveau d'une base qui avait le plan 1 à 34 (18.0.1.0.2 ou
+    18.0.1.0.3 — le cas du client, livré dans les zips « 18.0.1.0.4 » du
+    17/12/2026, qui contenaient `aite_resto_messager` 18.0.1.0.3).** À la
+    mise à niveau du module (ou au menu « Poser la carte Le Messager ») :
+    chaque table 13 à 34 restée à sa place du plan livré (seule de son
+    numéro dans la caisse, active, dans la salle du module, même place et
+    même taille) **prend le numéro suivant**. Ses places assises et sa forme
+    ne comptent pas : changées par le client, la table est toujours au même
+    endroit, et elles ne sont pas touchées. Seul le numéro change : c'est le
+    même enregistrement, à la même place, et ses additions — ouvertes, de
+    groupe ou payées — restent dessus. Les numéros sont écrits du plus grand
+    au plus petit (34 → 35 d'abord) : jamais deux tables du même numéro,
+    même un instant. Aucune table n'est créée ni supprimée.
+    - Une table que le client a déplacée, redimensionnée, archivée, rangée
+      dans une autre salle, ou dont le numéro est porté par deux tables,
+      **garde son numéro** ; la notification la nomme (« renumérotez-la
+      vous-même au numéro suivant si besoin, en commençant par le plus grand
+      numéro »). Une table 13 déplacée par le client reste donc 13, et la
+      notification ne dit alors pas « sans 13 » mais « il reste une table
+      13 ».
+    - Si le numéro suivant est encore porté par une autre table (une table
+      du client, ou une table elle-même en attente), la table **garde son
+      numéro pour l'instant**, et celles de numéro plus petit aussi (la 33 ne
+      peut pas devenir 34 si la 34 est restée) : rien n'est créé en double.
+      La notification dit quel numéro libérer (« donnez un autre numéro à la
+      table 35 (salle Terrasse) ») ; tant qu'une table attend, la clé
+      « salle_sans_13:<caisse> » du registre n'est pas écrite, et chaque pose
+      suivante (mise à niveau ou menu) reprend là où elle s'était arrêtée.
+      Une table déjà renumérotée ne l'est jamais deux fois : aucune place du
+      plan 1 à 34 n'est celle du même numéro dans le plan sans 13 (testé).
+    - Une table supprimée par le client ne revient pas, sous aucun numéro ;
+      la notification dit les numéros 14 à 35 qu'aucune table ne porte.
+    - La notification dit aussi quelles tables renumérotées portent une
+      addition ouverte, à quelle table est désormais un groupe ouvert
+      (« Le groupe ouvert 20B (désormais à la table 21) : il garde son nom
+      jusqu'à l'encaissement, et ses bons portent encore ce nom »), et les
+      additions ouvertes sans table (parts de « Diviser l'addition ») dont le
+      nom commence par un numéro qui a changé (« 20C »), à vérifier avec la
+      salle.
+    - Une fois tout renuméroté, rejouer la mise à niveau ne change plus rien
+      (clé « salle_sans_13:<caisse> » du registre).
+  - **Ce que devient une addition (vérifié dans le code d'Odoo 18).**
+    Odoo n'a **aucune contrainte d'unicité** sur le numéro de table
+    (`restaurant.table.table_number`, entier obligatoire, sans
+    `_sql_constraints` ni `@api.constrains`, dans les deux versions d'Odoo
+    18) : c'est le module qui veille à ne jamais en faire deux. Une addition
+    (`pos.order`) ne garde pas le numéro : elle pointe la table
+    (`table_id`) ; le nom affiché d'une table est calculé (« Salle, 21 »).
+    Une addition, ouverte ou payée, montre donc partout le nouveau numéro
+    (écran, réimpression, rapports qui lisent la table). Gardent l'ancien
+    numéro : les **bons et tickets déjà imprimés** ; le **journal des
+    saisies et des annulations** d'`aite_pos_restaurant`
+    (`restaurant.saisie` et `restaurant.annulation`, champ texte « Table »
+    écrit au moment de la saisie) ; le **nom d'un groupe ou d'une part
+    déjà ouverts** (« 20B » : un texte, `floating_order_name`) jusqu'à son
+    encaissement — le groupe reste rattaché à sa table, désormais la 21 ; un
+    nouveau groupe sur cette table s'appellera « 21B ».
+  - **Mise à niveau.** Encaisser toutes les additions ouvertes (un groupe
+    ou une part ouverts garderaient leur ancien nom), fermer les caisses,
+    puis la procédure habituelle (mettre à niveau `aite_pos_restaurant` :
+    `aite_resto_messager` suit, 18.0.1.0.3 → 18.0.1.0.4 ; aucun autre module
+    ne change), puis **recharger la caisse sur chaque tablette** (la caisse
+    lit les tables à son chargement ; une tablette pas rechargée montre les
+    anciens numéros).
+  - **Les tests.** Sans Odoo (`tests/restaurant/test_messager_logic.py`) :
+    le plan sans 13, l'ancien dessin gardé (`table_du_plan_0103`), même
+    place numéro suivant, l'état d'une table pour la renumérotation
+    (`etat_renumerotation` : places et forme ignorées, aucune confusion
+    entre ancien et nouveau plan), l'ordre décroissant, les blocages, leur
+    reprise après que le client a libéré le numéro, les numéros qui bloquent
+    et ceux qui manquent. Dans Odoo (`tests/test_salle.py`) : base neuve (63
+    tables, 1 à 12 et 14 à 35, aucune 13, Hall 1, Bridge et Hall 2 dans
+    l'ordre du dessin) ; mise à niveau depuis le plan 1 à 34 avec une
+    addition ouverte, un groupe « 20B » et une part « 20C » sur l'ancienne
+    20, une addition payée sur la 34 et les places de la 13 changées (même
+    enregistrement, numéros 21, 35 et 14, même place, additions toujours
+    dessus, seconde mise à niveau sans effet) ; table 13 déplacée, 27
+    archivée et 34 supprimée par le client (14 à 26 en attente, puis
+    renumérotées une fois le 27 libéré) ; table 35 déjà créée par le client
+    sur sa terrasse (rien, puis tout une fois renumérotée) ; salle « Bar »
+    du client qui passe devant ; les reprises depuis 12 tables (posées
+    directement sans 13).
+  - **Résultats des essais (18/12/2026).** Sans Odoo
+    (`tests/restaurant`) : 71 tests (56 avant, dont 42 au lieu de 27 pour
+    `test_messager_logic.py`), tous passent. Tests d'`aite_pos_restaurant`
+    et d'`aite_resto_messager` (tours compris), bases neuves : **416 tests**
+    (412 avant, plus 4 nouveaux dans `TestSalle`) ; sur l'Odoo 18 du client
+    (mars 2025), **3 échecs**, et sur l'Odoo 18 récent **4 échecs** — les
+    mêmes qu'avant cette demande, aucun nouveau :
+    `TestFamilles.test_familles_orphelines`,
+    `TestToursPartsEgalesHorsMode.test_pas_de_partage_hors_mode`,
+    `TestToursAdditionFamilles.test_addition_groupee`, et sur l'Odoo récent
+    `TestRapportDeFermeture.test_sans_facturation_odoo_refuse_le_rapport_de_session`.
+    Les 53 tests d'`aite_resto_messager` (dont les 14 de `TestSalle`)
+    passent sur les deux versions. Les bases neuves ont 63 tables, 63
+    numéros distincts, aucune 13.
+    **Mise à niveau réelle, sur les deux versions d'Odoo 18** : base
+    installée avec le code livré le 17/12 (`aite_resto_messager`
+    18.0.1.0.3), une addition ouverte sur la table 20, un groupe « 20B »
+    ouvert sur elle, une part « 20C » ouverte sans table, une addition payée
+    sur la 34, session ouverte ; puis mise à niveau avec le nouveau code
+    (Odoo du client : `-u aite_pos_restaurant`, comme dans la notice ; Odoo
+    récent : `-u aite_resto_messager`) : 0 erreur, version 18.0.1.0.4 ; en
+    SQL, les 22 tables 13 à 34 sont devenues 14 à 35 (mêmes identifiants ;
+    places, tailles, places assises, formes, salle et état identiques), 63
+    tables, 63 numéros distincts, aucune 13 ; l'addition ouverte est sur la
+    même table (désormais 21), le groupe « 20B » toujours rattaché à elle,
+    la part « 20C » inchangée, l'addition payée sur la même table
+    (désormais 35), états inchangés ; la notification du journal du serveur
+    dit les 22 renumérotations, la table 21 ouverte, le groupe 20B à la
+    table 21 et la part 20C. Une seconde mise à niveau ne change rien
+    (tables et additions identiques en SQL). **Cas bloqué** (Odoo du
+    client) : la table 34 déplacée de 8 pixels avant la mise à niveau ; la
+    mise à niveau ne renumérote rien (la 34 est au client, les 13 à 33
+    attendent), la notification dit « pas encore entièrement numérotée sans
+    13 : il reste une table 13 » et « donnez un autre numéro à la table
+    34 » ; une seconde mise à niveau ne change rien ; la 34 renumérotée 35 à
+    la main, une troisième mise à niveau renumérote les 13 à 33 en 14 à 34,
+    sans doublon, et dit « La salle passe aux numéros 1 à 35 sans 13 ».
+  - **À savoir.** Une table du client parmi les 13 à 34 (déplacée,
+    archivée…) met en attente celles de numéro plus petit : c'est le prix
+    de « jamais deux tables du même numéro » et de « une table du client
+    n'est jamais touchée » ; la notification dit quel numéro libérer, puis
+    « Poser la carte Le Messager » finit. Une table archivée ou d'une autre
+    salle de la caisse qui porte un numéro cible bloque de la même façon.
+    Taper « 13 » avec le bouton « Table » ouvre, comme tout numéro absent
+    du plan, une table à ce nom. Le guide PDF
+    (`docs/guides/AITE_Guide_Restaurant.pdf`) n'est pas refait : seul
+    `guide.html` est corrigé. Non vérifiable ici : l'écran de cuisine
+    d'Odoo Enterprise (sources absentes) et les étiquettes de QR codes de
+    `pos_self_order` (non utilisé au Messager), qui garderaient l'ancien
+    numéro. **Non essayé** sur la base du client, sur la vraie tablette ni
+    sur Odoo Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 
