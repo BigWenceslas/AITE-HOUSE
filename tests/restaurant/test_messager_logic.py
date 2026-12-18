@@ -4,9 +4,11 @@ Restaurant Le Messager — le plan réel de la salle « Salle » (58 tables en
 6 blocs, numérotées 1 à 35 sans 13), la salle « À emporter » (30 tables, 300 à
 329), le passage de l'ancienne numérotation (1 à 34) à la nouvelle, celui
 des tables 300 à 304 de la salle « Salle » à la salle « À emporter », et les
-écrans de cuisine, tests sans Odoo.
+écrans de cuisine, et les quatre modes de paiement (réponse du client du
+18/12/2026 à Q56), tests sans Odoo.
 
-``addons/aite_resto_messager/models/plan_salle.py`` et ``plan_ecrans.py`` sont
+``addons/aite_resto_messager/models/plan_salle.py``, ``plan_ecrans.py`` et
+``plan_paiement.py`` sont
 des fichiers Python purs, sans import d'Odoo : ils sont chargés tels quels, et
 c'est donc le code livré qui est testé, pas une copie.
 
@@ -33,6 +35,7 @@ def _charger(nom):
 
 plan_salle, CHEMIN_SALLE = _charger('plan_salle')
 plan_ecrans, CHEMIN_ECRANS = _charger('plan_ecrans')
+plan_paiement, CHEMIN_PAIEMENT = _charger('plan_paiement')
 
 # Zone du plan mesurée dans Chrome, barre, rangée des onglets des deux salles
 # (avec la phrase d'état) et légende déduites : aite_pos_restaurant
@@ -87,7 +90,7 @@ def _separees(a, b):
 class TestFichiersPurs(unittest.TestCase):
 
     def test_les_fichiers_ne_dependent_pas_d_odoo(self):
-        for chemin in (CHEMIN_SALLE, CHEMIN_ECRANS):
+        for chemin in (CHEMIN_SALLE, CHEMIN_ECRANS, CHEMIN_PAIEMENT):
             with open(chemin, encoding='utf-8') as fichier:
                 source = fichier.read()
             self.assertNotIn('import odoo', source, chemin)
@@ -836,6 +839,128 @@ class TestPlanEcran(unittest.TestCase):
         self.assertEqual((caisses, familles), (None, None))
         self.assertEqual(len(manques), 3)
 
+
+
+class TestModesDePaiement(unittest.TestCase):
+    """Réponse du client du 18/12/2026, une ligne par mode : « Orange money /
+    Mobile money / Banque / Espèce / Voici les différents mode de paiement »."""
+
+    def test_les_quatre_modes_dans_l_ordre_du_client(self):
+        self.assertEqual(plan_paiement.ORDRE, ('orange_money', 'mobile_money', 'banque', 'especes'))
+        self.assertEqual([plan_paiement.NOMS[c] for c in plan_paiement.ORDRE],
+                         ["Orange Money", "Mobile Money", "Banque", "Espèces"])
+        self.assertEqual(set(plan_paiement.HISTORIQUES) | set(plan_paiement.NOUVEAUX),
+                         set(plan_paiement.ORDRE))
+        self.assertFalse(set(plan_paiement.HISTORIQUES) & set(plan_paiement.NOUVEAUX))
+
+    def test_nom_normalise(self):
+        for nom in ("Orange money", "ORANGE MONEY", "Orange-Money", " orange  money ", "Orange Money."):
+            self.assertEqual(plan_paiement.nom_normalise(nom), "orange money", nom)
+        self.assertEqual(plan_paiement.nom_normalise("Espèce"), "espece")
+        self.assertEqual(plan_paiement.nom_normalise(None), "")
+
+    def test_reconnaitre_un_mode_cree_a_la_main(self):
+        cle = plan_paiement.cle_du_mode
+        for nom in ("Orange money", "OM", "orange", "ORANGE-MONEY"):
+            self.assertEqual(cle({nom}), 'orange_money', nom)
+        for nom in ("Mobile money", "MoMo", "MTN MoMo", "mobile-money"):
+            self.assertEqual(cle({nom}), 'mobile_money', nom)
+        for nom in ("Banque", "banque", "BANK"):
+            self.assertEqual(cle({nom}), 'banque', nom)
+        # Le nom dans une autre langue suffit (« Cash » / « Espèces »).
+        self.assertEqual(cle({"Card", "Banque"}), 'banque')
+        # Un mode d'espèces est « Espèces » quel que soit son nom ; un mode
+        # qui n'est pas d'espèces ne l'est jamais, même nommé ainsi.
+        self.assertEqual(cle({"Cash"}, especes=True), 'especes')
+        self.assertEqual(cle({"Caisse principale"}, especes=True), 'especes')
+        self.assertIsNone(cle({"Espèces"}))
+        for nom in ("Ardoise client", "Carte", "Wave", "Money", "", "Omelette", "Bankable",
+                    "Carte bancaire", "Virement", "Afriland", "Mobile", "Orangeade"):
+            self.assertIsNone(cle({nom}), nom)
+
+    def test_reconnaitre_un_nom_qui_commence_par_un_alias(self):
+        """Un nom qui commence par les mots d'un alias : « Orange Money
+        Douala », « Mobile money MTN », « Banque Atlantique »."""
+        cle = plan_paiement.cle_du_mode
+        for nom, attendu in (("Orange Money Douala", 'orange_money'), ("OM Akwa", 'orange_money'),
+                             ("Orange Money Pro", 'orange_money'),
+                             ("Mobile money MTN", 'mobile_money'), ("MoMo Bonapriso", 'mobile_money'),
+                             ("Banque Atlantique", 'banque'), ("Bank transfer", 'banque'),
+                             ("Orange Mobile Money", 'orange_money')):
+            self.assertEqual(cle({nom}), attendu, nom)
+
+    def test_nom_libre_pour_un_journal(self):
+        """Le journal créé ne porte jamais le nom d'un journal existant."""
+        nom_libre = plan_paiement.nom_libre
+        self.assertEqual(nom_libre("Orange Money", {"Banque", "Mobile Money"}), "Orange Money")
+        self.assertEqual(nom_libre("Orange Money", {"orange money", "Banque"}), "Orange Money (2)")
+        self.assertEqual(nom_libre("Banque", {"Banque", "BANQUE (2)"}), "Banque (3)")
+        self.assertEqual(nom_libre("Banque", set()), "Banque")
+
+    def test_base_neuve_et_mise_a_niveau(self):
+        """La caisse a Espèces (id 1) et Mobile Money (id 2), posés par
+        aite_pos_restaurant : gardés ; Orange Money et Banque sont créés."""
+        decisions = plan_paiement.modes_a_faire({'especes': [1], 'mobile_money': [2]}, set(), {})
+        self.assertEqual(decisions, {'orange_money': ('creer', None), 'mobile_money': ('garder', 2),
+                                     'banque': ('creer', None), 'especes': ('garder', 1)})
+
+    def test_mode_du_client_repris(self):
+        # « Orange money » créé à la main, hors de la caisse : repris tel quel.
+        decisions = plan_paiement.modes_a_faire(
+            {'especes': [1], 'mobile_money': [2]}, set(), {'orange_money': 7})
+        self.assertEqual(decisions['orange_money'], ('reprendre', 7))
+        self.assertEqual(decisions['banque'], ('creer', None))
+        # Déjà sur la caisse : gardé, rien de créé.
+        decisions = plan_paiement.modes_a_faire(
+            {'especes': [1], 'mobile_money': [2], 'orange_money': [9, 7]}, set(), {'banque': 4})
+        self.assertEqual(decisions['orange_money'], ('garder', 9))
+        self.assertEqual(decisions['banque'], ('reprendre', 4))
+
+    def test_un_mode_retire_n_est_pas_remis(self):
+        # Posé une fois par le module, retiré ensuite par le client.
+        decisions = plan_paiement.modes_a_faire(
+            {'especes': [1], 'mobile_money': [2], 'banque': [4]}, {'orange_money', 'banque'},
+            {'orange_money': 7})
+        self.assertEqual(decisions['orange_money'], ('retire', None))
+        # Espèces ou Mobile Money retirés avant la mise à niveau : pas remis.
+        decisions = plan_paiement.modes_a_faire({'especes': [1]}, set(), {'mobile_money': 2})
+        self.assertEqual(decisions['mobile_money'], ('absent', None))
+        decisions = plan_paiement.modes_a_faire({'mobile_money': [2]}, set(), {})
+        self.assertEqual(decisions['especes'], ('absent', None))
+
+    def test_ordre_des_boutons(self):
+        # Base neuve : Espèces 1 et Mobile Money 2 au rang 0, ardoise 3 au
+        # rang 0, Orange Money 8 et Banque 9 créés au rang 0.
+        modes = [(1, 0, 'especes'), (2, 0, 'mobile_money'), (3, 0, None),
+                 (8, 0, 'orange_money'), (9, 0, 'banque')]
+        rangs = plan_paiement.ordre_des_modes(modes)
+        self.assertEqual(rangs, {8: 1, 2: 2, 9: 3, 1: 4, 3: 5})
+        apres = [(i, rangs.get(i, r), c) for i, r, c in modes]
+        self.assertEqual([i for i, _r, _c in sorted(apres, key=lambda m: (m[1], m[0]))],
+                         [8, 2, 9, 1, 3])
+        # Rejoué : rien à changer.
+        self.assertEqual(plan_paiement.ordre_des_modes(apres), {})
+
+    def test_ordre_garde_les_modes_du_client_apres_les_quatre(self):
+        # Un mode du client (« Wave », rang 1) et l'ardoise (rang 0) : après
+        # les quatre, dans leur ordre actuel (ardoise, puis Wave).
+        modes = [(5, 1, None), (3, 0, None), (1, 2, 'especes'), (2, 3, 'mobile_money'),
+                 (8, 4, 'orange_money'), (9, 5, 'banque')]
+        rangs = plan_paiement.ordre_des_modes(modes)
+        apres = sorted(((i, rangs.get(i, r)) for i, r, _c in modes), key=lambda m: (m[1], m[0]))
+        self.assertEqual([i for i, _r in apres], [8, 2, 9, 1, 3, 5])
+        # Seuls les rangs qui changent sont rendus (Wave reste au rang 6 : non).
+        modes = [(8, 1, 'orange_money'), (2, 2, 'mobile_money'), (9, 3, 'banque'),
+                 (3, 5, None), (1, 4, 'especes'), (5, 6, None)]
+        self.assertEqual(plan_paiement.ordre_des_modes(modes), {})
+        modes[4] = (1, 9, 'especes')
+        self.assertEqual(plan_paiement.ordre_des_modes(modes), {1: 4})
+
+    def test_ordre_deja_bon_rien(self):
+        modes = [(8, -2, 'orange_money'), (2, 0, 'mobile_money'), (9, 0, 'banque'),
+                 (1, 7, 'especes'), (3, 9, None)]
+        self.assertEqual(plan_paiement.ordre_des_modes(modes), {})
+        self.assertEqual(plan_paiement.ordre_des_modes([]), {})
 
 if __name__ == '__main__':
     unittest.main()

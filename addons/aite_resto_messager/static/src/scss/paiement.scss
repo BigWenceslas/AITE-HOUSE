@@ -1,0 +1,40 @@
+// Écran de paiement du Messager (18.0.1.0.6) : les quatre modes de paiement
+// (Orange Money, Mobile Money, Banque, Espèces) sur UNE rangée.
+//
+// Sous 992 points de large, Odoo met l'écran de paiement en une colonne et
+// range les boutons des modes deux par deux. Sur la tablette du Messager
+// (960 × 430 points avec les barres d'Android, 960 × 600 en plein écran),
+// la deuxième rangée de boutons prenait la place de « Restant / Monnaie »
+// et des lignes de paiement (on touche la ligne pour taper le montant
+// donné par le client) : à 960 × 430, cette zone tombait à 0 point de haut.
+// À partir de 720 points de large (tablette, téléphone couché), une seule
+// rangée de boutons : la caissière y voit les quatre modes, le manager les
+// quatre et l'ardoise, et la zone « Restant / Monnaie » garde sa place. Un
+// téléphone tenu droit garde deux colonnes.
+@media (min-width: 720px) {
+    .pos .payment-screen .paymentmethods.d-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    // Le manager a un cinquième bouton, « Ardoise client » : cinq par
+    // rangée, pour qu'il garde lui aussi « Restant / Monnaie » à l'écran
+    // (navigateur sans « :has » : quatre par rangée, l'ardoise dessous).
+    .pos .payment-screen .paymentmethods.d-grid:has(> .paymentmethod:nth-child(5):last-child) {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        .paymentmethod:last-child {
+            grid-column: auto;
+        }
+    }
+}
+
+// Tablette avec les barres d'Android (960 × 430 points) : boutons des modes
+// moins hauts, pour laisser à « Restant / Monnaie » et à la ligne de
+// paiement (qu'on touche pour taper le montant donné) un peu plus de place.
+@media (min-width: 720px) and (max-height: 500px) {
+    .pos .payment-screen .paymentmethods.d-grid .paymentmethod {
+        padding-top: 0.2rem;
+        padding-bottom: 0.2rem;
+        .payment-method-icon {
+            max-height: 32px;
+        }
+    }
+}

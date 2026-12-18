@@ -82,6 +82,15 @@ class TestInstallation(RestaurantCommon):
         « Espèces » de la caisse posée d'office sur ce journal."""
         modes = self._restaurant(self._create_company(name="Restaurant neuf")) \
             .payment_method_ids.with_context(lang='fr_FR')
+        if 'aite.resto.messager.carte' in self.env:
+            # La carte du Restaurant Le Messager (aite_resto_messager
+            # 18.0.1.0.6), installée dans la même base, pose aussi sur la
+            # caisse de la société neuve les deux modes de plus que son
+            # client a demandés (réponse à Q56 du 18/12/2026) : le reste du
+            # test vaut pour Espèces et Mobile Money.
+            ajoutes = modes.filtered(lambda m: m.name in ("Orange Money", "Banque"))
+            self.assertEqual(sorted(ajoutes.mapped('name')), ["Banque", "Orange Money"])
+            modes -= ajoutes
         self.assertEqual(sorted(modes.mapped('name')), ["Espèces", "Mobile Money"])
         especes = modes.filtered(lambda m: m.name == "Espèces")
         self.assertTrue(especes.is_cash_count)

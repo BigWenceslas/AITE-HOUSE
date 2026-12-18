@@ -118,6 +118,23 @@ class TestDonneesDeTest(TransactionCase):
         self.assertFalse(self.env['pos.session'].search_count([('state', '!=', 'closed')]),
                          "aucune caisse laissée ouverte")
 
+    def test_ventes_dans_les_quatre_modes_de_paiement(self):
+        """Chaque journée de test a une addition en Orange Money et une en
+        Banque (aite_resto_messager 18.0.1.0.6) ; les autres en Espèces ou
+        en Mobile Money, une à l'ardoise."""
+        self.env['res.lang']._activate_lang('fr_FR')
+        paiements = self.env['pos.payment'].with_context(lang='fr_FR').search([])
+        par_mode = {}
+        for paiement in paiements:
+            par_mode[paiement.payment_method_id.name] = par_mode.get(
+                paiement.payment_method_id.name, 0) + 1
+        self.assertEqual(par_mode.get("Orange Money"), 6, par_mode)
+        self.assertEqual(par_mode.get("Banque"), 6, par_mode)
+        self.assertGreater(par_mode.get("Espèces", 0), 0, par_mode)
+        self.assertGreater(par_mode.get("Mobile Money", 0), 0, par_mode)
+        self.assertEqual(par_mode.get("Ardoise client"), 1, par_mode)
+        self.assertEqual(sum(par_mode.values()), 60)
+
     def test_stock_et_inventaire(self):
         kpis = self.env['aite.stock.dashboard'].with_user(self.manager).get_kpis(self.du, self.au)
         self.assertGreater(kpis['total_value'], 0)

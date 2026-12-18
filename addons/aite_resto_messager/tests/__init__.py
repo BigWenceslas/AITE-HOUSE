@@ -5,3 +5,4 @@ from . import test_revue
 from . import test_salle
 from . import test_ecrans_cuisine
 from . import test_groupes_table
+from . import test_modes_paiement

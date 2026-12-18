@@ -33,8 +33,9 @@ FICTIVES, pour que chaque tableau de bord affiche des chiffres :
   facturées (une payée, une à échéance proche, une en retard), une en
   attente de livraison ; prix d'achat en légère hausse ;
 * six journées de caisse ouvertes et fermées avec les codes de l'équipe :
-  ventes payées en espèces et en Mobile Money, une vente à l'ardoise d'un
-  client fictif ;
+  ventes payées dans les quatre modes de la caisse (Espèces, Mobile Money,
+  et chaque jour une addition en Orange Money et une en Banque), une vente
+  à l'ardoise d'un client fictif ;
 * un inventaire de contrôle avec quelques bouteilles manquantes (coulage).
 
 Chaque étape n'est faite qu'une fois (paramètre système
@@ -47,8 +48,16 @@ la salle « À emporter » n'en reçoit pas.
 
 18.0.1.0.4 : suit aite_resto_messager 18.0.1.0.5 (la deuxième salle « À
 emporter », 30 tables) ; les données de test ne changent pas.
+
+18.0.1.0.5 : suit aite_resto_messager 18.0.1.0.6 (les quatre modes de
+paiement du client : Orange Money, Mobile Money, Banque, Espèces). Sur une
+base neuve, chaque journée de test a une addition payée en Orange Money et
+une en Banque ; les modes sont reconnus par leur nom, plus par leur place
+sur la caisse. Une base de démonstration déjà installée garde ses ventes de
+test (elles ne sont faites qu'une fois) ; sa caisse reçoit Orange Money et
+Banque à la mise à niveau, comme celle de production.
 """,
-    'version': '18.0.1.0.4',
+    'version': '18.0.1.0.5',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

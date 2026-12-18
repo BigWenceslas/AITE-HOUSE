@@ -309,10 +309,16 @@ Les familles de la carte (18.0.1.0.14) :
   40 points de haut à l'écran (tables « À emporter » du Messager) garde sa
   durée, écrite sous le numéro. Une seule salle : comme avant, la rangée des
   onglets est masquée.
+* 18.0.1.0.21 : la caisse ne change pas. Les modes de paiement d'une
+  caisse « Restaurant » neuve restent Espèces et Mobile Money (Q56) pour
+  tous les clients ; seul le test qui le vérifie tient compte de la carte du
+  Restaurant Le Messager quand elle est installée dans la même base
+  (aite_resto_messager 18.0.1.0.6 ajoute à sa caisse Orange Money et
+  Banque, réponse de ce client à Q56 du 18/12/2026).
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.20',
+    'version': '18.0.1.0.21',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

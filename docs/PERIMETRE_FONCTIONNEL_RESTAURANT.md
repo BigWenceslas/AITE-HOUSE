@@ -978,6 +978,8 @@ Pour chaque ligne, la dernière colonne dit ce que nous ferons sans réponse de 
 | **Q61** | Avec quel logiciel de caisse avez-vous déjà travaillé, s'il y en a un dont vous voulez retrouver les habitudes ? | Aucun. |
 | **Q62** | Combien de personnes faut-il former, et pouvons-nous faire un service d'essai avant l'ouverture ? | Une séance par niveau d'accès et un service d'essai. |
 
+**Réponse du client à Q56, le 18/12/2026** (une ligne par mode) : « Orange money / Mobile money / Banque / Espèce / Voici les différents mode de paiement ». La caisse du Restaurant Le Messager propose donc quatre modes, saisis à la main, sans liaison avec l'opérateur ni terminal, dans cet ordre à l'écran de paiement : Orange Money, Mobile Money, Banque, Espèces (`aite_resto_messager` 18.0.1.0.6). Le choix par défaut ci-dessus reste celui de la caisse générique (`aite_pos_restaurant`).
+
 #### I. Les fiches techniques
 
 | N° | Question | Sauf avis contraire, nous retenons |

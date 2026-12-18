@@ -47,9 +47,18 @@ Il pose ensuite, une seule fois :
   téléphone, la liste des tables de la salle choisie) ; places par table, à
   corriger : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1. Le plan se
   retouche dans Point de Vente → Configuration → Plans de salle. La caisse
-  n'est créée
-  qu'à la première pose : une mise à niveau ne crée jamais de caisse, de
-  journal ni de mode de paiement ;
+  n'est créée qu'à la première pose : une mise à niveau ne crée jamais de
+  caisse ;
+* sur cette caisse, les quatre modes de paiement du client (sa réponse du
+  18/12/2026 à la question Q56), dans cet ordre à l'écran de paiement :
+  **Orange Money, Mobile Money, Banque, Espèces** (puis l'ardoise, réservée
+  au manager), tous saisis à la main, sans liaison avec l'opérateur ni
+  terminal : « Espèces » (journal d'espèces) et « Mobile Money » (journal de
+  banque « Mobile Money ») sont ceux de la caisse ; « Orange Money » est sur
+  un journal de banque « Orange Money » (créé s'il manque) et « Banque » sur
+  le journal de banque de la société créé avec le plan comptable (les
+  paiements s'y rapprochent des relevés du compte bancaire ; à défaut, un
+  journal de banque « Banque ») ;
 * sur Odoo Enterprise, quand l'application « Écran de cuisine » est
   installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
   caisse, chacun avec ses familles (Bar = toutes les boissons), créés une
@@ -103,6 +112,66 @@ de cuisine servent, les imprimantes sont facultatives : avec les deux, un
 plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
 cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
 restent la solution.
+
+Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou 18.0.1.0.5 — 18.0.1.0.6
+----------------------------------------------------------------------
+
+Le client a répondu à la question Q56 le 18/12/2026, une ligne par mode :
+« Orange money / Mobile money / Banque / Espèce / Voici les différents mode
+de paiement ». Une fois, sur la caisse du module :
+
+* « Espèces » et « Mobile Money » sont gardés tels quels : mêmes modes, mêmes
+  journaux ; les ventes passées et leurs écritures ne changent pas ;
+* « Orange Money » et « Banque » sont ajoutés, saisis à la main comme le
+  Mobile Money. Un mode que vous avez déjà créé sous l'un de ces noms
+  (« Orange money », « OM », « MoMo », « Bank »…, ou un nom qui commence par
+  l'un d'eux : « Orange Money Douala », « Banque Atlantique » ; la casse, les
+  accents et les tirets ne comptent pas) est repris tel quel, jamais
+  renommé ; sinon le mode est créé : « Orange Money » sur le journal de
+  banque « Orange Money » (repris s'il existe, créé s'il manque), « Banque »
+  sur le journal de banque de la société créé avec le plan comptable
+  (« Bank » / « Banque » ; jamais le journal d'un autre mode de la caisse
+  ni un journal d'une autre devise ; s'il n'existe plus, un journal de
+  banque « Banque », repris ou créé). Aucun journal existant n'est
+  modifié, et un journal créé ne porte jamais le nom d'un de vos journaux
+  (il devient alors « Orange Money (2) ») ;
+* un mode à vous de ce nom qui ne peut pas servir tel quel (mode d'espèces,
+  relié à un terminal ou à un QR code, journal archivé, dans une autre
+  devise ou déjà celui d'un autre mode de la caisse) n'est pas repris : il
+  reste tel quel, hors de la caisse, et la caisse reçoit un second mode de
+  ce nom, saisi à la main ; la notification le nomme et dit pourquoi. Un
+  mode à vous que le module ne reconnaît pas (« Carte bancaire »,
+  « Virement ») reste sur la caisse, après les quatre ; la notification le
+  nomme, et dit s'il est sur le même journal que Banque ;
+* « Ardoise client » est ajoutée à la caisse si elle ne l'a pas encore ;
+* les boutons de l'écran de paiement sont rangés dans l'ordre du client :
+  Orange Money, Mobile Money, Banque, Espèces, puis les autres modes de la
+  caisse (l'ardoise, un mode à vous) dans leur ordre ; seul le rang des
+  modes change. Le rang est porté par le mode : une autre caisse qui a
+  l'un de ces modes voit aussi ses boutons dans cet ordre (la notification
+  la nomme). Rien n'est retiré de la caisse ;
+* sur une tablette (720 points de large ou plus), les boutons des modes
+  sont sur une seule rangée : quatre pour la caissière, cinq avec
+  l'ardoise pour le manager ; à 960 × 430 (la tablette avec les barres
+  d'Android), les boutons sont moins hauts. « Restant / Monnaie » reste
+  ainsi visible sous les boutons (en plein écran, 960 × 600, la ligne de
+  paiement aussi).
+
+Une caisse ouverte pendant la mise à niveau n'est pas touchée : Odoo refuse
+de changer les modes de paiement d'une caisse dont la session est ouverte.
+La mise à niveau se termine normalement et la notification le dit : fermez
+la caisse (« Fermer la caisse », contrôle de fermeture), puis relancez
+« Poser la carte Le Messager » (Point de Vente → Configuration) ou la mise à
+niveau : les modes sont ajoutés alors. Ensuite, les modes sont à vous : un
+mode que vous retirez de la caisse n'est pas remis (la notification le dit ;
+un mode seulement renommé n'est pas « retiré »), un ordre que vous changez
+est gardé ; Espèces ou Mobile Money déjà retirés avant la mise à niveau ne
+sont pas remis. Après la mise à niveau : recharger la caisse sur chaque
+tablette. Au contrôle de fermeture, les quatre modes sont listés : comptez
+les espèces, et contrôlez Orange Money, Mobile Money et Banque d'après les
+relevés de l'opérateur et de la banque. Odoo rend la monnaie en espèces même
+quand le montant tapé dépasse l'addition sur Orange Money, Mobile Money ou
+Banque : sur ces trois modes, tapez le montant exact reçu.
 
 Mise à niveau depuis 18.0.1.0.3 ou 18.0.1.0.4 — 18.0.1.0.5
 ----------------------------------------------------------
@@ -232,7 +301,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.5',
+    'version': '18.0.1.0.6',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
@@ -244,6 +313,10 @@ ensemble (manifeste ``excludes`` et message en français).
         'data/carte_data.xml',
         'views/carte_views.xml',
     ],
+    # L'écran de paiement : les quatre modes sur une rangée (18.0.1.0.6).
+    'assets': {
+        'point_of_sale._assets_pos': ['aite_resto_messager/static/src/**/*'],
+    },
     # Jamais avec l'ancienne carte de démonstration : Odoo refuse les deux
     # ensemble, dans les deux sens, avant tout chargement.
     'excludes': ['aite_resto_carte_messager'],

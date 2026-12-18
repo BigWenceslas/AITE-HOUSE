@@ -1699,6 +1699,220 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     vraie tablette ni sur Odoo Enterprise (l'écran de cuisine affiche la
     table : à vérifier pour 300 à 329).
 
+- **`aite_resto_messager` 18.0.1.0.6 — les quatre modes de paiement du
+  client (18/12/2026)** (réponse du client à Q56, une ligne par mode :
+  « Orange money / Mobile money / Banque / Espèce / Voici les différents
+  mode de paiement »). Modules : `aite_resto_messager` 18.0.1.0.5 →
+  **18.0.1.0.6**, `aite_resto_messager_demo` 18.0.1.0.4 → **18.0.1.0.5**
+  (ventes de test dans les quatre modes), `aite_pos_restaurant`
+  18.0.1.0.20 → **18.0.1.0.21** (un test seulement : la caisse générique
+  garde Espèces et Mobile Money).
+  - **Les modes de la caisse « Restaurant »**, dans cet ordre à l'écran de
+    paiement : **Orange Money**, **Mobile Money**, **Banque**, **Espèces**
+    (puis « Ardoise client », que seul le manager voit). Tous saisis à la
+    main : ni liaison avec l'opérateur, ni terminal. L'ordre est celui de
+    la réponse du client ; il est écrit dans la « séquence » des modes de
+    la caisse (Odoo 18 range les boutons par séquence, dans les deux
+    versions), une fois.
+    - **Espèces** et **Mobile Money** : les modes posés depuis la
+      18.0.1.0.0, gardés tels quels (mêmes enregistrements, mêmes
+      journaux « Cash » / « Espèces » et « Mobile Money ») : les ventes
+      passées ne changent pas.
+    - **Orange Money** : nouveau mode, sur un journal de banque « Orange
+      Money » à lui, créé s'il n'existe pas ; un journal de banque du
+      client déjà nommé « Orange Money » est repris. Comme Mobile Money :
+      un journal par opérateur, pour rapprocher chaque journal de
+      l'historique de son opérateur.
+    - **Banque** : nouveau mode, sur **le journal de banque de la
+      société** posé par le plan comptable (« Banque », code BNK1), là où
+      Odoo poserait son mode « Carte » (`_create_journal_and_payment_methods`
+      prend le premier journal de banque de la société ; la caisse
+      d'`aite_pos_restaurant` n'a pas de mode « Carte »). Choisi parce que
+      les encaissements par carte ou virement arrivent sur le compte
+      bancaire de la société : ils se rapprochent ainsi des relevés de ce
+      compte, sans journal en double. Il n'est pris que s'il est actif, de
+      type banque, de la société, dans sa monnaie (ou sans monnaie) et
+      n'est pas le journal d'un autre des quatre modes ; sinon, un journal
+      de banque nommé « Banque » (dans une des langues de la base) est
+      repris, ou un journal « Banque » est créé. Aucun journal existant
+      n'est modifié.
+    - **L'écran de paiement** (`static/src/scss/paiement.scss`, premier
+      fichier d'affichage du module) : à 720 points de large et plus, les
+      boutons des modes sont sur une seule rangée au lieu de deux colonnes
+      (quatre pour la caissière, cinq avec l'ardoise pour le manager, par
+      `:has` ; sans `:has`, l'ardoise passe dessous), et moins hauts sous
+      500 points de haut. Avant : à 960 × 430 (la tablette avec les barres
+      d'Android), la deuxième rangée de boutons réduisait à 0 la zone
+      « Restant / Monnaie ». Mesuré après (Odoo du client) : caissière à
+      960 × 430, boutons de 41 points, « Restant » entier (243–274),
+      « Valider » entier (352–422), la ligne de paiement reste cachée
+      comme avec deux modes ; caissière et manager à 960 × 600 :
+      « Restant » et la ligne de paiement visibles ; manager à 960 × 430 :
+      « Restant » caché et « Valider » coupé de 9 points (sous « Mettre
+      sur ardoise » ; avant : 0 et « Valider » hors de l'écran) ;
+      téléphone 390 × 844 : deux colonnes, tout visible. Un téléphone tenu
+      droit garde deux colonnes.
+  - **Reconnaissance des modes du client.** Un mode créé à la main est
+    reconnu par son nom, sans casse ni accents, dans toutes les langues de
+    la base, s'il est l'un des noms connus ou commence par ses mots :
+    « Orange money », « Orange », « OM », « Orange Mobile Money »
+    (« Orange Money Douala ») ; « Mobile money », « MoMo », « MTN MoMo »,
+    « MTN Mobile Money » (« Mobile money MTN ») ; « Banque », « Bank »
+    (« Banque Atlantique ») ; un mode d'espèces est Espèces quel que soit
+    son nom. « Carte bancaire », « Virement » ou le seul nom d'une banque
+    ne sont pas reconnus. Sur la caisse, un mode reconnu est gardé ; hors
+    de la caisse, il est repris s'il peut servir tel quel (saisi à la
+    main, de la société, sur un journal de banque actif dans la monnaie de
+    la société, pas le journal d'un autre des quatre modes). Il n'est
+    jamais renommé ni supprimé ; rien n'est retiré de la caisse.
+    - Un mode du client de ce nom qui ne peut pas servir (mode d'espèces,
+      terminal, QR code, compte client, journal archivé, autre devise,
+      journal déjà pris par un autre des quatre modes) reste tel quel,
+      hors de la caisse : la caisse reçoit un second mode de ce nom, saisi
+      à la main, et la notification nomme le mode du client et dit
+      pourquoi (« … n'est pas repris pour Orange Money : c'est un mode
+      d'espèces… ; le mode Orange Money de la caisse est donc un second
+      mode de ce nom », puis « Rien d'autre n'a été créé en double »). Le
+      journal créé ne porte jamais le nom d'un journal existant : il
+      devient « Orange Money (2) ».
+    - Un mode du client que le module ne reconnaît pas (« Carte
+      bancaire ») reste sur la caisse, après les quatre : la notification
+      le nomme, et dit s'il est sur le même journal que Banque (deux
+      boutons pour le même compte).
+    - Le rang est un champ du mode : une autre caisse qui a l'un de ces
+      modes voit aussi ses boutons dans cet ordre ; la notification la
+      nomme (rien n'est ajouté ni retiré sur cette caisse).
+    - « Ardoise client » manquante sur la caisse (caisse d'une société
+      créée après l'installation) : ajoutée par la pose
+      (`_aite_restaurant_ajouter_ardoise` d'`aite_house_restaurant`), donc
+      rangée après les quatre au lieu d'arriver, sans rang, à la mise à
+      niveau suivante.
+  - **Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou 18.0.1.0.5.**
+    - Odoo refuse de changer les modes d'une caisse ouverte
+      (`payment_method_ids` est interdit en session ouverte ; seul le rang
+      d'un mode peut s'écrire, dans les deux versions). Si la caisse est
+      ouverte et qu'un mode est à ajouter, rien n'est fait, la mise à
+      niveau ne s'arrête pas, et la notification dit : « la caisse
+      « Restaurant » est ouverte (session …) … Fermez la caisse (« Fermer
+      la caisse », contrôle de fermeture), puis relancez Point de Vente →
+      Configuration → « Poser la carte Le Messager » (ou la mise à jour du
+      module) ». Rien n'est noté : la pose suivante le fait. Le contrôle
+      de fermeture de cette session montre donc encore les seuls modes
+      d'avant (Espèces, Mobile Money, Ardoise).
+    - Caisse fermée : Orange Money et Banque ajoutés, boutons rangés, la
+      notification le dit (« Rechargez la caisse sur chaque tablette pour
+      voir les nouveaux boutons »). Le registre « posé une fois »
+      (`mode_paiement:<caisse>:<mode>:<id>`, `modes_paiement:<caisse>`)
+      n'est écrit qu'une fois le travail fait.
+    - Ensuite, les modes sont au client : un mode retiré de la caisse n'est
+      pas remis (la notification le dit ; reconnu par son id, un mode
+      seulement renommé n'est pas « retiré »), un ordre changé est gardé ;
+      une mise à niveau suivante ne change rien.
+    - Mobile Money retiré de la caisse par le client avant la mise à
+      niveau : pas remis (la notification le dit).
+  - **Fermeture de la caisse.** Les espèces se comptent ; Orange Money,
+    Mobile Money et Banque se contrôlent : chacun a son montant du jour, et
+    un mode qui a reçu des paiements a sa case, au nom du mode
+    (« … Comptage » ou « … Nombre » selon la traduction chargée par Odoo),
+    déjà remplie : une différence tapée ouvre « Écart de règlement »,
+    comme pour les espèces. Avec cinq blocs, la fenêtre défile pour
+    atteindre « Comptage de caisse ». À la fermeture, Odoo crée un
+    paiement par mode dans son journal (Orange Money dans « Orange
+    Money », Banque dans « Banque »). Guide du restaurant mis à jour
+    (écran de paiement, monnaie, fermeture du soir).
+  - **Le code.** `models/plan_paiement.py` (sans Odoo : modes, alias,
+    `nom_normalise`, `cle_du_mode`, `nom_libre`, `modes_a_faire`,
+    `ordre_des_modes`) ; `models/carte.py` (`_poser_modes_paiement`,
+    `_raison_non_reprise`, `_journal_du_mode`, `_bilan_modes`) ;
+    `static/src/scss/paiement.scss`. `aite_resto_messager_demo` : les
+    modes sont reconnus par leur nom (plus par leur place sur la caisse) ;
+    chaque journée de test a une addition en Orange Money et une en
+    Banque.
+  - **Les tests.** Sans Odoo (`tests/restaurant/test_messager_logic.py`,
+    `TestModesDePaiement`, 11 tests) : ordre, noms normalisés, modes
+    reconnus (dont les noms qui commencent par un alias, et ceux qui ne
+    doivent pas l'être), nom libre d'un journal, base neuve, modes repris,
+    modes retirés ou absents, modes du client rangés après les quatre,
+    ordre déjà juste. Dans Odoo (`tests/test_modes_paiement.py`,
+    20 tests) : base neuve (quatre modes dans l'ordre puis l'ardoise,
+    journaux, Banque sur le journal du plan comptable, un seul mode
+    d'espèces, registre avec l'id de chaque mode) ; pose rejouée sans
+    effet ; mise à niveau depuis 18.0.1.0.5 avec des ventes (mêmes modes,
+    journaux et paiements) ; « Orange money » et « Banque Atlantique » du
+    client repris ; « Orange Money » d'espèces du client non repris et
+    signalé (journal « Orange Money (2) ») ; « OM » sur le journal de
+    Mobile Money non repris et signalé ; « Carte bancaire » sur le journal
+    de banque signalée ; autre caisse qui partage Mobile Money nommée ;
+    ardoise manquante ajoutée après les quatre ; ardoise arrivée après la
+    pose rangée une fois ; mode renommé pas
+    « retiré » ; « OM » déjà sur la caisse gardé ; Mobile Money retiré
+    avant la mise à niveau non remis ; Banque sans le journal du plan
+    comptable (journal « Banque » créé, puis repris) ; caisse ouverte
+    (rien ne change, notification, puis pose après la fermeture) ; caisse
+    ouverte sans rien à ajouter ; Orange Money retiré par le client non
+    remis (deux poses) ; ordre changé par le client gardé ; ventes en
+    Orange Money, Banque et Espèces, contrôle de fermeture et fermeture,
+    paiements comptables dans les journaux « Orange Money » et « Banque ».
+    `aite_pos_restaurant` : `test_especes_et_mobile_money_seuls` tient
+    compte de la carte du Messager quand elle est installée.
+    `aite_resto_messager_demo` :
+    `test_ventes_dans_les_quatre_modes_de_paiement`.
+  - **Après deux revues** (logique et comptabilité ; caisse et textes) :
+    second mode « Orange Money » créé sans le dire → dit, et journal à
+    nom libre ; noms approchants (« Banque Atlantique ») reconnus ; mode du
+    client sur le journal de Banque signalé ; mode renommé n'est plus
+    « retiré » (registre par id) ; autre caisse qui partage un mode
+    nommée ; mode du client sur le journal d'un autre mode ou sur un
+    journal archivé non repris ; ardoise d'une nouvelle société rangée
+    après les quatre ; écran de paiement sur une rangée de quatre à 960 ×
+    430 ; guide (monnaie rendue en espèces seulement, cases au nom du
+    mode, défilement jusqu'à « Comptage de caisse ») ; français de la
+    notification (accords, ardoise « réservée au manager », cas « seul
+    l'ordre change ») ; citation du client mot pour mot ; réponse à Q56
+    notée dans le périmètre.
+  - **Résultats.** Sans Odoo : 95 tests, tous passent. Bases neuves
+    (`aite_pos_restaurant` et `aite_resto_messager`, parcours à l'écran
+    compris, avec `paiement.scss`), 449 tests : Odoo du client 3 échecs
+    (`test_familles_orphelines`, `test_pas_de_partage_hors_mode`,
+    `test_addition_groupee`), Odoo récent 4 échecs (les mêmes et
+    `test_sans_facturation_odoo_refuse_le_rapport_de_session`) : les mêmes
+    qu'avant, aucun nouveau (un passage précédent sur Odoo récent avait en
+    plus `test_deplacement_apres_un_abandon`, instable connu, repassé seul :
+    8 sur 8) ; 88 tables, aucune 13. Démonstration : 12 tests, aucun échec,
+    sur les deux ; 60 ventes : Espèces 32, Mobile Money 15, Orange Money 6,
+    Banque 6, Ardoise 1. Mise à niveau réelle depuis 639b1f6 (18.0.1.0.5),
+    base de démonstration, sur les deux versions (`-u aite_pos_restaurant`
+    sur l'Odoo du client, `-u aite_resto_messager` sur l'Odoo récent) :
+    session POS/00007 ouverte avec une addition en Espèces (4 000) et une
+    en Mobile Money (6 000) ; deux mises à niveau caisse ouverte : rc 0,
+    notification « … est ouverte (session POS/00007) … », modes, journaux,
+    paiements et registre identiques à avant ; contrôle de fermeture avec
+    les modes d'avant (Espèces 4 000, Mobile Money 6 000, Ardoise 0),
+    session fermée, paiement de 6 000 dans le journal « Mobile Money » ;
+    mise à niveau suivante : Orange Money (nouveau journal BNK3) et Banque
+    (journal BNK1 du plan comptable) ajoutés, ordre 1 à 5, registre
+    `mode_paiement:1:<mode>:<id>` et `modes_paiement:1` ; suivante sans
+    effet ; paiements passés identiques ; aucune erreur (seulement des
+    DeprecationWarning de l'Odoo du client). Captures sur une base neuve
+    (Odoo du client, 960 × 600) : boutons dans l'ordre Orange Money,
+    Mobile Money, Banque, Espèces ; une vente dans chacun des quatre
+    modes ; contrôle de fermeture avec chaque mode à son montant.
+  - **À savoir.** « Banque » couvre la carte et le virement : le client
+    n'a pas dit lequel ; un seul mode, saisi à la main. Odoo rend la
+    monnaie en espèces même quand le montant tapé dépasse l'addition sur
+    Orange Money, Mobile Money ou Banque (comportement d'Odoo, déjà vrai
+    pour Mobile Money) : le guide dit de taper le montant exact reçu ;
+    un garde-fou à « Valider » toucherait la caisse générique, non fait.
+    La séquence est aussi écrite, une fois, sur « Ardoise client » et sur
+    les modes du client restés sur la caisse (placés après les quatre) ;
+    c'est leur seul changement. Un mode ajouté plus tard par Odoo ou par
+    un module (séquence 0) passe avant les quatre : le client le range
+    dans Point de Vente → Configuration → Modes de paiement. Une société
+    sans entrepôt fait échouer toute la pose (`_caisse_restaurant` hors du
+    point de sauvegarde, déjà vrai en 18.0.1.0.5 ; vu seulement sur une
+    société créée par programme). **Non essayé** sur la base du client, la
+    vraie tablette ni sur Odoo Enterprise.
+
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 
 Un service complet, de l'ouverture de la caisse à sa fermeture, puis le
@@ -2282,7 +2496,10 @@ la revue) ; ceux des incréments 1 à 6a sont dans les corps de leurs commits.
    catégorie (familles par le favori). Les reprend-on au lot 2 ?
 7. **Fermer au-delà de l'écart maximum** réservé au manager (Q8) ; **Mobile
    Money** créé comme mode manuel, sans « Carte » (Q56). Valide-t-on ces deux
-   choix par défaut ?
+   choix par défaut ? (Le Messager a répondu à Q56 le 18/12/2026 : Orange
+   Money, Mobile Money, Banque, Espèces, posés sur sa caisse par
+   `aite_resto_messager` 18.0.1.0.6 ; la caisse générique d'`aite_pos_restaurant`
+   garde Espèces et Mobile Money.)
 8. **Enterprise** : quand et sur quelle base joue-t-on le tour de fumée
    (écran de cuisine, réservation de tables, deux sélecteurs par texte ou
    position) avant la livraison ?

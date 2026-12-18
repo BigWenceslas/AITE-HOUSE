@@ -21,8 +21,9 @@ pas) :
    facturées (une payée, une à échéance proche, une en retard), une
    confirmée en attente de livraison ; prix d'achat en légère hausse ;
 6. six journées de caisse, ouvertes et fermées avec les codes de l'équipe,
-   avec des ventes payées en espèces et en Mobile Money, et une vente à
-   l'ardoise d'un client fictif ;
+   avec des ventes payées dans les quatre modes du Messager (Espèces et
+   Mobile Money ; chaque jour, une addition en Orange Money et une en
+   Banque, depuis 18.0.1.0.5), et une vente à l'ardoise d'un client fictif ;
 7. un inventaire de contrôle avec quelques bouteilles manquantes (coulage).
 
 Écritures techniques en ``sudo()``.
@@ -367,9 +368,18 @@ class AiteRestoMessagerDemo(models.AbstractModel):
         Sessions = self.env['pos.session']
         if Sessions.search_count([('config_id', '=', caisse.id), ('state', '!=', 'closed')]):
             return "une session de caisse est déjà ouverte : aucune vente de test"
-        especes = caisse.payment_method_ids.filtered(lambda m: m.is_cash_count)[:1]
-        mobile = caisse.payment_method_ids.filtered(
-            lambda m: not m.is_cash_count and not getattr(m, 'is_aite_credit', False))[:1]
+        # Les modes reconnus comme le fait la carte (Orange Money, Mobile
+        # Money, Banque, Espèces : aite_resto_messager 18.0.1.0.6), jamais
+        # par leur place sur la caisse.
+        Carte = self.env['aite.resto.messager.carte']
+        par_cle = {}
+        for mode in caisse.payment_method_ids:
+            par_cle.setdefault(Carte._cle_du_mode(mode), mode)
+        Methodes = self.env['pos.payment.method']
+        especes = par_cle.get('especes') or Methodes
+        mobile = par_cle.get('mobile_money') or Methodes
+        orange = par_cle.get('orange_money') or Methodes
+        banque = par_cle.get('banque') or Methodes
         ardoise = caisse.payment_method_ids.filtered(lambda m: getattr(m, 'is_aite_credit', False))[:1]
         serveurs = self.env['hr.employee'].search(
             [('company_id', '=', company.id), ('aite_niveau_caisse', '=', 'serveur')])
@@ -391,6 +401,10 @@ class AiteRestoMessagerDemo(models.AbstractModel):
                     continue
                 if ardoise and client and jour == 3 and i == 0:
                     methode, partenaire = ardoise, client
+                elif i == 4 and orange:     # chaque jour, une addition en Orange Money
+                    methode, partenaire = orange, False
+                elif i == 6 and banque:     # et une en Banque
+                    methode, partenaire = banque, False
                 else:
                     methode, partenaire = (mobile if (i + jour) % 3 == 0 and mobile else especes), False
                 quand = self._jour(jour, HEURES[i], (7 * i) % 60)

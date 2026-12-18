@@ -20,7 +20,12 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   passent à la mise à niveau, voir ``_poser_salle_emporter``) ; « Grouper
   les produits par famille sur l'addition et le ticket » coché une fois, et
   « Plusieurs groupes sur une même table » coché une fois (demande du
-  client : deux groupes à la même table, deux factures séparées) ;
+  client : deux groupes à la même table, deux factures séparées) ; les
+  quatre modes de paiement du client, une fois (réponse du 18/12/2026 à
+  Q56 : Orange Money, Mobile Money, Banque, Espèces, dans cet ordre à
+  l'écran de paiement ; « Espèces » et « Mobile Money », posés avec la
+  caisse par aite_pos_restaurant, sont gardés ; voir
+  ``_poser_modes_paiement``) ;
 - sur Odoo Enterprise, quand l'application « Écran de cuisine » est
   installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
   caisse, chacun avec ses familles (voir ``_poser_ecrans_cuisine``) ;
@@ -55,7 +60,7 @@ import unicodedata
 
 from odoo import _, api, models
 
-from . import plan_ecrans, plan_salle
+from . import plan_ecrans, plan_paiement, plan_salle
 from .plan_ecrans import MODELE_ECRAN, POSTES
 
 _logger = logging.getLogger(__name__)
@@ -123,9 +128,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         une erreur est dite dans le bilan.
 
         La caisse « Restaurant » n'est créée qu'à la PREMIÈRE pose d'une
-        société : ensuite, une mise à niveau ne crée jamais de caisse, de
-        journal ni de mode de paiement, même si le manager a décoché
-        « Service à table contrôlé » (la carte manquante est posée, sans salle)."""
+        société : ensuite, une mise à niveau ne crée jamais de caisse, même
+        si le manager a décoché « Service à table contrôlé » (la carte
+        manquante est posée, sans salle). Les seuls journaux et modes de
+        paiement qu'elle peut créer sont ceux d'« Orange Money » et de
+        « Banque », une fois, sur la caisse du module
+        (``_poser_modes_paiement``)."""
         bilans = []
         if societes is None:
             societes = self.env['res.company'].sudo().search([])
@@ -289,6 +297,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 caisse, deja, premiere=cle_salle not in deja)
             crees['tables'] += len(salle['emporter']['creees'])
             recus |= salle['emporter']['recus']
+            # Les quatre modes de paiement du client (18.0.1.0.6), une fois ;
+            # la caisse ouverte, rien n'est changé et la pose suivante le fait.
+            modes = self._poser_modes_paiement(caisse, deja, premiere=cle_salle not in deja)
+            recus |= modes['recus']
+        else:
+            modes = {}
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -431,7 +445,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         self._ecrire_registre(deja | recus)
         return self._bilan(caisse, crees, premiere_fois, lies_differents,
-                           salle=salle, ecrans=ecrans)
+                           salle=salle, ecrans=ecrans, modes=modes)
 
     def _salle_de_la_caisse(self, caisse):
         """La salle principale de ``caisse``, où le module pose les 58 tables
@@ -878,6 +892,317 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return bilan
 
     # ------------------------------------------------------------------
+    # Les modes de paiement (18.0.1.0.6)
+    # ------------------------------------------------------------------
+
+    def _noms_du_mode(self, mode):
+        """Les noms d'un mode de paiement dans chaque langue de la base (le
+        nom est traduisible : « Cash » / « Espèces »)."""
+        langues = {code for code, _nom in self.env['res.lang'].get_installed()} | {'en_US'}
+        return {mode.with_context(lang=langue).name for langue in langues}
+
+    def _nom_affiche(self, enregistrement):
+        """Le nom d'un mode ou d'un journal pour le bilan, en français si la
+        base a le français (« Espèces » plutôt que « Cash »)."""
+        if 'fr_FR' in dict(self.env['res.lang'].get_installed()):
+            return enregistrement.with_context(lang='fr_FR').name
+        return enregistrement.name
+
+    def _cle_du_mode(self, mode):
+        return plan_paiement.cle_du_mode(self._noms_du_mode(mode), especes=mode.is_cash_count)
+
+    @staticmethod
+    def _devise_du_journal_ok(journal, company):
+        return not journal.currency_id or journal.currency_id == company.currency_id
+
+    def _est_l_ardoise(self, mode):
+        """Le mode « Ardoise client » (payer plus tard), réservé au manager."""
+        return bool(getattr(mode, 'is_aite_credit', False) or mode.split_transactions)
+
+    def _raison_non_reprise(self, mode, company, exclus):
+        """Pourquoi un mode du client, reconnu par son nom, ne peut pas être
+        repris tel quel pour Orange Money ou Banque ; '' s'il le peut (saisi
+        à la main : actif, de la société, sur un journal de banque actif dans
+        la devise de la société, sans terminal, ni QR code, ni compte client,
+        et pas sur le journal d'un autre des quatre modes). ``exclus`` :
+        {journal: nom du mode de la caisse qui l'a déjà}."""
+        # Le bilan nomme déjà le journal du mode : la raison ne le répète pas.
+        journal = mode.journal_id
+        if mode.is_cash_count or journal.type == 'cash':
+            return _("c'est un mode d'espèces, compté au tiroir à la fermeture")
+        if mode.split_transactions:
+            return _("c'est un mode de compte client (payer plus tard)")
+        if mode.use_payment_terminal:
+            return _("il est relié à un terminal de paiement")
+        if (getattr(mode, 'payment_method_type', 'none') or 'none') != 'none':
+            return _("il est relié à un QR code de paiement")
+        if not journal or mode.type != 'bank':
+            return _("il n'est pas sur un journal de banque")
+        if not (mode.active and mode.company_id == company):
+            return _("il n'est pas actif dans la société")
+        if not journal.active:
+            return _("son journal est archivé")
+        if not self._devise_du_journal_ok(journal, company):
+            return _("son journal est dans une autre devise")
+        if journal in exclus:
+            return _("son journal est déjà celui de %s sur la caisse", exclus[journal])
+        return ""
+
+    def _journal_du_mode(self, company, cle, exclus):
+        """Le journal de banque d'un mode créé par le module. Rend ``(journal,
+        'plan' | 'repris' | 'cree')``. Jamais un journal d'espèces (un journal
+        de banque ne porte pas de mode d'espèces), jamais le journal d'un
+        autre des quatre modes de la caisse (``exclus`` : {journal: nom du
+        mode}), jamais un journal archivé ou dans une autre devise ; aucun
+        journal existant n'est modifié.
+
+        - « Banque » : le journal de banque de la société créé avec son plan
+          comptable (identifiant ``account.<société>_bank``, « Bank » /
+          « Banque ») — là où Odoo poserait son mode « Carte »
+          (``pos.config._create_journal_and_payment_methods`` le prend sur le
+          premier journal de banque de la société) : les paiements « Banque »
+          arrivent sur le compte d'attente des encaissements de ce journal et
+          se rapprochent des relevés du compte bancaire. Sinon, un journal de
+          banque « Banque », repris s'il existe, créé s'il manque ;
+        - « Orange Money » : un journal de banque « Orange Money », repris s'il
+          existe, créé s'il manque (comme « Mobile Money » dans
+          aite_pos_restaurant : Odoo crée son compte de trésorerie).
+
+        Un journal créé ne porte jamais le nom d'un journal existant de la
+        société (un journal d'espèces « Orange Money » du client, par
+        exemple) : il devient alors « Orange Money (2) »."""
+        Journaux = self.env['account.journal']
+        if cle == 'banque':
+            du_plan = self.env.ref('account.%d_bank' % company.id, raise_if_not_found=False)
+            if du_plan and du_plan._name == 'account.journal' and du_plan.active \
+                    and du_plan.type == 'bank' and du_plan.company_id == company \
+                    and self._devise_du_journal_ok(du_plan, company) and du_plan not in exclus:
+                return du_plan, 'plan'
+        nom = plan_paiement.nom_normalise(plan_paiement.NOM_JOURNAL[cle])
+        for journal in Journaux.search([('company_id', '=', company.id), ('type', '=', 'bank')],
+                                       order='id'):
+            # Le nom dans chaque langue de la base (« Bank » / « Banque »).
+            if nom in {plan_paiement.nom_normalise(n) for n in self._noms_du_mode(journal)} \
+                    and self._devise_du_journal_ok(journal, company) and journal not in exclus:
+                return journal, 'repris'
+        pris = set()
+        for journal in Journaux.with_context(active_test=False).search(
+                [('company_id', '=', company.id)]):
+            pris |= self._noms_du_mode(journal)
+        return Journaux.create({'name': plan_paiement.nom_libre(plan_paiement.NOM_JOURNAL[cle],
+                                                                pris), 'type': 'bank',
+                                'company_id': company.id}), 'cree'
+
+    def _poser_modes_paiement(self, caisse, deja, premiere=False):
+        """Les quatre modes de paiement du client sur ``caisse`` (réponse du
+        client du 18/12/2026 à Q56 : « Orange money / Mobile money / Banque /
+        Espèce »), UNE fois, dans l'ordre du client à l'écran de paiement :
+        Orange Money, Mobile Money, Banque, Espèces (models/plan_paiement.py).
+        Tous saisis à la main, sans liaison avec l'opérateur ni terminal.
+
+        - « Espèces » et « Mobile Money », posés avec la caisse par
+          aite_pos_restaurant, sont gardés : mêmes enregistrements, mêmes
+          journaux, les ventes passées ne changent pas. Absents de la caisse
+          (le client les a retirés), ils ne sont pas remis ;
+        - « Orange Money » et « Banque » sont ajoutés : un mode de la
+          caisse ou de la société que le client a créé sous ce nom (casse,
+          accents, « OM », « Banque Atlantique »…) est repris tel quel, jamais
+          renommé ; un mode de ce nom qui ne peut pas servir
+          (``_raison_non_reprise``) reste tel quel et le bilan dit pourquoi ;
+          sinon le mode est créé, sur son journal (``_journal_du_mode``) ;
+        - « Ardoise client » (aite_house_restaurant) est ajoutée d'abord si la
+          société a ce mode et que la caisse ne l'a pas encore : elle est
+          ainsi rangée après les quatre. Une ardoise arrivée sur la caisse
+          après la pose (le mode d'ardoise d'une société créée après
+          l'installation naît à la mise à niveau suivante) est rangée après
+          les autres modes, une fois (« ardoise_rangee:<caisse> ») ;
+        - rien n'est retiré de la caisse : les autres modes (l'ardoise, un
+          mode du client) restent, rangés après les quatre ; seuls les rangs
+          (``sequence``) changent, une fois, si l'ordre n'est pas le bon. Le
+          rang d'un mode vaut pour toutes les caisses qui l'ont : le bilan
+          nomme les autres caisses concernées.
+
+        Caisse ouverte : Odoo refuse de changer les modes de paiement d'une
+        caisse dont la session est ouverte (``pos.config`` :
+        ``payment_method_ids`` est un champ interdit en session ouverte) ;
+        s'il y a un mode à ajouter, RIEN n'est fait (ni mode, ni journal, ni
+        rang) et rien n'est retenu : le bilan dit de fermer la caisse puis de
+        relancer « Poser la carte Le Messager » ; la pose suivante le fait.
+
+        Registre : « mode_paiement:<caisse>:<clé>:<id du mode> » pour chaque
+        mode sur la caisse à la fin de la pose, « modes_paiement:<caisse> »
+        quand elle est faite. Ensuite les modes sont au client : plus rien
+        n'est ajouté ni rangé ; un mode posé que le client a retiré de la
+        caisse (reconnu par son id : un mode renommé n'est pas « retiré »)
+        n'est pas remis (le bilan le dit). Un échec n'annule pas la carte :
+        rien n'est retenu, le bilan le dit, la pose suivante recommence.
+
+        Rend {'recus', 'premiere', 'finie', 'ouverte' (session), 'a_ajouter',
+        'ajoutes': [(clé, mode, 'cree' | 'repris', journal, 'plan' | 'repris' |
+        'cree' | None)], 'gardes', 'absents', 'retires', 'non_repris': [(clé,
+        mode du client, raison)], 'autres': [(mode du client sur la caisse,
+        clé du mode créé sur le même journal ou None)], 'autres_caisses':
+        [(caisse, noms des modes partagés)], 'ordre': [(nom à l'écran, clé ou
+        None, ardoise)], 'reordonne', 'erreur'}."""
+        bilan = {'recus': set(), 'premiere': premiere, 'finie': False, 'ouverte': None,
+                 'a_ajouter': [], 'ajoutes': [], 'gardes': [], 'absents': [], 'retires': [],
+                 'non_repris': [], 'autres': [], 'autres_caisses': [], 'ordre': [],
+                 'reordonne': False, 'erreur': None, 'caisse': caisse}
+        company = caisse.company_id
+        cle_finie = 'modes_paiement:%d' % caisse.id
+        prefixe = 'mode_paiement:%d:' % caisse.id
+        posees = {}
+        for element in deja:
+            if element.startswith(prefixe):
+                cle, _deux_points, ident = element[len(prefixe):].partition(':')
+                if cle in plan_paiement.ORDRE:
+                    posees[cle] = int(ident) if ident.isdigit() else None
+
+        def reconnus():
+            par_cle = {}
+            for mode in caisse.payment_method_ids.sorted(lambda m: (m.sequence or 0, m.id)):
+                cle = self._cle_du_mode(mode)
+                if cle:
+                    par_cle.setdefault(cle, []).append(mode.id)
+            return par_cle
+
+        sur_la_caisse = reconnus()
+        cle_ardoise = 'ardoise_rangee:%d' % caisse.id
+        if cle_finie in deja:
+            # Les modes sont au client : rien n'est ajouté ni rangé. Retiré :
+            # le mode posé n'est plus sur la caisse (par son id).
+            presents = set(caisse.payment_method_ids.ids)
+            bilan.update(finie=True, retires=[
+                cle for cle in plan_paiement.ORDRE if cle in posees
+                and (posees[cle] not in presents if posees[cle] else cle not in sur_la_caisse)])
+            # Seule exception, une fois : « Ardoise client » arrivée sur la
+            # caisse après la pose (société créée après l'installation : son
+            # mode d'ardoise naît à la mise à niveau suivante,
+            # aite_house_restaurant), sans rang, passerait devant les quatre
+            # pour le manager ; elle est rangée après les autres modes.
+            if cle_ardoise not in deja:
+                modes = caisse.payment_method_ids
+                ardoise = modes.filtered(self._est_l_ardoise)[:1]
+                if ardoise:
+                    if not ardoise.sequence and any(m.sequence for m in modes - ardoise):
+                        ardoise.sequence = max(modes.mapped('sequence')) + 1
+                        bilan['ardoise_rangee'] = ardoise
+                    bilan['recus'] = {cle_ardoise}
+            return bilan
+        Methodes = self.env['pos.payment.method'].with_context(active_test=True)
+
+        def journaux_des_autres(cle, ajoutes=()):
+            """{journal: nom} des autres modes (non espèces) reconnus sur la
+            caisse ou ajoutés par cette pose : jamais partagés avec ``cle``."""
+            exclus = {}
+            for autre, ids in sur_la_caisse.items():
+                if autre != cle and autre != 'especes':
+                    mode = Methodes.browse(ids[0])
+                    exclus.setdefault(mode.journal_id, self._nom_affiche(mode))
+            for autre, mode in ajoutes:
+                if autre != cle:
+                    exclus.setdefault(mode.journal_id, plan_paiement.NOMS[autre])
+            return exclus
+
+        # Les modes de la société hors de la caisse, reconnus par leur NOM
+        # (un mode d'espèces nommé « Orange Money » compte ici : il ne peut
+        # pas servir, le bilan le dit).
+        candidats = {}
+        for mode in Methodes.search([('company_id', '=', company.id),
+                                     ('id', 'not in', caisse.payment_method_ids.ids)], order='id'):
+            cle = plan_paiement.cle_du_mode(self._noms_du_mode(mode))
+            if cle in plan_paiement.NOUVEAUX:
+                candidats.setdefault(cle, []).append(mode)
+        de_la_societe, refuses, choisis = {}, {}, []
+        for cle in plan_paiement.NOUVEAUX:
+            if sur_la_caisse.get(cle):
+                continue
+            for mode in candidats.get(cle, []):
+                raison = self._raison_non_reprise(mode, company, journaux_des_autres(cle, choisis))
+                if raison:
+                    refuses.setdefault(cle, []).append((mode, raison))
+                elif cle not in de_la_societe:
+                    de_la_societe[cle] = mode.id
+                    choisis.append((cle, mode))
+        decisions = plan_paiement.modes_a_faire(sur_la_caisse, set(posees), de_la_societe)
+        bilan['a_ajouter'] = [cle for cle in plan_paiement.ORDRE
+                              if decisions[cle][0] in ('creer', 'reprendre')]
+        bilan['gardes'] = [(cle, Methodes.browse(decisions[cle][1])) for cle in plan_paiement.ORDRE
+                           if decisions[cle][0] == 'garder']
+        bilan['absents'] = [cle for cle in plan_paiement.ORDRE
+                            if decisions[cle][0] in ('absent', 'retire')]
+        session = self.env['pos.session'].search(
+            [('config_id', '=', caisse.id), ('state', '!=', 'closed')], order='id', limit=1)
+        if session and bilan['a_ajouter']:
+            bilan['ouverte'] = session
+            return bilan    # rien n'est fait ni retenu : la pose suivante le fera
+        try:
+            with self.env.cr.savepoint():
+                if not session and hasattr(self.env['pos.config'],
+                                           '_aite_restaurant_ajouter_ardoise'):
+                    # Le mode d'ardoise de la société, s'il existe et manque
+                    # à la caisse, est ajouté avant de ranger les boutons
+                    # (comme au premier chargement du plan comptable : sans
+                    # créer de mode, aite_house_restaurant).
+                    self.env['pos.config']._aite_restaurant_ajouter_ardoise(company, creer=False)
+                a_lier, ajoutes = Methodes.browse(), []
+                for cle in bilan['a_ajouter']:
+                    decision, ident = decisions[cle]
+                    if decision == 'reprendre':
+                        mode = Methodes.browse(ident)
+                        bilan['ajoutes'].append((cle, mode, 'repris', mode.journal_id, None))
+                    else:
+                        journal, etat = self._journal_du_mode(
+                            company, cle, journaux_des_autres(cle, ajoutes))
+                        mode = Methodes.create({'name': plan_paiement.NOMS[cle],
+                                                'journal_id': journal.id,
+                                                'company_id': company.id})
+                        bilan['ajoutes'].append((cle, mode, 'cree', journal, etat))
+                        bilan['non_repris'] += [(cle, du_client, raison)
+                                                for du_client, raison in refuses.get(cle, [])]
+                    ajoutes.append((cle, mode))
+                    a_lier |= mode
+                if a_lier:
+                    caisse.write({'payment_method_ids': [(4, mode.id) for mode in a_lier]})
+                # L'ordre du client à l'écran de paiement (rang des modes).
+                modes = caisse.payment_method_ids
+                cle_de_mode = {ident: cle for cle, ids in reconnus().items() for ident in ids}
+                rangs = plan_paiement.ordre_des_modes(
+                    [(mode.id, mode.sequence, cle_de_mode.get(mode.id)) for mode in modes])
+                for rang in sorted(set(rangs.values())):
+                    modes.filtered(lambda m, r=rang: rangs.get(m.id) == r).write({'sequence': rang})
+                bilan['reordonne'] = bool(rangs)
+                if rangs:
+                    # Le rang est un champ du mode : il vaut pour toutes les
+                    # caisses qui ont ce mode.
+                    for autre in self.env['pos.config'].with_context(active_test=False).search(
+                            [('id', '!=', caisse.id), ('payment_method_ids', 'in', list(rangs))],
+                            order='id'):
+                        partages = autre.payment_method_ids.filtered(lambda m: m.id in rangs)
+                        bilan['autres_caisses'].append(
+                            (autre, [self._nom_affiche(m) for m in partages]))
+        except Exception as erreur:  # noqa: BLE001 — la carte ne doit pas être annulée
+            _logger.exception("Carte Le Messager — modes de paiement")
+            bilan.update(erreur=erreur, ajoutes=[], non_repris=[], autres_caisses=[],
+                         reordonne=False)
+            return bilan
+        sur_la_caisse = reconnus()
+        cle_de_mode = {ids[0]: cle for cle, ids in sur_la_caisse.items()}
+        journaux_crees = {journal: cle for cle, _mode, _comment, journal, _etat in bilan['ajoutes']}
+        for mode in caisse.payment_method_ids.sorted(lambda m: (m.sequence or 0, m.id)):
+            cle = self._cle_du_mode(mode)
+            ardoise = self._est_l_ardoise(mode)
+            bilan['ordre'].append((self._nom_affiche(mode), cle, ardoise))
+            if not cle and not ardoise:
+                bilan['autres'].append((mode, journaux_crees.get(mode.journal_id)))
+        bilan['recus'] = {cle_finie} | {'%s%s:%d' % (prefixe, cle, ident)
+                                        for ident, cle in cle_de_mode.items()}
+        if caisse.payment_method_ids.filtered(self._est_l_ardoise):
+            bilan['recus'].add(cle_ardoise)     # rangée avec les autres modes
+        bilan['finie'] = True
+        return bilan
+
+    # ------------------------------------------------------------------
     # Les écrans de cuisine (Odoo Enterprise)
     # ------------------------------------------------------------------
 
@@ -1173,7 +1498,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # Le bilan, dit au manager
     # ------------------------------------------------------------------
 
-    def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans=""):
+    def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans="",
+               modes=None):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -1213,8 +1539,15 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if crees['couts_moyens']:
             bilan += _(" %s en coût moyen (AVCO).", nombre(
                 crees['couts_moyens'], "catégorie de boissons passée", "catégories de boissons passées"))
-        bilan += self._bilan_salle(salle or {})
-        bilan += _(" Rien n'a été créé en double.")
+        phrase_salle = self._bilan_salle(salle or {})
+        bilan += phrase_salle
+        bilan += self._bilan_modes(modes or {}, recharger="Rechargez la caisse" not in phrase_salle)
+        if (modes or {}).get('non_repris'):
+            # Un mode du client qui ne pouvait pas servir : le bilan vient de
+            # dire qu'un second mode de ce nom est créé.
+            bilan += _(" Rien d'autre n'a été créé en double.")
+        else:
+            bilan += _(" Rien n'a été créé en double.")
         if lies_differents:
             bilan += _(" %(n)s déjà dans la base sous le même nom, gardé%(s)s tel%(s)s quel%(s)s "
                        "avec un prix différent de la carte, à vérifier : %(liste)s.",
@@ -1298,6 +1631,152 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 not emporter.get('premiere') and (emporter.get('creees') or emporter.get('deplacees')
                                                   or emporter.get('fond'))):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
+        return phrase
+
+    def _bilan_modes(self, modes, recharger=True):
+        """Ce que la pose a fait des modes de paiement
+        (``_poser_modes_paiement``), et ce qu'il reste au client à faire quand
+        la caisse était ouverte. ``recharger`` : dire de recharger la caisse
+        (le bilan de la salle ne l'a pas déjà dit)."""
+        if not modes:
+            return ""
+        noms = plan_paiement.NOMS
+        relancer = _("Point de Vente → Configuration → « Poser la carte Le Messager » (ou la mise "
+                     "à jour du module)")
+
+        def liste(cles):
+            return " et ".join(", ".join(noms[c] for c in cles).rsplit(", ", 1))
+
+        def accord(elements, singulier, pluriel):
+            return singulier if len(elements) == 1 else pluriel
+
+        def guillemets(textes):
+            return " et ".join(", ".join("« %s »" % t for t in textes).rsplit(", ", 1))
+
+        def texte_ordre(ordre):
+            quatre = [nom for nom, cle, _ardoise in ordre if cle]
+            # Textes simples : ``_`` ne trouve pas la langue dans une
+            # fonction locale.
+            autres = ["%s (réservée au manager)" % nom if ardoise else nom
+                      for nom, cle, ardoise in ordre if not cle]
+            texte = ", ".join(quatre)
+            if autres:
+                texte += (", puis " if quatre else "") + ", ".join(autres)
+            return texte
+
+        phrase = ""
+        if modes.get('erreur'):
+            return _(" Modes de paiement : non posés (%(erreur)s) ; rien n'a été changé. Prévenez "
+                     "AITE Consulting, puis relancez %(relancer)s.",
+                     erreur=modes['erreur'], relancer=relancer)
+        if modes.get('retires'):
+            retires = modes['retires']
+            phrase += _(" Mode%(s)s de paiement %(liste)s : retiré%(s)s de la caisse par vous, "
+                        "%(remis)s.", s="" if len(retires) == 1 else "s", liste=liste(retires),
+                        remis=accord(retires, "il n'est pas remis", "ils ne sont pas remis"))
+        if modes.get('ouverte'):
+            session = modes['ouverte']
+            a_ajouter = modes.get('a_ajouter') or []
+            return phrase + _(
+                " Modes de paiement : la caisse « %(caisse)s » est ouverte (session %(session)s) et "
+                "Odoo refuse de changer les modes de paiement d'une caisse ouverte : %(liste)s "
+                "%(pas)s pas encore %(ajoute)s, rien n'est changé. Fermez la caisse (« Fermer la "
+                "caisse », contrôle de fermeture), puis relancez %(relancer)s : %(liste)s "
+                "%(sera)s alors %(ajoute)s, et les boutons rangés dans l'ordre Orange Money, "
+                "Mobile Money, Banque, Espèces.",
+                caisse=session.config_id.name, session=session.name, liste=liste(a_ajouter),
+                pas=accord(a_ajouter, "n'est", "ne sont"),
+                ajoute=accord(a_ajouter, "ajouté", "ajoutés"),
+                sera=accord(a_ajouter, "sera", "seront"), relancer=relancer)
+        if modes.get('ardoise_rangee'):
+            phrase += _(" « %s », ajoutée à la caisse depuis la pose des modes de paiement, est "
+                        "rangée après eux à l'écran de paiement.",
+                        self._nom_affiche(modes['ardoise_rangee']))
+        absents = modes.get('absents') or []
+        if absents:
+            phrase += _(" Modes de paiement : %(liste)s %(est)s pas sur la caisse (%(retire)s par "
+                        "vous) : %(remis)s.",
+                        liste=liste(absents), est=accord(absents, "n'est", "ne sont"),
+                        retire=accord(absents, "retiré", "retirés"),
+                        remis=accord(absents, "il n'est pas remis", "ils ne sont pas remis"))
+        if not (modes.get('ajoutes') or modes.get('reordonne')):
+            return phrase
+        ajoutes = modes.get('ajoutes') or []
+        morceaux = []
+        for cle, mode, comment, journal, etat in ajoutes:
+            nom_journal = self._nom_affiche(journal)
+            if comment == 'repris':
+                nom_mode = self._nom_affiche(mode)
+                if nom_mode == noms[cle]:
+                    morceaux.append(_("votre mode %(nom)s, repris tel quel (journal "
+                                      "« %(journal)s »)", nom=noms[cle], journal=nom_journal))
+                else:
+                    morceaux.append(_("votre mode « %(mode)s », repris tel quel pour %(nom)s "
+                                      "(journal « %(journal)s »)", mode=nom_mode, nom=noms[cle],
+                                      journal=nom_journal))
+            elif etat == 'plan':
+                morceaux.append(_("%(nom)s, sur « %(journal)s », le journal de banque de la "
+                                  "société (celui du plan comptable : les paiements s'y "
+                                  "rapprochent des relevés de votre compte bancaire)",
+                                  nom=noms[cle], journal=nom_journal))
+            elif etat == 'repris':
+                morceaux.append(_("%(nom)s, sur votre journal de banque « %(journal)s »",
+                                  nom=noms[cle], journal=nom_journal))
+            else:
+                morceaux.append(_("%(nom)s, sur un nouveau journal de banque « %(journal)s »",
+                                  nom=noms[cle], journal=nom_journal))
+        ordre = texte_ordre(modes.get('ordre') or [])
+        if modes.get('premiere'):
+            phrase += _(" Modes de paiement de la caisse, dans cet ordre à l'écran de paiement : "
+                        "%s ; les quatre premiers se saisissent à la main (sans liaison avec "
+                        "l'opérateur ni terminal).", ordre)
+            if morceaux:
+                texte = " ; ".join(morceaux)
+                phrase += " %s%s." % (texte[:1].upper(), texte[1:])
+        elif morceaux:
+            phrase += _(" Modes de paiement (votre réponse du 18/12/2026) — %(ajoute)s à la "
+                        "caisse, %(saisi)s à la main, sans liaison avec l'opérateur ni terminal : "
+                        "%(liste)s.",
+                        ajoute=accord(ajoutes, "ajouté", "ajoutés"),
+                        saisi=accord(ajoutes, "saisi", "saisis"), liste=" ; ".join(morceaux))
+        else:
+            phrase += _(" Modes de paiement (votre réponse du 18/12/2026) — les quatre sont déjà "
+                        "sur la caisse : rien n'est ajouté, seul l'ordre des boutons change.")
+        for cle, du_client, raison in modes.get('non_repris') or []:
+            journal = self._nom_affiche(du_client.journal_id) if du_client.journal_id else ""
+            phrase += _(" Votre mode « %(mode)s »%(journal)s n'est pas repris pour %(nom)s : "
+                        "%(raison)s. Il reste tel quel, hors de la caisse ; le mode %(nom)s de la "
+                        "caisse est donc un second mode de ce nom.",
+                        mode=self._nom_affiche(du_client),
+                        journal=_(" (journal « %s »)", journal) if journal else "",
+                        nom=noms[cle], raison=raison)
+        for mode, cle_meme_journal in modes.get('autres') or []:
+            phrase += _(" Votre mode « %s » reste sur la caisse, après les quatre",
+                        self._nom_affiche(mode))
+            if cle_meme_journal:
+                phrase += _(" ; il est sur le même journal « %(journal)s » que %(nom)s : deux "
+                            "boutons pour le même compte, retirez-en un de la caisse s'ils font "
+                            "double emploi", journal=self._nom_affiche(mode.journal_id),
+                            nom=noms[cle_meme_journal])
+            phrase += "."
+        if not modes.get('premiere'):
+            gardes = [cle for cle, _mode in modes.get('gardes') or []
+                      if cle in plan_paiement.HISTORIQUES]
+            if gardes and morceaux:
+                phrase += _(" %(liste)s %(reste)s tel%(s)s quel%(s)s (même%(s)s mode%(s)s, "
+                            "même%(s)s journa%(ux)s) : les ventes passées ne changent pas.",
+                            liste=liste(gardes), s="" if len(gardes) == 1 else "s",
+                            ux="l" if len(gardes) == 1 else "ux",
+                            reste=accord(gardes, "reste", "restent"))
+            phrase += _(" Ordre des boutons à l'écran de paiement : %s.", ordre)
+        for autre, partages in modes.get('autres_caisses') or []:
+            phrase += _(" Le rang d'un mode vaut pour toutes les caisses qui l'ont : sur la caisse "
+                        "« %(caisse)s », %(modes)s %(suit)s aussi cet ordre.",
+                        caisse=autre.name, modes=guillemets(partages),
+                        suit=accord(partages, "suit", "suivent"))
+        if recharger and not modes.get('premiere'):
+            phrase += _(" Rechargez la caisse sur chaque tablette pour voir %s.",
+                        _("les nouveaux boutons") if morceaux else _("le nouvel ordre des boutons"))
         return phrase
 
     def _bilan_emporter(self, emporter):
