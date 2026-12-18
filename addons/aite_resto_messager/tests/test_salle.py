@@ -33,7 +33,7 @@ from unittest.mock import patch
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.aite_resto_messager.models import plan_salle
-from odoo.addons.aite_resto_messager.models.carte import CHEMIN_FOND, REGISTRE
+from odoo.addons.aite_resto_messager.models.carte import CHEMIN_FOND, CHEMIN_FOND_PORTRAIT, REGISTRE
 
 NUMEROS = list(plan_salle.NUMEROS)
 NUMEROS_0103 = list(plan_salle.NUMEROS_0103)
@@ -287,6 +287,162 @@ class TestSalle(TransactionCase):
         self.assertNotIn("Créés cette fois", bilan)
         self.assertIn("salle « Salle » : 57 tables ; salle « À emporter » : 29 tables.", bilan)
         self.assertNotIn("emporter » n'a", bilan)
+
+    # ------------------------------------------------------------------
+    # Le dessin portrait (tablette tenue en portrait)
+    # ------------------------------------------------------------------
+
+    def _portrait(self, table):
+        return (table.aite_portrait_x, table.aite_portrait_y, table.aite_portrait_largeur,
+                table.aite_portrait_hauteur)
+
+    def _photo_portrait(self):
+        tables = self.Tables.search([('floor_id', 'in', self.caisse.with_context(
+            active_test=False).floor_ids.ids)])
+        salles = self.caisse.with_context(active_test=False).floor_ids
+        return ({t.id: self._portrait(t) + (t.aite_portrait_ref,) for t in tables},
+                {s.id: (s.aite_portrait_largeur, s.aite_portrait_hauteur,
+                        s.with_context(bin_size=False).aite_portrait_fond) for s in salles})
+
+    def _effacer_portrait(self):
+        """Comme avant le dessin portrait : aucune table, aucune salle n'en a,
+        et le registre n'a pas les clés « salle_portrait: »."""
+        salles = self.caisse.with_context(active_test=False).floor_ids
+        self.Tables.search([('floor_id', 'in', salles.ids)]).write({
+            'aite_portrait_x': 0, 'aite_portrait_y': 0, 'aite_portrait_largeur': 0,
+            'aite_portrait_hauteur': 0, 'aite_portrait_ref': False})
+        salles.write({'aite_portrait_largeur': 0, 'aite_portrait_hauteur': 0,
+                      'aite_portrait_fond': False})
+        self._ecrire_registre({cle for cle in self._registre()
+                               if not cle.startswith('salle_portrait:')})
+
+    def _verifier_portrait_complet(self):
+        for table in self.salle.table_ids:
+            self.assertEqual(self._portrait(table), plan_salle.place_portrait(table.table_number),
+                             "table %d" % table.table_number)
+            self.assertTrue(table.aite_portrait_valide, table.table_number)
+        for table in self.emporter.table_ids:
+            self.assertEqual(self._portrait(table),
+                             plan_salle.place_portrait(table.table_number, 'emporter'),
+                             "table %d" % table.table_number)
+            self.assertTrue(table.aite_portrait_valide, table.table_number)
+        for salle in self.salle | self.emporter:
+            self.assertEqual((salle.aite_portrait_largeur, salle.aite_portrait_hauteur),
+                             plan_salle.CADRE_PORTRAIT, salle.name)
+
+    def test_portrait_base_neuve(self):
+        """Base neuve : chaque table des deux salles a sa place portrait, avec
+        sa place paysage pour référence ; les deux salles ont le cadre
+        portrait ; la salle « Salle » a l'image des noms en portrait, la salle
+        « À emporter » aucune ; registre « salle_portrait: » pour les deux."""
+        self._verifier_portrait_complet()
+        self.assertEqual(self._table(18).aite_portrait_ref, "8;16;150;41")
+        with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
+            self.assertEqual(self.salle.with_context(bin_size=False).aite_portrait_fond,
+                             base64.b64encode(fichier.read()))
+        self.assertFalse(self.emporter.aite_portrait_fond)
+        registre = self._registre()
+        for salle in self.salle | self.emporter:
+            self.assertIn('salle_portrait:%d' % salle.id, registre)
+
+    def test_portrait_rejoue_ne_reecrit_rien_et_nomme_les_tables_du_client(self):
+        """Rejouée, la pose n'écrit rien de plus. Une table déplacée ou
+        redimensionnée par le client, une table qu'il a ajoutée, ne sont
+        jamais touchées ; le bilan les nomme : tant qu'elles n'ont pas de
+        place portrait, leur salle reste en paysage sur la tablette tenue en
+        portrait."""
+        self._table(105).write({'position_h': 555})
+        self._table_emporter(325).write({'width': 90})
+        ajoutee = self.Tables.create({'table_number': 40, 'floor_id': self.salle.id,
+                                      'position_h': 300, 'position_v': 5, 'width': 60, 'height': 60})
+        avant = self._photo_portrait()
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._photo_portrait(), avant)
+        self.assertFalse(ajoutee.aite_portrait_largeur)
+        self.assertFalse(self._table(105).aite_portrait_valide)
+        self.assertFalse(self._table_emporter(325).aite_portrait_valide)
+        self.assertNotIn("Dessin portrait", bilan)
+        self.assertIn("Salle « Salle » : tables 40, 105 n'ont pas de place sur le dessin portrait",
+                      bilan)
+        self.assertIn("Salle « À emporter » : table 325 n'a pas de place sur le dessin portrait",
+                      bilan)
+        self.assertIn("en paysage", bilan)
+        self.assertNotIn("Rechargez", bilan)
+
+    def test_portrait_table_remise_a_sa_place(self):
+        """Une table du plan sans place portrait (déplacée par le client avant
+        la pose) n'en reçoit pas ; remise à sa place paysage, elle reçoit la
+        sienne à la pose suivante. Une table déplacée puis remise à sa place
+        retrouve son dessin portrait sans rien écrire (sa référence est de
+        nouveau sa place)."""
+        self._effacer_portrait()
+        table_7 = self._table(7)
+        table_7.write({'position_v': 2})
+        bilan = self._mettre_a_niveau()
+        self.assertFalse(table_7.aite_portrait_largeur)
+        self.assertIn("table 7 n'a pas de place sur le dessin portrait", bilan)
+        self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
+                      "57 tables ; salle « À emporter », 30 tables.", bilan)
+        self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
+        table_7.write(plan_salle.table_du_plan(7))
+        bilan = self._mettre_a_niveau()
+        self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
+                      "1 table.", bilan)
+        self.assertNotIn("pas de place sur le dessin portrait", bilan)
+        self._verifier_portrait_complet()
+        # Déplacée puis remise : rien à écrire, elle est de nouveau valable.
+        table_7.write({'position_h': 40})
+        self.assertFalse(table_7.aite_portrait_valide)
+        table_7.write(plan_salle.table_du_plan(7))
+        self.assertTrue(table_7.aite_portrait_valide)
+
+    def test_portrait_autre_place_jamais_touchee(self):
+        """Une table du plan qui a une AUTRE place portrait (posée par
+        quelqu'un d'autre) n'est jamais réécrite."""
+        self._table(9).aite_poser_portrait(1, 2, 30, 40)
+        self._mettre_a_niveau()
+        self.assertEqual(self._portrait(self._table(9)), (1, 2, 30, 40))
+
+    def test_portrait_cadre_et_image_retires_ne_reviennent_pas(self):
+        self.salle.write({'aite_portrait_largeur': 0, 'aite_portrait_hauteur': 0,
+                          'aite_portrait_fond': False})
+        self._mettre_a_niveau()
+        self.assertFalse(self.salle.aite_portrait_largeur)
+        self.assertFalse(self.salle.aite_portrait_fond)
+        # Les tables, elles, gardent leur place portrait.
+        self.assertTrue(all(t.aite_portrait_valide for t in self.salle.table_ids))
+
+    def test_portrait_image_de_fond_du_client(self):
+        """La salle a une image de fond du client : l'image portrait des noms
+        du module n'est pas posée (ses noms seraient faux) ; le bilan le dit.
+        Les places portrait des tables sont posées."""
+        self._effacer_portrait()
+        self.salle.floor_background_image = FOND_0104
+        bilan = self._mettre_a_niveau()
+        self.assertFalse(self.salle.aite_portrait_fond)
+        self.assertIn("La salle « Salle » a votre image de fond : en portrait, les noms des "
+                      "blocs ne sont pas écrits.", bilan)
+        self._verifier_portrait_complet()
+
+    def test_portrait_depuis_le_plan_0103(self):
+        """Base qui avait le plan 1 à 34 et les tables 300 à 304 dans la salle
+        « Salle » (18.0.1.0.3, avant le dessin portrait) : la mise à niveau
+        renumérote, crée la salle « À emporter », puis pose le dessin portrait
+        des deux salles, chaque table sous son nouveau numéro."""
+        self._effacer_portrait()
+        self._revenir_au_plan_0103(emporter=True)
+        self.salle.floor_background_image = self.fond
+        bilan = self._mettre_a_niveau()
+        self._verifier_portrait_complet()
+        with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
+            self.assertEqual(self.salle.with_context(bin_size=False).aite_portrait_fond,
+                             base64.b64encode(fichier.read()))
+        self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
+                      "58 tables ; salle « À emporter », 30 tables.", bilan)
+        self.assertNotIn("pas de place sur le dessin portrait", bilan)
+        avant = self._photo_portrait()
+        self._mettre_a_niveau()
+        self.assertEqual(self._photo_portrait(), avant)
 
     # ------------------------------------------------------------------
     # Mise à niveau depuis la salle de 12 tables (le cas du client)
@@ -855,7 +1011,14 @@ class TestSalle(TransactionCase):
         avant = self._photo()
         bilan = self._mettre_a_niveau_0104()
         self.assertEqual(self._photo(), avant)
-        self.assertNotIn("303", bilan.split("Imprimantes")[0])
+        # La salle est finie : plus rien sur la 303 dans la pose de la salle ;
+        # seul le dessin portrait la nomme (elle est à la place choisie par le
+        # client, pas à celle du dessin : la salle reste en paysage sur une
+        # tablette tenue en portrait).
+        avant_portrait = bilan.split("Imprimantes")[0].split(" Salle « À emporter » : table 303 n'a pas")
+        self.assertEqual(len(avant_portrait), 2, bilan)
+        self.assertNotIn("303", avant_portrait[0])
+        self.assertIn("table 303 n'a pas de place sur le dessin portrait", bilan)
         self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
 
     def test_emporter_numero_310_deja_porte_par_une_table_du_client(self):

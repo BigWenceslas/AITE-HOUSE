@@ -69,6 +69,8 @@ CHEMIN_CARTE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                             'carte_finale.json')
 CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                            'fond_salle.png')
+CHEMIN_FOND_PORTRAIT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
+                                    'fond_salle_portrait.png')
 NOMS_PAR_DEFAUT = ("My Company", "YourCompany", "Ma société", "Votre société",
                    "Mon entreprise", "Restaurant de démonstration")
 NOM_SOCIETE = "Restaurant Le Messager"
@@ -289,6 +291,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 caisse, deja, premiere=cle_salle not in deja)
             crees['tables'] += len(salle['emporter']['creees'])
             recus |= salle['emporter']['recus']
+            # Le dessin portrait des deux salles (tablette tenue en
+            # portrait), après les deux salles : il suit les tables là où
+            # les deux poses les ont laissées. Rejoué à chaque pose.
+            salle['portrait'] = self._poser_portrait(caisse, deja)
+            recus |= salle['portrait']['recus']
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -878,6 +885,130 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return bilan
 
     # ------------------------------------------------------------------
+    # Le dessin portrait des deux salles (tablette tenue en portrait)
+    # ------------------------------------------------------------------
+
+    def _poser_portrait(self, caisse, deja):
+        """Le dessin portrait des salles « Salle » et « À emporter » de la
+        caisse (demande du client du 18/12/2026 : les serveurs tiennent la
+        tablette en portrait ; plan dans models/plan_salle.py, affiché par
+        aite_pos_restaurant quand la place du plan est plus haute que large).
+
+        Rejoué à chaque pose (installation, mise à niveau, menu « Poser la
+        carte Le Messager ») ; n'écrit que les champs du dessin portrait
+        (``aite_portrait_*``), jamais la place, la taille, le numéro, la
+        forme ou les places assises d'une table :
+
+        - chaque table ACTIVE de la salle restée à sa place paysage du module
+          (même place, même taille ; ``plan_salle.etat_portrait``) et sans
+          place portrait reçoit sa place portrait, avec sa place paysage pour
+          référence ; une table qui a déjà sa place portrait n'est pas
+          réécrite ; une table qui a une AUTRE place portrait n'est jamais
+          touchée ;
+        - une table déplacée, redimensionnée ou ajoutée par le client n'est
+          jamais touchée ; tant qu'elle n'a pas de place portrait, sa salle
+          s'affiche en paysage sur une tablette tenue en portrait (le bilan
+          la nomme) ; remise à sa place, elle reçoit la sienne à la pose
+          suivante ;
+        - le cadre du dessin portrait (600 × 760) et, sur la salle « Salle »,
+          l'image des noms des blocs en portrait (data/fond_salle_portrait.png)
+          sont posés UNE fois par salle (registre « salle_portrait:<salle> ») :
+          retirés ensuite, ils ne reviennent pas. L'image portrait n'est
+          posée que si la salle a encore exactement l'image paysage du module
+          (``plan_salle.EMPREINTE_FOND``) : sur une image du client, les noms
+          du module seraient faux.
+
+        Rend {'recus': clés du registre, 'salles': [{'salle', 'nom',
+        'posees', 'faites', 'autres', 'sans_portrait', 'cadre', 'fond'}]}
+        (``sans_portrait`` : numéros des tables actives de la salle qui n'ont
+        pas de place portrait valable après la pose)."""
+        bilan = {'recus': set(), 'salles': []}
+        Tables = self.env['restaurant.table']
+        if 'aite_portrait_x' not in Tables._fields:
+            return bilan
+        for cle_salle, salle in (('principale', self._salle_de_la_caisse(caisse)),
+                                 ('emporter', self._salle_emporter(caisse))):
+            if not salle or not salle.active or len(salle) != 1:
+                continue
+            resultat = {'salle': salle, 'nom': salle.name, 'posees': [], 'faites': [],
+                        'autres': [], 'sans_portrait': [], 'cadre': False, 'fond': None}
+            cle = 'salle_portrait:%d' % salle.id
+            if cle not in deja:
+                if not (salle.aite_portrait_largeur or salle.aite_portrait_hauteur):
+                    salle.write({'aite_portrait_largeur': plan_salle.CADRE_PORTRAIT[0],
+                                 'aite_portrait_hauteur': plan_salle.CADRE_PORTRAIT[1]})
+                    resultat['cadre'] = True
+                if cle_salle == 'principale' and 'floor_background_image' in salle._fields:
+                    lue = salle.with_context(bin_size=False)
+                    paysage = lue.floor_background_image
+                    if lue.aite_portrait_fond:
+                        resultat['fond'] = 'deja'
+                    elif paysage and hashlib.sha256(base64.b64decode(paysage)).hexdigest() \
+                            == plan_salle.EMPREINTE_FOND:
+                        with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
+                            salle.aite_portrait_fond = base64.b64encode(fichier.read())
+                        resultat['fond'] = 'pose'
+                    else:
+                        resultat['fond'] = 'du_client' if paysage else 'aucun'
+                bilan['recus'].add(cle)
+            par_numero = {}
+            for table in Tables.search([('floor_id', '=', salle.id), ('active', '=', True)],
+                                       order='id'):
+                par_numero.setdefault(table.table_number, Tables.browse())
+                par_numero[table.table_number] |= table
+            for numero, tables in sorted(par_numero.items()):
+                if len(tables) != 1:
+                    continue    # deux tables du même numéro : au client
+                table = tables
+                etat = plan_salle.etat_portrait(
+                    numero, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN},
+                    (table.aite_portrait_x, table.aite_portrait_y,
+                     table.aite_portrait_largeur, table.aite_portrait_hauteur),
+                    table.aite_portrait_valide, salle=cle_salle)
+                if etat == 'a_poser':
+                    table.aite_poser_portrait(*plan_salle.place_portrait(numero, cle_salle))
+                    resultat['posees'].append(numero)
+                elif etat == 'faite':
+                    resultat['faites'].append(numero)
+                elif etat == 'autre':
+                    resultat['autres'].append(numero)
+            resultat['sans_portrait'] = sorted(
+                table.table_number for table in salle.table_ids.filtered('active')
+                if not table.aite_portrait_valide)
+            bilan['salles'].append(resultat)
+        return bilan
+
+    def _bilan_portrait(self, portrait):
+        """Ce que la pose a fait du dessin portrait, et les salles qui
+        restent en paysage sur une tablette tenue en portrait (une table sans
+        place portrait : ajoutée, déplacée ou redimensionnée par le client)."""
+        plages = plan_salle.plages
+        phrase = ""
+        posees = [r for r in (portrait or {}).get('salles', []) if r['posees']]
+        if posees:
+            phrase += _(" Dessin portrait (tablette tenue en portrait) posé : %s.",
+                        " ; ".join(_("salle « %(nom)s », %(tables)s", nom=r['nom'],
+                                     tables=nombre(len(r['posees']), "table"))
+                                   for r in posees))
+        for r in (portrait or {}).get('salles', []):
+            if r['fond'] == 'du_client':
+                phrase += _(" La salle « %s » a votre image de fond : en portrait, les noms des "
+                            "blocs ne sont pas écrits.", r['nom'])
+            if r['sans_portrait']:
+                n = len(r['sans_portrait'])
+                phrase += _(" Salle « %(nom)s » : %(tables)s %(numeros)s %(verbe)s pas de place sur "
+                            "le dessin portrait (%(cause)s) ; tant que c'est le cas, une tablette "
+                            "tenue en portrait montre cette salle en paysage, mise à l'échelle, "
+                            "comme avant. Remise à sa place, une table du plan reçoit sa place "
+                            "portrait à la pose suivante.",
+                            nom=r['nom'], tables="table" if n == 1 else "tables",
+                            numeros=plages(r['sans_portrait']),
+                            verbe="n'a" if n == 1 else "n'ont",
+                            cause="ajoutée, déplacée ou redimensionnée" if n == 1
+                            else "ajoutées, déplacées ou redimensionnées")
+        return phrase
+
+    # ------------------------------------------------------------------
     # Les écrans de cuisine (Odoo Enterprise)
     # ------------------------------------------------------------------
 
@@ -1294,9 +1425,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             phrase += self._bilan_sans_13(salle)
         emporter = salle.get('emporter') or {}
         phrase += self._bilan_emporter(emporter)
+        portrait = salle.get('portrait') or {}
+        phrase += self._bilan_portrait(portrait)
         if salle.get('passage') or salle.get('renumerotees') or (
                 not emporter.get('premiere') and (emporter.get('creees') or emporter.get('deplacees')
-                                                  or emporter.get('fond'))):
+                                                  or emporter.get('fond'))) or (
+                not emporter.get('premiere') and any(r['posees'] for r in portrait.get('salles', []))):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
         return phrase
 

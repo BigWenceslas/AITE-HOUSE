@@ -7,7 +7,19 @@ sert à refaire l'image quand le plan change. (Jusqu'en 18.0.1.0.4, l'image
 portait aussi « À EMPORTER » : les tables à emporter ont depuis leur propre
 salle, sans image.)
 
-    python3 addons/aite_resto_messager/data/fabriquer_fond_salle.py
+Il fabrique aussi data/fond_salle_portrait.png : les mêmes noms, placés pour
+le dessin portrait (``plan_salle.ETIQUETTES_PORTRAIT``, cadre
+``plan_salle.CADRE_PORTRAIT``, police de ``plan_salle.TAILLE_POLICE_PORTRAIT``
+pixels) : la caisse la dessine sous les tables quand la tablette est tenue
+en portrait (aite_pos_restaurant).
+
+    python3 addons/aite_resto_messager/data/fabriquer_fond_salle.py            # les deux
+    python3 addons/aite_resto_messager/data/fabriquer_fond_salle.py portrait   # une seule
+
+L'image paysage livrée est reconnue par son empreinte
+(``plan_salle.EMPREINTE_FOND``) : si elle est refaite, mettre l'empreinte à
+jour (une salle qui a encore l'ancienne image ne recevrait plus l'image
+portrait).
 
 Pourquoi une image : Odoo sait afficher une image de fond sous les tables
 d'une salle (champ « Floor Background Image » de la salle). Il la dessine à sa
@@ -34,6 +46,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, 'fond_salle.png')
+SORTIE_PORTRAIT = os.path.join(ICI, 'fond_salle_portrait.png')
 POLICES = ('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
            '/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf',
            '/Library/Fonts/DejaVuSans-Bold.ttf')
@@ -49,26 +62,34 @@ def charger_plan():
     return module
 
 
-def fabriquer(sortie=SORTIE):
+def fabriquer(sortie=SORTIE, portrait=False):
     plan = charger_plan()
     police = next((p for p in POLICES if os.path.exists(p)), None)
     if not police:
         sys.exit("Police DejaVu Sans Bold introuvable : installez-la (paquet fonts-dejavu).")
-    fonte = ImageFont.truetype(police, TAILLE_POLICE)
-    image = Image.new('RGBA', plan.EMPRISE, (0, 0, 0, 0))
+    if portrait:
+        taille, etiquettes = plan.CADRE_PORTRAIT, plan.ETIQUETTES_PORTRAIT
+        bande, taille_police = plan.HAUTEUR_ETIQUETTE_PORTRAIT, plan.TAILLE_POLICE_PORTRAIT
+    else:
+        taille, etiquettes = plan.EMPRISE, plan.ETIQUETTES
+        bande, taille_police = plan.HAUTEUR_ETIQUETTE, TAILLE_POLICE
+    fonte = ImageFont.truetype(police, taille_police)
+    image = Image.new('RGBA', taille, (0, 0, 0, 0))
     dessin = ImageDraw.Draw(image)
-    for texte, gauche, haut in plan.ETIQUETTES:
+    for texte, gauche, haut in etiquettes:
         # Ancre « ls » : à gauche, sur la ligne de base, pour que tous les
         # noms soient alignés malgré les accents des capitales.
-        dessin.text((gauche, haut + plan.HAUTEUR_ETIQUETTE - 1), texte, font=fonte,
-                    fill=COULEUR, anchor='ls')
-        boite = dessin.textbbox((gauche, haut + plan.HAUTEUR_ETIQUETTE - 1), texte, font=fonte,
-                                anchor='ls')
-        if boite[1] < haut - 1 or boite[3] > haut + plan.HAUTEUR_ETIQUETTE + 2:
+        dessin.text((gauche, haut + bande - 1), texte, font=fonte, fill=COULEUR, anchor='ls')
+        boite = dessin.textbbox((gauche, haut + bande - 1), texte, font=fonte, anchor='ls')
+        if boite[1] < haut - 1 or boite[3] > haut + bande + 2 or boite[2] > taille[0]:
             sys.exit("« %s » sort de sa bande : %r" % (texte, boite))
     image.save(sortie, optimize=True)
     return image.size
 
 
 if __name__ == '__main__':
-    print("%s : %d × %d pixels" % ((SORTIE,) + fabriquer()))
+    quoi = sys.argv[1] if len(sys.argv) > 1 else 'tout'
+    if quoi in ('tout', 'paysage'):
+        print("%s : %d × %d pixels" % ((SORTIE,) + fabriquer()))
+    if quoi in ('tout', 'portrait'):
+        print("%s : %d × %d pixels" % ((SORTIE_PORTRAIT,) + fabriquer(SORTIE_PORTRAIT, portrait=True)))

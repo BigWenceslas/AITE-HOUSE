@@ -755,6 +755,205 @@ def modele_ecran(**surcharges):
     return champs
 
 
+# La place du plan sur la tablette du Messager (Lenovo Tab 3 8 Plus, 8 pouces,
+# 1 920 × 1 200, 2 pixels de l'écran par point) tenue en portrait, mesurée
+# dans Chrome avec les deux salles (barre, rangée des onglets et légende
+# déduites ; 18/12/2026) : en plein écran (600 × 960) et avec les barres
+# d'Android et de Chrome (600 × 830).
+ZONES_PORTRAIT = {'600x960': (600, 803), '600x830': (600, 673)}
+# Un point de la tablette en millimètres : 25,4 / (2 264 pixels / 8 pouces) × 2.
+MM_PAR_POINT = 25.4 / ((1920 ** 2 + 1200 ** 2) ** 0.5 / 8) * 2
+
+
+def _boite_p(place):
+    gauche, haut, largeur, hauteur = place
+    return (gauche, haut, gauche + largeur, haut + hauteur)
+
+
+def _echelle(zone, cadre=None):
+    cadre = cadre or plan_salle.CADRE_PORTRAIT
+    return min(zone[0] / cadre[0], zone[1] / cadre[1], 1.5)
+
+
+class TestDessinPortrait(unittest.TestCase):
+    """Le dessin portrait (demande du client du 18/12/2026 : tablette tenue
+    en portrait, « trop d'espace vide et les tables sont trop petites »)."""
+
+    def test_memes_tables_memes_numeros(self):
+        self.assertEqual(sorted(plan_salle.PORTRAIT), list(plan_salle.NUMEROS))
+        self.assertEqual(sorted(plan_salle.PORTRAIT_EMPORTER), list(plan_salle.NUMEROS_EMPORTER))
+        self.assertIsNone(plan_salle.place_portrait(13))
+        self.assertIsNone(plan_salle.place_portrait(300))
+        self.assertIsNone(plan_salle.place_portrait(5, 'emporter'))
+        self.assertEqual(plan_salle.place_portrait(18), plan_salle.PORTRAIT[18])
+        self.assertEqual(plan_salle.place_portrait(329, 'emporter'), plan_salle.PORTRAIT_EMPORTER[329])
+
+    def test_dans_le_cadre_sans_chevauchement(self):
+        largeur, hauteur = plan_salle.CADRE_PORTRAIT
+        for nom, places in (("Salle", plan_salle.PORTRAIT), ("À emporter", plan_salle.PORTRAIT_EMPORTER)):
+            boites = {n: _boite_p(p) for n, p in places.items()}
+            for numero, b in boites.items():
+                self.assertGreaterEqual(b[0], 4, (nom, numero))
+                self.assertGreaterEqual(b[1], 4, (nom, numero))
+                # 16 pixels à droite : la pastille rouge, à cheval sur le coin, reste à l'écran.
+                self.assertLessEqual(b[2], largeur - 16, (nom, numero))
+                self.assertLessEqual(b[3], hauteur, (nom, numero))
+            liste = list(boites.items())
+            for i, (a, ba) in enumerate(liste):
+                for c, bc in liste[i + 1:]:
+                    large = (ba[0] - 6, ba[1] - 6, ba[2] + 6, ba[3] + 6)
+                    self.assertTrue(_separees(large, bc),
+                                    "%s : les tables %d et %d sont à moins de 6 pixels" % (nom, a, c))
+
+    def test_meme_organisation_que_le_dessin_du_client(self):
+        """Les halls en colonne, à gauche et à droite ; au milieu, de haut en
+        bas, VIP 1, Bridge, VIP 2, Comptoir ; dans chaque bloc, les rangées
+        et les colonnes du dessin paysage, dans le même ordre."""
+        p = plan_salle.PORTRAIT
+        milieu = [n for n in plan_salle.NUMEROS if plan_salle.TABLES[n][0] not in ('hall1', 'hall2')]
+        for cle, colonne in (('hall1', DESSIN_DU_CLIENT['hall1']), ('hall2', DESSIN_DU_CLIENT['hall2'])):
+            numeros = [r[0] for r in colonne]
+            self.assertEqual(len({p[n][0] for n in numeros}), 1, cle)
+            hauts = [p[n][1] for n in numeros]
+            self.assertEqual(hauts, sorted(set(hauts)), cle)
+        for n in milieu:
+            self.assertGreater(p[n][0], p[18][0] + p[18][2], "%d à droite du Hall 1" % n)
+            self.assertLess(p[n][0] + p[n][2], p[35][0], "%d à gauche du Hall 2" % n)
+        bas_precedent = 0
+        for bloc in ('vip1', 'bridge', 'vip2', 'comptoir'):
+            boites = [_boite_p(p[n]) for rangee in DESSIN_DU_CLIENT[bloc] for n in rangee]
+            self.assertGreater(min(b[1] for b in boites), bas_precedent, bloc)
+            bas_precedent = max(b[3] for b in boites)
+            hauts = []
+            for rangee in DESSIN_DU_CLIENT[bloc]:
+                self.assertEqual(len({p[n][1] for n in rangee}), 1, rangee)
+                hauts.append(p[rangee[0]][1])
+                gauches = [p[n][0] for n in rangee]
+                self.assertEqual(gauches, sorted(set(gauches)), rangee)
+            self.assertEqual(hauts, sorted(set(hauts)), bloc)
+        # Chaque table garde sa colonne : deux tables du milieu dans la même
+        # colonne en paysage le sont en portrait, et l'ordre des colonnes est
+        # le même.
+        for a in milieu:
+            for b in milieu:
+                pa, pb = plan_salle.TABLES[a][1], plan_salle.TABLES[b][1]
+                self.assertEqual(pa < pb, p[a][0] < p[b][0], (a, b))
+                self.assertEqual(pa == pb, p[a][0] == p[b][0], (a, b))
+        # Le Bridge occupe les deux colonnes du milieu, comme en paysage.
+        self.assertEqual({p[n][0] for n in (19, 22)}, {plan_salle.COLONNES_CENTRE_PORTRAIT[1]})
+        self.assertEqual({p[n][0] for n in (20, 21)}, {plan_salle.COLONNES_CENTRE_PORTRAIT[2]})
+
+    def test_salle_emporter_cinq_colonnes_six_rangees(self):
+        p = plan_salle.PORTRAIT_EMPORTER
+        rangees = [list(range(300 + 5 * r, 305 + 5 * r)) for r in range(6)]
+        hauts = []
+        for rangee in rangees:
+            self.assertEqual(len({p[n][1] for n in rangee}), 1, rangee)
+            hauts.append(p[rangee[0]][1])
+            gauches = [p[n][0] for n in rangee]
+            self.assertEqual(gauches, sorted(set(gauches)), rangee)
+        self.assertEqual(hauts, sorted(set(hauts)))
+        for colonne in range(5):
+            self.assertEqual(len({p[r[colonne]][0] for r in rangees}), 1)
+
+    def test_tables_nettement_plus_grandes_et_plus_de_grande_zone_vide(self):
+        """Sur la tablette tenue en portrait : avant, le dessin paysage à
+        l'échelle de la largeur (600 / 1 016 = 0,59) laissait 56 % de la place
+        vide et des tables de 4,3 mm de haut dans les halls. Le dessin portrait
+        remplit la place (au plus 10 % de vide en hauteur ou en largeur) ; en
+        plein écran, les tables des halls font au moins 9 mm de haut, celles
+        du milieu 12 mm, celles à emporter 20 mm."""
+        largeur, hauteur = plan_salle.CADRE_PORTRAIT
+        for nom, zone in ZONES_PORTRAIT.items():
+            e = _echelle(zone)
+            vide_largeur = 1 - largeur * e / zone[0]
+            vide_hauteur = 1 - hauteur * e / zone[1]
+            self.assertLessEqual(vide_largeur, 0.12, nom)
+            self.assertLessEqual(vide_hauteur, 0.06, nom)
+            avant = min(zone[0] / plan_salle.EMPRISE[0], zone[1] / plan_salle.EMPRISE[1])
+            for n, place in plan_salle.PORTRAIT.items():
+                self.assertGreater(place[3] * e, 1.6 * plan_salle.TABLES[n][4] * avant, (nom, n))
+        e = _echelle(ZONES_PORTRAIT['600x960'])
+        self.assertEqual(e, 1)
+        for n, place in plan_salle.PORTRAIT.items():
+            minimum = 9 if plan_salle.TABLES[n][0] in ('hall1', 'hall2') else 12
+            self.assertGreaterEqual(place[3] * e * MM_PAR_POINT, minimum, n)
+            self.assertGreaterEqual(place[2] * e, 70, n)
+        for n, place in plan_salle.PORTRAIT_EMPORTER.items():
+            self.assertGreaterEqual(place[3] * e * MM_PAR_POINT, 20, n)
+            self.assertGreaterEqual(place[2] * e, 100, n)
+
+    def test_etiquettes_portrait(self):
+        """Un nom par bloc et l'entrée du public, dans le cadre, chacun dans
+        sa bande au-dessus de son bloc, sans toucher aucune table."""
+        textes = [t for t, _g, _h in plan_salle.ETIQUETTES_PORTRAIT]
+        self.assertEqual(sorted(textes), sorted(t for t, _g, _h in plan_salle.ETIQUETTES))
+        boites = {n: _boite_p(p) for n, p in plan_salle.PORTRAIT.items()}
+        for texte, gauche, haut in plan_salle.ETIQUETTES_PORTRAIT:
+            # 11 pixels par lettre : large, pour une police grasse de 14 pixels.
+            bande = (gauche, haut, gauche + 11 * len(texte),
+                     haut + plan_salle.HAUTEUR_ETIQUETTE_PORTRAIT)
+            self.assertGreaterEqual(haut, 0, texte)
+            self.assertLessEqual(bande[2], plan_salle.CADRE_PORTRAIT[0], texte)
+            for numero, boite in boites.items():
+                self.assertTrue(_separees(bande, boite), "« %s » recouvre la table %d" % (texte, numero))
+        hauts = {t: (g, h) for t, g, h in plan_salle.ETIQUETTES_PORTRAIT}
+        for cle, (nom, _places) in plan_salle.BLOCS.items():
+            du_bloc = [boites[n] for n in plan_salle.NUMEROS if plan_salle.TABLES[n][0] == cle]
+            gauche, haut = hauts[nom.upper()]
+            self.assertEqual(gauche, min(b[0] for b in du_bloc), nom)
+            ecart = min(b[1] for b in du_bloc) - (haut + plan_salle.HAUTEUR_ETIQUETTE_PORTRAIT)
+            self.assertTrue(0 <= ecart <= 6, "%s : %d pixels au-dessus de son bloc" % (nom, ecart))
+        self.assertEqual(min(h for _t, _g, h in plan_salle.ETIQUETTES_PORTRAIT), 3)
+
+    def test_images_livrees(self):
+        """L'image portrait a la taille du cadre ; l'image paysage livrée est
+        celle dont l'empreinte est connue (l'image portrait n'est posée que
+        sur une salle qui l'a encore)."""
+        with open(os.path.join(MODULE, 'data', 'fond_salle_portrait.png'), 'rb') as fichier:
+            entete = fichier.read(26)
+        self.assertEqual(entete[:8], b'\x89PNG\r\n\x1a\n')
+        largeur, hauteur, _profondeur, couleur = struct.unpack('>IIBB', entete[16:26])
+        self.assertEqual((largeur, hauteur), plan_salle.CADRE_PORTRAIT)
+        self.assertEqual(couleur, 6, "PNG en couleurs avec transparence")
+        with open(os.path.join(MODULE, 'data', 'fond_salle.png'), 'rb') as fichier:
+            self.assertEqual(hashlib.sha256(fichier.read()).hexdigest(), plan_salle.EMPREINTE_FOND)
+
+    def test_etat_portrait(self):
+        e = plan_salle.etat_portrait
+        dessin = plan_salle.table_du_plan(18)
+        place = plan_salle.PORTRAIT[18]
+        self.assertEqual(e(18, dessin, (0, 0, 0, 0), False), 'a_poser')
+        self.assertEqual(e(18, dessin, None, False), 'a_poser')
+        self.assertEqual(e(18, dessin, place, True), 'faite')
+        self.assertEqual(e(18, dessin, place, False), 'a_poser', "référence à refaire")
+        self.assertEqual(e(18, dessin, (1, 2, 30, 40), True), 'autre')
+        # Déplacée, redimensionnée : jamais touchée.
+        self.assertEqual(e(18, dict(dessin, position_h=500), (0, 0, 0, 0), False), 'hors_plan')
+        self.assertEqual(e(18, dict(dessin, width=80), (0, 0, 0, 0), False), 'hors_plan')
+        # La forme et les places assises ne comptent pas.
+        self.assertEqual(e(18, dict(dessin, shape='round', seats=6), (0, 0, 0, 0), False), 'a_poser')
+        # Un numéro hors du plan (table du client), ou d'une autre salle.
+        self.assertEqual(e(40, dessin, (0, 0, 0, 0), False), 'hors_plan')
+        self.assertEqual(e(13, plan_salle.table_du_plan_0103(13), (0, 0, 0, 0), False), 'hors_plan')
+        self.assertEqual(e(300, plan_salle.table_emporter(300), (0, 0, 0, 0), False), 'hors_plan')
+        self.assertEqual(e(300, plan_salle.table_emporter(300), (0, 0, 0, 0), False, 'emporter'),
+                         'a_poser')
+        self.assertEqual(e(300, plan_salle.table_emporter_0104(300), (0, 0, 0, 0), False,
+                           'emporter'), 'hors_plan')
+        # Une table 13 à 34 du plan 18.0.1.0.3 sous son ancien numéro n'est
+        # pas à sa place : elle attend sa renumérotation.
+        self.assertEqual(e(20, plan_salle.table_du_plan_0103(20), (0, 0, 0, 0), False), 'hors_plan')
+
+    def test_meme_cadre_pour_les_deux_salles(self):
+        """Les deux salles tiennent dans le même cadre : même échelle à l'écran."""
+        for places in (plan_salle.PORTRAIT, plan_salle.PORTRAIT_EMPORTER):
+            boites = [_boite_p(p) for p in places.values()]
+            self.assertLessEqual(max(b[2] for b in boites), plan_salle.CADRE_PORTRAIT[0])
+            self.assertLessEqual(max(b[3] for b in boites), plan_salle.CADRE_PORTRAIT[1])
+            self.assertGreaterEqual(max(b[3] for b in boites), plan_salle.CADRE_PORTRAIT[1] - 6)
+
+
 class TestPlanEcran(unittest.TestCase):
 
     def test_quatre_postes(self):

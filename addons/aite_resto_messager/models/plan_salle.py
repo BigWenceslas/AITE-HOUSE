@@ -510,3 +510,166 @@ def plages(numeros):
             morceaux.extend(str(n) for n in numeros[debut:fin + 1])
         debut = fin + 1
     return ", ".join(morceaux)
+
+
+# ----------------------------------------------------------------------
+# Le dessin portrait (demande du client du 18/12/2026, tablette tenue en
+# portrait : « Il y'a trop d'espace vide et les table sont trop petit. Il
+# faut augmenter la taille et les employés vont travailler avec cette
+# orientation de l'écran »).
+#
+# En portrait, le dessin paysage ci-dessus, mis à l'échelle de la largeur de
+# la tablette (600 points), n'occupait que le haut de l'écran : tables de
+# 89 × 24 points (16 × 4,3 mm), 56 % de la place vide dessous. Le dessin
+# portrait garde la MÊME organisation (Hall 1 en colonne à gauche, Hall 2 en
+# colonne à droite, l'entrée du public en haut, VIP 1, Bridge, VIP 2 et
+# Comptoir au milieu, de haut en bas), les mêmes numéros dans le même
+# ordre, mais il est dessiné pour un écran plus haut que large : un cadre de
+# 600 × 760 pixels, la place du plan de la tablette du Messager tenue en
+# portrait (600 × 803 points en plein écran, 600 × 673 avec les barres
+# d'Android et de Chrome ; mesuré le 18/12/2026, deux salles). La caisse
+# (aite_pos_restaurant) l'affiche dès que la place du plan est plus haute
+# que large, et garde le dessin paysage sinon.
+#
+# Les places portrait sont DÉDUITES du dessin paysage : dans chaque bloc,
+# les rangées (même haut en paysage) gardent leur ordre de haut en bas, et
+# chaque table garde sa colonne (même gauche en paysage) ; seuls les écarts
+# et les tailles changent. Une table du module n'a donc jamais deux places
+# contradictoires.
+# ----------------------------------------------------------------------
+
+CADRE_PORTRAIT = (600, 760)
+# Les deux halls : une colonne de 13 tables de 110 × 51 pixels, au pas de 57
+# (6 pixels entre deux tables), de 22 à 757 pixels de haut. À l'écran de la
+# tablette en plein écran (échelle 1), 51 points font 9,2 mm.
+HALLS_PORTRAIT = {'hall1': 6, 'hall2': 474}
+LARGEUR_HALL_PORTRAIT = 110
+HAUT_HALL_PORTRAIT = 22
+PAS_HALL_PORTRAIT = 57
+HAUTEUR_HALL_PORTRAIT = 51
+# Le milieu : quatre colonnes de 77 pixels (les colonnes COLONNES_CENTRE du
+# paysage, dans le même ordre), tables de 77 × 67 au pas de 73 ; chaque
+# bloc a son nom au-dessus (bande de 18 pixels), 8 pixels entre deux blocs.
+COLONNES_CENTRE_PORTRAIT = (128, 213, 298, 383)
+LARGEUR_CENTRE_PORTRAIT = 77
+HAUTEUR_CENTRE_PORTRAIT = 67
+PAS_CENTRE_PORTRAIT = 73
+BANDE_NOM_PORTRAIT = 18
+ECART_BLOCS_PORTRAIT = 8
+HAUT_CENTRE_PORTRAIT = 24
+ORDRE_CENTRE = ('vip1', 'bridge', 'vip2', 'comptoir')
+# La salle « À emporter » : 5 colonnes × 6 rangées de tables de 106 × 113,
+# 300 à 329 de gauche à droite puis de haut en bas, dans le même cadre (même
+# échelle que la salle « Salle »).
+COLONNES_EMPORTER_PORTRAIT = 5
+RANGEES_EMPORTER_PORTRAIT = 6
+# 16 pixels de marge à droite (6 à gauche) : la pastille rouge d'Odoo (pas
+# encore envoyé) est à cheval sur le coin en haut à droite de la table ;
+# elle n'est pas coupée au bord de l'écran.
+
+
+def _rangs(valeurs):
+    """{valeur: rang} pour des valeurs triées, la plus petite au rang 0."""
+    return {valeur: rang for rang, valeur in enumerate(sorted(set(valeurs)))}
+
+
+def _portrait_salle():
+    """{numéro: (gauche, haut, largeur, hauteur)} en portrait, pour chaque
+    table de la salle « Salle » (TABLES)."""
+    places = {}
+    for bloc, gauche in HALLS_PORTRAIT.items():
+        numeros = [n for n in NUMEROS if TABLES[n][0] == bloc]
+        rangs = _rangs(TABLES[n][2] for n in numeros)
+        for numero in numeros:
+            rang = rangs[TABLES[numero][2]]
+            places[numero] = (gauche, HAUT_HALL_PORTRAIT + PAS_HALL_PORTRAIT * rang,
+                              LARGEUR_HALL_PORTRAIT, HAUTEUR_HALL_PORTRAIT)
+    haut_bloc = HAUT_CENTRE_PORTRAIT
+    for bloc in ORDRE_CENTRE:
+        numeros = [n for n in NUMEROS if TABLES[n][0] == bloc]
+        rangs = _rangs(TABLES[n][2] for n in numeros)
+        for numero in numeros:
+            colonne = COLONNES_CENTRE.index(TABLES[numero][1])
+            places[numero] = (COLONNES_CENTRE_PORTRAIT[colonne],
+                              haut_bloc + BANDE_NOM_PORTRAIT
+                              + PAS_CENTRE_PORTRAIT * rangs[TABLES[numero][2]],
+                              LARGEUR_CENTRE_PORTRAIT, HAUTEUR_CENTRE_PORTRAIT)
+        haut_bloc += (BANDE_NOM_PORTRAIT + PAS_CENTRE_PORTRAIT * (len(rangs) - 1)
+                      + HAUTEUR_CENTRE_PORTRAIT + ECART_BLOCS_PORTRAIT)
+    return places
+
+
+PORTRAIT = _portrait_salle()
+PORTRAIT_EMPORTER = {
+    300 + rang: (6 + 118 * (rang % COLONNES_EMPORTER_PORTRAIT),
+                 18 + 125 * (rang // COLONNES_EMPORTER_PORTRAIT), 106, 113)
+    for rang in range(COLONNES_EMPORTER_PORTRAIT * RANGEES_EMPORTER_PORTRAIT)}
+
+# Les noms écrits sur l'image de fond portrait (data/fond_salle_portrait.png,
+# faite par data/fabriquer_fond_salle.py) : (texte, gauche, haut), en
+# pixels du dessin portrait, chacun dans la bande au-dessus de son bloc ;
+# police grasse de 14 pixels (12 sur l'image paysage, réduite à l'écran).
+HAUTEUR_ETIQUETTE_PORTRAIT = 16
+TAILLE_POLICE_PORTRAIT = 14
+
+
+def _etiquettes_portrait():
+    def haut_du_bloc(bloc):
+        return min(PORTRAIT[n][1] for n in NUMEROS if TABLES[n][0] == bloc) - BANDE_NOM_PORTRAIT
+
+    def gauche_du_bloc(bloc):
+        return min(PORTRAIT[n][0] for n in NUMEROS if TABLES[n][0] == bloc)
+
+    noms = {bloc: nom.upper() for bloc, (nom, _places) in BLOCS.items()}
+    etiquettes = [(noms[bloc], gauche, 3) for bloc, gauche in HALLS_PORTRAIT.items()]
+    # L'entrée du public : en haut, au milieu des quatre colonnes du centre.
+    etiquettes.append(("▲ ENTRÉE DU PUBLIC", 215, 3))
+    etiquettes += [(noms[bloc], gauche_du_bloc(bloc), haut_du_bloc(bloc)) for bloc in ORDRE_CENTRE]
+    return tuple(etiquettes)
+
+
+ETIQUETTES_PORTRAIT = _etiquettes_portrait()
+# L'empreinte (SHA-256) de l'image de fond paysage livrée depuis 18.0.1.0.5
+# (data/fond_salle.png) : l'image portrait n'est posée que sur une salle qui
+# a encore exactement cette image (ou aucune) — sur une image du client, les
+# noms du module seraient faux.
+EMPREINTE_FOND = 'b682ffda217f329d675c248c8ed49a20eb271fb475a30003bc7ebe2bbf8c1fe7'
+
+
+def place_portrait(numero, salle='principale'):
+    """La place portrait ``(gauche, haut, largeur, hauteur)`` de la table
+    ``numero`` dans la salle « Salle » (``salle='principale'``) ou « À
+    emporter » (``salle='emporter'``) ; ``None`` si le numéro n'y est pas."""
+    return (PORTRAIT if salle == 'principale' else PORTRAIT_EMPORTER).get(numero)
+
+
+def etat_portrait(numero, dessin, portrait, reference_ok, salle='principale'):
+    """Où en est la place portrait de la table ``numero`` trouvée dans la
+    salle « Salle » (``salle='principale'``) ou « À emporter »
+    (``salle='emporter'``) du module ? ``dessin`` : ses valeurs pour
+    CHAMPS_DESSIN (seuls CHAMPS_PLACE comptent) ; ``portrait`` : sa place
+    portrait actuelle ``(gauche, haut, largeur, hauteur)`` (largeur 0 : aucune) ;
+    ``reference_ok`` : sa place paysage de référence est sa place paysage du
+    moment.
+
+    - ``'hors_plan'`` : la table n'est pas à sa place paysage du module
+      (déplacée, redimensionnée, ou une table du client, ou un numéro hors
+      du plan) : elle n'est jamais touchée ; sa salle reste en paysage sur
+      une tablette tenue en portrait ;
+    - ``'a_poser'`` : à sa place paysage, sans place portrait (ou avec la
+      place portrait du module mais une référence qui n'est plus la bonne) :
+      la pose écrit sa place portrait et sa référence ;
+    - ``'faite'`` : déjà à sa place portrait du module ;
+    - ``'autre'`` : à sa place paysage, mais avec une AUTRE place portrait
+      (posée par quelqu'un d'autre) : jamais touchée.
+    """
+    attendue = table_du_plan(numero) if salle == 'principale' else table_emporter(numero)
+    place = place_portrait(numero, salle)
+    if not place or not _a_la_place(dessin, attendue):
+        return 'hors_plan'
+    portrait = tuple(portrait or (0, 0, 0, 0))
+    if not (portrait[2] > 0 and portrait[3] > 0):
+        return 'a_poser'
+    if portrait == place:
+        return 'faite' if reference_ok else 'a_poser'
+    return 'autre'
