@@ -542,21 +542,31 @@ $aite-orange: rgb(255, 152, 0);
 // Chrome garde ses marges par défaut (environ 1 cm de chaque côté) et réduit
 // le ticket pour le faire tenir (mesuré dans Chrome sans tête, impression en
 // PDF sur une page de 80 mm : texte réduit à 72 %, à 17 mm du bord gauche).
-// Les marges et le « padding » de la page sont mis à 0 et le ticket est collé
-// au coin haut-gauche : il garde sa taille (mesuré de même : texte à 2 mm du
-// bord, à taille réelle). Les marges que le pilote de l'imprimante ne sait
-// pas imprimer s'ajoutent sur le papier : non mesuré ici. Les autres tickets
-// imprimés de la même façon (entrée ou sortie d'espèces, rapport de la
-// caisse, additions d'une table divisée) en profitent aussi ; les additions
+// Les marges et le « padding » de la page sont mis à 0, et le ticket, à sa
+// taille réelle, est CENTRÉ dans la largeur de la page (Odoo lui donne déjà
+// des marges automatiques à gauche et à droite ; il suffit que sa boîte ait
+// la largeur de la page) : sur un papier de 80 mm, 4,8 mm de chaque côté,
+// soit la zone que la tête d'une imprimante de 80 mm (72 mm imprimables)
+// n'atteint pas ; sur un papier déclaré de 72 mm par le pilote, 0,8 mm. Collé
+// au bord gauche, au contraire, un ticket sans marge propre (entrée ou
+// sortie d'espèces : texte dès 0 mm) aurait ses premières lettres coupées
+// par une imprimante qui n'imprime pas les 4 premiers millimètres. Les
+// marges que le pilote ajouterait encore ne sont pas mesurées ici. Les
+// autres tickets imprimés de la même façon (entrée ou sortie d'espèces,
+// additions d'une table divisée) en profitent aussi ; les additions
 // empilées gardent un ticket par page (ci-dessous).
 @page {
     margin: 0;
     padding: 0;
 }
 @media print {
+    .o-main-components-container {
+        right: 0 !important;
+    }
     .render-container {
         top: 0 !important;
         left: 0 !important;
+        right: 0 !important;
     }
     .aite-additions-impression > .pos-receipt {
         break-after: page;

@@ -1573,22 +1573,25 @@ class TestToursUneSalle(AiteToursModeCommon):
         les tables sont trop petites », tablette tenue en portrait, 600 × 960
         points) : « Main Floor » a un dessin portrait (cadre de 400 × 530,
         tables 5, 4, 2 de 370 × 150 l'une sous l'autre, image portrait de
-        400 × 530) ; à « Second Floor », la table 3 n'a pas de place portrait :
-        la salle reste en paysage. Le tour vérifie le portrait (place remplie,
-        rien hors de l'écran, aucun chevauchement), la bascule portrait ↔
-        paysage sans recharger, le repli quand une table est déplacée, le
-        dessin paysage d'Odoo dans « Modifier le plan », et une table ouverte
-        depuis le portrait."""
+        400 × 530) ; à « Second Floor » (cadre de 300 × 400), la table 3 n'a
+        pas de place portrait : la salle reste en paysage, et la caisse le dit
+        sous le plan. Le tour vérifie le portrait (place remplie, rien hors de
+        l'écran, aucun chevauchement), la bascule portrait ↔ paysage sans
+        recharger, une table glissée de 4 pixels qui garde le portrait, le
+        repli quand une table est déplacée de 30 pixels (et la phrase qui la
+        nomme), le dessin paysage d'Odoo dans « Modifier le plan », et une
+        table ouverte depuis le portrait."""
         principale, seconde = self.pos_config.floor_ids
         self.assertEqual((principale.name, seconde.name), ("Main Floor", "Second Floor"))
         image = io.BytesIO()
         Image.new('RGBA', (400, 530), (0, 0, 0, 0)).save(image, 'PNG')
         principale.write({'aite_portrait_largeur': 400, 'aite_portrait_hauteur': 530,
                           'aite_portrait_fond': base64.b64encode(image.getvalue())})
+        seconde.write({'aite_portrait_largeur': 300, 'aite_portrait_hauteur': 400})
         tables = {t.table_number: t for t in (principale | seconde).table_ids}
         for numero, (gauche, haut, largeur, hauteur) in {
                 5: (20, 20, 150, 80), 4: (220, 20, 150, 80), 2: (420, 200, 150, 100),
-                1: (20, 20, 120, 100), 3: (20, 380, 120, 120)}.items():
+                1: (20, 20, 120, 100), 3: (380, 20, 120, 120)}.items():
             tables[numero].write({'position_h': gauche, 'position_v': haut, 'width': largeur,
                                   'height': hauteur, 'shape': 'square'})
         for numero, place in {5: (10, 10, 370, 150), 4: (10, 180, 370, 150),
@@ -1603,7 +1606,8 @@ class TestToursUneSalle(AiteToursModeCommon):
         addition = self.env['pos.order'].search([
             ('config_id', '=', self.pos_config.id), ('table_id', '=', tables[4].id)])
         self.assertEqual(len(addition), 1, "la table 4 s'est ouverte depuis le portrait")
-        self.assertEqual((tables[4].position_h, tables[4].aite_portrait_ref), (220, '220;20;150;80'),
+        self.assertEqual((tables[4].position_h, tables[4].aite_portrait_ref),
+                         (220, '220;20;150;80;%d' % principale.id),
                          "le déplacement du tour n'a touché que la caisse")
 
     def test_plan_tablette(self):

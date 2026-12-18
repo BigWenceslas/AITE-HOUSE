@@ -27,12 +27,16 @@ sans 13 (demande du client du 18/12/2026), puis « À emporter », 30 tables
 """
 import base64
 import hashlib
+import io
 import json
 from unittest.mock import patch
+
+from PIL import Image
 
 from odoo.tests import TransactionCase, tagged
 
 from odoo.addons.aite_resto_messager.models import plan_salle
+from odoo.addons.aite_pos_restaurant.models.restaurant_table import TOLERANCE_PORTRAIT
 from odoo.addons.aite_resto_messager.models.carte import CHEMIN_FOND, CHEMIN_FOND_PORTRAIT, REGISTRE
 
 NUMEROS = list(plan_salle.NUMEROS)
@@ -336,7 +340,7 @@ class TestSalle(TransactionCase):
         portrait ; la salle « Salle » a l'image des noms en portrait, la salle
         « À emporter » aucune ; registre « salle_portrait: » pour les deux."""
         self._verifier_portrait_complet()
-        self.assertEqual(self._table(18).aite_portrait_ref, "8;16;150;41")
+        self.assertEqual(self._table(18).aite_portrait_ref, "8;16;150;41;%d" % self.salle.id)
         with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
             self.assertEqual(self.salle.with_context(bin_size=False).aite_portrait_fond,
                              base64.b64encode(fichier.read()))
@@ -420,8 +424,8 @@ class TestSalle(TransactionCase):
         self.salle.floor_background_image = FOND_0104
         bilan = self._mettre_a_niveau()
         self.assertFalse(self.salle.aite_portrait_fond)
-        self.assertIn("La salle « Salle » a votre image de fond : en portrait, les noms des "
-                      "blocs ne sont pas écrits.", bilan)
+        self.assertIn("La salle « Salle » a votre propre image de fond : l'image des noms des "
+                      "blocs en portrait du module n'y est pas posée.", bilan)
         self._verifier_portrait_complet()
 
     def test_portrait_depuis_le_plan_0103(self):
@@ -443,6 +447,130 @@ class TestSalle(TransactionCase):
         avant = self._photo_portrait()
         self._mettre_a_niveau()
         self.assertEqual(self._photo_portrait(), avant)
+
+    def test_portrait_glissement_de_quelques_pixels(self):
+        """Une table glissée de quelques pixels dans « Modifier le plan »
+        (moins d'un pixel, ou 3) est toujours à sa place : elle reçoit sa
+        place portrait, et la garde si elle glisse encore un peu ; déplacée
+        de plus de 10 pixels, elle la perd (contrôle du 18/12/2026)."""
+        self._effacer_portrait()
+        t8, t9 = self._table(8), self._table(9)
+        t8.position_v += 3
+        t9.position_h += 0.3
+        bilan = self._mettre_a_niveau()
+        self.assertNotIn("pas de place sur le dessin portrait", bilan)
+        for table in t8 | t9:
+            self.assertEqual(self._portrait(table), plan_salle.place_portrait(table.table_number))
+            self.assertTrue(table.aite_portrait_valide, table.table_number)
+        t8.position_v += 5
+        self.assertTrue(t8.aite_portrait_valide)
+        t8.position_v += 20
+        self.assertFalse(t8.aite_portrait_valide)
+        self.assertEqual(plan_salle.TOLERANCE_PORTRAIT, TOLERANCE_PORTRAIT,
+                         "même tolérance pour la pose, le serveur et la caisse")
+
+    def test_portrait_reference_perimee_reposee(self):
+        """Une table du plan, à sa place paysage du module, dont la place
+        portrait ne vaut plus rien (sa référence n'est pas sa place paysage)
+        reçoit la place portrait du dessin du moment, quelle que soit sa
+        place portrait d'avant (contrôle du 18/12/2026, table 200)."""
+        t200 = self._table(200)
+        t200.write({'aite_portrait_y': t200.aite_portrait_y - 5,
+                    'aite_portrait_ref': "0;0;0;0;%d" % self.salle.id})
+        self.assertFalse(t200.aite_portrait_valide)
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._portrait(t200), plan_salle.place_portrait(200))
+        self.assertTrue(t200.aite_portrait_valide)
+        self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
+                      "1 table.", bilan)
+        self.assertNotIn("pas de place sur le dessin portrait", bilan)
+
+    def test_portrait_dessin_livre_avant_remplace(self):
+        """Une base qui a reçu un dessin portrait d'une version précédente du
+        module (places des tables, cadre, image des noms) reçoit le dessin du
+        moment à la mise à niveau ; tant que l'ancien dessin n'est pas déclaré
+        (plan_salle.PORTRAITS_ANCIENS, etc.), rien n'est touché."""
+        ancien = {n: (x, y + 1, l, h - 2) for n, (x, y, l, h) in plan_salle.PORTRAIT.items()}
+        ancien_emporter = {n: (x, y, l - 2, h) for n, (x, y, l, h)
+                           in plan_salle.PORTRAIT_EMPORTER.items()}
+        for table in self.salle.table_ids:
+            table.aite_poser_portrait(*ancien[table.table_number])
+        for table in self.emporter.table_ids:
+            table.aite_poser_portrait(*ancien_emporter[table.table_number])
+        image = io.BytesIO()
+        Image.new('RGBA', (600, 760), (0, 0, 0, 0)).save(image, 'PNG')
+        self.salle.write({'aite_portrait_largeur': 600, 'aite_portrait_hauteur': 760,
+                          'aite_portrait_fond': base64.b64encode(image.getvalue())})
+        self.emporter.write({'aite_portrait_largeur': 600, 'aite_portrait_hauteur': 760})
+        avant = self._photo_portrait()
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._photo_portrait(), avant, "dessin inconnu : jamais touché")
+        self.assertNotIn("Dessin portrait", bilan)
+        with patch.object(plan_salle, 'PORTRAITS_ANCIENS', (ancien,)), \
+                patch.object(plan_salle, 'PORTRAITS_EMPORTER_ANCIENS', (ancien_emporter,)), \
+                patch.object(plan_salle, 'CADRES_PORTRAIT_ANCIENS', ((600, 760),)), \
+                patch.object(plan_salle, 'EMPREINTES_FOND_PORTRAIT_ANCIENNES',
+                             (hashlib.sha256(image.getvalue()).hexdigest(),)):
+            bilan = self._mettre_a_niveau()
+            self._verifier_portrait_complet()
+            with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
+                self.assertEqual(self.salle.with_context(bin_size=False).aite_portrait_fond,
+                                 base64.b64encode(fichier.read()))
+            self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
+                          "58 tables ; salle « À emporter », 30 tables.", bilan)
+            self.assertIn("Salle « Salle » : l'image des noms des blocs en portrait est mise à "
+                          "jour.", bilan)
+            self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
+            avant = self._photo_portrait()
+            self._mettre_a_niveau()
+            self.assertEqual(self._photo_portrait(), avant, "une seule fois")
+
+    def test_portrait_table_changee_de_salle(self):
+        """Une table passée dans une autre salle, aux mêmes coordonnées, n'a
+        plus de place portrait valable (sa référence nomme sa salle)."""
+        t7 = self._table(7)
+        self.assertTrue(t7.aite_portrait_valide)
+        t7.floor_id = self.emporter
+        self.assertFalse(t7.aite_portrait_valide)
+        t7.floor_id = self.salle
+        self.assertTrue(t7.aite_portrait_valide)
+
+    def test_portrait_renumerotation_bloquee(self):
+        """Base du plan 1 à 34 sans dessin portrait, renumérotation bloquée
+        (une table 35 du client) : les tables qui attendent leur nouveau
+        numéro sont nommées à part, pas comme « ajoutées ou déplacées »."""
+        self._effacer_portrait()
+        self._revenir_au_plan_0103()
+        self.Tables.create({'table_number': 35, 'floor_id': self.salle.id, 'position_h': 300,
+                            'position_v': 5, 'width': 60, 'height': 60})
+        bilan = self._mettre_a_niveau()
+        self.assertIn("Salle « Salle » : les tables 13 à 34 attendent leur nouveau numéro (voir "
+                      "ci-dessus) : elles recevront leur place sur le dessin portrait à la pose "
+                      "qui les renumérotera", bilan)
+        self.assertIn("Salle « Salle » : table 35 n'a pas de place sur le dessin portrait "
+                      "(ajoutée, déplacée ou redimensionnée)", bilan)
+        self.assertNotIn("tables 13 à 35", bilan)
+
+    def test_portrait_aite_pos_restaurant_pas_a_jour(self):
+        """« -u aite_resto_messager » seul, avec un aite_pos_restaurant dont
+        les colonnes du dessin portrait n'existent pas encore : rien n'est
+        posé, et le bilan dit de mettre à niveau aite_pos_restaurant."""
+        avant = self._photo()
+        with patch('odoo.addons.aite_resto_messager.models.carte.sql.column_exists',
+                   return_value=False):
+            bilan = self._mettre_a_niveau()
+        self.assertEqual(self._photo(), avant)
+        self.assertIn("La carte n'est pas posée : le module aite_pos_restaurant n'est pas à jour",
+                      bilan)
+        self.assertIn("-u aite_pos_restaurant", bilan)
+
+    def test_portrait_bilan_sans_avertissement_de_traduction(self):
+        """La pose du dessin portrait n'écrit aucun avertissement « no
+        translation language detected » dans le journal."""
+        self._effacer_portrait()
+        with self.assertNoLogs('odoo.tools.translate', level='WARNING'):
+            bilan = self._mettre_a_niveau()
+        self.assertIn("Dessin portrait (tablette tenue en portrait) posé", bilan)
 
     # ------------------------------------------------------------------
     # Mise à niveau depuis la salle de 12 tables (le cas du client)

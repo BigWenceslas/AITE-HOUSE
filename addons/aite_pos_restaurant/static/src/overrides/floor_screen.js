@@ -58,9 +58,11 @@
  * (rotation, plein écran, changement de salle, table ajoutée ou déplacée
  * ailleurs), sans recharger ; tant que le dessin affiché n'est pas celui
  * qu'il faut, le plan reste masqué (jamais des tables à la place portrait
- * avec l'échelle du paysage, ni l'inverse). En mode « Modifier le plan »,
- * comme avant : le dessin paysage d'Odoo, à sa taille (c'est lui qu'on
- * modifie). */
+ * avec l'échelle du paysage, ni l'inverse). Une salle qui a un dessin
+ * portrait (cadre posé) mais s'affiche en largeur sur un écran plus haut que
+ * large dit pourquoi, sous le plan (`aitePhrasePaysage` : la table ajoutée
+ * ou déplacée qui en est la cause). En mode « Modifier le plan », comme
+ * avant : le dessin paysage d'Odoo, à sa taille (c'est lui qu'on modifie). */
 import { patch } from "@web/core/utils/patch";
 import { onMounted, onWillUnmount, useEffect, useExternalListener, useState } from "@odoo/owl";
 import { FloorScreen } from "@pos_restaurant/app/floor_screen/floor_screen";
@@ -69,7 +71,12 @@ import { TEXTES } from "@aite_pos_restaurant/utils/messages";
 import { pastilleDesGroupes } from "@aite_pos_restaurant/utils/groupes";
 import { TIC } from "@aite_pos_restaurant/utils/alerte";
 import { ECHELLE_MAX, ECHELLE_SANS_DUREE, HAUTEUR_DUREE } from "@aite_pos_restaurant/utils/ecran";
-import { placesPortrait, zoneEnPortrait } from "@aite_pos_restaurant/utils/plan_portrait";
+import {
+    causePaysage,
+    phrasePaysage,
+    placesPortrait,
+    zoneEnPortrait,
+} from "@aite_pos_restaurant/utils/plan_portrait";
 
 /** Taille naturelle des images de salle, par adresse, gardée pour toute la
  * vie de la caisse : au retour sur le plan (après chaque commande), l'échelle
@@ -317,6 +324,25 @@ patch(FloorScreen.prototype, {
     aiteBasse(table, places) {
         const { l, h } = this.aiteGeo(table, places);
         return h < 56 && l >= 120;
+    },
+
+    /** Sous le plan, quand la salle a un dessin portrait (son cadre est
+     * posé) mais reste en paysage alors que la place est plus haute que
+     * large : la table (ou les deux tables qui se recouvrent) qui en est la
+     * cause, pour que le responsable la corrige. Vide sinon. */
+    get aitePhrasePaysage() {
+        const salle = this.activeFloor;
+        if (
+            !this.aitePlan.ajuste ||
+            this.aitePlan.portrait ||
+            !this.aitePlan.zonePortrait ||
+            !salle ||
+            this.aitePlan.salle !== salle.id ||
+            !(salle.aite_portrait_largeur > 0 && salle.aite_portrait_hauteur > 0)
+        ) {
+            return "";
+        }
+        return phrasePaysage(causePaysage(this.activeTables));
     },
 
     get aiteFondPortrait() {

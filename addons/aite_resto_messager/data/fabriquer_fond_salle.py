@@ -16,10 +16,15 @@ en portrait (aite_pos_restaurant).
     python3 addons/aite_resto_messager/data/fabriquer_fond_salle.py            # les deux
     python3 addons/aite_resto_messager/data/fabriquer_fond_salle.py portrait   # une seule
 
-L'image paysage livrée est reconnue par son empreinte
-(``plan_salle.EMPREINTE_FOND``) : si elle est refaite, mettre l'empreinte à
-jour (une salle qui a encore l'ancienne image ne recevrait plus l'image
-portrait).
+Les images livrées sont reconnues par leur empreinte : si l'image paysage
+est refaite, ajouter sa nouvelle empreinte à
+``plan_salle.EMPREINTES_FONDS_PAYSAGE_DU_MODULE`` (sinon une salle qui a la
+nouvelle image ne recevrait pas l'image portrait) ; si l'image portrait est
+refaite, mettre sa nouvelle empreinte dans
+``plan_salle.EMPREINTE_FOND_PORTRAIT`` et garder l'ancienne dans
+``plan_salle.EMPREINTES_FOND_PORTRAIT_ANCIENNES`` (les salles qui ont
+l'ancienne reçoivent la nouvelle à la mise à niveau). Les tests purs
+(tests/restaurant) le vérifient.
 
 Pourquoi une image : Odoo sait afficher une image de fond sous les tables
 d'une salle (champ « Floor Background Image » de la salle). Il la dessine à sa

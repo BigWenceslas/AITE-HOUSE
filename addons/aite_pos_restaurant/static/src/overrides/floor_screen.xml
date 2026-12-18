@@ -63,16 +63,19 @@
             </t>
         </xpath>
         <!-- Le dessin portrait (tablette tenue en portrait ; floor_screen.js,
-             utils/plan_portrait.js) : chaque table est dessinée à la place
-             du dessin affiché (aiteGeo : sa place portrait, ou celle d'Odoo).
-             Le style d'Odoo est repris tel quel, seules la taille et la place
-             viennent de aiteGeo. Une table « basse » l'est sur le dessin
-             affiché. -->
+             utils/plan_portrait.js) : en portrait, chaque table est dessinée
+             à sa place portrait (aitePortraitTable). Le style d'Odoo est
+             gardé tel qu'il est ; la taille et la place portrait sont
+             AJOUTÉES à sa suite (attribut « add », séparé par un saut de
+             ligne, qu'Odoo ne fait que replier) : elles l'emportent sur
+             celles d'Odoo, et une retouche future du style d'Odoo n'est pas
+             perdue. En paysage, rien n'est ajouté. Une table « basse »
+             l'est sur le dessin affiché. -->
         <xpath expr="//div[hasclass('table')]" position="before">
-            <t t-set="aiteG" t-value="aiteGeo(table, aitePlaces)"/>
+            <t t-set="aitePortraitTable" t-value="aitePlaces and !isKanban and aitePlaces.get(table)"/>
         </xpath>
         <xpath expr="//div[hasclass('table')]" position="attributes">
-            <attribute name="t-attf-style">border: 3px solid {{table.color}}; border-radius: {{table.shape === 'round' ? 1000 : 6}}px; background: {{isOccupied ? table.color || 'rgb(53, 211, 116)' : '#00000020'}}; color: {{!hasBg ? 'black' : 'white'}}; opacity: {{state.potentialLink ? (isIntersecting or isIntersected ? 1 : 0.25) : 1}}; {{isKanban ? 'width: 100%; min-height: 120px;' : `width: ${aiteG.l}px; height: ${aiteG.h}px; top: ${aiteG.y}px; left: ${aiteG.x}px;`}}</attribute>
+            <attribute name="t-attf-style" separator="&#10;" add="{{aitePortraitTable ? `; width: ${aitePortraitTable.largeur}px; height: ${aitePortraitTable.hauteur}px; top: ${aitePortraitTable.y}px; left: ${aitePortraitTable.x}px;` : ''}}"/>
             <attribute name="t-att-data-aite-alerte">pos.aiteActif ? aiteAlerte(table) : undefined</attribute>
             <attribute name="t-att-data-aite-basse">pos.aiteActif and !isKanban and aiteBasse(table, aitePlaces) ? 'oui' : undefined</attribute>
             <attribute name="t-att-data-aite-groupes">pos.aiteActif and aiteGroupes(table) or undefined</attribute>
@@ -136,6 +139,18 @@
             <div t-if="aiteFond" class="aite-fond-salle" t-att-style="aiteStyleFond">
                 <img t-att-src="aiteFond" alt="" draggable="false"/>
             </div>
+        </xpath>
+        <!-- Sous le plan, dans sa place : pourquoi une salle qui a un
+             dessin portrait reste en largeur sur un écran plus haut que large
+             (aitePhrasePaysage). Dans la place du plan, sous la boîte du
+             plan : elle ne change pas la taille de la place, donc ni
+             l'échelle ni le choix du dessin, et ne couvre aucune table. Un
+             dessin paysage plus large que haut, mis à l'échelle d'une place
+             plus haute que large, laisse toujours de la place dessous (au
+             Messager, la moitié de l'écran). -->
+        <xpath expr="//div[@t-ref='floor-map-ref']" position="after">
+            <div t-if="aitePhrasePaysage" class="aite-plan-paysage text-center text-muted small px-3 py-2"
+                 t-esc="aitePhrasePaysage"/>
         </xpath>
         <xpath expr="//div[@t-ref='floor-map-scroll']" position="after">
             <div t-if="pos.aiteActif"

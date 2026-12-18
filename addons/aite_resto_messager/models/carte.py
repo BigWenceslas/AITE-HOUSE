@@ -54,6 +54,7 @@ import re
 import unicodedata
 
 from odoo import _, api, models
+from odoo.tools import sql
 
 from . import plan_ecrans, plan_salle
 from .plan_ecrans import MODELE_ECRAN, POSTES
@@ -71,6 +72,10 @@ CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                            'fond_salle.png')
 CHEMIN_FOND_PORTRAIT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                                     'fond_salle_portrait.png')
+# Les colonnes d'aite_pos_restaurant dont la pose a besoin (dessin portrait) :
+# absentes, aite_pos_restaurant n'a pas été mis à niveau.
+COLONNES_REQUISES = (('restaurant_table', 'aite_portrait_ref'),
+                     ('restaurant_floor', 'aite_portrait_largeur'))
 NOMS_PAR_DEFAUT = ("My Company", "YourCompany", "Ma société", "Votre société",
                    "Mon entreprise", "Restaurant de démonstration")
 NOM_SOCIETE = "Restaurant Le Messager"
@@ -129,6 +134,22 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         journal ni de mode de paiement, même si le manager a décoché
         « Service à table contrôlé » (la carte manquante est posée, sans salle)."""
         bilans = []
+        # Mise à niveau de ce module seul (« -u aite_resto_messager ») avec un
+        # aite_pos_restaurant dont le code a de nouveaux champs : leurs
+        # colonnes ne sont créées que par la mise à niveau
+        # d'aite_pos_restaurant. Rien n'est posé (toute lecture des tables
+        # échouerait), et le bilan dit quoi faire : « -u aite_pos_restaurant »
+        # (qui met aussi ce module à niveau).
+        manquants = [colonne for table, colonne in COLONNES_REQUISES
+                     if not sql.column_exists(self.env.cr, table, colonne)]
+        if manquants:
+            bilan = _("La carte n'est pas posée : le module aite_pos_restaurant n'est pas à "
+                      "jour dans la base (colonnes absentes : %s). Mettez-le à niveau "
+                      "(« -u aite_pos_restaurant », qui met aussi ce module à niveau) : tant "
+                      "qu'il ne l'est pas, la caisse ne peut pas lire ses tables.",
+                      ", ".join(manquants))
+            _logger.warning("Carte Le Messager — %s", bilan)
+            return [bilan]
         if societes is None:
             societes = self.env['res.company'].sudo().search([])
         deja = self._registre()
@@ -294,7 +315,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             # Le dessin portrait des deux salles (tablette tenue en
             # portrait), après les deux salles : il suit les tables là où
             # les deux poses les ont laissées. Rejoué à chaque pose.
-            salle['portrait'] = self._poser_portrait(caisse, deja)
+            salle['portrait'] = self._poser_portrait(
+                caisse, deja,
+                attente_numero=[ancien for ancien, _nouveau in salle.get('bloquees') or []],
+                attente_emporter=salle['emporter'].get('jointes') or [])
             recus |= salle['portrait']['recus']
 
         # --- familles et catégories
@@ -888,7 +912,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # Le dessin portrait des deux salles (tablette tenue en portrait)
     # ------------------------------------------------------------------
 
-    def _poser_portrait(self, caisse, deja):
+    def _poser_portrait(self, caisse, deja, attente_numero=(), attente_emporter=()):
         """Le dessin portrait des salles « Salle » et « À emporter » de la
         caisse (demande du client du 18/12/2026 : les serveurs tiennent la
         tablette en portrait ; plan dans models/plan_salle.py, affiché par
@@ -900,57 +924,70 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         forme ou les places assises d'une table :
 
         - chaque table ACTIVE de la salle restée à sa place paysage du module
-          (même place, même taille ; ``plan_salle.etat_portrait``) et sans
-          place portrait reçoit sa place portrait, avec sa place paysage pour
-          référence ; une table qui a déjà sa place portrait n'est pas
-          réécrite ; une table qui a une AUTRE place portrait n'est jamais
-          touchée ;
+          (même place, même taille, à ``plan_salle.TOLERANCE_PORTRAIT``
+          pixels près ; ``plan_salle.etat_portrait``) reçoit sa place
+          portrait du dessin du moment, avec sa place paysage pour référence,
+          si elle n'en a pas, si la sienne ne vaut plus rien (référence
+          périmée) ou si c'est celle d'un dessin portrait livré avant ; une
+          table qui a déjà sa place portrait n'est pas réécrite ; une table
+          à qui quelqu'un a donné une AUTRE place portrait (fiche de la
+          table, mode développeur) n'est jamais touchée ;
         - une table déplacée, redimensionnée ou ajoutée par le client n'est
-          jamais touchée ; tant qu'elle n'a pas de place portrait, sa salle
-          s'affiche en paysage sur une tablette tenue en portrait (le bilan
-          la nomme) ; remise à sa place, elle reçoit la sienne à la pose
-          suivante ;
-        - le cadre du dessin portrait (600 × 760) et, sur la salle « Salle »,
-          l'image des noms des blocs en portrait (data/fond_salle_portrait.png)
-          sont posés UNE fois par salle (registre « salle_portrait:<salle> ») :
-          retirés ensuite, ils ne reviennent pas. L'image portrait n'est
-          posée que si la salle a encore exactement l'image paysage du module
-          (``plan_salle.EMPREINTE_FOND``) : sur une image du client, les noms
-          du module seraient faux.
+          jamais touchée ; tant qu'elle n'a pas de place portrait valable, sa
+          salle s'affiche en paysage sur une tablette tenue en portrait (le
+          bilan la nomme, la caisse aussi, sous le plan) ;
+        - le cadre du dessin portrait et, sur la salle « Salle », l'image des
+          noms des blocs en portrait (data/fond_salle_portrait.png) sont
+          posés une fois par salle (registre « salle_portrait:<salle> ») et
+          remplacés quand ce sont ceux d'un dessin livré avant
+          (``plan_salle.cadre_portrait_a_poser``, ``fond_portrait_a_poser``) ;
+          retirés ou changés par le client, ils ne sont plus touchés.
+          L'image portrait n'est posée que si la salle a encore une image
+          paysage du module : sur une image du client, les noms du module
+          seraient faux.
+
+        ``attente_numero`` : les numéros des tables de la salle « Salle » qui
+        attendent leur nouveau numéro (renumérotation sans 13 bloquée) ;
+        ``attente_emporter`` : ceux des tables 300 à 304 qui attendent de
+        passer dans la salle « À emporter » (réunies à une autre table) :
+        elles n'ont pas encore de place portrait, le bilan le dit à part.
 
         Rend {'recus': clés du registre, 'salles': [{'salle', 'nom',
-        'posees', 'faites', 'autres', 'sans_portrait', 'cadre', 'fond'}]}
-        (``sans_portrait`` : numéros des tables actives de la salle qui n'ont
-        pas de place portrait valable après la pose)."""
+        'posees', 'faites', 'autres', 'sans_portrait', 'attente_numero',
+        'attente_emporter', 'cadre', 'fond'}]} (``sans_portrait`` : numéros des
+        tables actives de la salle qui n'ont pas de place portrait valable
+        après la pose, hors tables en attente)."""
         bilan = {'recus': set(), 'salles': []}
         Tables = self.env['restaurant.table']
         if 'aite_portrait_x' not in Tables._fields:
             return bilan
+
+        def empreinte(image):
+            return hashlib.sha256(base64.b64decode(image)).hexdigest() if image else None
+
         for cle_salle, salle in (('principale', self._salle_de_la_caisse(caisse)),
                                  ('emporter', self._salle_emporter(caisse))):
             if not salle or not salle.active or len(salle) != 1:
                 continue
             resultat = {'salle': salle, 'nom': salle.name, 'posees': [], 'faites': [],
-                        'autres': [], 'sans_portrait': [], 'cadre': False, 'fond': None}
+                        'autres': [], 'sans_portrait': [], 'attente_numero': [],
+                        'attente_emporter': [], 'cadre': False, 'fond': None}
             cle = 'salle_portrait:%d' % salle.id
-            if cle not in deja:
-                if not (salle.aite_portrait_largeur or salle.aite_portrait_hauteur):
-                    salle.write({'aite_portrait_largeur': plan_salle.CADRE_PORTRAIT[0],
-                                 'aite_portrait_hauteur': plan_salle.CADRE_PORTRAIT[1]})
-                    resultat['cadre'] = True
-                if cle_salle == 'principale' and 'floor_background_image' in salle._fields:
-                    lue = salle.with_context(bin_size=False)
-                    paysage = lue.floor_background_image
-                    if lue.aite_portrait_fond:
-                        resultat['fond'] = 'deja'
-                    elif paysage and hashlib.sha256(base64.b64decode(paysage)).hexdigest() \
-                            == plan_salle.EMPREINTE_FOND:
-                        with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
-                            salle.aite_portrait_fond = base64.b64encode(fichier.read())
-                        resultat['fond'] = 'pose'
-                    else:
-                        resultat['fond'] = 'du_client' if paysage else 'aucun'
-                bilan['recus'].add(cle)
+            deja_recu = cle in deja
+            if plan_salle.cadre_portrait_a_poser(
+                    (salle.aite_portrait_largeur, salle.aite_portrait_hauteur), deja_recu):
+                salle.write({'aite_portrait_largeur': plan_salle.CADRE_PORTRAIT[0],
+                             'aite_portrait_hauteur': plan_salle.CADRE_PORTRAIT[1]})
+                resultat['cadre'] = True
+            if cle_salle == 'principale' and 'floor_background_image' in salle._fields:
+                lue = salle.with_context(bin_size=False)
+                resultat['fond'] = plan_salle.fond_portrait_a_poser(
+                    empreinte(lue.aite_portrait_fond), empreinte(lue.floor_background_image),
+                    deja_recu)
+                if resultat['fond'] in ('poser', 'remplacer'):
+                    with open(CHEMIN_FOND_PORTRAIT, 'rb') as fichier:
+                        salle.aite_portrait_fond = base64.b64encode(fichier.read())
+            bilan['recus'].add(cle)
             par_numero = {}
             for table in Tables.search([('floor_id', '=', salle.id), ('active', '=', True)],
                                        order='id'):
@@ -972,40 +1009,88 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                     resultat['faites'].append(numero)
                 elif etat == 'autre':
                     resultat['autres'].append(numero)
-            resultat['sans_portrait'] = sorted(
-                table.table_number for table in salle.table_ids.filtered('active')
-                if not table.aite_portrait_valide)
+            attente = (set(attente_numero), set(attente_emporter)) \
+                if cle_salle == 'principale' else (set(), set())
+            for table in salle.table_ids.filtered('active').sorted('table_number'):
+                if table.aite_portrait_valide:
+                    continue
+                if table.table_number in attente[0]:
+                    resultat['attente_numero'].append(table.table_number)
+                elif table.table_number in attente[1]:
+                    resultat['attente_emporter'].append(table.table_number)
+                else:
+                    resultat['sans_portrait'].append(table.table_number)
             bilan['salles'].append(resultat)
         return bilan
 
     def _bilan_portrait(self, portrait):
         """Ce que la pose a fait du dessin portrait, et les salles qui
         restent en paysage sur une tablette tenue en portrait (une table sans
-        place portrait : ajoutée, déplacée ou redimensionnée par le client)."""
+        place portrait : ajoutée, déplacée ou redimensionnée par le client,
+        ou qui attend son nouveau numéro ou son passage dans la salle « À
+        emporter »)."""
         plages = plan_salle.plages
+        salles = (portrait or {}).get('salles', [])
         phrase = ""
-        posees = [r for r in (portrait or {}).get('salles', []) if r['posees']]
-        if posees:
+        # Une boucle ordinaire, pas une expression génératrice : _() lit la
+        # langue dans le cadre qui l'appelle (sinon : « no translation
+        # language detected » dans le journal).
+        morceaux = []
+        for r in salles:
+            if r['posees']:
+                morceaux.append(_("salle « %(nom)s », %(tables)s", nom=r['nom'],
+                                  tables=nombre(len(r['posees']), "table")))
+        if morceaux:
             phrase += _(" Dessin portrait (tablette tenue en portrait) posé : %s.",
-                        " ; ".join(_("salle « %(nom)s », %(tables)s", nom=r['nom'],
-                                     tables=nombre(len(r['posees']), "table"))
-                                   for r in posees))
-        for r in (portrait or {}).get('salles', []):
-            if r['fond'] == 'du_client':
-                phrase += _(" La salle « %s » a votre image de fond : en portrait, les noms des "
-                            "blocs ne sont pas écrits.", r['nom'])
-            if r['sans_portrait']:
-                n = len(r['sans_portrait'])
+                        " ; ".join(morceaux))
+        for r in salles:
+            if r['fond'] == 'remplacer':
+                phrase += _(" Salle « %s » : l'image des noms des blocs en portrait est mise "
+                            "à jour.", r['nom'])
+            elif r['fond'] == 'du_client':
+                phrase += _(" La salle « %s » a votre propre image de fond : l'image des noms "
+                            "des blocs en portrait du module n'y est pas posée.", r['nom'])
+            n = len(r['attente_numero'])
+            if n:
+                phrase += _(" Salle « %(nom)s » : %(tables)s %(numeros)s %(verbe)s %(son)s "
+                            "nouveau numéro (voir ci-dessus) : %(elles)s %(recevra)s %(sa)s "
+                            "place sur le dessin portrait à la pose qui %(la)s renumérotera ; "
+                            "d'ici là, une tablette tenue en portrait montre cette salle en "
+                            "paysage.",
+                            nom=r['nom'], tables="la table" if n == 1 else "les tables",
+                            numeros=plages(r['attente_numero']),
+                            verbe="attend" if n == 1 else "attendent",
+                            son="son" if n == 1 else "leur", elles="elle" if n == 1 else "elles",
+                            recevra="recevra" if n == 1 else "recevront",
+                            sa="sa" if n == 1 else "leur", la="la" if n == 1 else "les")
+            n = len(r['attente_emporter'])
+            if n:
+                phrase += _(" Salle « %(nom)s » : %(tables)s %(numeros)s %(verbe)s de passer "
+                            "dans la salle « À emporter » (voir ci-dessus) ; d'ici là, une "
+                            "tablette tenue en portrait montre cette salle en paysage.",
+                            nom=r['nom'], tables="la table" if n == 1 else "les tables",
+                            numeros=plages(r['attente_emporter']),
+                            verbe="attend" if n == 1 else "attendent")
+            n = len(r['sans_portrait'])
+            if n:
                 phrase += _(" Salle « %(nom)s » : %(tables)s %(numeros)s %(verbe)s pas de place sur "
                             "le dessin portrait (%(cause)s) ; tant que c'est le cas, une tablette "
-                            "tenue en portrait montre cette salle en paysage, mise à l'échelle, "
-                            "comme avant. Remise à sa place, une table du plan reçoit sa place "
-                            "portrait à la pose suivante.",
+                            "tenue en portrait montre cette salle en paysage, mise à l'échelle "
+                            "comme avant, et la caisse le dit sous le plan. Pour retrouver le "
+                            "dessin portrait : remettez %(chaque)s à sa place dans « Modifier le "
+                            "plan » (à 10 pixels près ; une table du plan reçoit alors sa place "
+                            "portrait à la pose suivante), archivez%(la)s si %(elle)s ne %(sert)s "
+                            "plus, ou donnez-%(lui)s une place portrait sur %(sa)s fiche (mode "
+                            "développeur, ou AITE Consulting).",
                             nom=r['nom'], tables="table" if n == 1 else "tables",
                             numeros=plages(r['sans_portrait']),
                             verbe="n'a" if n == 1 else "n'ont",
                             cause="ajoutée, déplacée ou redimensionnée" if n == 1
-                            else "ajoutées, déplacées ou redimensionnées")
+                            else "ajoutées, déplacées ou redimensionnées",
+                            chaque="la table" if n == 1 else "chaque table",
+                            la="-la" if n == 1 else "-les", elle="elle" if n == 1 else "elles",
+                            sert="sert" if n == 1 else "servent", lui="lui" if n == 1 else "leur",
+                            sa="sa" if n == 1 else "leur")
         return phrase
 
     # ------------------------------------------------------------------
@@ -1430,7 +1515,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if salle.get('passage') or salle.get('renumerotees') or (
                 not emporter.get('premiere') and (emporter.get('creees') or emporter.get('deplacees')
                                                   or emporter.get('fond'))) or (
-                not emporter.get('premiere') and any(r['posees'] for r in portrait.get('salles', []))):
+                not emporter.get('premiere') and any(
+                    r['posees'] or r['cadre'] or r['fond'] in ('poser', 'remplacer')
+                    for r in portrait.get('salles', []))):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
         return phrase
 

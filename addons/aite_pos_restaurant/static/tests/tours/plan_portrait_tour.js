@@ -6,15 +6,18 @@
  * - « Main Floor » : tables 5, 4 et 2, chacune avec sa place portrait
  *   (370 × 150, l'une sous l'autre), dans un cadre portrait de 400 × 530 et
  *   avec une image portrait de 400 × 530 ;
- * - « Second Floor » : la table 1 a sa place portrait, la table 3 n'en a
- *   pas (table ajoutée par le client) : la salle reste en paysage.
+ * - « Second Floor » (cadre portrait de 300 × 400) : la table 1 a sa place
+ *   portrait, la table 3 n'en a pas (table ajoutée par le client) : la
+ *   salle reste en paysage, et la caisse le dit sous le plan.
  * Le tour vérifie :
  * - le dessin portrait, à l'échelle de la place : plus de grande zone vide
  *   (au plus 12 % de la largeur ou de la hauteur), aucune table hors de la
  *   place, aucun chevauchement, chaque table à sa place portrait ;
  * - le repli : une salle dont une table n'a pas de place portrait reste en
- *   paysage ; une table déplacée (place paysage changée) fait revenir sa
- *   salle en paysage, et la remettre rend le portrait ;
+ *   paysage, et la phrase sous le plan nomme la table ; une table glissée
+ *   de quelques pixels garde le portrait ; une table déplacée (place
+ *   paysage changée de 30 pixels) fait revenir sa salle en paysage, la
+ *   phrase la nomme, et la remettre rend le portrait ;
  * - la bascule portrait ↔ paysage quand la place change de forme (la
  *   rotation est jouée en réduisant la hauteur de l'écran du plan : la
  *   fenêtre du navigateur des tests ne tourne pas), sans recharger ;
@@ -102,6 +105,7 @@ function dessinPortrait() {
                 !dessus.length &&
                 fond?.naturalWidth === CADRE[0] &&
                 fond?.naturalHeight === CADRE[1] &&
+                !document.querySelector(".floor-screen .aite-plan-paysage") &&
                 !p.classList.contains("aite-plan-attente")) ||
             `dessin ${p.dataset.aiteDessin}, échelle ${s} (attendue ${attendue}), vide ${videLargeur.toFixed(3)} × ${videHauteur.toFixed(3)}, ` +
                 `mal placées ${mal.map((t) => t.numero)}, dehors ${dehors}, chevauchements ${dessus}, image ${fond?.naturalWidth}×${fond?.naturalHeight}`
@@ -134,6 +138,24 @@ function dessinPaysage(raison, numeros = ["2", "4", "5"]) {
     });
 }
 
+/** La phrase écrite sous le plan quand la salle reste en paysage alors que
+ * la place est plus haute que large. */
+function phraseSousLePlan(attendu) {
+    return Aite.verifier(`sous le plan : « ${attendu} »`, () => {
+        const phrase = document.querySelector(".floor-screen .aite-plan-paysage");
+        const texte = phrase?.textContent || "";
+        const boitePlan = plan().getBoundingClientRect();
+        const boite = phrase?.getBoundingClientRect();
+        return (
+            (texte.startsWith("Plan affiché en largeur") &&
+                texte.includes(attendu) &&
+                boite.top >= boitePlan.bottom - 0.5 &&
+                boite.bottom <= phrase.parentElement.getBoundingClientRect().bottom + 0.5) ||
+            `phrase « ${texte} »`
+        );
+    });
+}
+
 function table(numero) {
     return posmodel.models["restaurant.table"].find((t) => t.table_number === numero);
 }
@@ -156,6 +178,7 @@ registry.category("web_tour.tours").add("AitePlanPortraitTour", {
             // Repli : la table 3 de « Second Floor » n'a pas de place portrait.
             ...FloorScreen.clickFloor("Second Floor"),
             dessinPaysage("une table sans place portrait", ["1", "3"]),
+            phraseSousLePlan("la table 3 n'a pas de place sur le dessin portrait"),
             ...FloorScreen.clickFloor("Main Floor"),
             dessinPortrait(),
             // Rotation : la place devient plus large que haute, puis redevient haute.
@@ -178,6 +201,23 @@ registry.category("web_tour.tours").add("AitePlanPortraitTour", {
             },
             dessinPortrait(),
             Aite.verifier("même page, sans rechargement", () => window.aiteMemePage === true),
+            // Une table glissée de 4 pixels (« Modifier le plan », salle sans grille) :
+            // elle garde sa place portrait.
+            {
+                content: "la table 4 glisse de 4 pixels",
+                trigger: "body",
+                run: () => {
+                    table(4).position_h = 224;
+                },
+            },
+            dessinPortrait(),
+            {
+                content: "la table 4 revient",
+                trigger: "body",
+                run: () => {
+                    table(4).position_h = 220;
+                },
+            },
             // Une table déplacée (place paysage changée, autre poste ou « Modifier le plan ») :
             // toute la salle revient en paysage ; remise à sa place, le portrait revient.
             {
@@ -200,6 +240,7 @@ registry.category("web_tour.tours").add("AitePlanPortraitTour", {
                     `dessin ${p.dataset.aiteDessin}, dehors ${dehors}, chevauchements ${dessus}`
                 );
             }),
+            phraseSousLePlan("la table 4 n'a pas de place sur le dessin portrait"),
             {
                 content: "la table 4 est remise à sa place",
                 trigger: "body",

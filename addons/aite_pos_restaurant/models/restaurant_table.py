@@ -12,35 +12,62 @@ facultatif, pour l'écran plus haut que large :
 - sur chaque table, sa place en portrait (``aite_portrait_x``,
   ``aite_portrait_y``, ``aite_portrait_largeur``, ``aite_portrait_hauteur``,
   en pixels du dessin portrait), et la place paysage qu'elle avait quand la
-  place portrait a été posée (``aite_portrait_ref`` : « gauche;haut;largeur;
-  hauteur ») ;
+  place portrait a été posée, avec sa salle (``aite_portrait_ref`` :
+  « gauche;haut;largeur;hauteur;salle ») ;
 - sur la salle, le cadre du dessin portrait (``aite_portrait_largeur``,
   ``aite_portrait_hauteur``) et son image de fond (``aite_portrait_fond`` :
   les noms des blocs, écrits pour ce dessin).
 
-Ces champs ne s'éditent pas à la main : un module de plan (au Messager,
-aite_resto_messager) les pose. Rien ne change sans eux.
+Un module de plan (au Messager, aite_resto_messager) les pose. Ils sont
+aussi visibles, en mode développeur, sur la fiche de la table et de la
+salle (views/res_config_settings_views.xml) : c'est là qu'on donne sa place
+portrait à une table ajoutée par le client. Rien ne change sans eux.
 
 La caisse (static/src/utils/plan_portrait.js) n'affiche le dessin portrait
 d'une salle que si TOUTES ses tables affichées ont une place portrait, sont
-encore à la place paysage de référence (une table déplacée ou agrandie dans
-« Modifier le plan » d'Odoo n'y est plus), ne sont réunies à aucune autre, et
-ne se chevauchent pas en portrait. Sinon — une table ajoutée, déplacée ou
-redimensionnée par le client — toute la salle revient au dessin paysage mis
-à l'échelle : jamais une table cachée ou posée sur une autre.
+encore dans la même salle et à la place paysage de référence, à
+``TOLERANCE_PORTRAIT`` pixels près (un glissement involontaire dans
+« Modifier le plan » ne compte pas ; une table vraiment déplacée ou
+agrandie, si), ne sont réunies à aucune autre, et ne se chevauchent pas en
+portrait. Sinon — une table ajoutée, déplacée ou redimensionnée par le
+client — toute la salle revient au dessin paysage mis à l'échelle : jamais
+une table cachée ou posée sur une autre ; la caisse dit alors, sous le plan,
+quelle table en est la cause.
 """
 from odoo import api, fields, models
 
 CHAMPS_PORTRAIT_TABLE = ('aite_portrait_x', 'aite_portrait_y', 'aite_portrait_largeur',
                          'aite_portrait_hauteur', 'aite_portrait_ref')
 CHAMPS_PORTRAIT_SALLE = ('aite_portrait_largeur', 'aite_portrait_hauteur', 'aite_portrait_fond')
+# L'écart toléré, en pixels du dessin paysage, entre la place paysage du
+# moment et la référence (chacune des quatre valeurs) : la même règle que la
+# caisse (plan_portrait.js, TOLERANCE_REFERENCE). Une table glissée de
+# quelques pixels dans « Modifier le plan » (salle à image de fond : Odoo
+# n'aimante pas à la grille) garde son dessin portrait ; déplacée d'une
+# place, non (les tables du Messager sont à 6 pixels l'une de l'autre, et
+# font au moins 41 pixels).
+TOLERANCE_PORTRAIT = 10
 
 
-def reference_paysage(position_h, position_v, largeur, hauteur):
-    """La place paysage d'une table, telle que ``aite_portrait_ref`` la garde :
-    « gauche;haut;largeur;hauteur », nombres sans zéros inutiles (« 8;16;150;41 »).
-    La caisse la compare, à un demi-pixel près, à la place paysage du moment."""
-    return ";".join("%g" % round(float(v or 0), 2) for v in (position_h, position_v, largeur, hauteur))
+def reference_paysage(position_h, position_v, largeur, hauteur, salle_id):
+    """La place paysage d'une table et sa salle, telles que
+    ``aite_portrait_ref`` les garde : « gauche;haut;largeur;hauteur;salle »,
+    nombres sans zéros inutiles (« 8;16;150;41;1 »)."""
+    return ";".join(["%g" % round(float(v or 0), 2) for v in (position_h, position_v, largeur, hauteur)]
+                    + ["%d" % (salle_id or 0)])
+
+
+def reference_valable(reference, position_h, position_v, largeur, hauteur, salle_id):
+    """Vrai si la place paysage du moment (et la salle) est celle de la
+    ``reference``, à ``TOLERANCE_PORTRAIT`` pixels près sur chaque valeur."""
+    try:
+        valeurs = [float(v) for v in (reference or "").split(";")]
+        if len(valeurs) != 5 or int(valeurs[4]) != (salle_id or 0):
+            return False
+    except (ValueError, OverflowError):
+        return False
+    return all(abs(float(actuelle or 0) - attendue) <= TOLERANCE_PORTRAIT
+               for actuelle, attendue in zip((position_h, position_v, largeur, hauteur), valeurs))
 
 
 class RestaurantTable(models.Model):
@@ -55,9 +82,10 @@ class RestaurantTable(models.Model):
     aite_portrait_hauteur = fields.Float("Hauteur en portrait", copy=False)
     aite_portrait_ref = fields.Char(
         "Place paysage de référence", copy=False,
-        help="La place paysage (gauche;haut;largeur;hauteur) qu'avait la table quand sa place "
-             "portrait a été posée. Déplacée ou redimensionnée depuis, la table n'est plus à "
-             "cette place : sa salle s'affiche en paysage sur une tablette tenue en portrait.")
+        help="La place paysage et la salle (gauche;haut;largeur;hauteur;salle) qu'avait la "
+             "table quand sa place portrait a été posée. Déplacée (de plus de 10 pixels), "
+             "redimensionnée ou changée de salle depuis, la table n'est plus à cette place : sa "
+             "salle s'affiche en paysage sur une tablette tenue en portrait.")
 
     def aite_poser_portrait(self, x, y, largeur, hauteur):
         """Pose la place portrait de la table (une seule), avec sa place paysage
@@ -67,21 +95,40 @@ class RestaurantTable(models.Model):
             'aite_portrait_x': x, 'aite_portrait_y': y,
             'aite_portrait_largeur': largeur, 'aite_portrait_hauteur': hauteur,
             'aite_portrait_ref': reference_paysage(
-                self.position_h, self.position_v, self.width, self.height),
+                self.position_h, self.position_v, self.width, self.height, self.floor_id.id),
         }
         if all(self[champ] == valeur for champ, valeur in valeurs.items()):
             return False
         self.write(valeurs)
         return True
 
+    def write(self, vals):
+        """Une place portrait écrite à la main (fiche de la table, mode
+        développeur) prend la place paysage du moment pour référence, comme
+        celle que pose un module de plan : il suffit de taper les quatre
+        valeurs."""
+        resultat = super().write(vals)
+        if 'aite_portrait_ref' not in vals and any(
+                champ in vals for champ in CHAMPS_PORTRAIT_TABLE[:4]):
+            for table in self:
+                reference = reference_paysage(
+                    table.position_h, table.position_v, table.width, table.height,
+                    table.floor_id.id) if table.aite_portrait_largeur > 0 else False
+                if table.aite_portrait_ref != reference:
+                    super(RestaurantTable, table).write({'aite_portrait_ref': reference})
+        return resultat
+
     @property
     def aite_portrait_valide(self):
-        """La table a une place portrait et est encore à sa place paysage de
-        référence (la même règle que la caisse)."""
+        """La table a une place portrait et est encore dans sa salle et à sa
+        place paysage de référence, à ``TOLERANCE_PORTRAIT`` près (la même
+        règle que la caisse)."""
         self.ensure_one()
         return bool(self.aite_portrait_largeur > 0 and self.aite_portrait_hauteur > 0
-                    and self.aite_portrait_ref == reference_paysage(
-                        self.position_h, self.position_v, self.width, self.height))
+                    and self.aite_portrait_x >= 0 and self.aite_portrait_y >= 0
+                    and reference_valable(self.aite_portrait_ref, self.position_h,
+                                          self.position_v, self.width, self.height,
+                                          self.floor_id.id))
 
     @api.model
     def _load_pos_data_fields(self, config_id):
@@ -99,7 +146,8 @@ class RestaurantFloor(models.Model):
     aite_portrait_hauteur = fields.Integer("Hauteur du dessin portrait", copy=False)
     aite_portrait_fond = fields.Image(
         "Image de fond en portrait", copy=False,
-        help="Les noms des blocs, écrits pour le dessin portrait (sous les tables).")
+        help="Les noms des blocs, écrits pour le dessin portrait (sous les tables). Une image "
+             "remplacée ici n'est plus jamais touchée par le module de plan.")
 
     @api.model
     def _load_pos_data_fields(self, config_id):
