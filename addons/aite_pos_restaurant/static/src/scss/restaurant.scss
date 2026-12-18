@@ -202,7 +202,7 @@ $aite-orange: rgb(255, 152, 0);
         border-color: darken($aite-orange, 12%) !important;
     }
     // Le numéro de la table, gros (18.0.1.0.17, plan de 63 tables du
-    // Messager : des tables larges et basses, de 150 × 41 pixels, se lisent
+    // Messager, 58 depuis 18.0.1.0.5 : des tables larges et basses, de 150 × 41 pixels, se lisent
     // de loin). Odoo pose la taille par une classe utilitaire (`fs-4`) :
     // `!important` la remplace.
     .floor-map .table .label {
@@ -317,6 +317,26 @@ $aite-orange: rgb(255, 152, 0);
     > .aite-une-salle {
         display: none !important;
     }
+    // Plusieurs salles (18.0.1.0.20 ; au Messager, « Salle » et « À
+    // emporter ») : la rangée des onglets porte aussi la phrase d'état, et
+    // elle est plus basse que celle d'Odoo (66 pixels : boutons « btn-lg » à
+    // double hauteur de ligne) : 44 pixels, un peu moins que la phrase seule
+    // avec une salle. Le plan garde ainsi à peu près l'échelle qu'il a avec
+    // une seule salle (tablette du Messager en plein écran : 0,749 au lieu
+    // de 0,713 avec la rangée d'Odoo ; 0,755 avec une salle). Les onglets
+    // gardent leurs lettres et font 36 pixels de haut (6,5 mm sur la
+    // tablette du Messager).
+    > .aite-salles {
+        .floor-selector {
+            padding-top: 0.2rem !important;
+            padding-bottom: 0.2rem !important;
+        }
+        .button-floor {
+            line-height: 1.5 !important;
+            padding-top: 0.25rem !important;
+            padding-bottom: 0.25rem !important;
+        }
+    }
     // La légende tient sur une ligne à 1 024 pixels.
     .aite-legende {
         font-size: 0.9rem;
@@ -325,7 +345,8 @@ $aite-orange: rgb(255, 152, 0);
     }
     // Avec « ×2 : deux groupes » (case « Plusieurs groupes sur une même
     // table »), la légende a une partie de plus : à 1 024 pixels elle
-    // passerait sur deux lignes, et le plan des 63 tables défilerait. Ses
+    // passerait sur deux lignes, et le plan des 63 tables (salle du Messager
+    // jusqu'en 18.0.1.0.4) défilerait. Ses
     // lettres suivent donc la largeur de l'écran (13,1 px à 1 024, la taille
     // habituelle de 14,4 px à partir de 1 125), et ses marges de côté sont
     // plus petites.
@@ -420,8 +441,10 @@ $aite-orange: rgb(255, 152, 0);
     }
     // Sous l'échelle 0,5 (tablette avec ses barres, avant le plein écran), la
     // durée n'est plus écrite : elle ne tiendrait pas, à une taille lisible, à
-    // côté du numéro et des pastilles. La couleur dit toujours l'état.
-    .floor-map.aite-sans-duree .table {
+    // côté du numéro et des pastilles. La couleur dit toujours l'état. Une
+    // table haute qui reste assez grande à l'écran la garde (18.0.1.0.20 :
+    // floor_screen.js, aiteSansDuree, qui marque chaque table).
+    .floor-map .table[data-aite-sans-duree] {
         .aite-duree {
             display: none !important;
         }

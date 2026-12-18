@@ -34,9 +34,21 @@
         <!-- Une seule salle : la rangée du bouton « Salle » est masquée (la
              feuille de style lit la classe) ; sa place revient au plan. Elle
              reste là sans salle (bouton « + » d'Odoo), avec deux salles, et
-             en mode d'édition. -->
+             en mode d'édition.
+             Plusieurs salles (18.0.1.0.20 : « Salle » et « À emporter » au
+             Messager) : la rangée des onglets des salles est là, et la
+             phrase d'état y est écrite, à droite des onglets, au lieu d'avoir
+             sa propre rangée (aite-salles) ; la rangée est plus basse que
+             celle d'Odoo (restaurant.scss) : la place gagnée revient au
+             plan. Sur un écran étroit (téléphone), la phrase passe sous les
+             onglets. -->
         <xpath expr="//div[hasclass('floor-selector')]/.." position="attributes">
-            <attribute name="t-att-class">{'aite-une-salle': pos.aiteActif and !pos.isEditMode and pos.config.floor_ids.length === 1}</attribute>
+            <attribute name="t-att-class">{'aite-une-salle': pos.aiteActif and !pos.isEditMode and pos.config.floor_ids.length === 1, 'aite-salles': aitePhraseAvecLesSalles}</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('floor-selector')]" position="after">
+            <div t-if="aitePhraseAvecLesSalles"
+                 class="aite-plan-etat aite-plan-etat-salles align-self-center px-3 py-1 fs-5"
+                 t-esc="aiteTextes.planEtat"/>
         </xpath>
         <xpath expr="//div[hasclass('floor-selector')]/.." position="after">
             <t t-if="pos.aiteActif">
@@ -46,7 +58,7 @@
                     <button class="btn btn-primary btn-lg aite-ouvrir-caisse"
                             t-on-click="() => this.aiteOuvrirLaCaisse()" t-esc="aiteTextes.ouvrirLaCaisse"/>
                 </div>
-                <div t-else="" class="aite-plan-etat px-3 py-2 fs-5 border-bottom bg-light"
+                <div t-elif="!aitePhraseAvecLesSalles" class="aite-plan-etat px-3 py-2 fs-5 border-bottom bg-light"
                      t-esc="aiteTextes.planEtat"/>
             </t>
         </xpath>
@@ -54,6 +66,7 @@
             <attribute name="t-att-data-aite-alerte">pos.aiteActif ? aiteAlerte(table) : undefined</attribute>
             <attribute name="t-att-data-aite-basse">pos.aiteActif and !isKanban and table.height &lt; 56 and table.width >= 120 ? 'oui' : undefined</attribute>
             <attribute name="t-att-data-aite-groupes">pos.aiteActif and aiteGroupes(table) or undefined</attribute>
+            <attribute name="t-att-data-aite-sans-duree">pos.aiteActif and aiteSansDuree(table) ? 'oui' : undefined</attribute>
         </xpath>
         <xpath expr="//div[hasclass('table')]//div[hasclass('label')]" position="attributes">
             <attribute name="t-att-class">{'aite-avec-duree': pos.aiteActif and aiteDuree(table)}</attribute>
@@ -90,13 +103,15 @@
              grande que la salle dessinée est coupée au cadre du dessin
              (aiteStyleFond). Tant que l'échelle n'est pas calculée, le plan
              est masqué (aite-plan-attente) ; sous l'échelle 0,5, la durée
-             n'est plus écrite (aite-sans-duree). data-aite-echelle : pour les
-             tours et les mesures. -->
+             n'est plus écrite, sauf dans une table haute qui reste assez
+             grande à l'écran (data-aite-sans-duree sur chaque table,
+             18.0.1.0.20). data-aite-echelle : pour les tours et les
+             mesures. -->
         <xpath expr="//div[@t-ref='floor-map-scroll']" position="attributes">
             <attribute name="t-att-class">{'aite-zone-ajustee': aitePlan.ajuste}</attribute>
         </xpath>
         <xpath expr="//div[@t-ref='floor-map-ref']" position="attributes">
-            <attribute name="t-att-class">{'aite-plan-ajuste': aitePlan.ajuste, 'aite-plan-attente': aitePlanEnAttente, 'aite-sans-duree': aiteSansDuree}</attribute>
+            <attribute name="t-att-class">{'aite-plan-ajuste': aitePlan.ajuste, 'aite-plan-attente': aitePlanEnAttente}</attribute>
             <attribute name="t-att-data-aite-echelle">aitePlan.ajuste ? aitePlan.echelle.toFixed(4) : undefined</attribute>
         </xpath>
         <xpath expr="//div[@t-ref='map'][@t-att-class]" position="attributes">

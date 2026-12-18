@@ -14,8 +14,9 @@ de recette. Jamais en production** : pour la base du client, installer
 (aite_resto_messager).
 
 Installer ce seul module installe tout : la carte finale de production
-(aite_resto_messager : la caisse au service à table contrôlé et sa salle de
-63 tables en 7 blocs, l'ardoise,
+(aite_resto_messager : la caisse au service à table contrôlé et ses deux
+salles, « Salle » de 58 tables en 6 blocs et « À emporter » de 30 tables,
+l'ardoise,
 l'analyse des ventes, les tableaux de bord Direction, Achats, Stock &
 Inventaire et analyse de la caisse), puis génère une fois des données
 FICTIVES, pour que chaque tableau de bord affiche des chiffres :
@@ -41,8 +42,13 @@ aite_resto_messager_demo.etapes) : une mise à niveau ne crée rien en double.
 Une seule société reçoit les données de test (la première qui porte la
 caisse « Restaurant ») : une société ajoutée ensuite n'en reçoit pas.
 Tous les noms de personnes, de fournisseurs et de clients sont fictifs.
+Les ventes de test sont faites aux tables 1 à 10 de la salle « Salle » ;
+la salle « À emporter » n'en reçoit pas.
+
+18.0.1.0.4 : suit aite_resto_messager 18.0.1.0.5 (la deuxième salle « À
+emporter », 30 tables) ; les données de test ne changent pas.
 """,
-    'version': '18.0.1.0.3',
+    'version': '18.0.1.0.4',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

@@ -8,16 +8,19 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
 - la société « Restaurant Le Messager », à Douala, seulement si elle porte
   encore un nom par défaut (un vrai nom n'est jamais changé) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
-  aite_pos_restaurant) : UNE salle de 63 tables en 7 blocs, placées comme sur
-  le dessin du client du 16/12/2026, numérotées 1 à 35 sans 13 (plan dans
-  models/plan_salle.py ; les noms des blocs sont sur l'image de fond de la
-  salle ; une base qui avait reçu la salle de 12 tables passe au plan réel à
-  la mise à niveau, voir ``_poser_salle`` ; une base qui avait reçu le plan
-  18.0.1.0.3, numéroté 1 à 34, est renumérotée sans 13, voir
-  ``_renumeroter_sans_13``), « Grouper les produits par famille sur
-  l'addition et le ticket » coché une fois, et « Plusieurs groupes sur une
-  même table » coché une fois (demande du client : deux groupes à la même
-  table, deux factures séparées) ;
+  aite_pos_restaurant) : DEUX salles (plan dans models/plan_salle.py) —
+  « Salle », 58 tables en 6 blocs, placées comme sur le dessin du client du
+  16/12/2026, numérotées 1 à 35 sans 13, 100 à 111 et 200 à 211 (les noms
+  des blocs sont sur l'image de fond de la salle ; une base qui avait reçu
+  la salle de 12 tables passe au plan réel à la mise à niveau, voir
+  ``_poser_salle`` ; une base qui avait reçu le plan 18.0.1.0.3, numéroté 1
+  à 34, est renumérotée sans 13, voir ``_renumeroter_sans_13``), puis « À
+  emporter », 30 tables 300 à 329 (demande du client du 18/12/2026 ; les
+  tables 300 à 304 posées jusqu'en 18.0.1.0.4 dans la salle « Salle » y
+  passent à la mise à niveau, voir ``_poser_salle_emporter``) ; « Grouper
+  les produits par famille sur l'addition et le ticket » coché une fois, et
+  « Plusieurs groupes sur une même table » coché une fois (demande du
+  client : deux groupes à la même table, deux factures séparées) ;
 - sur Odoo Enterprise, quand l'application « Écran de cuisine » est
   installée : les quatre écrans de cuisine Chaud, Pizza, Froid, Bar de cette
   caisse, chacun avec ses familles (voir ``_poser_ecrans_cuisine``) ;
@@ -43,6 +46,7 @@ restaurant n'a pas les droits produit ni comptabilité).
 """
 import base64
 import functools
+import hashlib
 import json
 import logging
 import os
@@ -255,7 +259,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         # --- la salle et ses tables (une fois par caisse). « salle: » : la
         # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ;
-        # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs) ;
+        # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs jusqu'en
+        # 18.0.1.0.4, dont le bloc « À emporter » 300 à 304 ; 58 en 6 depuis) ;
         # « salle_sans_13: » : elle a reçu ce plan numéroté sans 13
         # (18.0.1.0.4). Une base qui n'a que la première clé passe des 12
         # tables au plan réel, directement sans 13 (``reprise``) ; une base
@@ -263,7 +268,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # à 34) est renumérotée. La troisième clé n'est écrite qu'une fois la
         # renumérotation finie : tant qu'une table attend que le client
         # libère un numéro, chaque pose (mise à niveau ou menu) reprend là où
-        # elle s'était arrêtée.
+        # elle s'était arrêtée. De même pour la salle « À emporter »
+        # (18.0.1.0.5) : « table_emporter:<caisse>:<numéro> » pour chaque
+        # table reçue, « salle_emporter: » quand les 30 le sont.
         if caisse:
             cle_salle, cle_plan = 'salle:%d' % caisse.id, 'salle_plan:%d' % caisse.id
             cle_sans_13 = 'salle_sans_13:%d' % caisse.id
@@ -274,6 +281,14 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             recus |= {cle_salle, cle_plan}
             if not salle.get('bloquees'):
                 recus.add(cle_sans_13)
+            # La deuxième salle, « À emporter » (18.0.1.0.5), après la
+            # première : sur une base qui avait le plan 1 à 34, la
+            # renumérotation sans 13 est faite (elle ne touche jamais les
+            # tables 300 à 304) ; les deux travaux sont indépendants.
+            salle['emporter'] = self._poser_salle_emporter(
+                caisse, deja, premiere=cle_salle not in deja)
+            crees['tables'] += len(salle['emporter']['creees'])
+            recus |= salle['emporter']['recus']
 
         # --- familles et catégories
         familles, categories = {}, {}
@@ -419,15 +434,16 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                            salle=salle, ecrans=ecrans)
 
     def _salle_de_la_caisse(self, caisse):
-        """La salle de ``caisse`` où le module pose ses tables : sa première
-        salle. Quand le client en a ajouté d'autres (Odoo les range par ordre
-        puis par nom : une salle « Bar » passe devant « Salle »), celle qui
-        porte le plus de tables dessinées par le module — au plan réel, au
-        plan 18.0.1.0.3 sous leur ancien numéro, ou restées au dessin
-        d'origine des 12 ; à égalité, la première. Sans cela, une mise à
-        niveau poserait les tables du plan dans la salle ajoutée par le
-        client."""
-        salles = caisse.floor_ids
+        """La salle principale de ``caisse``, où le module pose les 58 tables
+        du plan (« Salle ») : sa première salle, hors la salle « À emporter »
+        du module (``_salle_emporter``). Quand le client en a ajouté d'autres
+        (Odoo les range par ordre puis par nom : une salle « Bar » passe
+        devant « Salle »), celle qui porte le plus de tables dessinées par le
+        module — au plan réel, au bloc « À emporter » de 18.0.1.0.4, au plan
+        18.0.1.0.3 sous leur ancien numéro, ou restées au dessin d'origine des
+        12 ; à égalité, la première. Sans cela, une mise à niveau poserait les
+        tables du plan dans la salle ajoutée par le client."""
+        salles = caisse.floor_ids - self._salle_emporter(caisse)
         if len(salles) < 2:
             return salles
         du_module = dict.fromkeys(salles.ids, 0)
@@ -441,19 +457,21 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return max(salles, key=lambda salle: du_module[salle.id])   # à égalité : la première
 
     def _poser_salle(self, caisse, reprise=False, deja_plan=False, deja_sans_13=False):
-        """La salle de la caisse : UNE salle, les 63 tables du plan réel
-        (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18,
-        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 111, VIP 1 200 à 211,
-        À emporter 300 à 304 — aucune table 13), placées comme sur le dessin
+        """La salle principale de la caisse, « Salle » : les 58 tables du plan
+        réel (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18,
+        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 111, VIP 1 200 à 211 —
+        aucune table 13 ; les tables à emporter ont leur salle,
+        ``_poser_salle_emporter``), placées comme sur le dessin
         du client ; elles tiennent sans défilement, à leur taille, sur une
-        tablette de 1 024 × 768 tenue en paysage, et la caisse met le plan à
-        l'échelle d'un écran plus petit ou tenu en portrait
+        tablette de 1 024 × 768 tenue en paysage, onglets des deux salles
+        compris (aite_pos_restaurant 18.0.1.0.20), et la caisse met le plan
+        à l'échelle d'un écran plus petit ou tenu en portrait
         (aite_pos_restaurant 18.0.1.0.19).
 
         La salle est la première salle de la caisse (« Salle », créée avec la
         caisse), ou, si le client en a ajouté d'autres, celle qui porte les
-        tables du module (``_salle_de_la_caisse``) ; elle n'est créée que si
-        la caisse n'en a aucune.
+        tables du module (``_salle_de_la_caisse`` ; jamais la salle « À
+        emporter ») ; elle n'est créée que si la caisse n'en a aucune autre.
 
         Règle, table par table (les numéros du plan, du plus petit au plus
         grand) :
@@ -498,7 +516,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         salle = self._salle_de_la_caisse(caisse)
         if not salle:
             salle = self.env['restaurant.floor'].create(
-                {'name': "Salle", 'pos_config_ids': [(4, caisse.id)]})
+                {'name': plan_salle.NOM_SALLE, 'pos_config_ids': [(4, caisse.id)]})
         bilan['salle'] = salle
         Tables = self.env['restaurant.table'].with_context(active_test=False)
         salles = caisse.with_context(active_test=False).floor_ids | salle
@@ -641,6 +659,222 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 if plan_salle.NUMERO_RETIRE <= int(debut.group()) <= 35:
                     bilan['flottantes'].append(nom)
             bilan['flottantes'].sort()
+        return bilan
+
+    # ------------------------------------------------------------------
+    # La deuxième salle : « À emporter » (18.0.1.0.5)
+    # ------------------------------------------------------------------
+
+    def _salle_emporter(self, caisse):
+        """La salle « À emporter » posée par le module pour ``caisse``
+        (archivée comprise), retrouvée par son identifiant externe
+        (``salle_emporter_<caisse>``) : jamais par son nom, que le client peut
+        changer. Rien si elle n'a pas encore été posée, ou si le client l'a
+        supprimée (Odoo efface alors l'identifiant avec elle)."""
+        if not caisse:
+            return self.env['restaurant.floor']
+        return self._par_identifiant('restaurant.floor', 'salle_emporter_%d' % caisse.id)
+
+    def _poser_salle_emporter(self, caisse, deja, premiere=False):
+        """La deuxième salle de la caisse, « À emporter » (demande du client
+        du 18/12/2026 : « une deuxième plan avec au moins 30 tables pour les
+        emporter ») : 30 tables, 300 à 329, 1 place chacune, 5 rangées de 6
+        (models/plan_salle.py), sur la caisse, après la salle « Salle ».
+
+        La salle : celle du module (``_salle_emporter``) si elle existe ;
+        sinon une salle ACTIVE de la caisse que le client a appelée « À
+        emporter », si elle n'a aucune table active (elle est reprise telle
+        quelle, son nom, sa couleur et sa place parmi les salles avec ; une
+        salle « supprimée » dans la caisse est archivée, et n'est jamais
+        reprise : elle cacherait les tables à emporter) ; sinon une salle
+        créée, rangée après les autres salles de la caisse, sur la caisse et
+        sur les autres caisses qui partagent la salle « Salle » (elles
+        voyaient les tables 300 à 304). Jamais deux sur la caisse : une salle
+        « À emporter » du client qui a des tables actives n'est pas touchée,
+        et rien d'autre n'est posé (le bilan dit quoi faire). Une salle de ce
+        nom qui n'est pas sur la caisse, ou archivée, n'est pas touchée non
+        plus (le bilan la signale à côté de la nouvelle). Si le client
+        supprime (ou archive) la salle posée par le module avant qu'elle ait
+        tous ses numéros, elle n'est pas recréée : registre
+        « salle_emporter_posee:<caisse> », écrit dès qu'elle est posée.
+
+        Puis, numéro par numéro (``plan_salle.emporter_a_faire``) :
+
+        - une table 300 à 304 restée à sa place du bloc « À emporter » de la
+          salle « Salle » (18.0.1.0.2 à 18.0.1.0.4 : même place, même
+          taille, active, seule de son numéro dans la caisse) est DÉPLACÉE :
+          c'est le même enregistrement, seuls sa salle, sa place et sa taille
+          changent (ses places assises et sa forme, si le client les a
+          changées, ne sont pas touchées) ; ses additions, même ouvertes, et
+          ses groupes (« 302B ») restent dessus ;
+        - un numéro qu'aucune table de la caisse ne porte (toutes salles,
+          tables archivées comprises) est créé à sa place de la salle ;
+        - un numéro porté par une table du client (une table 300 à 304
+          déplacée ou redimensionnée, une table à lui, archivée, dans une
+          autre salle, ou deux tables de ce numéro) : sa table n'est jamais
+          touchée et rien n'est créé (jamais deux tables du même numéro) ; le
+          numéro attend que le client le libère, ou mette lui-même sa table
+          dans la salle « À emporter » : la pose suivante (mise à niveau ou
+          menu) le pose alors ;
+        - une table 300 à 304 restée à sa place mais réunie à une autre table
+          sur la caisse (``parent_id`` d'Odoo 18 : table mère ou fille) n'est
+          pas déplacée cette fois : Odoo la dessine d'après sa table mère, et
+          la toucher ouvre la mère. Elle attend que les tables soient séparées
+          (la caisse le fait d'elle-même quand l'addition est encaissée).
+
+        Registre : « table_emporter:<caisse>:<numéro> » pour chaque numéro
+        reçu (créé, déplacé, ou déjà dans la salle) — il n'est plus jamais
+        touché, même supprimé ensuite par le client ; « salle_emporter:<caisse> »
+        quand tous les numéros sont reçus : la salle est alors au client, plus
+        rien n'y est posé. Rejouée, la pose ne refait rien.
+
+        L'image de fond de la salle « Salle » portait aussi « À EMPORTER » :
+        si elle est encore exactement l'image livrée jusqu'en 18.0.1.0.4,
+        elle est remplacée par la nouvelle (data/fond_salle.png, sans ce
+        nom) ; une image du client n'est jamais touchée. La salle « À
+        emporter » n'a pas d'image.
+
+        ``premiere`` : première pose de la caisse (base neuve) — le bilan ne
+        détaille pas. Rend {'recus': clés du registre, 'salle', 'nouvelle',
+        'adoptee', 'salle_du_client', 'creees', 'deplacees', 'en_service',
+        'groupes', 'gardees', 'occupes': [(numéro, table)], 'jointes', 'fond',
+        'finie', 'premiere', 'retiree' (salle du module supprimée par le
+        client), 'archivees' et 'ailleurs' (salles du client de ce nom,
+        archivées ou hors de la caisse), 'autres_caisses'}."""
+        bilan = {'recus': set(), 'salle': self.env['restaurant.floor'], 'nouvelle': False,
+                 'adoptee': False, 'salle_du_client': None, 'creees': [], 'deplacees': [],
+                 'en_service': [], 'groupes': [], 'gardees': [], 'occupes': [], 'jointes': [],
+                 'fond': None, 'finie': False, 'premiere': premiere, 'retiree': False,
+                 'archivees': self.env['restaurant.floor'], 'ailleurs': self.env['restaurant.floor'],
+                 'autres_caisses': self.env['pos.config']}
+        cle = 'salle_emporter:%d' % caisse.id
+        cle_posee = 'salle_emporter_posee:%d' % caisse.id
+        salle = self._salle_emporter(caisse)
+        if cle in deja:
+            bilan.update(salle=salle, finie=True)
+            return bilan    # la salle est au client
+        if cle_posee in deja and not (salle and salle.active):
+            # Le client a supprimé (ou archivé : « Supprimer » dans la caisse
+            # archive la salle et ses tables) la salle posée par le module
+            # avant qu'elle ait tous ses numéros : c'est son choix, elle n'est
+            # pas recréée, plus rien n'est posé.
+            bilan.update(retiree=True, finie=True, recus={cle})
+            return bilan
+        principale = self._salle_de_la_caisse(caisse)
+        bilan['principale'] = principale
+        Salles = self.env['restaurant.floor'].with_context(active_test=False)
+        Tables = self.env['restaurant.table'].with_context(active_test=False)
+        if not salle:
+            # Une salle du client du même nom : seulement une salle ACTIVE de
+            # la caisse (une salle « supprimée » dans la caisse est archivée :
+            # reprise, elle cacherait les tables à emporter). Elle n'est
+            # reprise que si elle n'a aucune table active (retirer une table
+            # dans la caisse l'archive).
+            nom = cle_de(plan_salle.NOM_SALLE_EMPORTER)
+            meme_nom = Salles.search([('active', 'in', [True, False])]).filtered(
+                lambda s: s != principale and cle_de(s.name or '') == nom)
+            de_la_caisse = meme_nom.filtered(lambda s: caisse in s.pos_config_ids)
+            homonymes = de_la_caisse.filtered('active')
+            if homonymes and self.env['restaurant.table'].search_count(
+                    [('floor_id', 'in', homonymes.ids), ('active', '=', True)]):
+                bilan['salle_du_client'] = homonymes[:1]
+                return bilan
+            if homonymes:
+                salle = homonymes[:1]
+                bilan['adoptee'] = True
+            else:
+                # Rangée après les autres salles de la caisse ; aussi sur les
+                # autres caisses qui partagent la salle « Salle » (les tables
+                # 300 à 304 y étaient visibles, elles le restent).
+                rangs = caisse.with_context(active_test=False).floor_ids.mapped('sequence')
+                caisses = caisse | principale.pos_config_ids
+                salle = Salles.create({'name': plan_salle.NOM_SALLE_EMPORTER,
+                                       'pos_config_ids': [(4, c.id) for c in caisses],
+                                       'sequence': max(rangs or [0]) + 1})
+                bilan.update(nouvelle=True, autres_caisses=caisses - caisse,
+                             archivees=de_la_caisse - homonymes,
+                             ailleurs=(meme_nom - de_la_caisse).filtered(
+                                 lambda s: s.active and not self._deja_lie('restaurant.floor', s)))
+            self._marquer('restaurant.floor', 'salle_emporter_%d' % caisse.id, salle)
+            bilan['recus'].add(cle_posee)
+        elif not salle.active:
+            # Archivée avant la clé « posée » (ne devrait pas arriver) : même
+            # règle, elle est au client.
+            bilan.update(salle=salle, retiree=True, finie=True, recus={cle, cle_posee})
+            return bilan
+        bilan['salle'] = salle
+
+        salles = caisse.with_context(active_test=False).floor_ids | salle | principale
+        par_numero = {}
+        for table in Tables.search([('floor_id', 'in', salles.ids),
+                                    ('table_number', 'in', plan_salle.NUMEROS_EMPORTER)],
+                                   order='id'):
+            par_numero.setdefault(table.table_number, Tables.browse())
+            par_numero[table.table_number] |= table
+        recus = {numero for numero in plan_salle.NUMEROS_EMPORTER
+                 if 'table_emporter:%d:%d' % (caisse.id, numero) in deja}
+        # Tables réunies sur la caisse (Odoo 18 : ``parent_id``) : une table
+        # mère ou fille ne change pas de salle seule.
+        jointes = set()
+        if 'parent_id' in Tables._fields and par_numero:
+            candidates = Tables.browse([t.id for tables in par_numero.values() for t in tables])
+            jointes = set(candidates.filtered('parent_id').ids)
+            jointes |= set(Tables.search([('parent_id', 'in', candidates.ids)]).parent_id.ids)
+        etats = {}
+        for numero, tables in par_numero.items():
+            table = tables[:1]
+            ou = ('emporter' if table.floor_id == salle else
+                  'principale' if table.floor_id == principale else 'autre')
+            etats[numero] = plan_salle.etat_emporter(
+                numero, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN},
+                active=table.active, ou=ou, seule=len(tables) == 1, jointe=table.id in jointes)
+        a_faire = plan_salle.emporter_a_faire(etats, recus)
+
+        # Les additions ouvertes des tables qui changent de salle (le bilan
+        # les nomme ; elles restent sur leur table).
+        a_deplacer = Tables.browse([par_numero[numero].id for numero in a_faire['deplacer']])
+        Commandes = self.env['pos.order'].sudo()
+        ouvertes = Commandes.search([('state', '=', 'draft'), ('table_id', 'in', a_deplacer.ids)])
+        bilan['en_service'] = sorted(set(ouvertes.table_id.mapped('table_number')))
+        if 'aite_table_groupe_id' in Commandes._fields and a_deplacer:
+            bilan['groupes'] = sorted(
+                (commande.floating_order_name or "", commande.aite_table_groupe_id.table_number)
+                for commande in Commandes.search([('state', '=', 'draft'),
+                                                  ('aite_table_groupe_id', 'in', a_deplacer.ids)]))
+
+        for numero in a_faire['deplacer']:
+            dessin = plan_salle.table_emporter(numero)
+            par_numero[numero].write(dict({champ: dessin[champ] for champ in plan_salle.CHAMPS_PLACE},
+                                          floor_id=salle.id))
+            bilan['deplacees'].append(numero)
+        for numero in a_faire['creer']:
+            Tables.create(dict(plan_salle.table_emporter(numero), table_number=numero,
+                               floor_id=salle.id))
+            bilan['creees'].append(numero)
+        for numero in a_faire['occupes']:
+            tables = par_numero[numero]
+            table = tables[:1]
+            if numero in plan_salle.NUMEROS_EMPORTER_0104 and len(tables) == 1 and table.active \
+                    and table.floor_id == principale:
+                bilan['gardees'].append(numero)     # une table 300 à 304 que le client a bougée
+            else:
+                bilan['occupes'].append((numero, tables))
+        bilan['jointes'] = a_faire['jointes']
+        bilan['recus'] |= {'table_emporter:%d:%d' % (caisse.id, numero)
+                           for numero in a_faire['creer'] + a_faire['deplacer'] + a_faire['faites']}
+        bilan['finie'] = a_faire['finie']
+        if a_faire['finie']:
+            bilan['recus'].add(cle)
+
+        # L'image des noms des blocs de la salle « Salle » : sans « À EMPORTER »,
+        # seulement si c'est encore exactement l'image livrée jusqu'en 18.0.1.0.4.
+        if principale and 'floor_background_image' in principale._fields:
+            image = principale.with_context(bin_size=False).floor_background_image
+            if image and hashlib.sha256(base64.b64decode(image)).hexdigest() \
+                    in plan_salle.EMPREINTES_FONDS_0104:
+                with open(CHEMIN_FOND, 'rb') as fichier:
+                    principale.floor_background_image = base64.b64encode(fichier.read())
+                bilan['fond'] = 'remplace'
         return bilan
 
     # ------------------------------------------------------------------
@@ -958,7 +1192,15 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                            n=len(hors_caisse), noms=", ".join(hors_caisse.mapped('name')))
         if caisse:
             la_salle = (salle or {}).get('salle', self._salle_de_la_caisse(caisse))
-            bilan += _(" ; salle : %s.", nombre(len(la_salle.table_ids), "table"))
+            emporter = self._salle_emporter(caisse)
+            if emporter and emporter in caisse.floor_ids:
+                bilan += _(" ; salle « %(salle)s » : %(tables)s ; salle « %(nom)s » : %(emporter)s.",
+                           salle=la_salle.name,
+                           tables=nombre(len(la_salle.table_ids.filtered('active')), "table"),
+                           nom=emporter.name,
+                           emporter=nombre(len(emporter.table_ids.filtered('active')), "table"))
+            else:
+                bilan += _(" ; salle : %s.", nombre(len(la_salle.table_ids), "table"))
         else:
             bilan += _(" ; aucune caisse au service à table contrôlé : la salle n'est pas "
                        "posée (aucune caisse n'est créée par une mise à niveau).")
@@ -1010,7 +1252,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         phrase = ""
         if salle.get('passage'):
             phrase += _(" La salle passe au plan du restaurant (%(tables)s en %(blocs)d blocs : "
-                        "%(noms)s)", tables=nombre(plan_salle.NB_TABLES, "table"),
+                        "%(noms)s ; les tables à emporter ont leur salle)",
+                        tables=nombre(plan_salle.NB_TABLES, "table"),
                         blocs=len(plan_salle.BLOCS),
                         noms=", ".join(nom for nom, _places in plan_salle.BLOCS.values()))
             if salle.get('replacees'):
@@ -1049,8 +1292,197 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                         "blocs (Hall 1, VIP 1…) n'y sont pas écrits.")
         if salle.get('sans_13'):
             phrase += self._bilan_sans_13(salle)
-        if salle.get('passage') or salle.get('renumerotees'):
+        emporter = salle.get('emporter') or {}
+        phrase += self._bilan_emporter(emporter)
+        if salle.get('passage') or salle.get('renumerotees') or (
+                not emporter.get('premiere') and (emporter.get('creees') or emporter.get('deplacees')
+                                                  or emporter.get('fond'))):
             phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
+        return phrase
+
+    def _bilan_emporter(self, emporter):
+        """Ce que la pose a fait de la salle « À emporter »
+        (``_poser_salle_emporter``), et ce qu'il reste au client à faire quand
+        elle n'a pas encore tous ses numéros. Sur une base neuve, rien : le
+        nombre de tables de chaque salle suffit."""
+        plages = plan_salle.plages
+
+        def accord(elements, singulier, pluriel):
+            return singulier if len(elements) == 1 else pluriel
+
+        if not emporter:
+            return ""
+        nom = plan_salle.NOM_SALLE_EMPORTER
+        principale = emporter.get('principale')
+        nom_principale = principale.name if principale else plan_salle.NOM_SALLE
+        relancer = _("Point de Vente → Configuration → « Poser la carte Le Messager » (ou la mise "
+                     "à jour du module)")
+        if emporter.get('retiree'):
+            return _(" La salle « %(nom)s » posée par le module a été supprimée sur votre base : "
+                     "elle n'est pas recréée, et les tables à emporter qui n'y étaient pas encore "
+                     "ne sont pas posées.", nom=nom)
+        if emporter.get('salle_du_client'):
+            return _(" Votre caisse a déjà une salle « %(salle)s » à vous, avec des tables : elle "
+                     "est gardée telle quelle, et les tables à emporter %(premier)d à %(dernier)d "
+                     "ne sont pas posées (les tables 300 à 304 restent dans la salle "
+                     "« %(principale)s »). Pour les recevoir dans une salle « %(nom)s » : renommez "
+                     "votre salle (ou retirez-en toutes les tables), puis relancez %(relancer)s.",
+                     salle=emporter['salle_du_client'].name, nom=nom, principale=nom_principale,
+                     premier=plan_salle.NUMEROS_EMPORTER[0],
+                     dernier=plan_salle.NUMEROS_EMPORTER[-1], relancer=relancer)
+        gardees, occupes = emporter.get('gardees') or [], emporter.get('occupes') or []
+        jointes = emporter.get('jointes') or []
+        creees, deplacees = emporter.get('creees') or [], emporter.get('deplacees') or []
+        if emporter.get('premiere') and not (gardees or occupes or jointes):
+            return ""
+        salle = emporter.get('salle')
+        nom = salle.name if salle else nom
+        phrase = ""
+        details = dict(premier=plan_salle.NUMEROS_EMPORTER[0],
+                       dernier=plan_salle.NUMEROS_EMPORTER[-1],
+                       tables=nombre(plan_salle.NB_TABLES_EMPORTER, "table"),
+                       rangees=plan_salle.RANGEES_EMPORTER,
+                       colonnes=plan_salle.COLONNES_EMPORTER)
+        if emporter.get('nouvelle'):
+            phrase += _(" Nouvelle salle « %(nom)s » sur la caisse : les tables à emporter, "
+                        "%(premier)d à %(dernier)d (%(tables)s d'une place, en %(rangees)d rangées "
+                        "de %(colonnes)d), dans leur salle, après la salle « %(principale)s » (un "
+                        "onglet par salle sur la caisse).", nom=nom, principale=nom_principale,
+                        **details)
+            autres = emporter.get('autres_caisses')
+            if autres:
+                phrase += _(" Elle est aussi sur %(caisses)s, qui partage%(nt)s la salle "
+                            "« %(principale)s ».",
+                            caisses=accord(autres, "la caisse ", "les caisses ")
+                            + ", ".join("« %s »" % c.name for c in autres),
+                            nt="nt" if len(autres) > 1 else "", principale=nom_principale)
+            archivees, ailleurs = emporter.get('archivees'), emporter.get('ailleurs')
+            if archivees:
+                phrase += _(" %(salles)s %(noms)s que vous aviez %(supprimee)s (archivée"
+                            "%(s)s) %(est)s pas %(reprise)s : %(elle)s reste%(nt)s archivée%(s)s.",
+                            salles=accord(archivees, "Votre salle", "Vos salles"),
+                            noms=", ".join("« %s »" % s.name for s in archivees),
+                            supprimee=accord(archivees, "supprimée", "supprimées"),
+                            s="" if len(archivees) == 1 else "s",
+                            est=accord(archivees, "n'est", "ne sont"),
+                            reprise=accord(archivees, "reprise", "reprises"),
+                            elle=accord(archivees, "elle", "elles"),
+                            nt="" if len(archivees) == 1 else "nt")
+            if ailleurs:
+                phrase += _(" %(salles)s %(noms)s, sur aucune caisse ou sur une autre caisse, "
+                            "%(est)s pas %(touchee)s.",
+                            salles=accord(ailleurs, "Votre salle", "Vos salles"),
+                            noms=", ".join("« %s »" % s.name for s in ailleurs),
+                            est=accord(ailleurs, "n'est", "ne sont"),
+                            touchee=accord(ailleurs, "touchée", "touchées"))
+        elif emporter.get('adoptee'):
+            phrase += _(" Votre salle « %(nom)s », qui n'avait aucune table, reçoit les tables à "
+                        "emporter, %(premier)d à %(dernier)d (%(tables)s d'une place, en "
+                        "%(rangees)d rangées de %(colonnes)d).", nom=nom, **details)
+        if deplacees:
+            phrase += _(" %(tables)s %(numeros)s %(quittent)s la salle « %(principale)s » pour la "
+                        "salle « %(nom)s », à une nouvelle place, plus %(grandes)s : %(memes)s, "
+                        "%(leurs)s additions, ouvertes ou payées, restent dessus.",
+                        tables=accord(deplacees, "La table", "Les tables"),
+                        numeros=plages(deplacees), nom=nom, principale=nom_principale,
+                        quittent=accord(deplacees, "quitte", "quittent"),
+                        grandes=accord(deplacees, "grande", "grandes"),
+                        memes=accord(deplacees, "c'est la même table", "ce sont les mêmes tables"),
+                        leurs=accord(deplacees, "ses", "leurs"))
+        if creees:
+            phrase += _(" %(tables)s dans la salle « %(nom)s » : %(numeros)s.",
+                        tables=nombre(len(creees), "table créée", "tables créées"), nom=nom,
+                        numeros=plages(creees))
+        if emporter.get('en_service'):
+            phrase += _(" %(tables)s %(numeros)s : une addition y est ouverte, elle continue dans "
+                        "la salle « %(nom)s ».",
+                        tables=accord(emporter['en_service'], "Table", "Tables"),
+                        numeros=plages(emporter['en_service']), nom=nom)
+        if emporter.get('groupes'):
+            groupes = emporter['groupes']
+            phrase += _(" %(groupes)s %(noms)s %(suit)s dans la salle « %(nom)s ».",
+                        groupes=accord(groupes, "Le groupe ouvert", "Les groupes ouverts"),
+                        noms=", ".join(groupe for groupe, _table in groupes), nom=nom,
+                        suit=accord(groupes, "suit sa table", "suivent leur table"))
+        if emporter.get('fond') == 'remplace':
+            phrase += _(" L'image des noms des blocs de la salle « %(principale)s » n'a plus "
+                        "« À EMPORTER ».", principale=nom_principale)
+        if gardees:
+            phrase += _(" %(tables)s %(numeros)s : %(deplacees)s par vous, %(reste)s « %(principale)s » "
+                        "— le module ne touche jamais une table que vous avez modifiée.",
+                        tables=accord(gardees, "Table", "Tables"), numeros=plages(gardees),
+                        deplacees=accord(gardees, "déplacée ou redimensionnée",
+                                         "déplacées ou redimensionnées"),
+                        reste=accord(gardees, "elle reste dans la salle",
+                                     "elles restent dans la salle"),
+                        principale=nom_principale)
+        if jointes:
+            phrase += _(" %(tables)s %(numeros)s : %(reunie)s à une autre table sur la caisse "
+                        "(tables réunies) ; %(reste)s dans la salle « %(principale)s » pour "
+                        "l'instant (%(seule)s, dans l'autre salle). Encaissez l'addition de ces "
+                        "tables (la "
+                        "caisse les sépare alors d'elle-même), puis relancez %(relancer)s : "
+                        "%(deplacee)s alors.",
+                        tables=accord(jointes, "Table", "Tables"), numeros=plages(jointes),
+                        reunie=accord(jointes, "réunie", "réunies"),
+                        reste=accord(jointes, "elle reste", "elles restent"),
+                        seule=accord(jointes, "déplacée seule, elle serait dessinée et ouverte "
+                                     "avec sa table réunie",
+                                     "déplacées seules, elles seraient dessinées et ouvertes "
+                                     "avec leur table réunie"),
+                        principale=nom_principale, relancer=relancer,
+                        deplacee=accord(jointes, "elle sera déplacée", "elles seront déplacées"))
+        if occupes:
+            portees, archivees = [], []
+            for numero, tables in occupes:
+                table = tables[:1]
+                if len(tables) > 1:
+                    portees.append(_("%d (porté par deux tables)", numero))
+                elif not table.active:
+                    portees.append(_("%d (table archivée)", numero))
+                    archivees.append(numero)
+                else:
+                    portees.append(_("%(numero)d (salle « %(salle)s »)", numero=numero,
+                                     salle=table.floor_id.name or "—"))
+            phrase += _(" %(numeros)s : %(deja)s par une table à vous ; aucune table n'est créée "
+                        "sous %(ce)s (jamais deux tables du même numéro).",
+                        numeros=accord(occupes, "Le numéro ", "Les numéros ") + ", ".join(portees),
+                        deja=accord(occupes, "déjà porté", "déjà portés"),
+                        ce=accord(occupes, "ce numéro", "ces numéros"))
+            if archivees:
+                phrase += _(" %(tables)s %(numeros)s %(est)s archivée%(s)s (retirée%(s)s sur la "
+                            "caisse) : invisible%(s)s sur la caisse comme dans les Plans de salle, "
+                            "%(elle)s garde%(nt)s %(son)s numéro. Pour %(l)savoir dans la salle "
+                            "« %(nom)s », demandez à AITE de %(la)s réactiver ou de %(lui)s donner "
+                            "un autre numéro, puis relancez %(relancer)s.",
+                            tables=accord(archivees, "La table", "Les tables"),
+                            numeros=plages(archivees), nom=nom, relancer=relancer,
+                            est=accord(archivees, "est", "sont"),
+                            s="" if len(archivees) == 1 else "s",
+                            nt="" if len(archivees) == 1 else "nt",
+                            elle=accord(archivees, "elle", "elles"),
+                            son=accord(archivees, "son", "leur"),
+                            l=accord(archivees, "l'", "les "),
+                            la=accord(archivees, "la", "les"),
+                            lui=accord(archivees, "lui", "leur"))
+        else:
+            archivees = []
+        manquent = sorted(gardees + [numero for numero, _tables in occupes
+                                     if numero not in archivees])
+        if manquent:
+            phrase += _(" La salle « %(nom)s » n'a donc pas encore %(les)s %(numeros)s : pour "
+                        "qu'%(elle)s y %(soit)s, mettez-y vous-même %(votre)s (Point de Vente → "
+                        "Configuration → Plans de salle) ou %(donnez)s un autre numéro, puis "
+                        "relancez %(relancer)s : %(pose)s alors.",
+                        nom=nom, numeros=plages(manquent),
+                        les=accord(manquent, "la table", "les tables"),
+                        elle=accord(manquent, "elle", "elles"),
+                        soit=accord(manquent, "soit", "soient"),
+                        votre=accord(manquent, "votre table", "vos tables"),
+                        donnez=accord(manquent, "donnez-lui", "donnez-leur"),
+                        relancer=relancer,
+                        pose=accord(manquent, "le numéro libéré sera posé",
+                                    "les numéros libérés seront posés"))
         return phrase
 
     def _bilan_sans_13(self, salle):

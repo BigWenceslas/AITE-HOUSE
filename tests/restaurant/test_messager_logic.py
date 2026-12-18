@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Restaurant Le Messager — le plan réel de la salle (63 tables en 7 blocs,
-numérotées 1 à 35 sans 13), le passage de l'ancienne numérotation (1 à 34) à
-la nouvelle, et les écrans de cuisine, tests sans Odoo.
+Restaurant Le Messager — le plan réel de la salle « Salle » (58 tables en
+6 blocs, numérotées 1 à 35 sans 13), la salle « À emporter » (30 tables, 300 à
+329), le passage de l'ancienne numérotation (1 à 34) à la nouvelle, celui
+des tables 300 à 304 de la salle « Salle » à la salle « À emporter », et les
+écrans de cuisine, tests sans Odoo.
 
 ``addons/aite_resto_messager/models/plan_salle.py`` et ``plan_ecrans.py`` sont
 des fichiers Python purs, sans import d'Odoo : ils sont chargés tels quels, et
@@ -10,6 +12,7 @@ c'est donc le code livré qui est testé, pas une copie.
 
 Lancer : python3 -m unittest discover -s tests/restaurant -p "test_*.py"
 """
+import hashlib
 import importlib.util
 import json
 import os
@@ -31,10 +34,12 @@ def _charger(nom):
 plan_salle, CHEMIN_SALLE = _charger('plan_salle')
 plan_ecrans, CHEMIN_ECRANS = _charger('plan_ecrans')
 
-# Zone du plan mesurée dans Chrome (16/12/2026, les deux versions d'Odoo 18),
-# barre, phrase d'état et légende déduites, salle unique : la plus petite des
-# deux versions pour une tablette en paysage de 1 024 × 768 et de 1 280 × 800.
-ZONES = {'1024x768': (1024, 633), '1280x800': (1280, 665)}
+# Zone du plan mesurée dans Chrome, barre, rangée des onglets des deux salles
+# (avec la phrase d'état) et légende déduites : aite_pos_restaurant
+# 18.0.1.0.20, Odoo du client, 18/12/2026 (avec une seule salle, le
+# 16/12/2026 : 1 024 × 633 et 1 280 × 665), pour une tablette en paysage de
+# 1 024 × 768 et de 1 280 × 800.
+ZONES = {'1024x768': (1024, 632), '1280x800': (1280, 662)}
 
 # Le plan attendu, écrit ici une seconde fois, bloc par bloc, tel que le
 # client l'a dessiné, sans table 13 (demande du 18/12/2026 : « après 12 c'est
@@ -47,19 +52,27 @@ DESSIN_DU_CLIENT = {
     'hall2': [[n] for n in range(35, 22, -1)],
     'vip2': [[111, 110, 109, 108], [107, 106, 105, 104], [103, 102, 101, 100]],
     'vip1': [[211, 210, 209, 208], [207, 206, 205, 204], [203, 202, 201, 200]],
-    'emporter': [[300, 301, 302, 303, 304]],
 }
 # Le même plan tel que le module le posait en 18.0.1.0.2 et 18.0.1.0.3
-# (numéros 1 à 34, avec 13) : seuls les halls et le Bridge changent.
+# (numéros 1 à 34, avec 13) : seuls les halls et le Bridge changent ; le bloc
+# « À emporter » (300 à 304) était dans la salle, en haut au centre.
 DESSIN_0103 = dict(
     DESSIN_DU_CLIENT,
     hall1=[[n] for n in range(17, 4, -1)],
     bridge=[[18, 19], [21, 20]],
     hall2=[[n] for n in range(34, 21, -1)],
+    emporter=[[300, 301, 302, 303, 304]],
 )
 NUMEROS_ATTENDUS = (list(range(1, 13)) + list(range(14, 36)) + list(range(100, 112))
-                    + list(range(200, 212)) + list(range(300, 305)))
-PLACES = {'comptoir': 1, 'hall1': 4, 'bridge': 2, 'hall2': 4, 'vip2': 2, 'vip1': 2, 'emporter': 1}
+                    + list(range(200, 212)))
+# Les numéros de la salle telle que la laissait 18.0.1.0.4 : sans 13, avec le
+# bloc « À emporter ».
+NUMEROS_0104 = NUMEROS_ATTENDUS + list(range(300, 305))
+PLACES = {'comptoir': 1, 'hall1': 4, 'bridge': 2, 'hall2': 4, 'vip2': 2, 'vip1': 2}
+# La salle « À emporter » telle que le client l'a demandée (18/12/2026 : « au
+# moins 30 tables ») et telle que nous l'avons dessinée : 5 rangées de 6, de
+# gauche à droite puis de haut en bas.
+DESSIN_EMPORTER = [list(range(300 + 6 * r, 306 + 6 * r)) for r in range(5)]
 
 
 def _boite(table):
@@ -86,20 +99,22 @@ class TestPlanReel(unittest.TestCase):
     def setUp(self):
         self.tables = {n: plan_salle.table_du_plan(n) for n in plan_salle.NUMEROS}
 
-    def test_63_tables_les_bons_numeros(self):
-        self.assertEqual(plan_salle.NB_TABLES, 63)
+    def test_58_tables_les_bons_numeros(self):
+        self.assertEqual(plan_salle.NB_TABLES, 58)
         self.assertEqual(list(plan_salle.NUMEROS), NUMEROS_ATTENDUS)
-        self.assertEqual(len(set(plan_salle.NUMEROS)), 63, "aucun numéro en double")
+        self.assertEqual(len(set(plan_salle.NUMEROS)), 58, "aucun numéro en double")
         self.assertNotIn(13, plan_salle.NUMEROS, "aucune table 13")
         self.assertIsNone(plan_salle.table_du_plan(13))
         self.assertIsNotNone(plan_salle.table_du_plan(35))
         self.assertIsNone(plan_salle.table_du_plan(36))
         self.assertIsNone(plan_salle.table_du_plan(81))
         self.assertIsNone(plan_salle.table_du_plan(0))
+        for numero in range(300, 330):
+            self.assertIsNone(plan_salle.table_du_plan(numero), "les tables à emporter ont leur salle")
 
-    def test_sept_blocs_leurs_noms_et_leurs_places(self):
+    def test_six_blocs_leurs_noms_et_leurs_places(self):
         self.assertEqual([nom for nom, _places in plan_salle.BLOCS.values()],
-                         ["Comptoir", "Hall 1", "Bridge", "Hall 2", "VIP 2", "VIP 1", "À emporter"])
+                         ["Comptoir", "Hall 1", "Bridge", "Hall 2", "VIP 2", "VIP 1"])
         self.assertEqual({cle: places for cle, (_nom, places) in plan_salle.BLOCS.items()}, PLACES)
         par_bloc = {}
         for numero in plan_salle.NUMEROS:
@@ -108,7 +123,6 @@ class TestPlanReel(unittest.TestCase):
                           for cle, rangees in DESSIN_DU_CLIENT.items()}, par_bloc)
         self.assertEqual(plan_salle.TABLES[105][0], 'vip2')
         self.assertEqual(plan_salle.TABLES[207][0], 'vip1')
-        self.assertEqual(plan_salle.TABLES[300][0], 'emporter')
         for numero, table in self.tables.items():
             self.assertEqual(table['seats'], PLACES[plan_salle.TABLES[numero][0]], numero)
             self.assertEqual(table['shape'], 'square', numero)
@@ -131,8 +145,9 @@ class TestPlanReel(unittest.TestCase):
 
     def test_les_blocs_sont_places_comme_sur_le_dessin_du_client(self):
         """L'entrée du public en haut, le comptoir en bas ; Hall 1 à gauche,
-        Hall 2 à droite ; au centre, de haut en bas : À emporter, VIP 1,
-        Bridge, VIP 2, Comptoir."""
+        Hall 2 à droite ; au centre, de haut en bas : VIP 1, Bridge, VIP 2,
+        Comptoir (la place de l'ancien bloc « À emporter », en haut, reste
+        libre : aucune table n'a bougé)."""
         def emprise(bloc):
             boites = [_boite(self.tables[n]) for n in plan_salle.NUMEROS
                       if plan_salle.TABLES[n][0] == bloc]
@@ -140,7 +155,7 @@ class TestPlanReel(unittest.TestCase):
                     max(b[2] for b in boites), max(b[3] for b in boites))
 
         blocs = {bloc: emprise(bloc) for bloc in plan_salle.BLOCS}
-        centre = ['emporter', 'vip1', 'bridge', 'vip2', 'comptoir']
+        centre = ['vip1', 'bridge', 'vip2', 'comptoir']
         for dessus, dessous in zip(centre, centre[1:]):
             self.assertLessEqual(blocs[dessus][3], blocs[dessous][1], (dessus, dessous))
         for bloc in centre:
@@ -223,6 +238,18 @@ class TestNomsDesBlocs(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(MODULE, 'data', 'fabriquer_fond_salle.py')),
                         "le script qui refait l'image est gardé à côté")
 
+    def test_l_image_n_est_plus_celle_de_18_0_1_0_4(self):
+        """L'image livrée jusqu'en 18.0.1.0.4 portait « À EMPORTER » : la
+        nouvelle n'a plus ce nom, et l'ancienne est reconnue par son
+        empreinte (une salle qui l'a encore reçoit la nouvelle)."""
+        textes = [texte for texte, _gauche, _haut in plan_salle.ETIQUETTES]
+        self.assertNotIn("À EMPORTER", textes)
+        with open(os.path.join(MODULE, 'data', 'fond_salle.png'), 'rb') as fichier:
+            empreinte = hashlib.sha256(fichier.read()).hexdigest()
+        self.assertNotIn(empreinte, plan_salle.EMPREINTES_FONDS_0104)
+        self.assertEqual(len(plan_salle.EMPREINTES_FONDS_0104), 1)
+        self.assertEqual(len(plan_salle.EMPREINTES_FONDS_0104[0]), 64)
+
 
 class TestRepriseDes12Tables(unittest.TestCase):
     """Mise à niveau d'une base qui avait reçu la salle de 12 tables."""
@@ -265,7 +292,7 @@ class TestRepriseDes12Tables(unittest.TestCase):
         self.assertEqual(plan_salle.etat_table(1, plan_salle.table_du_plan(1)), 'plan')
 
     def test_decisions_base_neuve(self):
-        for numero in (1, 12, 14, 35, 100, 211, 304):
+        for numero in (1, 12, 14, 35, 100, 211):
             self.assertEqual(plan_salle.decision_table(numero, None, False), 'creer')
         self.assertEqual(plan_salle.decision_table(1, 'odoo', False), 'replacer')
         # Une table créée à la main avant la pose reste au client, même si elle
@@ -283,7 +310,7 @@ class TestRepriseDes12Tables(unittest.TestCase):
         self.assertEqual(d(11, None, True), 'absente')
         self.assertEqual(d(12, None, True), 'absente')
         # Les autres numéros du plan, jamais reçus : créés.
-        for numero in (14, 35, 100, 211, 300, 304):
+        for numero in (14, 35, 100, 211):
             self.assertEqual(d(numero, None, True), 'creer')
         # Un numéro déjà porté (table renumérotée par le client) : jamais de doublon.
         self.assertEqual(d(105, 'client', True), 'laisser')
@@ -336,8 +363,10 @@ class TestSans13(unittest.TestCase):
                 self.assertEqual(plan_salle.table_du_plan_0103(numero),
                                  plan_salle.table_du_plan(numero), numero)
         self.assertEqual(plan_salle.A_RENUMEROTER, tuple(range(13, 35)))
-        # Mêmes places en tout : l'image des noms des blocs ne change pas.
-        self.assertEqual(sorted(plan_salle.TABLES.values()),
+        # Mêmes places en tout, plus l'ancien bloc « À emporter » (qui a,
+        # depuis 18.0.1.0.5, sa propre salle).
+        self.assertEqual(sorted(list(plan_salle.TABLES.values())
+                                + list(plan_salle.TABLES_EMPORTER_0104.values())),
                          sorted(plan_salle.TABLES_0103.values()))
 
     def test_etat_d_une_table_de_l_ancien_plan(self):
@@ -348,9 +377,14 @@ class TestSans13(unittest.TestCase):
         self.assertEqual(plan_salle.etat_table(13, plan_salle.table_du_plan_0103(13)),
                          'plan_0103')
         # Hors des numéros qui changent, les deux plans sont les mêmes : « plan ».
-        for numero in (1, 12, 100, 304):
+        for numero in (1, 12, 100, 211):
             self.assertEqual(plan_salle.etat_table(numero, plan_salle.table_du_plan_0103(numero)),
                              'plan', numero)
+        # L'ancien bloc « À emporter » : une table du module (elle désigne la
+        # salle du module), à faire passer dans la salle « À emporter ».
+        self.assertEqual(plan_salle.etat_table(304, plan_salle.table_du_plan_0103(304)),
+                         'emporter_0104')
+        self.assertIn('emporter_0104', plan_salle.ETATS_DU_MODULE)
         # Déplacée, redimensionnée, archivée, dans une autre salle, en double : au client.
         for champ_, valeur in (('position_h', 9), ('position_v', 17), ('width', 151),
                                ('height', 40), ('seats', 6), ('shape', 'round')):
@@ -377,7 +411,7 @@ class TestSans13(unittest.TestCase):
         self.assertEqual(bloquees, [])
         self.assertEqual(a_faire, [(n, n + 1) for n in range(34, 12, -1)])
         self.assertEqual(a_faire[0], (34, 35), "34 → 35 d'abord")
-        self.assertEqual(self._rejouer(occupes, a_faire), list(plan_salle.NUMEROS))
+        self.assertEqual(self._rejouer(occupes, a_faire), NUMEROS_0104)
 
     def test_table_du_client_laissee_et_numero_cible_pris(self):
         """La table 20 modifiée par le client garde son numéro : la 19 ne
@@ -478,7 +512,7 @@ class TestSans13(unittest.TestCase):
         occupes[occupes.index(34)] = 35          # le client, à la main
         a_faire, bloquees = plan_salle.renumerotation(set(range(13, 34)), occupes)
         self.assertEqual(bloquees, [])
-        self.assertEqual(self._rejouer(occupes, a_faire), list(plan_salle.NUMEROS))
+        self.assertEqual(self._rejouer(occupes, a_faire), NUMEROS_0104)
 
     def test_obstacles(self):
         self.assertEqual(plan_salle.obstacles([]), [])
@@ -494,6 +528,205 @@ class TestSans13(unittest.TestCase):
         self.assertEqual(plan_salle.plages(range(14, 27)), "14 à 26")
         self.assertEqual(plan_salle.plages([21]), "21")
         self.assertEqual(plan_salle.plages([]), "")
+
+
+class TestSalleEmporter(unittest.TestCase):
+    """18.0.1.0.5 — demande du client du 18/12/2026 : « le client souhaite
+    avoir une deuxième plan avec au moins 30 table pour les emporter ». Une
+    deuxième salle, « À emporter » : 300 à 329 ; les tables 300 à 304 de la
+    salle « Salle » y passent à la mise à niveau."""
+
+    def setUp(self):
+        self.tables = {n: plan_salle.table_emporter(n) for n in plan_salle.NUMEROS_EMPORTER}
+
+    def test_30_tables_300_a_329_une_place(self):
+        self.assertEqual(plan_salle.NOM_SALLE_EMPORTER, "À emporter")
+        self.assertEqual(plan_salle.NB_TABLES_EMPORTER, 30)
+        self.assertEqual(list(plan_salle.NUMEROS_EMPORTER), list(range(300, 330)))
+        self.assertIsNone(plan_salle.table_emporter(299))
+        self.assertIsNone(plan_salle.table_emporter(330))
+        self.assertIsNone(plan_salle.table_emporter(5))
+        for numero, table in self.tables.items():
+            self.assertEqual((table['seats'], table['shape']), (1, 'square'), numero)
+        # Aucun numéro commun avec la salle « Salle » : 88 numéros distincts.
+        self.assertFalse(set(plan_salle.NUMEROS) & set(plan_salle.NUMEROS_EMPORTER))
+        self.assertEqual(len(set(plan_salle.NUMEROS) | set(plan_salle.NUMEROS_EMPORTER)), 88)
+
+    def test_cinq_rangees_de_six_de_gauche_a_droite_puis_de_haut_en_bas(self):
+        hauts = []
+        for rangee in DESSIN_EMPORTER:
+            haut = {self.tables[n]['position_v'] for n in rangee}
+            self.assertEqual(len(haut), 1, rangee)
+            hauts.append(haut.pop())
+            gauches = [self.tables[n]['position_h'] for n in rangee]
+            self.assertEqual(gauches, sorted(set(gauches)), rangee)
+        self.assertEqual(hauts, sorted(set(hauts)))
+        # 300 en haut à gauche, 329 en bas à droite.
+        coins = {n: (t['position_h'], t['position_v']) for n, t in self.tables.items()}
+        self.assertEqual(coins[300], min(coins.values()))
+        self.assertEqual(coins[329], max(coins.values()))
+        # Les colonnes sont les mêmes d'une rangée à l'autre.
+        for colonne in range(6):
+            self.assertEqual(len({self.tables[r[colonne]]['position_h'] for r in DESSIN_EMPORTER}), 1)
+
+    def test_aucune_table_n_en_recouvre_une_autre_et_toutes_sont_grandes(self):
+        tables = list(self.tables.items())
+        for i, (a, ta) in enumerate(tables):
+            for b, tb in tables[i + 1:]:
+                large = (_boite(ta)[0] - 12, _boite(ta)[1] - 12, _boite(ta)[2] + 12,
+                         _boite(ta)[3] + 12)
+                self.assertTrue(_separees(large, _boite(tb)),
+                                "les tables %d et %d sont à moins de 12 pixels" % (a, b))
+        # Nettement plus grandes que celles de la salle « Salle » (150 × 46
+        # au plus) : plus de deux fois leur surface.
+        plus_grande = max(t[3] * t[4] for t in plan_salle.TABLES.values())
+        for numero, table in self.tables.items():
+            self.assertGreater(table['width'] * table['height'], 2 * plus_grande, numero)
+            self.assertGreaterEqual(table['height'], 100, numero)
+
+    def test_meme_emprise_que_la_salle(self):
+        """Même emprise que la salle « Salle » : la caisse met les deux salles
+        à la même échelle, et elles tiennent sans défilement à 1 024 × 768."""
+        self.assertEqual(plan_salle.EMPRISE_EMPORTER, plan_salle.EMPRISE)
+        self.assertEqual(plan_salle.EMPRISE_EMPORTER, (1016, 621))
+        self.assertGreaterEqual(min(_boite(t)[0] for t in self.tables.values()), 8)
+        self.assertGreaterEqual(min(_boite(t)[1] for t in self.tables.values()), 8)
+        for nom, (largeur, hauteur) in ZONES.items():
+            self.assertLessEqual(plan_salle.EMPRISE_EMPORTER[0], largeur, nom)
+            self.assertLessEqual(plan_salle.EMPRISE_EMPORTER[1], hauteur, nom)
+        # Sur la tablette du Messager en plein écran (zone du plan d'au moins
+        # 940 × 380 points avec les onglets des salles), une table fait au
+        # moins 85 × 60 points : bien plus qu'un doigt.
+        echelle = min(940 / 1016, 380 / 621)
+        for numero, table in self.tables.items():
+            self.assertGreater(table['width'] * echelle, 85, numero)
+            self.assertGreater(table['height'] * echelle, 60, numero)
+
+    def test_l_ancien_bloc_est_garde(self):
+        """Le bloc « À emporter » de la salle « Salle » (18.0.1.0.2 à
+        18.0.1.0.4) : 300 à 304, en haut au centre, 120 × 46."""
+        self.assertEqual(list(plan_salle.NUMEROS_EMPORTER_0104), [300, 301, 302, 303, 304])
+        for numero in range(300, 305):
+            ancienne = plan_salle.table_emporter_0104(numero)
+            self.assertEqual(ancienne, plan_salle.table_du_plan_0103(numero), numero)
+            self.assertEqual((ancienne['width'], ancienne['height'], ancienne['position_v']),
+                             (120, 46, 30))
+            self.assertNotEqual([ancienne[c] for c in plan_salle.CHAMPS_PLACE],
+                                [plan_salle.table_emporter(numero)[c]
+                                 for c in plan_salle.CHAMPS_PLACE], numero)
+        self.assertIsNone(plan_salle.table_emporter_0104(305))
+        # Sa place, en haut au centre de la salle, reste libre : elle ne
+        # recouvre aucune table de la salle « Salle ».
+        for numero in range(300, 305):
+            for autre, table in ((n, plan_salle.table_du_plan(n)) for n in plan_salle.NUMEROS):
+                self.assertTrue(_separees(_boite(plan_salle.table_emporter_0104(numero)),
+                                          _boite(table)), (numero, autre))
+
+    def test_etat_d_une_table(self):
+        etat = plan_salle.etat_emporter
+        ancienne = plan_salle.table_emporter_0104(302)
+        self.assertEqual(etat(302, ancienne), 'a_deplacer')
+        # Places et forme changées par le client : elle passe quand même
+        # (elles ne sont pas touchées).
+        self.assertEqual(etat(302, dict(ancienne, seats=3, shape='round')), 'a_deplacer')
+        for champ_, valeur in (('position_h', 9), ('position_v', 31), ('width', 121),
+                               ('height', 40)):
+            self.assertEqual(etat(302, dict(ancienne, **{champ_: valeur})), 'client', champ_)
+        self.assertEqual(etat(302, ancienne, active=False), 'client')
+        self.assertEqual(etat(302, ancienne, seule=False), 'client')
+        self.assertEqual(etat(302, ancienne, ou='autre'), 'client')
+        # Déjà dans la salle « À emporter » : à sa place ou ailleurs.
+        self.assertEqual(etat(302, plan_salle.table_emporter(302), ou='emporter'), 'faite')
+        self.assertEqual(etat(302, ancienne, ou='emporter'), 'faite')
+        self.assertEqual(etat(310, {'position_h': 1}, ou='emporter'), 'faite')
+        self.assertEqual(etat(310, plan_salle.table_emporter(310), ou='emporter', active=False),
+                         'client')
+        # Un numéro 305 à 329 dans la salle « Salle » : une table du client.
+        self.assertEqual(etat(310, plan_salle.table_emporter(310)), 'client')
+        self.assertEqual(etat(310, plan_salle.table_emporter_0104(300)), 'client')
+
+    def test_base_neuve_tout_est_cree(self):
+        a_faire = plan_salle.emporter_a_faire({})
+        self.assertEqual(a_faire['creer'], list(range(300, 330)))
+        self.assertEqual((a_faire['deplacer'], a_faire['faites'], a_faire['occupes']), ([], [], []))
+        self.assertTrue(a_faire['finie'])
+
+    def test_depuis_18_0_1_0_4_les_cinq_passent_les_autres_sont_crees(self):
+        etats = {n: 'a_deplacer' for n in range(300, 305)}
+        a_faire = plan_salle.emporter_a_faire(etats)
+        self.assertEqual(a_faire['deplacer'], [300, 301, 302, 303, 304])
+        self.assertEqual(a_faire['creer'], list(range(305, 330)))
+        self.assertTrue(a_faire['finie'])
+        # Un état « à déplacer » hors des 300 à 304 ne déplace rien.
+        self.assertEqual(plan_salle.emporter_a_faire({310: 'a_deplacer'})['occupes'], [310])
+
+    def test_table_du_client_et_numero_pris(self):
+        """La 303 déplacée par le client et une table 310 à lui : rien n'est
+        touché ni créé sous ces numéros ; la salle n'est pas finie."""
+        etats = {n: 'a_deplacer' for n in range(300, 305)}
+        etats.update({303: 'client', 310: 'client'})
+        a_faire = plan_salle.emporter_a_faire(etats)
+        self.assertEqual(a_faire['deplacer'], [300, 301, 302, 304])
+        self.assertEqual(a_faire['occupes'], [303, 310])
+        self.assertNotIn(310, a_faire['creer'])
+        self.assertNotIn(303, a_faire['creer'])
+        self.assertEqual(len(a_faire['creer']), 24)
+        self.assertFalse(a_faire['finie'])
+        # Pose suivante : les autres sont reçues ; le client a renuméroté sa
+        # 310 (plus aucune table ne la porte) et mis sa 303 dans la salle.
+        recus = set(a_faire['creer'] + a_faire['deplacer'])
+        a_faire = plan_salle.emporter_a_faire({303: 'faite'}, recus)
+        self.assertEqual((a_faire['creer'], a_faire['faites'], a_faire['deplacer']),
+                         ([310], [303], []))
+        self.assertTrue(a_faire['finie'])
+
+    def test_table_supprimee(self):
+        """Une table 300 à 304 que le client avait supprimée est créée dans
+        la salle « À emporter » ; une table reçue puis supprimée par le client
+        ne revient pas."""
+        etats = {n: 'a_deplacer' for n in (300, 301, 302, 303)}
+        self.assertIn(304, plan_salle.emporter_a_faire(etats)['creer'])
+        recus = set(range(300, 330))
+        a_faire = plan_salle.emporter_a_faire({}, recus)
+        self.assertEqual((a_faire['creer'], a_faire['occupes']), ([], []))
+        self.assertTrue(a_faire['finie'])
+
+    def test_table_reunie_attend(self):
+        """Une table 300 à 304 restée à sa place mais réunie à une autre
+        table sur la caisse (``parent_id`` d'Odoo 18) n'est pas déplacée
+        seule : elle attend, la salle n'est pas finie ; rien n'est créé sous
+        son numéro. Les tables séparées : la pose suivante la déplace."""
+        etat = plan_salle.etat_emporter
+        ancienne = plan_salle.table_emporter_0104(304)
+        self.assertEqual(etat(304, ancienne, jointe=True), 'jointe')
+        # Réunie mais déjà dans la salle « À emporter », ou modifiée par le
+        # client : comme avant.
+        self.assertEqual(etat(304, ancienne, ou='emporter', jointe=True), 'faite')
+        self.assertEqual(etat(304, dict(ancienne, position_h=9), jointe=True), 'client')
+        self.assertEqual(etat(304, ancienne, active=False, jointe=True), 'client')
+        etats = {n: 'a_deplacer' for n in range(300, 305)}
+        etats.update({301: 'jointe', 304: 'jointe'})
+        a_faire = plan_salle.emporter_a_faire(etats)
+        self.assertEqual(a_faire['jointes'], [301, 304])
+        self.assertEqual(a_faire['deplacer'], [300, 302, 303])
+        self.assertEqual(a_faire['occupes'], [])
+        self.assertNotIn(301, a_faire['creer'])
+        self.assertNotIn(304, a_faire['creer'])
+        self.assertFalse(a_faire['finie'])
+        recus = set(a_faire['creer'] + a_faire['deplacer'])
+        a_faire = plan_salle.emporter_a_faire({301: 'a_deplacer', 304: 'a_deplacer'}, recus)
+        self.assertEqual((a_faire['deplacer'], a_faire['creer'], a_faire['jointes']),
+                         ([301, 304], [], []))
+        self.assertTrue(a_faire['finie'])
+        # « jointe » hors des 300 à 304 : un numéro occupé.
+        self.assertEqual(plan_salle.emporter_a_faire({310: 'jointe'})['occupes'], [310])
+
+    def test_rejouee_rien(self):
+        etats = {n: 'faite' for n in range(300, 330)}
+        a_faire = plan_salle.emporter_a_faire(etats)
+        self.assertEqual((a_faire['creer'], a_faire['deplacer']), ([], []))
+        self.assertEqual(a_faire['faites'], list(range(300, 330)))
+        self.assertTrue(a_faire['finie'])
 
 
 def champ(type_='char', comodele=None, requis=False, defaut=False, calcule=False):

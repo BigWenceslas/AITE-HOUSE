@@ -583,7 +583,10 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     mêmes places, Hall 1 18 à 14 puis 12 à 5, Bridge 19 20 / 22 21, Hall 2
     35 à 23 (voir « Corrections après livraison ») ; les numéros cités
     ci-dessus et ci-dessous pour les halls et le Bridge sont ceux de la
-    18.0.1.0.2.
+    18.0.1.0.2. **Depuis la 18.0.1.0.5 (18/12/2026), les tables à emporter
+    ont leur propre salle** « À emporter », 300 à 329 : le bloc « À
+    emporter » et son nom quittent la salle « Salle », qui garde 58 tables
+    en 6 blocs (voir « Corrections après livraison »).
     Le plan est dans `models/plan_salle.py` (place et taille de chaque
     table : 150 × 41 pixels dans les halls, 150 × 46 au centre, 120 × 46 à
     emporter). Places : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1 —
@@ -1491,6 +1494,210 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     `pos_self_order` (non utilisé au Messager), qui garderaient l'ancien
     numéro. **Non essayé** sur la base du client, sur la vraie tablette ni
     sur Odoo Enterprise.
+
+- **`aite_resto_messager` 18.0.1.0.5 et `aite_pos_restaurant` 18.0.1.0.20 —
+  une deuxième salle « À emporter » de 30 tables (18/12/2026)** (demande du
+  client : « le client souhaite avoir une deuxième plan avec au moins 30
+  table pour les emporter »). Modules : `aite_resto_messager` 18.0.1.0.4 →
+  **18.0.1.0.5**, `aite_resto_messager_demo` 18.0.1.0.3 → **18.0.1.0.4**
+  (suit, données de test inchangées), `aite_pos_restaurant` 18.0.1.0.19 →
+  **18.0.1.0.20**.
+  - **Les deux salles de la caisse « Restaurant »**, dans cet ordre (un
+    onglet par salle en haut du plan) :
+    - **« Salle »** : 58 tables en 6 blocs, aux mêmes places qu'avant (Hall
+      1, Hall 2, VIP 1, Bridge, VIP 2, Comptoir ; 1 à 12 et 14 à 35, 100 à
+      111, 200 à 211). Le bloc « À emporter » (300 à 304, en haut au
+      centre) la quitte ; aucune autre table ne bouge. Le nom « À
+      EMPORTER » disparaît de l'image des noms des blocs
+      (`data/fond_salle.png`, refaite par `data/fabriquer_fond_salle.py`,
+      toujours 1 016 × 621 pixels).
+    - **« À emporter »** : 30 tables, **300 à 329**, une place chacune, en
+      **5 rangées de 6** (300 à 305 en haut, 324 à 329 en bas). Chaque
+      table fait 148 × 105 pixels de dessin (plus de deux fois la surface
+      d'une table de la salle, 150 × 41 ou 150 × 46), espacées de 24 pixels
+      en largeur et 18 en hauteur : colonnes à 8 + 172 × c, rangées à 24 +
+      123 × r. La salle a exactement la même emprise que la salle « Salle »
+      (1 016 × 621) : les deux salles ont donc **la même échelle** à
+      l'écran (les tables à emporter, dessinées plus grandes, restent plus
+      grandes). Pas d'image de fond : le nom de la salle est sur son
+      onglet. Le plan est dans `models/plan_salle.py` (`TABLES_EMPORTER`).
+  - **La caisse avec deux salles (`aite_pos_restaurant` 18.0.1.0.20).**
+    - Avec une salle, la rangée des onglets d'Odoo était masquée ; avec
+      deux, elle revient. Pour ne pas rapetisser le plan, la phrase d'état
+      (« Touchez une table, puis tapez votre code. ») est écrite dans cette
+      rangée, à droite des onglets, au lieu d'avoir sa propre rangée (sur
+      un téléphone : dessous), et la rangée est plus basse que celle
+      d'Odoo : **44 points au lieu de 66**, onglets de 36 points de haut
+      (6,5 mm sur la tablette du Messager). Sur la tablette en plein écran
+      (960 × 600), le plan est à l'échelle **0,749** dans les deux salles
+      (0,755 avec une seule salle ; 0,713 avec la rangée d'Odoo, premier
+      essai de ce jour).
+    - Le plan de chaque salle est mis à l'échelle de SES tables et de SON
+      image (ou sans image), refaite **dès le toucher sur l'onglet**, avant
+      que la caisse redessine le plan : il passe d'une salle à l'autre sans
+      disparaître, pas même le temps d'une image (mesuré image par image,
+      processeur normal et ralenti six fois : 0 image masquée). Tant que
+      l'échelle de la nouvelle salle ne peut pas être calculée (image pas
+      encore lue), le plan reste masqué — jamais montré à l'échelle de
+      l'autre salle. La salle choisie reste choisie au retour d'une table.
+    - Sous l'échelle 0,5 (la tablette avec ses barres, avant le premier
+      toucher), la durée n'est plus écrite dans les tables, **sauf** dans
+      une table haute qui garde au moins 40 points de haut à l'écran : les
+      tables à emporter (70 × 50 points) gardent leur durée sous le numéro.
+    - Sur un téléphone, la liste montre les tables de la salle choisie, les
+      onglets restent au-dessus. Hors du service à table contrôlé, et avec
+      une seule salle, rien ne change.
+  - **Base neuve** : les deux salles sont posées directement (58 + 30
+    tables, 88 numéros distincts, aucune 13). Une base qui avait la salle de
+    12 tables (18.0.1.0.1) reçoit le plan de 58 tables et la salle « À
+    emporter ».
+  - **Mise à niveau depuis 18.0.1.0.3 (plan 1 à 34) ou 18.0.1.0.4 (sans
+    13)** — à la mise à niveau (ou au menu « Poser la carte Le Messager ») :
+    - la renumérotation sans 13 (18.0.1.0.3 seulement) se fait d'abord,
+      dans la salle « Salle » ; elle ne touche aucune table 300 à 329 ;
+    - la salle « À emporter » est créée, rangée après les autres salles de
+      la caisse, sur la caisse **et sur les autres caisses qui partagent la
+      salle « Salle »** (elles voyaient les tables 300 à 304) ; jamais deux
+      sur la caisse (lien `__aite_resto_messager__.salle_emporter_<caisse>`).
+      Si la caisse a déjà une salle « À emporter » **active** à vous **qui
+      porte des tables actives**, elle est gardée telle quelle et rien
+      n'est posé : la notification le dit (renommez-la, ou retirez-en les
+      tables, puis relancez). Une salle active de ce nom **sans table
+      active** est reprise et reçoit les tables. Une salle de ce nom
+      **archivée** (« Supprimer » dans la caisse archive la salle et ses
+      tables) ou qui n'est pas sur la caisse n'est **jamais reprise** ni
+      touchée : reprise, une salle archivée cacherait les tables à emporter
+      (constat du contrôle contradictoire) ; une salle neuve est créée et
+      la notification nomme l'ancienne ;
+    - chaque table **300 à 304 restée à sa place du plan livré** (active,
+      dans la salle « Salle », seule de son numéro dans la caisse, même
+      place, même taille) **change de salle** : c'est le même
+      enregistrement, seuls sa salle, sa place et sa taille changent (ses
+      places assises et sa forme ne sont pas touchées) ; ses additions,
+      ouvertes ou payées, restent dessus, un groupe ouvert (« 302B ») la
+      suit ;
+    - une table 300 à 304 restée à sa place mais **réunie à une autre
+      table** sur la caisse (tables réunies d'Odoo 18, champ `parent_id` :
+      table mère ou fille) **n'est pas déplacée** cette fois : Odoo dessine
+      une table réunie d'après sa table mère et la toucher ouvre la mère,
+      elle serait donc dessinée et ouverte dans l'autre salle. Elle attend :
+      la notification dit d'encaisser l'addition (la caisse sépare alors
+      les tables d'elle-même) puis de relancer ;
+    - 305 à 329, et toute table 300 à 304 qui n'existe nulle part dans la
+      caisse, sont créées dans la salle « À emporter » ;
+    - une table 300 à 304 **modifiée par vous** (déplacée, redimensionnée)
+      reste dans la salle « Salle », et un numéro 300 à 329 **déjà porté**
+      par une table à vous (autre salle, archivée, deux tables du même
+      numéro) n'est pas créé : jamais deux tables du même numéro. La
+      notification nomme chaque cas et dit quoi faire (pour une table
+      archivée, invisible dans les Plans de salle : la faire réactiver ou
+      renuméroter par AITE) ; une fois la table rangée dans la salle « À
+      emporter » ou le numéro libéré, la pose suivante pose le numéro en
+      attente (registre « table_emporter:<caisse>:<numéro> » par numéro
+      reçu, « salle_emporter_posee:<caisse> » dès que la salle est posée,
+      « salle_emporter:<caisse> » quand les 30 numéros sont reçus ; ensuite
+      la salle est à vous, plus rien n'y est posé) ;
+    - si vous **supprimez (ou archivez) la salle « À emporter »** posée par
+      le module avant qu'elle ait ses 30 numéros, elle n'est **jamais
+      recréée** (la notification le dit une fois) ;
+    - l'image des noms des blocs de la salle « Salle » est remplacée par la
+      nouvelle **seulement si c'est encore exactement l'image livrée**
+      jusqu'en 18.0.1.0.4 (empreinte SHA-256) : une image à vous n'est
+      jamais remplacée ;
+    - **Procédure** : encaisser les additions et fermer les caisses
+      (conseillé ; une caisse restée ouverte reçoit quand même la salle,
+      essayé), mettre à niveau `aite_pos_restaurant` (`aite_resto_messager`
+      suit ; `-u aite_resto_messager` seul ne suffit pas sur une base venue
+      de 18.0.1.0.1, comme avant), puis **recharger la caisse sur chaque
+      tablette**.
+  - **Contrôles contradictoires (18/12/2026)** — deux relectures
+    indépendantes, l'une de la logique de mise à niveau (essais réels avec
+    pièges), l'autre de l'écran de caisse et des textes ; corrigé :
+    - salle « À emporter » archivée du client reprise (ses tables
+      invisibles) : seules les salles actives sont reprises ;
+    - tables réunies (`parent_id`) déplacées seules : elles attendent ;
+    - salle du module supprimée par le client recréée vide au passage
+      suivant : plus jamais recréée (clé « salle_emporter_posee ») ;
+    - conseil « retirez-en toutes les tables » inopérant (retirer une table
+      dans la caisse l'archive) : seules les tables actives comptent ;
+    - conseil faux pour une table 300 à 304 archivée : phrase à part ;
+    - caisse qui partage la salle « Salle » privée des tables 300 à 304 :
+      la nouvelle salle est aussi sur elle ;
+    - tables de la salle trop basses à 960 × 600 avec la rangée des
+      onglets d'Odoo (5,2 mm) : rangée plus basse, 5,5 mm (0,749 au lieu
+      de 0,713) ;
+    - plan masqué une image à chaque changement de salle : échelle calculée
+      dès le toucher sur l'onglet ;
+    - durée jamais écrite sous l'échelle 0,5, même dans les grandes tables
+      à emporter : décidée par la hauteur de la table à l'écran ;
+    - textes (accords, guillemets, nom de la salle principale lu dans la
+      base au lieu de « Salle » écrit en dur, « à leur taille à 1 024 ×
+      768 » de nouveau vrai : échelle 1,008), guide, notes, commentaires
+      datés « 63 tables ».
+    Non corrigé, signalé : une table à emporter demande le nombre de
+    personnes (à décider avec le client) ; le rapport de fermeture et
+    « Personnes et tables » comptent une vente à emporter comme une table
+    servie (à décider) ; une salle « À emporter » du client qui n'est sur
+    aucune caisse n'empêche pas d'en créer une sur la caisse (« jamais
+    deux » s'entend par caisse) ; quand le plan touche le bord de l'écran
+    (1 024 × 768, tablette en portrait), la pastille rouge des tables de la
+    colonne de droite (Hall 2, 305 à 329) est coupée de moitié (déjà le cas
+    pour Hall 2 depuis 18.0.1.0.19 ; pas sur la tablette en paysage).
+  - **Les tests.** Sans Odoo (`tests/restaurant/test_messager_logic.py`) :
+    le plan à 58 tables, l'ancien dessin 18.0.1.0.4 gardé
+    (`table_emporter_0104`), la salle « À emporter » (30 tables, aucune
+    hors de l'emprise, aucun chevauchement, même emprise que la salle),
+    `etat_emporter` et `emporter_a_faire` (à déplacer, à créer, déjà
+    faites, occupées par le client, réunies, table supprimée, rejouée), la
+    nouvelle image (plus celle de 18.0.1.0.4). Dans Odoo
+    (`tests/test_salle.py`, 27 tests) : base neuve (2 salles,
+    58 + 30, numéros uniques, aucune 13) ; mise à niveau depuis le plan
+    18.0.1.0.4 avec une addition ouverte sur 302, un groupe « 302B », une
+    addition payée sur 300 et les places de 301 changées, jouée deux fois ;
+    depuis le plan 18.0.1.0.3 (1 à 34) avec addition ouverte sur 302, sans
+    13 puis À emporter, jouée deux fois ; 303 déplacée et 304 supprimée par
+    le client ; 310 déjà portée par une table du client ; salle « À
+    emporter » du client avec des tables, vide, aux tables archivées,
+    archivée ; tables réunies ; salle du module supprimée ou archivée par
+    le client ; caisse qui partage la salle ; table 300 archivée ; image du
+    client jamais remplacée. `aite_pos_restaurant` :
+    `TestToursUneSalle.test_deux_salles` (tour `AiteDeuxSallesTour`,
+    960 × 600 : phrase dans la rangée des onglets, rangée basse et onglets
+    touchables, échelle de chaque salle, aller-retour entre les salles sans
+    plan masqué (observateur), table de la deuxième salle ouverte puis
+    retour, liste du téléphone).
+  - **Résultats des essais (18/12/2026).** Sans Odoo
+    (`tests/restaurant`) : **84 tests** (71 avant), tous passent.
+    Tests d'`aite_pos_restaurant` et d'`aite_resto_messager` (tours
+    compris), bases neuves : **429 tests** (416 avant) ; sur l'Odoo
+    18 récent, **4 échecs (les 3 de l'Odoo du client et `test_sans_facturation_odoo_refuse_le_rapport_de_session`), les mêmes qu'avant (aucun nouveau)** ; sur l'Odoo 18 du client (mars 2025),
+    **3 échecs (`test_familles_orphelines`, `test_pas_de_partage_hors_mode`, `test_addition_groupee`), les mêmes qu'avant (aucun nouveau)**. Un premier passage, avant les contrôles, avait
+    trouvé `TestInstallation.test_la_salle_s_appelle_salle`
+    d'`aite_pos_restaurant`, qui attendait une seule salle sur la caisse
+    d'une base où `aite_resto_messager` est installé : le test vérifie
+    maintenant que la première salle s'appelle « Salle » et qu'aucune ne
+    porte le nom de la société. Les bases neuves ont 88 tables, 88 numéros
+    distincts (1 à 329), aucune 13.
+    - **Mise à niveau réelle, quatre essais** (code livré le 17/12, commit
+      9a9fee2, `aite_resto_messager` 18.0.1.0.3, plan 1 à 34 ; et code du
+      18/12 matin, commit d7490a9, 18.0.1.0.4, sans 13 ; chacun sur l'Odoo
+      du client avec `-u aite_pos_restaurant` et sur l'Odoo récent avec
+      `-u aite_resto_messager`) : session ouverte, additions ouvertes sur
+      la 302 et sur la 20, groupe « 302B » ouvert sur la 302, addition
+      payée sur la 300. Sur les quatre : renumérotation sans 13 faite avant (22 tables depuis 9a9fee2, aucune depuis d7490a9) ; « Salle » 58 tables et « À emporter » 30 (rangs 1 et 2, une seule salle de ce nom) ; 88 tables, 88 numéros, aucune 13 ; comparaison SQL avant/après : les 63 enregistrements gardés, 25 créés (305 à 329), seules 300 à 304 changent de place et de salle ; additions ouvertes sur la 302 (dans « À emporter ») et sur la 20 (devenue 21 depuis 9a9fee2), groupe « 302B » sur la 302, addition payée sur la 300 dans « À emporter » ; image des noms des blocs remplacée ; seconde mise à niveau identique (tables, additions, salles, liens aux caisses) ; aucune ERROR ni WARNING.
+    - **Essais réels avec pièges** (Odoo du client) : depuis 9a9fee2, salle « À emporter » archivée par le client, 304 réunie à 211 et 200 réunie à 301, 303 déplacée, 300 archivée, table 310 du client, additions ouvertes sur 302, « 302B » et 34 : une nouvelle salle « À emporter » créée (rang 2), l'archivée laissée telle quelle ; 301 et 304 (réunies), 303 (déplacée) et 300 (archivée) restent dans « Salle » ; 302 passe avec ses additions et son groupe ; 310 n'est pas créée une seconde fois ; seconde mise à niveau identique, registre compris ; aucune ERROR. Depuis d7490a9, avec une caisse « Bar » qui partage « Salle » : la nouvelle salle est sur les deux caisses ; la salle du module supprimée ensuite par le client n'est pas recréée à la mise à niveau suivante, et la notification le dit.
+    - **Captures** (Playwright, base de démonstration neuve, Odoo du
+      client) : 960 × 600 (tablette en plein écran) : échelle 0,749 dans les deux salles, rangée des onglets de 44 points, onglets de 36 points de haut ; plus petite table de « Salle » 112 × 31 points (5,5 mm sur la tablette), de « À emporter » 111 × 79 ; 960 × 430 (barres d'Android) : 0,475, durée écrite sur la 305 ; portrait 600 × 960 et 600 × 790 : 0,591 ; 1 280 × 800 : 1,066 ; 1 024 × 768 : 1,008 ; téléphone 390 × 844 : liste de la salle choisie, deux onglets. Partout : aucun chevauchement, rien hors de l'écran ni sous les onglets, plan jamais masqué au changement de salle (mesuré image par image, aussi avec le processeur ralenti six fois) ; la 305 s'ouvre (code, « 1 » personne, commande sur la 305 de « À emporter »).
+  - **À savoir.** Une table à emporter demande, comme toute table, le
+    nombre de personnes (une touche ; « 1 » est proposé). Une salle « À
+    emporter » reprise (sans table) garde son rang parmi les salles de la
+    caisse. Une salle du module que vous retirez de la caisse n'y est pas
+    remise. Taper « 310 » avec le bouton « Table » ouvre la table 310 de la
+    salle « À emporter », quelle que soit la salle affichée (lu dans le code
+    d'Odoo 18 : la table est cherchée dans la salle affichée, puis dans
+    toutes ; non essayé). **Non essayé** sur la base du client, sur la
+    vraie tablette ni sur Odoo Enterprise (l'écran de cuisine affiche la
+    table : à vérifier pour 300 à 329).
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

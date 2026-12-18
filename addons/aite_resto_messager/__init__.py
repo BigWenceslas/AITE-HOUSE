@@ -6,8 +6,9 @@ La carte finale (data/carte_finale.json, 199 produits) est posée UNE FOIS par
 - à l'installation et à chaque mise à niveau (data/carte_data.xml), dans
   chaque société qui a un plan comptable et une caisse au service à table
   contrôlé ; une fois posée, la carte appartient au client (rien d'existant
-  n'est modifié, rien de ce qu'il a retiré ne revient) ; la salle (une salle,
-  63 tables en 7 blocs : models/plan_salle.py) et, sur Odoo Enterprise, les quatre
+  n'est modifié, rien de ce qu'il a retiré ne revient) ; les salles (« Salle »,
+  58 tables en 6 blocs, et « À emporter », 30 tables : models/plan_salle.py) et,
+  sur Odoo Enterprise, les quatre
   écrans de cuisine (models/plan_ecrans.py) suivent la même règle ;
 - juste après le premier chargement d'un plan comptable (base neuve installée
   d'un seul geste : Odoo charge le plan APRÈS les données des modules,

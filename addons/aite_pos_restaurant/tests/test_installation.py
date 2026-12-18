@@ -181,7 +181,12 @@ class TestInstallation(RestaurantCommon):
         self.assertFalse(bar.payment_method_ids.filtered('split_transactions'))
 
     def test_la_salle_s_appelle_salle(self):
-        self.assertEqual(self._restaurant().floor_ids.mapped('name'), ["Salle"])
+        # La salle créée d'office par pos_restaurant est la première de la
+        # caisse. Une autre salle peut venir d'un module installé sur la même
+        # base (aite_resto_messager 18.0.1.0.5 : « À emporter », après).
+        salles = self._restaurant().floor_ids
+        self.assertEqual(salles[:1].mapped('name'), ["Salle"])
+        self.assertNotIn(self.company.name, salles.mapped('name'))
 
     def test_rejouer_le_crochet_ne_cree_rien_de_plus(self):
         avant = self._photo()

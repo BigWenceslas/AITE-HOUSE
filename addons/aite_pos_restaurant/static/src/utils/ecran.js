@@ -32,6 +32,12 @@ export const ECHELLE_MAX = 1.5;
  * La couleur dit toujours l'état de la table. */
 export const ECHELLE_SANS_DUREE = 0.5;
 
+/** Sous l'échelle ECHELLE_SANS_DUREE, une table haute (numéro au-dessus,
+ * durée dessous) qui garde à l'écran au moins cette hauteur, en points,
+ * garde sa durée (18.0.1.0.20) : numéro de 13 points et durée de 11 points
+ * l'un sous l'autre y tiennent. */
+export const HAUTEUR_DUREE = 40;
+
 /** Vrai pour un téléphone : un écran de moins de 480 points de petit côté,
  * à pointeur tactile. Le pointeur protège l'ordinateur à la souris : avec un
  * zoom du navigateur ou du système très fort, son écran peut compter moins

@@ -1,6 +1,7 @@
 /* global posmodel */
 /** 18.0.1.0.17 — « le plus simple possible pour les serveurs » (demande du
- * Messager, grande salle de 63 tables). AiteUneSalleTour, sur une caisse qui
+ * Messager, grande salle de 63 tables, seule salle de la caisse jusqu'en
+ * 18.0.1.0.4 d'aite_resto_messager). AiteUneSalleTour, sur une caisse qui
  * n'a qu'une salle :
  * - la rangée du bouton « Salle » est masquée, sa place revient au plan ;
  * - le numéro de chaque table est gros, la légende tient sur une ligne ;
@@ -10,7 +11,9 @@
  *   propose « Ouvrir » et « Retour » ;
  * - « J'envoie » reste écrit sur le bouton quand la commande touche plus de
  *   deux familles, avec un seul compteur (le nombre d'articles).
- * AiteDeuxSallesTour : avec deux salles, la rangée des salles est là.
+ * AiteDeuxSallesTour : avec deux salles, la rangée des salles est là, la
+ * phrase d'état y est écrite, chaque salle est à l'échelle de son dessin
+ * (18.0.1.0.20).
  * AiteTableBasseTour : une table basse et large (150 × 41 pixels, comme
  * celles du plan du Messager) porte son numéro, sa durée et la pastille rouge
  * sur une ligne, dans la table ; une table haute garde le numéro au-dessus de
@@ -166,6 +169,48 @@ registry.category("web_tour.tours").add("AiteUneSalleTour", {
         ].flat(),
 });
 
+/** 18.0.1.0.20 — deux salles (au Messager, « Salle » et « À emporter »),
+ * sur la tablette du Messager (960 × 600). Les deux salles du test (voir
+ * TestToursUneSalle.test_deux_salles) : « Main Floor », tables 5, 4 et 2
+ * dans 570 × 300 pixels et une image de fond de 700 × 350 (dessin de
+ * 700 × 350) ; « Second Floor », tables 1 et 3 dans 140 × 500, sans image.
+ * - la rangée des onglets des salles est là, la phrase d'état y est écrite
+ *   (pas de rangée à elle), le plan commence juste dessous ; la rangée est
+ *   basse (au plus 50 points ; 44 mesurés) et les onglets restent
+ *   touchables (au moins 36 points de haut, 60 de large) ;
+ * - chaque salle est à l'échelle de SON dessin (tables et image de la salle
+ *   affichée), refaite au changement de salle, dans les deux sens ; le plan
+ *   n'est jamais masqué au changement de salle, pas même le temps d'une
+ *   image (un observateur note toute apparition de aite-plan-attente) ;
+ * - une table de la deuxième salle s'ouvre ; au retour, la deuxième salle
+ *   est toujours affichée, à son échelle ;
+ * - sur un téléphone : la liste, les onglets des salles toujours là, la
+ *   liste suit la salle choisie. */
+const DESSINS = { "Main Floor": [700, 350], "Second Floor": [140, 500] };
+
+function salleALEchelle(nom, numeros) {
+    return Aite.verifier(`« ${nom} » à l'échelle de son dessin, tables ${numeros.join(", ")}`, () => {
+        const plan = document.querySelector(".floor-screen .floor-map");
+        const zone = zoneDuPlan();
+        const active = document.querySelector(`${RANGEE} .button-floor.active`)?.textContent.trim();
+        const [largeur, hauteur] = DESSINS[nom];
+        const attendue = Math.min(zone.clientWidth / largeur, zone.clientHeight / hauteur, 1.5);
+        const s = parseFloat(plan?.dataset.aiteEchelle);
+        const lus = [...plan.querySelectorAll(".table .label")].map((l) => l.textContent.trim()).sort();
+        const fond = plan.querySelector(".aite-fond-salle img");
+        const avecImage = nom === "Main Floor";
+        return (
+            (active === nom &&
+                Math.abs(s - attendue) < 0.002 &&
+                JSON.stringify(lus) === JSON.stringify([...numeros].sort()) &&
+                Boolean(fond) === avecImage &&
+                (!fond || Math.abs(fond.parentElement.getBoundingClientRect().width - largeur * s) < 1.5) &&
+                !plan.classList.contains("aite-plan-attente")) ||
+            `onglet ${active}, échelle ${s} au lieu de ${attendue}, tables ${lus}, image ${Boolean(fond)}`
+        );
+    });
+}
+
 registry.category("web_tour.tours").add("AiteDeuxSallesTour", {
     steps: () =>
         [
@@ -175,6 +220,104 @@ registry.category("web_tour.tours").add("AiteDeuxSallesTour", {
                 content: "les deux boutons de salle",
                 trigger: `${RANGEE} .button-floor:nth-of-type(2)`,
             },
+            Aite.verifier("la phrase d'état est dans la rangée des salles, le plan juste dessous", () => {
+                const rangee = document.querySelector(RANGEE).parentElement;
+                const phrases = document.querySelectorAll(".floor-screen .aite-plan-etat");
+                const phrase = rangee.querySelector(".aite-plan-etat");
+                const plan = document.querySelector(".floor-screen .floor-map");
+                const ecart = plan.getBoundingClientRect().top - rangee.getBoundingClientRect().bottom;
+                const haut = phrase && phrase.getBoundingClientRect();
+                const onglet = document.querySelector(`${RANGEE} .button-floor`).getBoundingClientRect();
+                return (
+                    (phrases.length === 1 &&
+                        phrase &&
+                        rangee.classList.contains("aite-salles") &&
+                        haut.left >= onglet.right &&
+                        haut.top < onglet.bottom &&
+                        Math.abs(ecart) < 2) ||
+                    `${phrases.length} phrase(s), dans la rangée : ${Boolean(phrase)}, écart ${ecart}`
+                );
+            }),
+            Aite.verifier("la rangée des salles est basse, les onglets touchables", () => {
+                const rangee = document.querySelector(RANGEE).parentElement.getBoundingClientRect();
+                const onglets = [...document.querySelectorAll(`${RANGEE} .button-floor`)].map((b) =>
+                    b.getBoundingClientRect()
+                );
+                return (
+                    (rangee.height <= 50 && onglets.every((o) => o.height >= 36 && o.width >= 60)) ||
+                    `rangée de ${rangee.height} points, onglets ${onglets.map((o) => `${o.width}×${o.height}`)}`
+                );
+            }),
+            planAlEchelle(),
+            salleALEchelle("Main Floor", ["2", "4", "5"]),
+            {
+                content: "observer le plan pendant les changements de salle",
+                trigger: ".floor-screen .floor-map[data-aite-echelle]",
+                run: () => {
+                    window.aiteMasque = 0;
+                    window.aiteObservateur = new MutationObserver(() => {
+                        if (document.querySelector(".floor-screen .aite-plan-attente")) {
+                            window.aiteMasque++;
+                        }
+                    });
+                    window.aiteObservateur.observe(document.querySelector(".floor-screen"), {
+                        subtree: true,
+                        childList: true,
+                        attributes: true,
+                        attributeFilter: ["class"],
+                    });
+                },
+            },
+            ...FloorScreen.clickFloor("Second Floor"),
+            salleALEchelle("Second Floor", ["1", "3"]),
+            planAlEchelle(),
+            ...FloorScreen.clickFloor("Main Floor"),
+            salleALEchelle("Main Floor", ["2", "4", "5"]),
+            ...FloorScreen.clickFloor("Second Floor"),
+            salleALEchelle("Second Floor", ["1", "3"]),
+            Aite.verifier("le plan n'a jamais été masqué en changeant de salle", () => {
+                window.aiteObservateur?.disconnect();
+                return window.aiteMasque === 0 || `masqué ${window.aiteMasque} fois`;
+            }),
+            // Une table de la deuxième salle s'ouvre ; au retour, la même salle.
+            FloorScreen.clickTable("3"),
+            Aite.titreDeLaFenetre(Aite.titre("table", "3")),
+            ...Aite.taperCode("1111"),
+            ...Aite.personnes(2),
+            ...Aite.ecranCommande(),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Chrome.clickPlanButton(),
+            ...Aite.planVerrouille(),
+            salleALEchelle("Second Floor", ["1", "3"]),
+            { content: "la pastille de la table 3", trigger: ".floor-map .table .order-count:visible" },
+            // Téléphone : la liste ; les onglets des salles restent, la liste
+            // suit la salle choisie.
+            { content: "écran de téléphone", trigger: "body", run: () => ecranDeTelephone(true) },
+            { content: "la liste est affichée", trigger: ".floor-screen .floor-kanban .table" },
+            rangeeDesSalles(true),
+            Aite.verifier("la liste : les tables de la salle choisie, les deux onglets visibles", () => {
+                const lus = [...document.querySelectorAll(".floor-kanban .table .label")].map((l) =>
+                    l.textContent.trim()
+                );
+                const onglets = [...document.querySelectorAll(`${RANGEE} .button-floor`)].filter(
+                    (b) => b.getBoundingClientRect().width > 0
+                );
+                return (
+                    (JSON.stringify(lus.sort()) === JSON.stringify(["1", "3"]) && onglets.length === 2) ||
+                    `${lus} / ${onglets.length} onglet(s)`
+                );
+            }),
+            ...FloorScreen.clickFloor("Main Floor"),
+            Aite.verifier("la liste passe à l'autre salle", () => {
+                const lus = [...document.querySelectorAll(".floor-kanban .table .label")].map((l) =>
+                    l.textContent.trim()
+                );
+                return JSON.stringify(lus.sort()) === JSON.stringify(["2", "4", "5"]) || String(lus);
+            }),
+            { content: "écran de tablette", trigger: "body", run: () => ecranDeTelephone(false) },
+            { content: "le plan est revenu", trigger: ".floor-screen:not(:has(.floor-kanban)) .floor-map[data-aite-echelle] .table" },
+            salleALEchelle("Main Floor", ["2", "4", "5"]),
+            planAlEchelle(),
         ].flat(),
 });
 

@@ -204,11 +204,14 @@ class TestCarteFinale(TransactionCase):
         self.assertEqual(len(caisse), 1)
         self.assertEqual(caisse.name, "Restaurant")
         self.assertTrue(caisse.module_pos_restaurant)
-        salle = caisse.floor_ids[:1]
+        salle, emporter = caisse.floor_ids
         self.assertEqual(salle.name, "Salle")
         self.assertEqual(sorted(salle.table_ids.mapped('table_number')),
-                         list(plan_salle.NUMEROS), "une salle, les 63 tables du plan réel")
-        self.assertEqual(len(salle.table_ids), 63)
+                         list(plan_salle.NUMEROS), "la salle, les 58 tables du plan réel")
+        self.assertEqual(len(salle.table_ids), 58)
+        self.assertEqual(emporter.name, "À emporter")
+        self.assertEqual(sorted(emporter.table_ids.mapped('table_number')),
+                         list(plan_salle.NUMEROS_EMPORTER), "la salle « À emporter », 300 à 329")
         self.assertTrue(caisse.aite_grouper_familles)
         self.assertTrue(caisse.payment_method_ids.filtered('is_aite_credit'),
                         "l'ardoise du restaurant est sur la caisse")
@@ -259,7 +262,8 @@ class TestCarteFinale(TransactionCase):
         action = self.env['aite.resto.messager.carte'].action_poser_carte()
         message = action['params']['message']
         self.assertIn("%s : Carte posée : 199 produits en 41 familles (dont 1 hors caisse en "
-                      "attendant son prix : Salade au thon) ; salle : 63 tables."
+                      "attendant son prix : Salade au thon) ; salle « Salle » : 58 tables ; salle "
+                      "« À emporter » : 30 tables."
                       % self.env.company.name, message)
         self.assertIn("Rien n'a été créé en double.", message)
         self.assertIn("La carte est à vous", message)

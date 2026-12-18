@@ -292,10 +292,27 @@ Les familles de la carte (18.0.1.0.14) :
   ouverte ; après une sortie du plein écran (bouton retour), le toucher
   suivant le redemande. Un ordinateur à la souris n'est jamais mis en plein
   écran.
+* plusieurs salles sur la caisse (18.0.1.0.20 ; au Messager, « Salle » et
+  « À emporter ») : les onglets des salles d'Odoo restent en haut du plan,
+  et la phrase d'état est écrite dans leur rangée, à droite des onglets (sur
+  un téléphone, dessous), au lieu d'avoir sa propre rangée ; la rangée est
+  plus basse que celle d'Odoo (44 points au lieu de 66 ; onglets de
+  36 points de haut, 6,5 mm sur la tablette du Messager) : le plan garde à
+  peu près l'échelle qu'il a avec une seule salle (tablette du Messager en
+  plein écran : 0,749 au lieu de 0,755 ; 0,713 avec la rangée d'Odoo). Le plan de chaque salle est mis à
+  l'échelle de ses propres tables et de sa propre image de fond (ou sans
+  image), refaite dès le toucher sur l'onglet, avant que la caisse redessine
+  le plan : il passe d'une salle à l'autre sans disparaître un instant ;
+  tant que l'échelle de la nouvelle salle ne peut pas être calculée (image
+  pas encore lue), le plan reste masqué, jamais montré à l'échelle de
+  l'autre salle. Sous l'échelle 0,5, une table haute qui garde au moins
+  40 points de haut à l'écran (tables « À emporter » du Messager) garde sa
+  durée, écrite sous le numéro. Une seule salle : comme avant, la rangée des
+  onglets est masquée.
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.19',
+    'version': '18.0.1.0.20',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

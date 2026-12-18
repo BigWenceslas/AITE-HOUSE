@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Fabrique data/fond_salle.png : l'image de fond de la salle du Messager, qui
-porte les NOMS DES BLOCS (Hall 1, VIP 1, Bridge, VIP 2, Hall 2, Comptoir,
-À emporter) et « Entrée du public ». Ce script n'est pas chargé par Odoo : il
-sert à refaire l'image quand le plan change.
+"""Fabrique data/fond_salle.png : l'image de fond de la salle « Salle » du
+Messager, qui porte les NOMS DES BLOCS (Hall 1, VIP 1, Bridge, VIP 2, Hall 2,
+Comptoir) et « Entrée du public ». Ce script n'est pas chargé par Odoo : il
+sert à refaire l'image quand le plan change. (Jusqu'en 18.0.1.0.4, l'image
+portait aussi « À EMPORTER » : les tables à emporter ont depuis leur propre
+salle, sans image.)
 
     python3 addons/aite_resto_messager/data/fabriquer_fond_salle.py
 

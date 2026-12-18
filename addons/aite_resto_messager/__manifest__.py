@@ -25,20 +25,29 @@ Il pose ensuite, une seule fois :
 * la société « Restaurant Le Messager », à Douala, seulement si elle porte
   encore un nom par défaut à la première pose (un vrai nom n'est jamais
   changé, et jamais deux sociétés du même nom) ;
-* la caisse « Restaurant » au service à table contrôlé, avec UNE salle de
-  63 tables en 7 blocs, placées comme sur le dessin du client du 16/12/2026
-  (l'entrée du public en haut, le comptoir en bas), numérotées sans 13 (demande
-  du client du 18/12/2026 : après 12, c'est 14) : Comptoir 1 à 4, Hall 1
-  5 à 12 et 14 à 18 (la 18 en haut), Bridge 19 à 22 (19 20 / 22 21), Hall 2
-  23 à 35 (la 35 en haut), VIP 2 100 à 111, VIP 1 200 à 211, À emporter 300
-  à 304 ; aucune table 13. Toutes les tables sont visibles sans défilement sur
-  une tablette, en paysage comme en portrait (la caisse met le plan à
-  l'échelle de l'écran : aite_pos_restaurant 18.0.1.0.19 ; sur un
-  téléphone, la liste des tables) ; les noms des blocs sont écrits sur l'image
-  de fond de la salle (data/fond_salle.png, jamais posée à la place d'une
-  image du client) ; places par table, à corriger : Hall 4, VIP 2, Bridge 2,
-  Comptoir 1, À emporter 1. Le plan se retouche dans Point de Vente →
-  Configuration → Plans de salle. La caisse n'est créée
+* la caisse « Restaurant » au service à table contrôlé, avec DEUX salles
+  (un onglet par salle sur la caisse) :
+
+  - la salle « Salle » : 58 tables en 6 blocs, placées comme sur le dessin
+    du client du 16/12/2026 (l'entrée du public en haut, le comptoir en bas),
+    numérotées sans 13 (demande du client du 18/12/2026 : après 12, c'est
+    14) : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18 (la 18 en haut), Bridge
+    19 à 22 (19 20 / 22 21), Hall 2 23 à 35 (la 35 en haut), VIP 2 100 à
+    111, VIP 1 200 à 211 ; aucune table 13 ; les noms des blocs sont écrits
+    sur l'image de fond de la salle (data/fond_salle.png, jamais posée à la
+    place d'une image du client) ;
+  - la salle « À emporter » (demande du client du 18/12/2026 : une deuxième
+    salle d'au moins 30 tables pour les emporter) : 30 tables, 300 à 329,
+    d'une place, en 5 rangées de 6 (300 à 305 en haut, 324 à 329 en bas),
+    plus grandes que les tables de la salle, sans image de fond.
+
+  Toutes les tables d'une salle sont visibles sans défilement sur une
+  tablette, en paysage comme en portrait (la caisse met le plan de chaque
+  salle à l'échelle de l'écran : aite_pos_restaurant 18.0.1.0.20 ; sur un
+  téléphone, la liste des tables de la salle choisie) ; places par table, à
+  corriger : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1. Le plan se
+  retouche dans Point de Vente → Configuration → Plans de salle. La caisse
+  n'est créée
   qu'à la première pose : une mise à niveau ne crée jamais de caisse, de
   journal ni de mode de paiement ;
 * sur Odoo Enterprise, quand l'application « Écran de cuisine » est
@@ -95,6 +104,52 @@ plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
 cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
 restent la solution.
 
+Mise à niveau depuis 18.0.1.0.3 ou 18.0.1.0.4 — 18.0.1.0.5
+----------------------------------------------------------
+
+Le client veut une deuxième salle d'au moins 30 tables pour les emporter.
+Une fois, sur la caisse du module :
+
+* la salle « À emporter » est créée et ajoutée à la caisse, après la salle
+  « Salle », et aux autres caisses qui partagent la salle « Salle » (jamais
+  deux sur la caisse) ; si la caisse a déjà une salle active de ce nom qui
+  est à vous et qui porte des tables actives, elle est gardée telle quelle
+  et rien n'est posé (la notification le dit) ; une salle active de ce nom
+  sans table active reçoit les tables ; une salle de ce nom archivée
+  (« Supprimer » dans la caisse archive la salle) ou qui n'est pas sur la
+  caisse n'est jamais reprise ni touchée (la notification la nomme) ;
+* les tables 300 à 304 du bloc « À emporter » de la salle restées à leur
+  place du plan livré (active, dans la salle du module, seule à porter son
+  numéro, même place, même taille) passent dans la salle « À emporter », à
+  leur nouvelle place : c'est la même table (seuls sa salle, sa place et sa
+  taille changent ; ses places assises et sa forme ne sont pas touchées) :
+  ses additions, ouvertes ou payées, restent dessus, un groupe ouvert
+  (« 302B ») la suit ;
+* les tables 305 à 329, et toute table 300 à 304 qui n'existe nulle part
+  dans la caisse, sont créées dans la salle « À emporter » ;
+* l'image des noms des blocs de la salle « Salle » est remplacée par la
+  nouvelle, sans « À EMPORTER », seulement si c'est encore l'image livrée
+  par le module (une image à vous n'est jamais remplacée).
+
+Une table 300 à 304 que vous avez déplacée, redimensionnée, archivée ou
+rangée dans une autre salle reste où elle est (la notification la nomme) ;
+un numéro 300 à 329 déjà porté par une table à vous n'est pas créé (jamais
+deux tables du même numéro). Une table 300 à 304 réunie à une autre table
+sur la caisse (tables réunies d'Odoo) n'est pas déplacée seule : elle
+attend que les tables soient séparées (la caisse le fait quand l'addition
+est encaissée). La notification dit quoi faire ; une fois la table rangée,
+séparée ou le numéro libéré, relancez « Poser la carte Le Messager »
+(Point de Vente → Configuration) ou la mise à niveau : le numéro en attente
+est posé alors. Si vous supprimez (ou archivez) la salle « À emporter »
+posée par le module, elle n'est jamais recréée. La renumérotation sans 13
+(ci-dessous, 18.0.1.0.4) se fait avant, dans la salle « Salle », et ne
+touche aucune table 300 à 329.
+
+Avant de mettre à niveau : encaisser les additions et fermer les caisses
+(une caisse restée ouverte reçoit quand même la salle, et une addition
+ouverte sur une table 300 à 304 reste sur sa table) ; après : recharger la
+caisse sur chaque tablette, qui montre alors un onglet par salle.
+
 Mise à niveau depuis 18.0.1.0.2 ou 18.0.1.0.3 (tables 1 à 34) — 18.0.1.0.4
 --------------------------------------------------------------------------
 
@@ -129,7 +184,8 @@ chaque tablette.
 Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
 ----------------------------------------------------
 
-La salle passe au plan réel (63 tables en 7 blocs), une fois : les tables 1
+La salle passe au plan réel (58 tables en 6 blocs, et la salle « À
+emporter » de 30 tables), une fois : les tables 1
 à 12 restées telles que le module les avait posées prennent la place, la
 taille, la forme et les places du plan (même si une addition y est ouverte :
 l'addition reste sur la table) ; tous les autres numéros du plan sont créés
@@ -176,7 +232,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.4',
+    'version': '18.0.1.0.5',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

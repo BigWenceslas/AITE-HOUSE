@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Recette de la salle : UNE salle, les 63 tables du plan réel en 7 blocs
+"""Recette des salles : « Salle », les 58 tables du plan réel en 6 blocs
 (dessin du client du 16/12/2026 : models/plan_salle.py), numérotées 1 à 35
-sans 13 (demande du client du 18/12/2026).
+sans 13 (demande du client du 18/12/2026), puis « À emporter », 30 tables
+300 à 329 (demande du client du 18/12/2026).
 
-- base neuve : les 63 tables sont posées d'emblée, à leur place du dessin,
-  et les noms des blocs sont sur l'image de fond de la salle ;
+- base neuve : les deux salles sont posées d'emblée, chaque table à sa place
+  du dessin, et les noms des blocs sont sur l'image de fond de la salle
+  « Salle » ;
 - base qui avait reçu la salle de 12 tables (18.0.1.0.1 ou avant — le cas du
   client) : la mise à niveau donne le plan réel ; les 12 tables d'origine ne
   sont replacées que si elles sont restées telles que le module les avait
@@ -15,10 +17,18 @@ sans 13 (demande du client du 18/12/2026).
   le cas du client depuis le 17/12/2026) : chaque table 13 à 34 restée à sa
   place prend le numéro suivant ; même enregistrement, même place, ses
   additions avec ; une table du client n'est jamais touchée ; un numéro
-  cible déjà pris n'est jamais donné une seconde fois.
+  cible déjà pris n'est jamais donné une seconde fois ;
+- base qui avait les tables 300 à 304 dans la salle « Salle » (18.0.1.0.2 à
+  18.0.1.0.4) : la salle « À emporter » est créée, les tables 300 à 304
+  restées à leur place y passent (même enregistrement, additions et groupes
+  avec), 305 à 329 sont créées ; une table du client n'est jamais touchée,
+  un numéro déjà porté n'est jamais créé une seconde fois, une salle « À
+  emporter » du client n'est jamais doublée ; rejouée, la pose ne fait rien.
 """
 import base64
+import hashlib
 import json
+from unittest.mock import patch
 
 from odoo.tests import TransactionCase, tagged
 
@@ -27,7 +37,16 @@ from odoo.addons.aite_resto_messager.models.carte import CHEMIN_FOND, REGISTRE
 
 NUMEROS = list(plan_salle.NUMEROS)
 NUMEROS_0103 = list(plan_salle.NUMEROS_0103)
-BLOCS = "Comptoir, Hall 1, Bridge, Hall 2, VIP 2, VIP 1, À emporter"
+EMPORTER = list(plan_salle.NUMEROS_EMPORTER)
+# Tous les numéros de la caisse : les deux salles.
+TOUS = sorted(NUMEROS + EMPORTER)
+BLOCS = "Comptoir, Hall 1, Bridge, Hall 2, VIP 2, VIP 1"
+SALLES = "salle « Salle » : 58 tables ; salle « À emporter » : 30 tables."
+# Une image d'un pixel, qui joue l'image livrée jusqu'en 18.0.1.0.4 (son
+# empreinte est mise à la place de la vraie le temps du test).
+FOND_0104 = (b"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8"
+             b"AAAAASUVORK5CYII=")
+EMPREINTE_0104 = hashlib.sha256(base64.b64decode(FOND_0104)).hexdigest()
 
 
 @tagged('post_install', '-at_install', 'aite_resto_messager')
@@ -53,13 +72,58 @@ class TestSalle(TransactionCase):
         return self.Tables.search(
             [('floor_id', '=', self.salle.id), ('table_number', '=', numero)])
 
+    @property
+    def emporter(self):
+        """La salle « À emporter » du module (relue : un test peut la retirer
+        puis la faire reposer)."""
+        return self.Carte._salle_emporter(self.caisse)
+
+    def _table_emporter(self, numero):
+        return self.Tables.search(
+            [('floor_id', '=', self.emporter.id), ('table_number', '=', numero)])
+
+    def _registre(self):
+        return set(json.loads(self.env['ir.config_parameter'].sudo().get_param(REGISTRE)))
+
+    def _ecrire_registre(self, registre):
+        self.env['ir.config_parameter'].sudo().set_param(REGISTRE, json.dumps(sorted(registre)))
+
+    def _retirer_la_salle_emporter(self):
+        """Comme avant 18.0.1.0.5 : pas de salle « À emporter », ni ses clés
+        dans le registre. Les tables 300 à 304 sont rendues à la salle
+        « Salle », à leur place de 18.0.1.0.4 (mêmes enregistrements) ; les
+        autres sont supprimées, avec la salle."""
+        for numero in plan_salle.NUMEROS_EMPORTER_0104:
+            self._table_emporter(numero).write(
+                dict(plan_salle.table_emporter_0104(numero), floor_id=self.salle.id))
+        self.emporter.table_ids.unlink()
+        self.emporter.unlink()
+        self.caisse.invalidate_recordset(['floor_ids'])
+        self._ecrire_registre({cle for cle in self._registre()
+                               if not cle.startswith(('salle_emporter', 'table_emporter:'))})
+
+    def _revenir_au_plan_0104(self):
+        """La base telle que la laissait le module 18.0.1.0.4 : une salle de
+        63 tables, 300 à 304 en haut au centre, l'image des noms qui porte
+        « À EMPORTER » (jouée par FOND_0104)."""
+        self._retirer_la_salle_emporter()
+        self.salle.floor_background_image = FOND_0104
+        self.assertEqual(self.caisse.floor_ids, self.salle)
+        self.assertEqual(sorted(self.salle.table_ids.mapped('table_number')),
+                         sorted(NUMEROS + list(range(300, 305))))
+        self.assertEqual(self.Carte._salle_de_la_caisse(self.caisse), self.salle)
+        for numero in range(300, 305):
+            self.assertEqual(plan_salle.etat_table(numero, self._dessin(self._table(numero))),
+                             'emporter_0104')
+
     def _dessin(self, table):
         return {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN}
 
     def _revenir_a_12_tables(self):
         """La base telle que la laissait le module 18.0.1.0.1 : 12 tables au
-        dessin d'origine, pas d'image de fond, et la seule clé « salle: »
-        dans le registre."""
+        dessin d'origine, pas d'image de fond, pas de salle « À emporter », et
+        la seule clé « salle: » dans le registre."""
+        self._retirer_la_salle_emporter()
         self.Tables.search([('floor_id', '=', self.salle.id),
                             ('table_number', 'not in', list(range(1, 13)))]).unlink()
         for numero in range(1, plan_salle.NB_TABLES_ORIGINE + 1):
@@ -78,11 +142,16 @@ class TestSalle(TransactionCase):
         Parametres.set_param(REGISTRE, json.dumps(sorted(registre)))
         self.assertEqual(len(self.salle.table_ids), 12)
 
-    def _revenir_au_plan_0103(self):
+    def _revenir_au_plan_0103(self, emporter=False):
         """La base telle que la laissait le module 18.0.1.0.3 (le cas du
-        client) : les 63 tables aux mêmes places, numérotées 1 à 34 — chaque
+        client) : les tables aux mêmes places, numérotées 1 à 34 — chaque
         table 14 à 35 un numéro plus bas, du plus petit au plus grand (jamais
-        deux tables du même numéro) — et le registre sans « salle_sans_13: »."""
+        deux tables du même numéro) — et le registre sans « salle_sans_13: ».
+        ``emporter`` : avec les tables 300 à 304 dans la salle, sans salle
+        « À emporter » (le vrai cas du client) ; sinon, la salle « À
+        emporter » est gardée, pour éprouver la seule renumérotation."""
+        if emporter:
+            self._revenir_au_plan_0104()
         for numero in range(14, 36):
             table = self._table(numero)
             self.assertEqual(self._dessin(table), plan_salle.table_du_plan_0103(numero - 1))
@@ -92,10 +161,14 @@ class TestSalle(TransactionCase):
         registre.discard('salle_sans_13:%d' % self.caisse.id)
         self.assertIn('salle_plan:%d' % self.caisse.id, registre)
         Parametres.set_param(REGISTRE, json.dumps(sorted(registre)))
-        self.assertEqual(self._numeros(), NUMEROS_0103)
+        if emporter:
+            self.assertEqual(self._numeros(), NUMEROS_0103)
+        else:
+            self.assertEqual(self._numeros(), sorted(set(NUMEROS_0103) | set(EMPORTER)))
         for numero in NUMEROS_0103:
-            self.assertEqual(self._dessin(self._table(numero)),
-                             plan_salle.table_du_plan_0103(numero), "table %d" % numero)
+            if numero < 300 or emporter:
+                self.assertEqual(self._dessin(self._table(numero)),
+                                 plan_salle.table_du_plan_0103(numero), "table %d" % numero)
 
     def _mettre_a_niveau(self):
         """Ce que fait la mise à niveau du module (data/carte_data.xml)."""
@@ -129,14 +202,33 @@ class TestSalle(TransactionCase):
     # Base neuve
     # ------------------------------------------------------------------
 
-    def test_base_neuve_une_salle_de_63_tables_en_7_blocs(self):
-        self.assertEqual(len(self.caisse.floor_ids), 1, "une seule salle")
-        self.assertEqual(self.salle.name, "Salle")
+    def test_base_neuve_deux_salles_58_et_30_tables(self):
+        """Deux salles sur la caisse, « Salle » d'abord (onglets de la
+        caisse) : 58 tables en 6 blocs, puis « À emporter », 300 à 329 ;
+        88 numéros, tous différents, aucune table 13."""
+        self.assertEqual(self.caisse.floor_ids.mapped('name'), ["Salle", "À emporter"])
+        self.assertEqual(self.caisse.floor_ids[1], self.emporter)
+        self.assertLess(self.salle.sequence, self.emporter.sequence)
         tables = self.salle.table_ids
         self.assertEqual(sorted(tables.mapped('table_number')), NUMEROS)
-        self.assertEqual(len(tables), 63)
+        self.assertEqual(len(tables), 58)
         self.assertEqual(NUMEROS, list(range(1, 13)) + list(range(14, 36)) + list(range(100, 112))
-                         + list(range(200, 212)) + list(range(300, 305)))
+                         + list(range(200, 212)))
+        self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')), EMPORTER)
+        self.assertEqual(EMPORTER, list(range(300, 330)))
+        for table in self.emporter.table_ids:
+            self.assertEqual(self._dessin(table), plan_salle.table_emporter(table.table_number),
+                             "table %d" % table.table_number)
+            self.assertEqual(table.seats, 1)
+            self.assertTrue(table.active)
+        self.assertFalse(self.emporter.floor_background_image, "pas d'image : le nom est sur l'onglet")
+        tous = self.Tables.search([('floor_id', 'in', self.caisse.floor_ids.ids)])
+        self.assertEqual(sorted(tous.mapped('table_number')), TOUS)
+        self.assertEqual(len(tous), 88, "88 tables, 88 numéros")
+        registre = self._registre()
+        self.assertIn('salle_emporter:%d' % self.caisse.id, registre)
+        for numero in EMPORTER:
+            self.assertIn('table_emporter:%d:%d' % (self.caisse.id, numero), registre)
         self.assertNotIn(13, tables.mapped('table_number'), "aucune table 13")
         self.assertFalse(self.Tables.search([('table_number', '=', 13)]), "aucune table 13")
         for table in tables:
@@ -146,7 +238,7 @@ class TestSalle(TransactionCase):
             self.assertEqual(table.shape, 'square')
         # Les places de chaque bloc (hypothèse dite au client).
         for numero, places in ((1, 1), (5, 4), (12, 4), (14, 4), (18, 4), (19, 2), (22, 2),
-                               (23, 4), (35, 4), (100, 2), (211, 2), (300, 1)):
+                               (23, 4), (35, 4), (100, 2), (211, 2)):
             self.assertEqual(self._table(numero).seats, places, "table %d" % numero)
         registre = self.env['ir.config_parameter'].sudo().get_param(REGISTRE)
         self.assertIn('salle:%d' % self.caisse.id, registre)
@@ -174,10 +266,12 @@ class TestSalle(TransactionCase):
         qu'Odoo pose d'office avec la salle)."""
         tables = self.salle.table_ids.sorted('id')
         self.assertEqual(tables.mapped('table_number'), NUMEROS)
+        self.assertEqual(self.emporter.table_ids.sorted('id').mapped('table_number'), EMPORTER)
 
     def test_rejouer_ne_touche_plus_a_la_salle(self):
-        """Une fois le plan reçu, la salle est au client."""
-        self._table(304).unlink()
+        """Une fois le plan reçu, les deux salles sont au client."""
+        self._table_emporter(304).unlink()
+        self._table_emporter(325).write({'position_h': 500})
         self._table(105).write({'position_h': 555, 'width': 200})
         self._table(7).active = False
         self._table(3).write(plan_salle.table_d_origine(3))   # remise à l'ancien dessin
@@ -185,12 +279,14 @@ class TestSalle(TransactionCase):
         avant = self._photo()
         bilan = self._mettre_a_niveau()
         self.assertEqual(self._photo(), avant)
-        self.assertFalse(self._table(304), "une table supprimée ne revient pas")
+        self.assertFalse(self._table_emporter(304), "une table supprimée ne revient pas")
+        self.assertFalse(self.Tables.search([('table_number', '=', 304)]))
         self.assertFalse(self._table(7).active)
         self.assertFalse(self.salle.floor_background_image, "une image retirée ne revient pas")
         self.assertNotIn("La salle passe au plan", bilan)
         self.assertNotIn("Créés cette fois", bilan)
-        self.assertIn("salle : 61 tables.", bilan)
+        self.assertIn("salle « Salle » : 57 tables ; salle « À emporter » : 29 tables.", bilan)
+        self.assertNotIn("emporter » n'a", bilan)
 
     # ------------------------------------------------------------------
     # Mise à niveau depuis la salle de 12 tables (le cas du client)
@@ -202,7 +298,7 @@ class TestSalle(TransactionCase):
 
         bilan = self._mettre_a_niveau()
 
-        self.assertEqual(self._numeros(), NUMEROS, "63 tables, aucun numéro en double")
+        self.assertEqual(self._numeros(), TOUS, "88 tables, aucun numéro en double")
         for numero in NUMEROS:
             self.assertEqual(self._dessin(self._table(numero)), plan_salle.table_du_plan(numero),
                              "table %d" % numero)
@@ -210,10 +306,18 @@ class TestSalle(TransactionCase):
             self.assertEqual(self._table(numero).id, ancienne,
                              "la table %d est replacée, pas recréée" % numero)
         self.assertEqual(self.salle.floor_background_image, self.fond)
-        self.assertIn("La salle passe au plan du restaurant (63 tables en 7 blocs : %s) : "
-                      "12 tables d'origine replacées dans le plan." % BLOCS, bilan)
-        self.assertIn("Créés cette fois : 51 tables.", bilan)
-        self.assertIn("salle : 63 tables.", bilan)
+        self.assertIn("La salle passe au plan du restaurant (58 tables en 6 blocs : %s ; les "
+                      "tables à emporter ont leur salle) : 12 tables d'origine replacées dans le "
+                      "plan." % BLOCS, bilan)
+        # 58 − 12 dans la salle, 30 à emporter.
+        self.assertIn("Créés cette fois : 76 tables.", bilan)
+        self.assertIn(SALLES, bilan)
+        self.assertIn("Nouvelle salle « À emporter » sur la caisse : les tables à emporter, 300 "
+                      "à 329 (30 tables d'une place, en 5 rangées de 6)", bilan)
+        self.assertIn("30 tables créées dans la salle « À emporter » : 300 à 329.", bilan)
+        for numero in EMPORTER:
+            self.assertEqual(self._dessin(self._table_emporter(numero)),
+                             plan_salle.table_emporter(numero))
         self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
         self.assertNotIn("créées ou modifiées par vous", bilan)
         registre = self.env['ir.config_parameter'].sudo().get_param(REGISTRE)
@@ -260,7 +364,7 @@ class TestSalle(TransactionCase):
         self.assertEqual(len(numeros), len(set(numeros)), "jamais deux tables du même numéro")
         # 5, 11 et 12 ne reviennent pas ; 105 et 20 ne sont pas créées en double ;
         # la table 50 du client, hors du plan, reste.
-        self.assertEqual(numeros, sorted([n for n in NUMEROS if n not in (5, 11, 12)] + [50]))
+        self.assertEqual(numeros, sorted([n for n in TOUS if n not in (5, 11, 12)] + [50]))
         self.assertEqual(self._table(105), renumerotee)
         self.assertFalse(self._table(20), "la table 20 est celle de la terrasse")
         # Les tables restées intactes sont replacées.
@@ -268,17 +372,20 @@ class TestSalle(TransactionCase):
             self.assertEqual(self._dessin(self._table(numero)), plan_salle.table_du_plan(numero),
                              "table %d" % numero)
         # Les nouvelles sont à leur place.
-        for numero in (14, 35, 100, 104, 211, 300, 304):
+        for numero in (14, 35, 100, 104, 211):
             self.assertEqual(self._dessin(self._table(numero)), plan_salle.table_du_plan(numero),
                              "table %d" % numero)
+        for numero in (300, 304, 329):
+            self.assertEqual(self._dessin(self._table_emporter(numero)),
+                             plan_salle.table_emporter(numero), "table %d" % numero)
         self.assertFalse(self._table(13), "aucune table 13")
         self.assertIn("5 tables d'origine replacées dans le plan.", bilan)
         self.assertIn("Tables 1, 3, 7, 9, 20, 105 : créées ou modifiées par vous, elles sont "
                       "restées telles quelles", bilan)
         self.assertIn("Tables 5, 11, 12 : vous les aviez supprimées ou renumérotées, elles ne "
                       "sont pas recréées.", bilan)
-        # 63 − (12 d'origine) − (20 et 105, déjà portées) = 49.
-        self.assertIn("Créés cette fois : 49 tables.", bilan)
+        # 58 − (12 d'origine) − (20 et 105, déjà portées) = 44, et 30 à emporter.
+        self.assertIn("Créés cette fois : 74 tables.", bilan)
         # Rejouée : rien ne change.
         avant = self._photo()
         self._mettre_a_niveau()
@@ -304,7 +411,7 @@ class TestSalle(TransactionCase):
         self.assertEqual(addition.table_id, en_service, "l'addition reste sur sa table")
         self.assertEqual(addition.state, 'draft')
         self.assertEqual(addition_du_client.table_id, modifiee)
-        self.assertEqual(self._numeros(), NUMEROS)
+        self.assertEqual(self._numeros(), TOUS)
         self.assertIn("Table 6 : une addition y est ouverte ; elle est replacée quand même, "
                       "l'addition reste dessus.", bilan)
         self.assertIn("11 tables d'origine replacées dans le plan.", bilan)
@@ -326,7 +433,7 @@ class TestSalle(TransactionCase):
         self.assertNotEqual(du_client, self.fond)
         bilan = self._mettre_a_niveau()
         self.assertEqual(self.salle.floor_background_image, du_client)
-        self.assertEqual(self._numeros(), NUMEROS)
+        self.assertEqual(self._numeros(), TOUS)
         self.assertIn("La salle a déjà une image de fond : elle est gardée ; les noms des blocs "
                       "(Hall 1, VIP 1…) n'y sont pas écrits.", bilan)
 
@@ -348,17 +455,19 @@ class TestSalle(TransactionCase):
         self.assertFalse(bar.floor_background_image)
         self.assertEqual(self.salle.floor_background_image, self.fond)
         self.assertEqual(sorted(self.salle.table_ids.mapped('table_number')), NUMEROS)
-        for numero in (1, 12, 14, 304):
+        for numero in (1, 12, 14, 211):
             self.assertEqual(self._dessin(self._table(numero)), plan_salle.table_du_plan(numero),
                              "table %d" % numero)
-        self.assertIn("salle : 63 tables.", bilan)
+        self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')), EMPORTER)
+        self.assertNotEqual(self.emporter, bar)
+        self.assertIn(SALLES, bilan)
         self.assertIn("12 tables d'origine replacées dans le plan.", bilan)
         self.assertNotIn("créées ou modifiées par vous", bilan)
         # Rejouée : la salle du module est toujours reconnue, rien ne change.
         avant = self._photo()
         bilan = self._mettre_a_niveau()
         self.assertEqual(self._photo(), avant)
-        self.assertIn("salle : 63 tables.", bilan)
+        self.assertIn(SALLES, bilan)
 
     def test_caisse_sans_salle(self):
         """La salle a été retirée de la caisse avant le passage : une salle
@@ -367,12 +476,12 @@ class TestSalle(TransactionCase):
         self._revenir_a_12_tables()
         self.caisse.floor_ids = [(5, 0, 0)]
         self._mettre_a_niveau()
-        salle = self.caisse.floor_ids
-        self.assertEqual(len(salle), 1)
-        self.assertEqual(salle.name, "Salle")
+        salle, emporter = self.caisse.floor_ids
+        self.assertEqual((salle.name, emporter.name), ("Salle", "À emporter"))
         self.assertEqual(sorted(salle.table_ids.mapped('table_number')),
                          [n for n in NUMEROS if n > 12])
         self.assertEqual(salle.floor_background_image, self.fond)
+        self.assertEqual(sorted(emporter.table_ids.mapped('table_number')), EMPORTER)
 
     # ------------------------------------------------------------------
     # Mise à niveau depuis le plan 18.0.1.0.3, numéroté 1 à 34 (le client
@@ -383,8 +492,11 @@ class TestSalle(TransactionCase):
         """Demande du client du 18/12/2026 : « après 12 c'est 14 jusqu'à
         35 ». Chaque table 13 à 34 prend le numéro suivant : même
         enregistrement, même place, ses additions — ouverte, de groupe ou
-        payée — restent dessus."""
-        self._revenir_au_plan_0103()
+        payée — restent dessus. La base du client (18.0.1.0.3) a aussi les
+        tables 300 à 304 dans la salle : dans la même mise à niveau, elles
+        passent dans la salle « À emporter » (18.0.1.0.5), qui reçoit aussi
+        305 à 329 ; une addition ouverte sur la 302 la suit."""
+        self._revenir_au_plan_0103(emporter=True)
         anciennes = {numero: self._table(numero) for numero in NUMEROS_0103}
         dessins = {numero: self._dessin(table) for numero, table in anciennes.items()}
         vingt, trente_quatre = anciennes[20], anciennes[34]
@@ -402,19 +514,27 @@ class TestSalle(TransactionCase):
         # table : seuls son numéro change, rien d'autre n'est touché.
         anciennes[13].write({'seats': 6, 'shape': 'round'})
         dessins[13] = self._dessin(anciennes[13])
+        emportee = self._ouvrir_une_addition(anciennes[302])
 
-        bilan = self._mettre_a_niveau()
+        with patch.object(plan_salle, 'EMPREINTES_FONDS_0104', (EMPREINTE_0104,)):
+            bilan = self._mettre_a_niveau()
 
-        self.assertEqual(self._numeros(), NUMEROS, "1 à 12, 14 à 35… : aucun numéro en double")
+        self.assertEqual(self._numeros(), TOUS, "1 à 12, 14 à 35… : aucun numéro en double")
         self.assertFalse(self._table(13), "plus de table 13")
         for ancien, table in anciennes.items():
             nouveau = ancien + 1 if 13 <= ancien <= 34 else ancien
             self.assertEqual(table.table_number, nouveau, "même enregistrement : %d" % ancien)
+            self.assertTrue(table.active)
+            if ancien >= 300:
+                self.assertEqual(table.floor_id, self.emporter, "table %d à emporter" % ancien)
+                self.assertEqual(self._dessin(table), plan_salle.table_emporter(ancien))
+                continue
             self.assertEqual(self._dessin(table), dessins[ancien], "même place : %d" % ancien)
             if ancien != 13:
                 self.assertEqual(self._dessin(table), plan_salle.table_du_plan(nouveau))
             self.assertEqual(table.floor_id, self.salle)
-            self.assertTrue(table.active)
+        self.assertEqual(emportee.table_id, anciennes[302], "l'addition suit sa table")
+        self.assertEqual(emportee.state, 'draft')
         self.assertEqual(self._table(21), vingt)
         self.assertEqual(self._table(35), trente_quatre)
         self.assertEqual(ouverte.table_id, vingt, "l'addition ouverte reste sur sa table")
@@ -423,7 +543,8 @@ class TestSalle(TransactionCase):
         self.assertEqual(payee.table_id, trente_quatre)
         self.assertEqual(payee.state, 'paid')
         self.assertEqual(payee.table_id.table_number, 35)
-        self.assertEqual(self.salle.floor_background_image, self.fond, "l'image ne change pas")
+        self.assertEqual(self.salle.floor_background_image, self.fond,
+                         "l'image livrée en 18.0.1.0.3 est remplacée par celle sans « À EMPORTER »")
         self.assertIn("La salle passe aux numéros 1 à 35 sans 13 (après 12, c'est 14). "
                       "22 tables renumérotées, à la même place (13 → 14, 14 → 15", bilan)
         self.assertIn("34 → 35) ; les additions, ouvertes ou payées, restent sur leur table.",
@@ -444,19 +565,30 @@ class TestSalle(TransactionCase):
         self.assertNotIn("pas encore entièrement", bilan)
         self.assertNotIn("Aucune table ne porte", bilan)
         self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
-        self.assertIn("salle : 63 tables.", bilan)
-        self.assertNotIn("Créés cette fois", bilan)
+        self.assertEqual(bilan.count("Rechargez"), 1)
+        self.assertIn(SALLES, bilan)
+        self.assertIn("Créés cette fois : 25 tables.", bilan)
+        self.assertIn("Les tables 300 à 304 quittent la salle « Salle » pour la salle « À "
+                      "emporter », à une nouvelle place, plus grandes : ce sont les mêmes tables, "
+                      "leurs additions, ouvertes ou payées, restent dessus.", bilan)
+        self.assertIn("Table 302 : une addition y est ouverte, elle continue dans la salle « À "
+                      "emporter ».", bilan)
+        self.assertIn("L'image des noms des blocs de la salle « Salle » n'a plus « À EMPORTER ».",
+                      bilan)
         self.assertNotIn("modifiée par vous", bilan)
         self.assertNotIn("garde son numéro", bilan)
-        self.assertIn('salle_sans_13:%d' % self.caisse.id,
-                      self.env['ir.config_parameter'].sudo().get_param(REGISTRE))
-        # Rejouée : plus rien ne change, aucune table 13 recréée.
+        self.assertIn('salle_sans_13:%d' % self.caisse.id, self._registre())
+        self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
+        # Rejouée deux fois : plus rien ne change, aucune table 13 recréée.
         avant = self._photo()
-        bilan = self._mettre_a_niveau()
-        self.assertEqual(self._photo(), avant)
-        self.assertNotIn("La salle passe", bilan)
-        self.assertNotIn("Rechargez", bilan)
-        self.assertFalse(self._table(13))
+        for _fois in range(2):
+            bilan = self._mettre_a_niveau()
+            self.assertEqual(self._photo(), avant)
+            self.assertNotIn("La salle passe", bilan)
+            self.assertNotIn("Rechargez", bilan)
+            self.assertNotIn("quittent la salle", bilan)
+            self.assertFalse(self._table(13))
+            self.assertEqual(emportee.table_id, anciennes[302])
 
     def test_sans_13_table_du_client_jamais_touchee(self):
         """La table 13 déplacée par le client et la table 27 archivée gardent
@@ -483,7 +615,7 @@ class TestSalle(TransactionCase):
         self.assertEqual(len(numeros), len(set(numeros)), "jamais deux tables du même numéro")
         self.assertEqual(numeros, sorted(set(range(1, 28)) | set(range(29, 35))
                                          | set(range(100, 112)) | set(range(200, 212))
-                                         | set(range(300, 305))))
+                                         | set(EMPORTER)))
         self.assertFalse(self._table(35), "la 34 supprimée ne revient pas")
         for nouveau in range(29, 35):
             self.assertEqual(self._dessin(self._table(nouveau)), plan_salle.table_du_plan(nouveau))
@@ -522,7 +654,7 @@ class TestSalle(TransactionCase):
         self.assertEqual(len(numeros), len(set(numeros)))
         self.assertEqual(numeros, sorted(set(range(1, 14)) | set(range(15, 28))
                                          | set(range(29, 35)) | {99} | set(range(100, 112))
-                                         | set(range(200, 212)) | set(range(300, 305))))
+                                         | set(range(200, 212)) | set(EMPORTER)))
         for nouveau in range(15, 28):
             self.assertEqual(self._dessin(self._table(nouveau)), plan_salle.table_du_plan(nouveau))
         self.assertEqual(treize.table_number, 13)
@@ -595,3 +727,393 @@ class TestSalle(TransactionCase):
         self.assertEqual(bar.table_ids, tabouret)
         self.assertEqual(tabouret.table_number, 90)
         self.assertIn("22 tables renumérotées", bilan)
+
+    # ------------------------------------------------------------------
+    # La salle « À emporter » (18.0.1.0.5) : mise à niveau d'une base qui
+    # avait les tables 300 à 304 dans la salle « Salle » (18.0.1.0.4)
+    # ------------------------------------------------------------------
+
+    def _mettre_a_niveau_0104(self):
+        """La mise à niveau, l'image de 18.0.1.0.4 jouée par FOND_0104."""
+        with patch.object(plan_salle, 'EMPREINTES_FONDS_0104', (EMPREINTE_0104,)):
+            return self._mettre_a_niveau()
+
+    def test_emporter_depuis_0104_avec_une_addition_ouverte_sur_302(self):
+        """Les tables 300 à 304 restées à leur place passent dans la nouvelle
+        salle « À emporter » : mêmes enregistrements, nouvelle place, les
+        additions (ouverte, de groupe, payée) restent dessus ; 305 à 329 sont
+        créées ; la salle est sur la caisse, après « Salle » ; l'image des
+        noms perd « À EMPORTER ». Rejouée deux fois : plus rien."""
+        self._revenir_au_plan_0104()
+        anciennes = {numero: self._table(numero) for numero in range(300, 305)}
+        anciennes[301].write({'seats': 2})        # places changées par le client : gardées
+        ouverte = self._ouvrir_une_addition(anciennes[302])
+        payee = self._ouvrir_une_addition(anciennes[300])
+        payee.write({'state': 'paid'})
+        groupe = self.env['pos.order']
+        if 'aite_table_groupe_id' in groupe._fields:
+            groupe = self._ouvrir_une_addition(self.Tables.browse())
+            groupe.write({'aite_table_groupe_id': anciennes[302].id, 'floating_order_name': "302B"})
+        salle_avant = self._photo(self.salle.table_ids.filtered(lambda t: t.table_number < 300))
+
+        bilan = self._mettre_a_niveau_0104()
+
+        emporter = self.emporter
+        self.assertTrue(emporter)
+        self.assertEqual(self.caisse.floor_ids, self.salle | emporter)
+        self.assertEqual(self.caisse.floor_ids.mapped('name'), ["Salle", "À emporter"])
+        self.assertEqual(self.env['restaurant.floor'].search_count(
+            [('name', '=', "À emporter")]), 1, "une seule salle « À emporter »")
+        for numero, table in anciennes.items():
+            self.assertEqual(self._table_emporter(numero), table, "même enregistrement : %d" % numero)
+            self.assertEqual(table.floor_id, emporter)
+            self.assertEqual({c: table[c] for c in plan_salle.CHAMPS_PLACE},
+                             {c: plan_salle.table_emporter(numero)[c]
+                              for c in plan_salle.CHAMPS_PLACE})
+        self.assertEqual(anciennes[301].seats, 2, "les places du client ne sont pas touchées")
+        self.assertEqual(sorted(emporter.table_ids.mapped('table_number')), EMPORTER)
+        self.assertEqual(sorted(self.salle.table_ids.mapped('table_number')), NUMEROS)
+        self.assertEqual(self._photo(self.salle.table_ids), salle_avant,
+                         "les 58 tables de la salle ne bougent pas")
+        self.assertEqual(self._numeros(), TOUS, "aucun numéro en double")
+        self.assertEqual(ouverte.table_id, anciennes[302])
+        self.assertEqual(ouverte.state, 'draft')
+        self.assertEqual(payee.table_id, anciennes[300])
+        self.assertEqual(payee.state, 'paid')
+        self.assertEqual(self.salle.floor_background_image, self.fond, "l'image sans « À EMPORTER »")
+        self.assertFalse(emporter.floor_background_image)
+        self.assertIn("Nouvelle salle « À emporter » sur la caisse : les tables à emporter, 300 "
+                      "à 329 (30 tables d'une place, en 5 rangées de 6), dans leur salle, après "
+                      "la salle « Salle » (un onglet par salle sur la caisse).", bilan)
+        self.assertIn("Les tables 300 à 304 quittent la salle « Salle » pour la salle « À "
+                      "emporter »", bilan)
+        self.assertIn("25 tables créées dans la salle « À emporter » : 305 à 329.", bilan)
+        self.assertIn("Table 302 : une addition y est ouverte, elle continue dans la salle « À "
+                      "emporter ».", bilan)
+        self.assertIn("Créés cette fois : 25 tables.", bilan)
+        self.assertIn(SALLES, bilan)
+        self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
+        self.assertNotIn("La salle passe", bilan)
+        self.assertNotIn("n'a donc pas encore", bilan)
+        if groupe:
+            self.assertEqual(groupe.aite_table_groupe_id, anciennes[302])
+            self.assertIn("Le groupe ouvert 302B suit sa table dans la salle « À emporter ».",
+                          bilan)
+        self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+        avant = self._photo()
+        for _fois in range(2):
+            bilan = self._mettre_a_niveau_0104()
+            self.assertEqual(self._photo(), avant)
+            self.assertEqual(self.caisse.floor_ids, self.salle | emporter)
+            self.assertNotIn("Nouvelle salle", bilan)
+            self.assertNotIn("Créés cette fois", bilan)
+            self.assertNotIn("Rechargez", bilan)
+            self.assertIn(SALLES, bilan)
+            self.assertEqual(ouverte.table_id, anciennes[302])
+
+    def test_emporter_table_303_modifiee_par_le_client_et_304_supprimee(self):
+        """La 303 déplacée par le client reste où elle est (le bilan le dit,
+        et dit quoi faire) ; la 304 qu'il avait supprimée est créée dans la
+        salle « À emporter ». La salle attend le numéro 303 : rejouée, rien ne
+        change ; le client y met sa table : la pose suivante la tient pour
+        reçue, et la salle est finie."""
+        self._revenir_au_plan_0104()
+        trois = self._table(303)
+        trois.write({'position_h': 210, 'position_v': 75})
+        self._table(304).unlink()
+        avant = self._photo(trois)
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self._photo(trois), avant, "la table du client ne bouge pas")
+        self.assertEqual(trois.floor_id, self.salle)
+        self.assertEqual(self.Tables.search([('table_number', '=', 303)]), trois,
+                         "aucune seconde table 303")
+        self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')),
+                         [n for n in EMPORTER if n != 303])
+        self.assertEqual(self._dessin(self._table_emporter(304)), plan_salle.table_emporter(304))
+        self.assertIn("Les tables 300 à 302 quittent la salle « Salle »", bilan)
+        self.assertIn("26 tables créées dans la salle « À emporter » : 304 à 329.", bilan)
+        self.assertIn("Table 303 : déplacée ou redimensionnée par vous, elle reste dans la salle "
+                      "« Salle » — le module ne touche jamais une table que vous avez modifiée.",
+                      bilan)
+        self.assertIn("La salle « À emporter » n'a donc pas encore la table 303 : pour qu'elle y "
+                      "soit, mettez-y vous-même votre table (Point de Vente → Configuration → Plans de "
+                      "salle) ou donnez-lui un autre numéro, puis relancez", bilan)
+        self.assertNotIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+        avant = self._photo()
+        bilan = self._mettre_a_niveau_0104()
+        self.assertEqual(self._photo(), avant, "rejouée : rien ne change")
+        self.assertIn("Table 303 : déplacée ou redimensionnée par vous", bilan)
+        self.assertNotIn("Créés cette fois", bilan)
+        self.assertNotIn("Nouvelle salle", bilan)
+
+        # Le client met lui-même sa table 303 dans la salle « À emporter ».
+        trois.floor_id = self.emporter
+        avant = self._photo()
+        bilan = self._mettre_a_niveau_0104()
+        self.assertEqual(self._photo(), avant)
+        self.assertNotIn("303", bilan.split("Imprimantes")[0])
+        self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+    def test_emporter_numero_310_deja_porte_par_une_table_du_client(self):
+        """Une table 310 du client, sur sa terrasse : aucune seconde table 310
+        n'est créée ; le bilan le dit. Le client la renumérote : la pose
+        suivante crée la 310 de la salle « À emporter »."""
+        self._revenir_au_plan_0104()
+        terrasse = self.env['restaurant.floor'].create(
+            {'name': "Terrasse", 'pos_config_ids': [(4, self.caisse.id)]})
+        dehors = self.Tables.create({'table_number': 310, 'floor_id': terrasse.id,
+                                     'position_h': 40, 'position_v': 40})
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self.Tables.search([('table_number', '=', 310)]), dehors)
+        self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')),
+                         [n for n in EMPORTER if n != 310])
+        self.assertEqual(dehors.floor_id, terrasse)
+        self.assertNotEqual(self.emporter, terrasse)
+        self.assertIn("Le numéro 310 (salle « Terrasse ») : déjà porté par une table à vous ; aucune "
+                      "table n'est créée sous ce numéro (jamais deux tables du même numéro).",
+                      bilan)
+        self.assertIn("n'a donc pas encore la table 310", bilan)
+        numeros = self._numeros()
+        self.assertEqual(len(numeros), len(set(numeros)))
+        self.assertNotIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+        dehors.table_number = 410
+        bilan = self._mettre_a_niveau_0104()
+        self.assertEqual(self._dessin(self._table_emporter(310)), plan_salle.table_emporter(310))
+        self.assertIn("1 table créée dans la salle « À emporter » : 310.", bilan)
+        self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
+        numeros = self._numeros()
+        self.assertEqual(len(numeros), len(set(numeros)))
+
+    def test_emporter_salle_du_client_deja_la(self):
+        """Le client a déjà une salle « À emporter » à lui, avec une table :
+        elle n'est pas touchée, aucune seconde salle de ce nom n'est créée,
+        les tables 300 à 304 restent où elles sont ; le bilan le dit."""
+        self._revenir_au_plan_0104()
+        sienne = self.env['restaurant.floor'].create(
+            {'name': "À emporter", 'pos_config_ids': [(4, self.caisse.id)]})
+        sa_table = self.Tables.create({'table_number': 500, 'floor_id': sienne.id})
+        avant = self._photo()
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self._photo(), avant, "rien n'est touché ni créé")
+        self.assertEqual(sienne.table_ids, sa_table)
+        self.assertEqual(self.env['restaurant.floor'].search_count(
+            [('name', '=', "À emporter")]), 1)
+        self.assertFalse(self.emporter)
+        self.assertIn("Votre caisse a déjà une salle « À emporter » à vous, avec des tables : elle "
+                      "est gardée telle quelle, et les tables à emporter 300 à 329 ne sont pas "
+                      "posées (les tables 300 à 304 restent dans la salle « Salle »).", bilan)
+        self.assertNotIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+    def test_emporter_salle_vide_du_client_reprise(self):
+        """Une salle « A emporter » vide, créée par le client sur la caisse :
+        elle est reprise (jamais deux salles), son nom gardé, et reçoit les
+        30 tables."""
+        self._revenir_au_plan_0104()
+        sienne = self.env['restaurant.floor'].create(
+            {'name': "A emporter", 'pos_config_ids': [(4, self.caisse.id)]})
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self.emporter, sienne)
+        self.assertEqual(sienne.name, "A emporter")
+        self.assertEqual(len(self.caisse.floor_ids), 2)
+        self.assertEqual(sorted(sienne.table_ids.mapped('table_number')), EMPORTER)
+        self.assertIn("Votre salle « A emporter », qui n'avait aucune table, reçoit les tables "
+                      "à emporter, 300 à 329", bilan)
+        self.assertIn("salle « A emporter » : 30 tables.", bilan)
+
+    def test_emporter_salle_du_client_archivee_jamais_reprise(self):
+        """Le client avait créé puis « supprimé » dans la caisse une salle
+        « À emporter » (la caisse l'archive, ses tables avec) : elle n'est
+        jamais reprise — les tables à emporter y seraient invisibles. Une
+        nouvelle salle est créée, active, sur la caisse ; l'archivée reste
+        telle quelle, et le bilan la nomme."""
+        self._revenir_au_plan_0104()
+        archivee = self.env['restaurant.floor'].create(
+            {'name': "À emporter", 'pos_config_ids': [(4, self.caisse.id)]})
+        sa_table = self.Tables.create({'table_number': 500, 'floor_id': archivee.id})
+        sa_table.active = False
+        archivee.active = False
+        vide = self.env['restaurant.floor'].create(
+            {'name': "A emporter", 'pos_config_ids': [(4, self.caisse.id)], 'active': False})
+        ouverte = self._ouvrir_une_addition(self._table(302))
+
+        bilan = self._mettre_a_niveau_0104()
+
+        emporter = self.emporter
+        self.assertTrue(emporter.active)
+        self.assertNotIn(emporter, archivee | vide)
+        self.assertFalse(archivee.active)
+        self.assertFalse(vide.active)
+        self.assertEqual(archivee.with_context(active_test=False).table_ids, sa_table)
+        self.assertFalse(vide.with_context(active_test=False).table_ids)
+        self.assertEqual(self.caisse.floor_ids, self.salle | emporter)
+        self.assertEqual(sorted(emporter.table_ids.mapped('table_number')), EMPORTER)
+        self.assertEqual(ouverte.table_id.floor_id, emporter)
+        self.assertIn("Nouvelle salle « À emporter » sur la caisse", bilan)
+        self.assertRegex(bilan, "Vos salles «[^»]+», «[^»]+» que vous aviez "
+                                "supprimées \\(archivées\\) ne sont pas reprises : elles restent "
+                                "archivées.")
+        self.assertIn("« A emporter »", bilan)
+        self.assertIn(SALLES, bilan)
+
+    def test_emporter_salle_du_client_aux_tables_archivees_reprise(self):
+        """Une salle « À emporter » active du client dont toutes les tables
+        ont été retirées dans la caisse (archivées) : elle n'a plus de table
+        active, elle est reprise ; ses tables archivées ne sont pas touchées."""
+        self._revenir_au_plan_0104()
+        sienne = self.env['restaurant.floor'].create(
+            {'name': "À emporter", 'pos_config_ids': [(4, self.caisse.id)]})
+        sa_table = self.Tables.create({'table_number': 500, 'floor_id': sienne.id})
+        sa_table.active = False
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self.emporter, sienne)
+        self.assertEqual(sorted(sienne.table_ids.mapped('table_number')), EMPORTER)
+        self.assertFalse(sa_table.active)
+        self.assertEqual(sa_table.floor_id, sienne)
+        self.assertIn("Votre salle « À emporter », qui n'avait aucune table, reçoit", bilan)
+
+    def test_emporter_tables_reunies_attendent(self):
+        """Odoo 18 réunit des tables (``parent_id``) : une table réunie est
+        dessinée d'après sa table mère, et la toucher ouvre la mère. Une table
+        300 à 304 réunie à une table de la salle « Salle » (fille ou mère)
+        n'est donc pas déplacée seule : elle attend, le bilan dit pourquoi et
+        quoi faire. Une fois les tables séparées, la pose suivante la
+        déplace."""
+        if 'parent_id' not in self.Tables._fields:
+            self.skipTest("pas de tables réunies dans cette version d'Odoo")
+        self._revenir_au_plan_0104()
+        quatre, un = self._table(304), self._table(301)
+        quatre.parent_id = self._table(211)       # 304 réunie à 211
+        self._table(200).parent_id = un           # 200 réunie à 301
+        avant = self._photo(quatre | un | self._table(200) | self._table(211))
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self._photo(quatre | un | self._table(200) | self._table(211)), avant,
+                         "les tables réunies ne bougent pas")
+        self.assertEqual((quatre | un).floor_id, self.salle)
+        self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')),
+                         [n for n in EMPORTER if n not in (301, 304)])
+        self.assertIn("Tables 301, 304 : réunies à une autre table sur la caisse (tables "
+                      "réunies) ; elles restent dans la salle « Salle » pour l'instant", bilan)
+        self.assertIn("Encaissez l'addition de ces tables", bilan)
+        self.assertNotIn('salle_emporter:%d' % self.caisse.id, self._registre())
+        numeros = self._numeros()
+        self.assertEqual(len(numeros), len(set(numeros)))
+
+        # Les tables sont séparées (addition encaissée) : la pose suivante
+        # les déplace, et la salle est finie.
+        quatre.parent_id = False
+        self._table(200).parent_id = False
+        bilan = self._mettre_a_niveau_0104()
+        self.assertEqual(self._table_emporter(304), quatre)
+        self.assertEqual(self._table_emporter(301), un)
+        self.assertIn("Les tables 301, 304 quittent la salle « Salle »", bilan)
+        self.assertNotIn("(tables réunies)", bilan)
+        self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+    def _salle_emporter_retiree_par_le_client(self, retirer):
+        """La salle « À emporter » attend un numéro (310, pris par le
+        client) ; le client retire la salle posée par le module (``retirer``
+        : la supprimer, ou l'archiver comme « Supprimer » dans la caisse) :
+        elle n'est jamais recréée, rien n'est posé, le bilan le dit."""
+        self._revenir_au_plan_0104()
+        terrasse = self.env['restaurant.floor'].create(
+            {'name': "Terrasse", 'pos_config_ids': [(4, self.caisse.id)]})
+        self.Tables.create({'table_number': 310, 'floor_id': terrasse.id})
+        self._mettre_a_niveau_0104()
+        emporter = self.emporter
+        self.assertTrue(emporter)
+        self.assertIn('salle_emporter_posee:%d' % self.caisse.id, self._registre())
+        self.assertNotIn('salle_emporter:%d' % self.caisse.id, self._registre())
+        if retirer == 'supprimer':
+            emporter.table_ids.unlink()
+            emporter.unlink()
+        else:
+            emporter.table_ids.write({'active': False})
+            emporter.active = False
+        Salles = self.env['restaurant.floor'].with_context(active_test=False)
+        salles_avant = Salles.search([])
+        avant = self._photo()
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(Salles.search([]), salles_avant, "aucune salle recréée")
+        self.assertEqual(self._photo(), avant, "rien n'est posé")
+        self.assertIn("La salle « À emporter » posée par le module a été supprimée sur votre "
+                      "base : elle n'est pas recréée", bilan)
+        self.assertNotIn("Créés cette fois", bilan)
+        self.assertIn('salle_emporter:%d' % self.caisse.id, self._registre())
+        bilan = self._mettre_a_niveau_0104()
+        self.assertEqual(Salles.search([]), salles_avant)
+        self.assertEqual(self._photo(), avant)
+        self.assertNotIn("supprimée sur votre base", bilan)
+
+    def test_emporter_salle_supprimee_par_le_client_pas_recreee(self):
+        self._salle_emporter_retiree_par_le_client('supprimer')
+
+    def test_emporter_salle_archivee_par_le_client_pas_recreee(self):
+        self._salle_emporter_retiree_par_le_client('archiver')
+
+    def test_emporter_aussi_sur_la_caisse_qui_partage_la_salle(self):
+        """Une deuxième caisse partage la salle « Salle » (elle voyait les
+        tables 300 à 304) : la nouvelle salle « À emporter » est aussi sur
+        elle ; le bilan le dit."""
+        self._revenir_au_plan_0104()
+        bar = self.env['pos.config'].create({
+            'name': "Bar du test", 'module_pos_restaurant': True,
+            'floor_ids': [(4, self.salle.id)]})
+        self.assertIn(bar, self.salle.pos_config_ids)
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self.emporter.pos_config_ids, self.caisse | bar)
+        self.assertEqual(bar.floor_ids, self.salle | self.emporter)
+        self.assertIn("Elle est aussi sur la caisse « Bar du test », qui partage la salle "
+                      "« Salle ».", bilan)
+
+    def test_emporter_table_300_archivee(self):
+        """La table 300 retirée dans la caisse (archivée) : elle garde son
+        numéro, aucune seconde 300 n'est créée ; le bilan dit qu'elle est
+        archivée et à qui le demander, sans conseiller de la mettre soi-même
+        dans la salle (elle n'y est plus visible)."""
+        self._revenir_au_plan_0104()
+        zero = self._table(300)
+        zero.active = False
+
+        bilan = self._mettre_a_niveau_0104()
+
+        self.assertEqual(self.Tables.search([('table_number', '=', 300)]), zero)
+        self.assertFalse(zero.active)
+        self.assertEqual(zero.floor_id, self.salle)
+        self.assertIn("Le numéro 300 (table archivée) : déjà porté par une table à vous", bilan)
+        self.assertIn("La table 300 est archivée (retirée sur la caisse) : invisible sur la "
+                      "caisse comme dans les Plans de salle, elle garde son numéro. Pour l'avoir "
+                      "dans la salle « À emporter », demandez à AITE de la réactiver ou de lui "
+                      "donner un autre numéro", bilan)
+        self.assertNotIn("n'a donc pas encore", bilan)
+        self.assertNotIn('salle_emporter:%d' % self.caisse.id, self._registre())
+
+    def test_emporter_image_du_client_jamais_remplacee(self):
+        """Une image de fond mise par le client sur la salle « Salle » n'est
+        pas touchée par le passage des tables à emporter."""
+        self._revenir_au_plan_0104()
+        self.salle.floor_background_image = (
+            b"iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGPkEpH7z8DAwAAABp0BPTRxJesAAAAASUVORK5CYII=")
+        du_client = self.salle.floor_background_image
+        bilan = self._mettre_a_niveau_0104()
+        self.assertEqual(self.salle.floor_background_image, du_client)
+        self.assertNotIn("n'a plus « À EMPORTER »", bilan)
+        self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')), EMPORTER)

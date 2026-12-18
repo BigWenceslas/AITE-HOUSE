@@ -33,7 +33,18 @@
  * sans défilement. Les tables et l'image sont réduites ensemble (une seule
  * transformation, sur la boîte des tables, qui porte aussi l'image) : elles
  * restent accordées à toute échelle. L'échelle est refaite quand la place
- * change (rotation, plein écran, fenêtre), sans recharger. */
+ * change (rotation, plein écran, fenêtre), sans recharger.
+ *
+ * Plusieurs salles (18.0.1.0.20 : « Salle » et « À emporter » au Messager) :
+ * l'échelle est celle de la salle affichée (ses tables et son image, ou
+ * aucune image), refaite dès le toucher sur l'onglet (`selectFloor`), avant
+ * que la caisse redessine le plan : il passe d'une salle à l'autre sans
+ * disparaître un instant. Tant que celle de la nouvelle salle ne peut pas
+ * être calculée (taille de son image pas encore lue), le plan reste masqué :
+ * jamais une salle à l'échelle de la précédente. La phrase d'état est
+ * écrite dans la rangée des onglets des salles, plus basse que celle
+ * d'Odoo (floor_screen.xml, restaurant.scss) : le plan garde la place qu'il
+ * a avec une seule salle. */
 import { patch } from "@web/core/utils/patch";
 import { onMounted, onWillUnmount, useEffect, useExternalListener, useState } from "@odoo/owl";
 import { FloorScreen } from "@pos_restaurant/app/floor_screen/floor_screen";
@@ -41,7 +52,7 @@ import { getOrderChanges } from "@point_of_sale/app/models/utils/order_change";
 import { TEXTES } from "@aite_pos_restaurant/utils/messages";
 import { pastilleDesGroupes } from "@aite_pos_restaurant/utils/groupes";
 import { TIC } from "@aite_pos_restaurant/utils/alerte";
-import { ECHELLE_MAX, ECHELLE_SANS_DUREE } from "@aite_pos_restaurant/utils/ecran";
+import { ECHELLE_MAX, ECHELLE_SANS_DUREE, HAUTEUR_DUREE } from "@aite_pos_restaurant/utils/ecran";
 
 /** Taille naturelle des images de salle, par adresse, gardée pour toute la
  * vie de la caisse : au retour sur le plan (après chaque commande), l'échelle
@@ -67,7 +78,8 @@ patch(FloorScreen.prototype, {
         let plan = null;
         let minuterie = null;
         // Le plan à l'échelle : `ajuste` dit si l'échelle est appliquée.
-        this.aitePlan = useState({ ajuste: false, echelle: 1, largeur: 0, hauteur: 0 });
+        // `salle` : la salle pour laquelle l'échelle a été calculée.
+        this.aitePlan = useState({ ajuste: false, echelle: 1, largeur: 0, hauteur: 0, salle: null });
         let observateur = null;
         // Rotation, entrée et sortie du plein écran, fenêtre agrandie : le
         // choix plan ou liste (l'écran a pu changer : fenêtre portée sur un
@@ -221,6 +233,12 @@ patch(FloorScreen.prototype, {
         const zone = this.floorScrollBox.el;
         const dessin = zone && this.aiteTailleDuDessin();
         if (!dessin) {
+            // Autre salle, dont l'image n'est pas encore lue : le plan est
+            // masqué en attendant (il n'est jamais montré à l'échelle de la
+            // salle d'avant) ; il revient quand l'image arrive.
+            if (this.aitePlan.ajuste && this.aitePlan.salle !== this.activeFloor.id) {
+                this.aitePlan.ajuste = false;
+            }
             return;
         }
         const echelle = Math.min(
@@ -236,21 +254,63 @@ patch(FloorScreen.prototype, {
             echelle,
             largeur: dessin.largeur,
             hauteur: dessin.hauteur,
+            salle: this.activeFloor.id,
         });
         this.state.floorWidth = `${Math.floor(dessin.largeur * echelle)}px`;
         this.state.floorHeight = `${Math.floor(dessin.hauteur * echelle)}px`;
     },
 
-    /** Le plan attend son échelle (taille de l'image pas encore lue, boîte pas
-     * encore mesurée) : il reste masqué, au lieu d'apparaître un instant à
-     * sa taille réelle puis de rétrécir. */
-    get aitePlanEnAttente() {
-        return this.aitePlanAjustable && !this.aitePlan.ajuste;
+    /** Changement de salle (onglet) : l'échelle de la nouvelle salle est
+     * calculée tout de suite, avant que la caisse redessine le plan — sinon
+     * il serait masqué le temps d'une image (aitePlanEnAttente), un
+     * clignotement visible sur une tablette lente. Elle l'est toujours quand
+     * la salle n'a pas d'image, ou que son image est déjà lue (une fois par
+     * adresse, pour toute la vie de la caisse). Odoo la refait après le
+     * rendu (`computeFloorSize`) : même résultat. */
+    selectFloor(floor) {
+        super.selectFloor(...arguments);
+        if (this.pos.aiteActif) {
+            this.aiteAjusterPlan();
+        }
     },
 
-    /** Sous l'échelle ECHELLE_SANS_DUREE, la durée n'est plus écrite. */
-    get aiteSansDuree() {
-        return this.aitePlan.ajuste && this.aitePlan.echelle < ECHELLE_SANS_DUREE;
+    /** Le plan attend son échelle (taille de l'image pas encore lue, boîte pas
+     * encore mesurée, ou salle qui vient de changer : l'échelle calculée est
+     * celle d'une autre salle) : il reste masqué, au lieu d'apparaître un
+     * instant à sa taille réelle, ou à l'échelle de l'autre salle, puis de
+     * changer. */
+    get aitePlanEnAttente() {
+        return (
+            this.aitePlanAjustable &&
+            (!this.aitePlan.ajuste || this.aitePlan.salle !== this.activeFloor.id)
+        );
+    },
+
+    /** Plusieurs salles sur la caisse, plan verrouillé (hors édition), caisse
+     * ouverte : la phrase d'état est écrite dans la rangée des onglets des
+     * salles (18.0.1.0.20). */
+    get aitePhraseAvecLesSalles() {
+        return Boolean(
+            this.pos.aiteActif &&
+                !this.pos.isEditMode &&
+                !this.aiteCaisseFermee &&
+                this.pos.config.floor_ids?.length > 1
+        );
+    },
+
+    /** Sous l'échelle ECHELLE_SANS_DUREE, la durée n'est plus écrite dans
+     * la table (attribut `data-aite-sans-duree`), sauf dans une table haute
+     * (pas une table basse et large, où elle irait à côté du numéro) qui
+     * garde à l'écran au moins HAUTEUR_DUREE points de haut : la durée y
+     * tient sous le numéro (18.0.1.0.20 : les tables de la salle « À
+     * emporter » du Messager, 148 × 105, font encore 65 × 46 points sur la
+     * tablette avec ses barres, à l'échelle 0,44). */
+    aiteSansDuree(table) {
+        if (!this.aitePlan.ajuste || this.aitePlan.echelle >= ECHELLE_SANS_DUREE) {
+            return false;
+        }
+        const basse = table.height < 56 && table.width >= 120;
+        return basse || table.height * this.aitePlan.echelle < HAUTEUR_DUREE;
     },
 
     /** La réduction de la boîte des tables. La boîte a la taille du dessin

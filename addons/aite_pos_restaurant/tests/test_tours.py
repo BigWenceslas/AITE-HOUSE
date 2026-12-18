@@ -22,8 +22,12 @@ Les tours de l'incrément 2 vérifient aussi le journal des saisies.
 Incrément 6 : un service complet de bout en bout (``TestToursParcours``,
 ``AiteParcoursTour``), qui mesure les touches de la partie 1.2.
 """
+import base64
+import io
 import json
 from uuid import uuid4
+
+from PIL import Image
 
 from odoo import fields
 from odoo.tests import tagged
@@ -1501,7 +1505,8 @@ class TestToursAdditionFamillesRelecture(AiteToursFamillesCommon):
 @tagged('post_install', '-at_install', 'aite_pos_restaurant')
 class TestToursUneSalle(AiteToursModeCommon):
     """18.0.1.0.17 — « le plus simple possible pour les serveurs » (demande du
-    Messager, grande salle de 63 tables) : avec une seule salle, la rangée du
+    Messager, grande salle de 63 tables, seule salle de la caisse jusqu'en
+    18.0.1.0.4 d'aite_resto_messager) : avec une seule salle, la rangée du
     bouton « Salle » laisse sa place au plan ; numéros gros, légende sur une
     ligne, plan à l'échelle de sa place (18.0.1.0.19), liste compacte du
     téléphone ; « Table », « Ouvrir » et
@@ -1537,9 +1542,31 @@ class TestToursUneSalle(AiteToursModeCommon):
                          ["Coca-Cola", "Glace vanille", "Pizza Reine", "Poisson braisé"])
 
     def test_deux_salles(self):
-        self.assertEqual(len(self.pos_config.floor_ids), 2)
+        """18.0.1.0.20 — deux salles (au Messager, « Salle » et « À
+        emporter ») sur la tablette du Messager (960 × 600) : les onglets des
+        salles sont là, la phrase d'état est dans leur rangée ; chaque salle
+        est mise à l'échelle de SON dessin (ses tables, son image ou aucune),
+        refaite au changement de salle ; une table de la deuxième salle
+        s'ouvre ; la liste du téléphone suit la salle choisie. Dessins :
+        « Main Floor » 570 × 300 de tables et une image de 700 × 350 ;
+        « Second Floor » 140 × 500, sans image (le tour les connaît)."""
+        principale, seconde = self.pos_config.floor_ids
+        self.assertEqual((principale.name, seconde.name), ("Main Floor", "Second Floor"))
+        image = io.BytesIO()
+        Image.new('RGBA', (700, 350), (0, 0, 0, 0)).save(image, 'PNG')
+        principale.floor_background_image = base64.b64encode(image.getvalue())
+        tables = {t.table_number: t for t in (principale | seconde).table_ids}
+        for numero, (gauche, haut, largeur, hauteur) in {
+                5: (20, 20, 150, 80), 4: (220, 20, 150, 80), 2: (420, 200, 150, 100),
+                1: (20, 20, 120, 100), 3: (20, 380, 120, 120)}.items():
+            tables[numero].write({'position_h': gauche, 'position_v': haut, 'width': largeur,
+                                  'height': hauteur, 'shape': 'square'})
         self._ouvrir_la_caisse()
+        self.browser_size = '960x600'
         self.start_pos_tour('AiteDeuxSallesTour', login='pos_user')
+        addition = self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id), ('table_id', '=', tables[3].id)])
+        self.assertEqual(len(addition), 1, "la table 3 de la deuxième salle s'est ouverte")
 
     def test_plan_tablette(self):
         """18.0.1.0.19 — la tablette du Messager (960 × 600 points en plein
