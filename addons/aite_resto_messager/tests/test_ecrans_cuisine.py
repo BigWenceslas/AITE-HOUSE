@@ -41,7 +41,9 @@ class TestEcransCuisine(TransactionCase):
         return {cle for cle in registre if cle.startswith('ecran_cuisine:')}
 
     def _bilan(self):
-        return self.Carte.action_poser_carte()['params']['message']
+        # Ce que le menu vient de faire (sans le bilan gardé de l'installation).
+        message = self.Carte.action_poser_carte()['params']['message']
+        return message.split("Ce que ce menu vient de faire :\n")[1]
 
     def test_sans_l_application_aucun_ecran_et_le_bilan_le_dit(self):
         bilan = self._bilan()

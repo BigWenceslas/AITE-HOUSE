@@ -1,0 +1,19 @@
+// Le bilan du menu « Poser la carte Le Messager » (18.0.1.0.7) : la
+// notification d'Odoo met tout le texte sur une seule ligne et grandit sans
+// fin. Ici : à la ligne entre les sociétés et entre les deux bilans (gardé,
+// puis celui du menu), plus large, et un défilement quand le bilan dépasse
+// la hauteur de l'écran. Compilé par le test test_style_du_bilan_compile.
+.o_notification_manager:has(.o_aite_bilan_carte) {
+    @include media-breakpoint-up(sm) {
+        // Pas de min() : la fonction min() de Sass refuse calc(), et une
+        // erreur de compilation casse tout le style de l'interface.
+        width: 640px;
+        max-width: calc(100vw - 2rem);
+    }
+}
+
+.o_notification.o_aite_bilan_carte .o_notification_content {
+    white-space: pre-line;
+    max-height: 70vh;
+    overflow-y: auto;
+}

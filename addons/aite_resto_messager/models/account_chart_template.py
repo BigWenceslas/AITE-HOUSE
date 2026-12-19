@@ -5,7 +5,8 @@ juste après ce premier chargement, et la carte est posée aussitôt, dans la
 société concernée.
 Une erreur n'empêche jamais le chargement du plan comptable : elle est écrite
 dans le journal du serveur, et le menu « Poser la carte Le Messager » rejoue
-la pose.
+la pose. Le bilan de la pose remplace, dans le bilan gardé de l'installation
+(montré par ce menu), la ligne « pas encore de plan comptable » de la société.
 """
 import logging
 
@@ -34,6 +35,10 @@ class AccountChartTemplate(models.AbstractModel):
                     if caisse:
                         bilan = Carte._poser(company, caisse)
                         _logger.info("Carte Le Messager — %s : %s", company.name, bilan)
+                        # Le bilan gardé de l'installation (montré par le
+                        # menu) disait « pas encore de plan comptable » :
+                        # il dit maintenant ce qui a été posé.
+                        Carte._completer_bilan_memorise(company, "%s : %s" % (company.name, bilan))
             except Exception:  # noqa: BLE001 — le plan comptable doit se charger
                 _logger.exception("Carte Le Messager — %s : la carte n'a pas pu être posée ; "
                                   "rejouer Point de Vente → Configuration → « Poser la carte "

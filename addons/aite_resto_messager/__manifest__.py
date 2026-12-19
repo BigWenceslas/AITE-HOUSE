@@ -162,6 +162,40 @@ les tablettes le voient au prochain chargement de la caisse. Mise à niveau :
 jour, la pose ne fait rien et la notification demande « -u
 aite_pos_restaurant ». Rejouée, elle ne réécrit rien.
 
+Le bilan de la mise à niveau dans le menu — 18.0.1.0.7
+------------------------------------------------------
+
+Jusqu'ici, le bilan d'une installation ou d'une mise à niveau n'allait qu'au
+journal du serveur : « Mettre à niveau » n'affiche rien, et le menu « Poser
+la carte Le Messager » ne disait que ce qu'il venait de faire lui-même (le
+plus souvent : rien de nouveau). Le module garde maintenant le bilan de la
+dernière installation ou mise à niveau dans la base, avec sa date et la
+version du module (paramètre système aite_resto_messager.dernier_bilan,
+remplacé à chaque mise à niveau). Le menu Point de Vente → Configuration →
+« Poser la carte Le Messager » montre d'abord ce bilan, puis ce qu'il vient
+de faire :
+
+  Dernière mise à niveau (version 18.0.1.0.7), le 19/12/2026 à 10:15 :
+  Restaurant Le Messager : Carte posée : … (le bilan de la mise à niveau)
+
+  Ce que ce menu vient de faire :
+  Restaurant Le Messager : Carte posée : … (rien de nouveau, le plus
+  souvent)
+
+L'heure est celle de l'utilisateur (son fuseau horaire ; sans fuseau, l'heure
+UTC, et le texte le dit). Seules les sociétés de l'utilisateur sont
+montrées. Sur une base neuve, la ligne « pas encore de plan comptable » est
+remplacée par ce qui a été posé au chargement du plan comptable ; les
+écrans de cuisine créés en fin de chargement (Odoo Enterprise) y sont
+ajoutés. Le bilan d'une mise à niveau lancée par « -u aite_resto_messager »
+seul, alors qu'aite_pos_restaurant n'est pas à jour, est gardé aussi : le
+menu dit alors de lancer « -u aite_pos_restaurant ». Sans bilan gardé (le
+code de cette version mis en place sans mise à niveau), le menu le dit, et
+renvoie au journal du serveur. La fenêtre du bilan va à la ligne entre les
+sociétés et entre les deux bilans, s'élargit (640 points au plus) et défile
+quand le bilan est plus haut que l'écran ; elle reste ouverte jusqu'à ce
+qu'on la ferme.
+
 Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou 18.0.1.0.5 — 18.0.1.0.6
 ----------------------------------------------------------------------
 
@@ -478,9 +512,11 @@ ensemble (manifeste ``excludes`` et message en français).
         'data/carte_data.xml',
         'views/carte_views.xml',
     ],
-    # L'écran de paiement : les quatre modes sur une rangée (18.0.1.0.6).
+    # L'écran de paiement : les quatre modes sur une rangée (18.0.1.0.6) ;
+    # le bilan du menu « Poser la carte Le Messager » lisible (18.0.1.0.7).
     'assets': {
         'point_of_sale._assets_pos': ['aite_resto_messager/static/src/**/*'],
+        'web.assets_backend': ['aite_resto_messager/static/backend/bilan.scss'],
     },
     # Jamais avec l'ancienne carte de démonstration : Odoo refuse les deux
     # ensemble, dans les deux sens, avant tout chargement.

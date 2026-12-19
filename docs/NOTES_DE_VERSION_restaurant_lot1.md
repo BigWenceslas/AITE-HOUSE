@@ -2340,6 +2340,62 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     du restaurant, la base du client ni Odoo Enterprise. À vérifier chez le
     client : la ligne « Preparation changes were outdated » dans le journal
     de son Odoo, et l'heure des tablettes (« Date et heure automatiques »).
+- **`aite_resto_messager` 18.0.1.0.7 — le bilan de la mise à niveau dans le
+  menu (19/12/2026)**. Même version que les tables à emporter sans nombre
+  de personnes, pas encore livrée.
+  - **Avant** : le bilan d'une installation ou d'une mise à niveau
+    n'allait qu'au journal du serveur ; « Mettre à niveau » n'affiche rien,
+    et le menu « Poser la carte Le Messager », que le LISEZMOI donnait comme
+    « le bilan », ne disait que ce qu'il venait de faire lui-même (le plus
+    souvent : rien de nouveau). Une phrase comme « Salle « À emporter » : la
+    caisse ne demande plus le nombre de personnes… » ne se lisait donc
+    nulle part à l'écran.
+  - **Maintenant** : le bilan de la dernière installation ou mise à niveau
+    est gardé dans la base (paramètre système
+    `aite_resto_messager.dernier_bilan`, JSON : date UTC, installation ou
+    mise à niveau, version du module, une ligne par société), remplacé à
+    chaque mise à niveau. Le menu montre d'abord ce bilan, puis ce qu'il
+    vient de faire :
+    « Dernière mise à niveau (version 18.0.1.0.7), le 19/12/2026 à 10:15 :
+    Restaurant Le Messager : … » puis « Ce que ce menu vient de faire :
+    Restaurant Le Messager : … » (« Installation du module (version …) »
+    après une installation). Heure de l'utilisateur (sans fuseau : l'heure
+    UTC, et le texte le dit) ; seulement les sociétés de l'utilisateur (les
+    lignes de toute la base, comme « aite_pos_restaurant n'est pas à
+    jour », toujours) ; sans bilan gardé, le menu le dit et renvoie au
+    journal du serveur. Base neuve : la carte est posée au chargement du
+    plan comptable, après les données du module ; la ligne « pas encore de
+    plan comptable » de la société est alors remplacée par ce qui a été
+    posé (`_completer_bilan_memorise`) ; le plan comptable d'une société
+    créée plus tard ne touche pas au bilan gardé. Les écrans de cuisine
+    créés en fin de chargement (Odoo Enterprise, `_register_hook`) y sont
+    ajoutés. Le menu ne remplace jamais le bilan gardé.
+  - **La fenêtre** (notification d'Odoo, classe `o_aite_bilan_carte`,
+    `static/backend/bilan.scss` dans `web.assets_backend`) : à la ligne
+    entre les sociétés et entre les deux bilans, 640 points de large (au
+    plus la largeur de l'écran moins 2 rem), défilement au-delà de 70 % de
+    la hauteur de l'écran ; elle reste ouverte jusqu'à ce qu'on la ferme.
+    La première version du style utilisait `min(640px, calc(…))` : la
+    fonction `min()` de Sass refuse `calc()`, et l'erreur de compilation
+    cassait TOUT le style de l'interface d'Odoo (vu à la capture, pas par
+    les tests) ; corrigé, et un test compile désormais le style de
+    l'interface (`test_style_du_bilan_compile`).
+  - **Vérifié** : 10 tests (`tests/test_bilan_memorise.py` : bilan de
+    l'installation gardé, ligne du plan comptable remplacée ; mise à niveau
+    gardée ; menu = bilan gardé, puis ce qu'il fait, heure de Douala et
+    UTC ; installation ; base sans bilan ou illisible ; sociétés de
+    l'utilisateur seulement ; plan comptable chargé après les données ;
+    écrans de cuisine ajoutés ; aite_pos_restaurant pas à jour ;
+    compilation du style) ; deux tests existants lisent désormais la
+    seconde partie du message ; suites ci-dessus. Mise à niveau réelle par
+    `-u aite_pos_restaurant`, base de production : depuis **39390da**
+    (zips 18.0.1.0.6, le cas du client) sur l'Odoo récent et depuis
+    **0ebb191** sur l'Odoo du client : 0 ERROR, versions 18.0.1.0.22 /
+    18.0.1.0.7, aucun bilan gardé avant, bilan « mise_a_niveau » gardé
+    après ; capture du menu (1 280 × 800) : la fenêtre de 640 points
+    montre « Dernière mise à niveau (version 18.0.1.0.7), le 19/12/2026 à
+    06:20 : » et, depuis 39390da, la phrase des tables à emporter, puis
+    « Ce que ce menu vient de faire : » ; elle défile.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

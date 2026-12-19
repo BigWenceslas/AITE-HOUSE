@@ -53,6 +53,12 @@ stock, choix, présence en caisse, archivage) et ne recrée jamais un élément
 que la base a déjà reçu (le client l'a supprimé) : elle pose seulement ce
 qu'une version suivante du module ajoute à la carte.
 
+Le bilan de la dernière installation ou mise à niveau (une phrase par
+société, aussi écrite dans le journal du serveur) est gardé avec sa date dans
+le paramètre système aite_resto_messager.dernier_bilan (18.0.1.0.7) : le menu
+« Poser la carte Le Messager » le montre d'abord, puis ce qu'il vient de
+faire lui-même.
+
 Toutes les écritures sont techniques, en ``sudo()`` (le manager du
 restaurant n'a pas les droits produit ni comptabilité).
 """
@@ -65,7 +71,8 @@ import os
 import re
 import unicodedata
 
-from odoo import _, api, models
+from odoo import _, api, fields, models
+from odoo.modules.module import get_manifest
 from odoo.tools import sql
 
 from . import plan_ecrans, plan_paiement, plan_salle
@@ -78,6 +85,11 @@ _logger = logging.getLogger(__name__)
 # supprime pas la carte du client.
 MODULE_IDS = '__aite_resto_messager__'
 REGISTRE = 'aite_resto_messager.elements_poses'
+# Le bilan de la dernière installation ou mise à niveau (18.0.1.0.7), montré
+# par le menu « Poser la carte Le Messager » : JSON {date (UTC), operation
+# (« installation » ou « mise_a_niveau »), version, lignes: [{societe (id ou
+# null), texte, attente_plan}]}.
+BILAN_MEMORISE = 'aite_resto_messager.dernier_bilan'
 CHEMIN_CARTE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                             'carte_finale.json')
 CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
@@ -151,6 +163,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         « Banque », une fois, sur la caisse du module
         (``_poser_modes_paiement``)."""
         bilans = []
+        # Installation et mise à niveau (``societes`` vide) : le bilan est
+        # aussi gardé dans la base, pour le menu (``_memoriser_bilan``).
+        memoriser = societes is None
+        lignes = []
         # Mise à niveau de ce module seul (« -u aite_resto_messager ») avec un
         # aite_pos_restaurant dont le code a de nouveaux champs : leurs
         # colonnes ne sont créées que par la mise à niveau
@@ -166,6 +182,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                       "qu'il ne l'est pas, la caisse ne peut pas lire ses tables.",
                       ", ".join(manquants))
             _logger.warning("Carte Le Messager — %s", bilan)
+            if memoriser:
+                self._memoriser_bilan([{'societe': None, 'texte': bilan}])
             return [bilan]
         if societes is None:
             societes = self.env['res.company'].sudo().search([])
@@ -177,7 +195,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             premiere_pose = not Carte._societe_posee(company, deja)
             caisse = Carte._caisse_restaurant(company, creer=premiere_pose) \
                 if company.chart_template else Carte.env['pos.config']
-            if not company.chart_template:
+            attente_plan = not company.chart_template
+            if attente_plan:
                 bilan = _("%s : pas encore de plan comptable — la carte sera posée juste "
                           "après son chargement.", company.name)
             elif premiere_pose and not caisse:
@@ -195,6 +214,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                               societe=company.name, erreur=erreur)
             _logger.info("Carte Le Messager — %s", bilan)
             bilans.append(bilan)
+            lignes.append({'societe': company.id, 'texte': bilan, 'attente_plan': attente_plan})
+        if memoriser:
+            self._memoriser_bilan(lignes)
         return bilans
 
     @api.model
@@ -206,11 +228,126 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # Seulement les sociétés de l'utilisateur (celles qu'il a cochées) :
         # le menu n'agit jamais dans une société où il n'a pas de droits.
         bilans = self._poser_partout(self.env.companies)
+        # D'abord le bilan gardé de la dernière installation ou mise à
+        # niveau (18.0.1.0.7 ; avant, il n'allait qu'au journal du serveur),
+        # puis ce que le menu vient de faire.
+        message = "%s\n\n%s\n%s" % (self._texte_dernier_bilan(self.env.companies),
+                                     _("Ce que ce menu vient de faire :"), "\n".join(bilans))
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
-            'params': {'title': _("Carte Le Messager"), 'message': "\n".join(bilans),
-                       'sticky': True, 'type': 'info'},
+            'params': {'title': _("Carte Le Messager"), 'message': message,
+                       'sticky': True, 'type': 'info',
+                       # Retours à la ligne gardés, défilement si long
+                       # (static/backend/bilan.scss).
+                       'className': 'o_aite_bilan_carte'},
         }
+
+    # ------------------------------------------------------------------
+    # Le bilan de la dernière installation ou mise à niveau (18.0.1.0.7)
+    # ------------------------------------------------------------------
+
+    def _operation_en_cours(self):
+        """« installation » pendant l'installation du module, sinon
+        « mise_a_niveau »."""
+        module = self.env['ir.module.module'].sudo().search(
+            [('name', '=', 'aite_resto_messager')], limit=1)
+        return 'installation' if module.state == 'to install' else 'mise_a_niveau'
+
+    def _bilan_memorise(self):
+        """Le bilan gardé (dict), ou None : aucun (base installée avant
+        18.0.1.0.7) ou illisible."""
+        texte = self.env['ir.config_parameter'].sudo().get_param(BILAN_MEMORISE)
+        try:
+            valeur = json.loads(texte) if texte else None
+        except ValueError:
+            return None
+        if not isinstance(valeur, dict) or not isinstance(valeur.get('lignes'), list):
+            return None
+        return valeur
+
+    def _ecrire_bilan_memorise(self, valeur):
+        self.env['ir.config_parameter'].sudo().set_param(
+            BILAN_MEMORISE, json.dumps(valeur, ensure_ascii=False))
+
+    def _memoriser_bilan(self, lignes):
+        """Garde le bilan d'une installation ou d'une mise à niveau
+        (``lignes`` : [{societe, texte, attente_plan}]), avec sa date et la
+        version du module : le menu le montre ensuite. Remplace le précédent."""
+        self._ecrire_bilan_memorise({
+            'date': fields.Datetime.to_string(fields.Datetime.now()),
+            'operation': self._operation_en_cours(),
+            'version': (get_manifest('aite_resto_messager') or {}).get('version') or '',
+            'lignes': [{'societe': ligne.get('societe'), 'texte': ligne['texte'],
+                        'attente_plan': bool(ligne.get('attente_plan'))} for ligne in lignes],
+        })
+
+    def _completer_bilan_memorise(self, company, texte):
+        """Base neuve : la carte est posée au chargement du plan comptable,
+        APRÈS les données du module (account_chart_template.py). La ligne
+        « pas encore de plan comptable » de cette société, dans le bilan
+        gardé, est remplacée par ce qui a été posé. Rien d'autre : le
+        chargement du plan comptable d'une société créée plus tard n'est ni
+        une installation ni une mise à niveau."""
+        valeur = self._bilan_memorise()
+        if not valeur:
+            return False
+        remplacee = False
+        for ligne in valeur['lignes']:
+            if ligne.get('societe') == company.id and ligne.get('attente_plan'):
+                ligne.update(texte=texte, attente_plan=False)
+                remplacee = True
+        if remplacee:
+            self._ecrire_bilan_memorise(valeur)
+        return remplacee
+
+    def _ajouter_au_bilan_memorise(self, lignes):
+        """Les écrans de cuisine créés en fin de chargement
+        (``_register_hook``) : ajoutés au bilan gardé de ce chargement."""
+        valeur = self._bilan_memorise()
+        if not valeur:
+            self._memoriser_bilan(lignes)
+            return
+        valeur['lignes'].extend({'societe': ligne.get('societe'), 'texte': ligne['texte'],
+                                 'attente_plan': False} for ligne in lignes)
+        self._ecrire_bilan_memorise(valeur)
+
+    def _date_lisible(self, date_utc):
+        """« 19/12/2026 à 09:52 » à l'heure de l'utilisateur ; sans fuseau
+        connu, à l'heure UTC, et le texte le dit."""
+        moment = fields.Datetime.to_datetime(date_utc)
+        fuseau = self.env.context.get('tz') or self.env.user.tz
+        if fuseau:
+            moment = fields.Datetime.context_timestamp(self.with_context(tz=fuseau), moment)
+            return moment.strftime("%d/%m/%Y à %H:%M")
+        return moment.strftime("%d/%m/%Y à %H:%M") + " (heure UTC)"
+
+    def _texte_dernier_bilan(self, societes):
+        """Le bilan gardé de la dernière installation ou mise à niveau, pour
+        le menu : seulement les lignes des ``societes`` de l'utilisateur (et
+        celles qui ne sont d'aucune société)."""
+        valeur = self._bilan_memorise()
+        if not valeur:
+            return _("Dernière installation ou mise à niveau : son bilan n'a pas été gardé "
+                     "dans la base (il ne l'est que depuis la version 18.0.1.0.7 du module) ; "
+                     "il est dans le journal du serveur.")
+        try:
+            date = self._date_lisible(valeur.get('date'))
+        except (TypeError, ValueError):
+            date = None
+        version = valeur.get('version') or ''
+        if valeur.get('operation') == 'installation':
+            entete = _("Installation du module (version %s)", version) if version \
+                else _("Installation du module")
+        else:
+            entete = _("Dernière mise à niveau (version %s)", version) if version \
+                else _("Dernière mise à niveau")
+        if date:
+            entete = _("%(entete)s, le %(date)s", entete=entete, date=date)
+        textes = [ligne.get('texte') or '' for ligne in valeur['lignes']
+                  if not ligne.get('societe') or ligne.get('societe') in societes.ids]
+        if not textes:
+            return _("%s : rien pour vos sociétés.", entete)
+        return "%s :\n%s" % (entete, "\n".join(textes))
 
     @api.model
     def _caisse_restaurant(self, company, creer=False):
@@ -1982,6 +2119,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         """Les seuls écrans de cuisine, dans chaque société qui a déjà reçu
         la carte (``_register_hook``). Rend les phrases de bilan."""
         bilans = []
+        lignes = []
         deja = self._registre()
         recus = set()
         for company in self.env['res.company'].sudo().search([]):
@@ -1995,8 +2133,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             if phrase:
                 _logger.info("Carte Le Messager — %s :%s", company.name, phrase)
                 bilans.append("%s :%s" % (company.name, phrase))
+                lignes.append({'societe': company.id, 'texte': bilans[-1]})
         if recus:
             self._ecrire_registre(deja | recus)
+        if lignes:
+            self._ajouter_au_bilan_memorise(lignes)
         return bilans
 
     @staticmethod
