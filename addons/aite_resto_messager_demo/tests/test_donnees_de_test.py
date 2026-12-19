@@ -120,8 +120,10 @@ class TestDonneesDeTest(TransactionCase):
 
     def test_ventes_dans_les_quatre_modes_de_paiement(self):
         """Chaque journée de test a une addition en Orange Money et une en
-        Banque (aite_resto_messager 18.0.1.0.6) ; les autres en Espèces ou
-        en Mobile Money, une à l'ardoise."""
+        Banque (aite_resto_messager 18.0.1.0.6), et une vente à emporter
+        payée en Emporté, à une table de la salle « À emporter », une
+        personne (18.0.1.0.7) ; les autres en Espèces ou en Mobile Money, une
+        à l'ardoise."""
         self.env['res.lang']._activate_lang('fr_FR')
         paiements = self.env['pos.payment'].with_context(lang='fr_FR').search([])
         par_mode = {}
@@ -133,7 +135,12 @@ class TestDonneesDeTest(TransactionCase):
         self.assertGreater(par_mode.get("Espèces", 0), 0, par_mode)
         self.assertGreater(par_mode.get("Mobile Money", 0), 0, par_mode)
         self.assertEqual(par_mode.get("Ardoise client"), 1, par_mode)
+        self.assertEqual(par_mode.get("Emporté"), 6, par_mode)
         self.assertEqual(sum(par_mode.values()), 60)
+        emportees = paiements.filtered(lambda p: p.payment_method_id.name == "Emporté").pos_order_id
+        self.assertEqual(set(emportees.mapped('table_id.floor_id.name')), {"À emporter"})
+        self.assertEqual(set(emportees.mapped('customer_count')), {1})
+        self.assertEqual(emportees.payment_ids.payment_method_id.journal_id.type, 'bank')
 
     def test_stock_et_inventaire(self):
         kpis = self.env['aite.stock.dashboard'].with_user(self.manager).get_kpis(self.du, self.au)

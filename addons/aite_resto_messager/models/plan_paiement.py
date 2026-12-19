@@ -25,6 +25,18 @@ Tous saisis à la main, sans liaison avec l'opérateur ni terminal.
 - Rien n'est retiré de la caisse : un mode que le client a ajouté reste
   (après les quatre) ; un mode posé par le module puis retiré par le client
   n'est pas remis.
+
+Le mode « Emporté » (demande du client du 19/12/2026, 18.0.1.0.7) : l'argent
+des ventes à emporter, reçu comme les autres, mais compté à part (le client
+veut voir ces ventes séparées à la fermeture de caisse et dans les
+rapports), visible par tous, JUSTE APRÈS Espèces : Orange Money, Mobile
+Money, Banque, Espèces, Emporté, puis l'ardoise (manager). Il est posé une
+fois, à part des quatre (``rangs_avec_emporte``), y compris sur une caisse
+dont les quatre sont déjà posés (18.0.1.0.6). Sur un journal de BANQUE
+« Emporté » : Odoo 18 ne compte à la fermeture qu'un seul mode d'espèces par
+caisse (le premier ; un second mode d'espèces a bien son journal, mais ni
+champ de comptage ni écart à la fermeture), alors qu'un mode de banque a sa
+ligne, son champ de comptage et son écart au contrôle de fermeture.
 """
 import re
 import unicodedata
@@ -38,6 +50,11 @@ MODES = (
 )
 ORDRE = tuple(cle for cle, _nom in MODES)
 NOMS = dict(MODES)
+# « Emporté » (18.0.1.0.7), juste après Espèces : posé à part des quatre
+# (models/carte.py, ``_poser_mode_emporte``), mais rangé et reconnu avec eux.
+EMPORTE = 'emporte'
+ORDRE_ECRAN = ORDRE + (EMPORTE,)
+NOMS_ECRAN = dict(NOMS, **{EMPORTE: "Emporté"})
 # Posés avec la caisse par aite_pos_restaurant : jamais créés ni remis par ce
 # module (absents de la caisse, c'est le client qui les a retirés).
 HISTORIQUES = ('mobile_money', 'especes')
@@ -51,11 +68,13 @@ ALIAS = {
     'orange_money': ('orange money', 'orange', 'om', 'orange mobile money'),
     'mobile_money': ('mobile money', 'momo', 'mtn momo', 'mtn mobile money'),
     'banque': ('banque', 'bank'),
+    EMPORTE: ('emporte', 'emportes', 'emporter', 'a emporter', 'vente a emporter',
+              'ventes a emporter', 'take away', 'takeaway'),
 }
 # Le journal de banque d'« Orange Money », créé s'il manque (comme celui de
 # « Mobile Money » dans aite_pos_restaurant) ; celui de « Banque » quand la
 # société n'a plus le journal de banque de son plan comptable.
-NOM_JOURNAL = {'orange_money': "Orange Money", 'banque': "Banque"}
+NOM_JOURNAL = {'orange_money': "Orange Money", 'banque': "Banque", EMPORTE: "Emporté"}
 
 
 def nom_normalise(nom):
@@ -80,11 +99,12 @@ def cle_du_mode(noms, especes=False):
     que soit son nom ; un autre mode n'est jamais « Espèces ». Un nom qui
     commence par un alias compte (« Orange Money Douala », « Mobile money
     MTN », « Banque Atlantique ») ; « Carte bancaire », « Virement » ou le
-    seul nom d'une banque (« Afriland ») ne sont pas reconnus."""
+    seul nom d'une banque (« Afriland ») ne sont pas reconnus. « Emporté »
+    (« À emporter », « Take away ») est reconnu aussi (18.0.1.0.7)."""
     if especes:
         return 'especes'
     normalises = {nom_normalise(nom) for nom in noms if nom}
-    for cle in ORDRE:
+    for cle in ORDRE_ECRAN:
         for alias in ALIAS.get(cle, ()):
             if any(_porte_l_alias(nom, alias) for nom in normalises):
                 return cle
@@ -143,8 +163,9 @@ def modes_a_faire(sur_la_caisse, deja, de_la_societe):
 def ordre_des_modes(modes):
     """Les rangs (``sequence`` d'Odoo) qui mettent les modes de la caisse dans
     l'ordre du client : les quatre d'abord (Orange Money, Mobile Money,
-    Banque, Espèces), puis les autres modes de la caisse (l'ardoise, un mode
-    ajouté par le client), dans leur ordre actuel.
+    Banque, Espèces, et Emporté juste après s'il est déjà sur la caisse),
+    puis les autres modes de la caisse (l'ardoise, un mode ajouté par le
+    client), dans leur ordre actuel.
 
     ``modes`` : [(id, rang actuel, clé ou None)]. L'écran de paiement d'Odoo
     18 range les boutons par rang, puis dans l'ordre de la caisse (rang,
@@ -153,10 +174,40 @@ def ordre_des_modes(modes):
     def actuel(mode):
         return (mode[1] or 0, mode[0])
 
-    quatre = sorted((m for m in modes if m[2] in ORDRE),
-                    key=lambda m: (ORDRE.index(m[2]),) + actuel(m))
-    autres = sorted((m for m in modes if m[2] not in ORDRE), key=actuel)
+    quatre = sorted((m for m in modes if m[2] in ORDRE_ECRAN),
+                    key=lambda m: (ORDRE_ECRAN.index(m[2]),) + actuel(m))
+    autres = sorted((m for m in modes if m[2] not in ORDRE_ECRAN), key=actuel)
     cible = quatre + autres
+    if [m[0] for m in sorted(modes, key=actuel)] == [m[0] for m in cible]:
+        return {}
+    return {m[0]: rang for rang, m in enumerate(cible, start=1) if (m[1] or 0) != rang}
+
+
+def rangs_avec_emporte(modes, emporte):
+    """Les rangs qui mettent le mode ``emporte`` (son id) JUSTE APRÈS
+    Espèces, sans changer l'ordre des autres modes de la caisse (l'ordre est
+    au client : s'il a mis Espèces en tête, Emporté vient en deuxième).
+    Sans Espèces sur la caisse (le client l'a retiré), après le dernier des
+    quatre modes du client ; sans aucun des quatre, en premier.
+
+    ``modes`` : [(id, rang actuel, clé ou None)] de la caisse, Emporté
+    compris. Rend {id: nouveau rang} pour les seuls modes dont le rang
+    change ; vide si Emporté est déjà à sa place (rien n'est écrit)."""
+    def actuel(mode):
+        return (mode[1] or 0, mode[0])
+
+    lui = [m for m in modes if m[0] == emporte]
+    if not lui:
+        return {}
+    autres = sorted((m for m in modes if m[0] != emporte), key=actuel)
+    place = 0
+    for rang, mode in enumerate(autres, start=1):
+        if mode[2] == 'especes':
+            place = rang
+            break
+        if mode[2] in ORDRE:
+            place = rang
+    cible = autres[:place] + lui + autres[place:]
     if [m[0] for m in sorted(modes, key=actuel)] == [m[0] for m in cible]:
         return {}
     return {m[0]: rang for rang, m in enumerate(cible, start=1) if (m[1] or 0) != rang}

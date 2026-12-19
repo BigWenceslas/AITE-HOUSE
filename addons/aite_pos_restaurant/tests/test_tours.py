@@ -2232,3 +2232,46 @@ class TestToursEnvoiHorloge(AiteToursModeCommon):
         addition = self._addition_table_5()
         self.assertEqual(len(addition), 1)
         self.assertEqual(self._envoye(addition), {"Coca-Cola": 1, "Water": 1})
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursTicketSociete(AiteToursModeCommon):
+    """La société en tête du ticket (demande du Messager du 19/12/2026 : son
+    NIU et son registre du commerce sur le ticket, pas de logo fourni).
+    Valeurs FICTIVES."""
+
+    def _societe(self, **valeurs):
+        societe = self.pos_config.company_id
+        societe.write({'name': "Société Fictive Essai",
+                       'country_id': self.env.ref('base.cm').id, **valeurs})
+        return societe
+
+    def test_niu_rc_sans_logo(self):
+        """Cameroun, N° TVA et registre remplis, logo d'exemple d'Odoo :
+        « NIU : … », « RC : … », pas de logo."""
+        societe = self._societe(vat="M000000000000X", company_registry="RC/TEST/2026/B/0001",
+                                logo=self.env['res.company']._get_logo())
+        self.assertTrue(societe.uses_default_logo)
+        self.assertIn('uses_default_logo',
+                      self.env['res.company']._load_pos_data_fields(self.pos_config.id))
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteTicketSocieteTour', login='pos_user')
+
+    def test_sans_logo_du_tout(self):
+        """Aucun logo : Odoo le compte comme le logo d'exemple."""
+        societe = self._societe(vat="M000000000000X", company_registry="RC/TEST/2026/B/0001",
+                                logo=False)
+        self.assertTrue(societe.uses_default_logo)
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteTicketSocieteTour', login='pos_user')
+
+    def test_vrai_logo(self):
+        """Un vrai logo, ni numéro ni registre : le logo s'imprime comme
+        avant, ni « NIU » ni « RC »."""
+        image = io.BytesIO()
+        Image.new('RGB', (40, 20), (200, 30, 30)).save(image, 'PNG')
+        societe = self._societe(vat=False, company_registry=False,
+                                logo=base64.b64encode(image.getvalue()))
+        self.assertFalse(societe.uses_default_logo)
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteTicketVraiLogoTour', login='pos_user')

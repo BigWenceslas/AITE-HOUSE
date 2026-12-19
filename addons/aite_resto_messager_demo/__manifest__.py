@@ -33,9 +33,9 @@ FICTIVES, pour que chaque tableau de bord affiche des chiffres :
   facturées (une payée, une à échéance proche, une en retard), une en
   attente de livraison ; prix d'achat en légère hausse ;
 * six journées de caisse ouvertes et fermées avec les codes de l'équipe :
-  ventes payées dans les quatre modes de la caisse (Espèces, Mobile Money,
-  et chaque jour une addition en Orange Money et une en Banque), une vente
-  à l'ardoise d'un client fictif ;
+  ventes payées dans les cinq modes de la caisse (Espèces, Mobile Money,
+  et chaque jour une addition en Orange Money, une en Banque et une vente à
+  emporter payée en Emporté), une vente à l'ardoise d'un client fictif ;
 * un inventaire de contrôle avec quelques bouteilles manquantes (coulage).
 
 Chaque étape n'est faite qu'une fois (paramètre système
@@ -43,8 +43,9 @@ aite_resto_messager_demo.etapes) : une mise à niveau ne crée rien en double.
 Une seule société reçoit les données de test (la première qui porte la
 caisse « Restaurant ») : une société ajoutée ensuite n'en reçoit pas.
 Tous les noms de personnes, de fournisseurs et de clients sont fictifs.
-Les ventes de test sont faites aux tables 1 à 10 de la salle « Salle » ;
-la salle « À emporter » n'en reçoit pas.
+Les ventes de test sont faites aux tables 1 à 10 de la salle « Salle »,
+sauf la vente « Emporté » de chaque jour, faite à une table de la salle « À
+emporter » (une personne).
 
 18.0.1.0.4 : suit aite_resto_messager 18.0.1.0.5 (la deuxième salle « À
 emporter », 30 tables) ; les données de test ne changent pas.
@@ -62,8 +63,17 @@ Banque à la mise à niveau, comme celle de production.
 et 206 à 211 retirées ; salle « À emporter » de 40 tables, 300 à 339) ; les
 données de test ne changent pas (les ventes de test sont aux tables 1 à 10,
 qui restent).
+
+18.0.1.0.7 : suit aite_resto_messager 18.0.1.0.7 (le mode de paiement
+« Emporté », juste après Espèces : l'argent des ventes à emporter, compté à
+part). Sur une base neuve, chaque journée de test a une vente à emporter
+payée en Emporté, à une table de la salle « À emporter » (une personne) :
+le contrôle de fermeture et les rapports de session la montrent à part des
+espèces. Une base de démonstration déjà installée garde ses ventes de test
+(elles ne sont faites qu'une fois) ; sa caisse reçoit « Emporté » à la mise
+à niveau, comme celle de production.
 """,
-    'version': '18.0.1.0.6',
+    'version': '18.0.1.0.7',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

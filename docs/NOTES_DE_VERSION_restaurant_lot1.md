@@ -2396,6 +2396,110 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     montre « Dernière mise à niveau (version 18.0.1.0.7), le 19/12/2026 à
     06:20 : » et, depuis 39390da, la phrase des tables à emporter, puis
     « Ce que ce menu vient de faire : » ; elle défile.
+- **`aite_resto_messager` 18.0.1.0.7 — le mode de paiement « Emporté »
+  (19/12/2026)** (demande du client : l'argent reçu pour les ventes à
+  emporter, compté à part, visible par toute l'équipe). Même version, pas
+  encore livrée.
+  - **Le mode** : « Emporté », cinquième bouton de l'écran de paiement,
+    juste après Espèces : Orange Money, Mobile Money, Banque, Espèces,
+    Emporté, puis Ardoise client (manager). Visible par tous ; saisi à la
+    main.
+  - **Son journal : un journal de banque « Emporté », à lui.** Vérifié dans
+    les deux Odoo 18 : une caisse accepte un second mode « espèces » avec
+    son propre journal d'espèces (seules contraintes : un mode d'espèces ne
+    sert qu'à une caisse, un journal d'espèces ne porte qu'un mode), mais
+    Odoo ne gère qu'un tiroir-caisse par caisse (« Only one cash register is
+    supported by point_of_sale ») : le contrôle de fermeture ne compte que
+    le premier mode d'espèces (`default_cash_details`) ; un second tombe
+    dans les autres modes, sans champ de comptage ni écart, et les entrées
+    et sorties d'espèces comme l'écart de caisse ne portent que sur le
+    premier. Un mode de banque, lui, a au contrôle de fermeture sa ligne, son
+    montant à compter (prérempli) et son écart. L'argent d'Emporté n'entre
+    donc pas dans le comptage des espèces. **Limite** : la monnaie rendue est
+    toujours enregistrée par Odoo sur le mode d'espèces ; sur Emporté, taper
+    le montant exact de l'addition (comme pour Orange Money, Mobile Money et
+    Banque).
+  - **La pose** suit les règles des quatre modes : caisse ouverte, Emporté
+    attend (et le bilan le dit) ; posé une fois (registre `mode_emporte:` et
+    `mode_paiement:<caisse>:emporte:<id>`) ; un mode « Emporté » déjà sur la
+    caisse, ou un mode de la société du même nom, est repris ; un mode
+    retiré par le client n'est pas remis ; l'ordre des boutons choisi par le
+    client n'est pas réécrit : Emporté est rangé juste après Espèces sans
+    déplacer les autres. Un journal « Emporté » qui ne peut pas servir donne
+    « Emporté (2) ». Bilan : « Mode de paiement (votre demande du
+    19/12/2026) — ajouté à la caisse … : Emporté, sur un nouveau journal de
+    banque « Emporté » : l'argent des ventes à emporter, compté à part — au
+    contrôle de fermeture, Emporté a sa ligne et son montant à compter, à
+    côté des espèces ; il n'entre pas dans le comptage des espèces. »
+  - **L'écran de paiement** (`static/src/scss/paiement.scss`) : à partir de
+    720 points de large, une rangée de cinq boutons (six avec l'ardoise du
+    manager) ; en dessous, la grille d'Odoo (deux par rangée, le dernier
+    seul sur toute la largeur quand ils sont cinq).
+  - **Démonstration** (`aite_resto_messager_demo` 18.0.1.0.7) : une vente
+    Emporté par jour, sur une table de la salle « À emporter », 1 personne.
+- **`aite_pos_restaurant` 18.0.1.0.22 et `aite_resto_messager` 18.0.1.0.7 —
+  la société du client sur le ticket (19/12/2026).** Mêmes versions, pas
+  encore livrées.
+  - **Le ticket** (générique, `aite_pos_restaurant`) : sous le nom de la
+    société, « NIU : … » au lieu de « N° TVA : … » quand la société (ou son
+    pays fiscal) est au Cameroun et que le pays n'a pas de libellé de TVA
+    propre (le NIU est le champ « N° TVA » d'Odoo, `vat`) ; « RC : … » quand
+    le champ « ID de la société » (`company_registry`) est rempli ; plus
+    d'image « Your logo » quand la société n'a pas de logo ou garde celui
+    d'Odoo par défaut (champ d'Odoo `uses_default_logo`, ajouté au
+    chargement de la caisse). Un vrai logo s'imprime comme avant ; hors du
+    Cameroun, rien ne change.
+  - **Le nom, le NIU et le RC du Messager** : jamais dans le dépôt (il est
+    public). Un fichier `addons/aite_resto_messager/data/societe_client.json`
+    (nom, niu, rc, email), ignoré par git, est ajouté au seul zip
+    PRODUCTION. S'il est là, l'installation ou la mise à niveau écrit une
+    fois (registre `societe_client:`) le nom, le NIU et le RC sur la société
+    de la caisse et vide son e-mail ; ensuite, plus jamais : ce que le
+    client change (Paramètres → Sociétés) reste. Sans le fichier, rien ne
+    change ; fichier illisible ou nom déjà pris par une autre société : rien
+    n'est écrit et le bilan le dit. Bilan : « Société (fichier de la
+    livraison, posé une fois) : nom « … », NIU …, RC …, e-mail vidé. Le
+    ticket de caisse imprime sous le nom « NIU : … » et « RC : … ». Si vous
+    les changez ensuite (Paramètres → Sociétés), une mise à niveau ne les
+    remet pas. »
+  - **Vérifié** (C et D) : tests écrits avec des valeurs fictives (jamais le NIU ni
+    le RC du client) : 9 tests d'Emporté (`tests/test_modes_paiement.py` :
+    base neuve, mise à niveau depuis 18.0.1.0.6, caisse ouverte, retiré pas
+    remis, ordre du client gardé, mode du client repris, déjà sur la
+    caisse, journal du même nom, vente comptée à part à la fermeture), les
+    tests existants des modes mis à jour (cinq modes) ; 6 tests de la société
+    (`tests/test_societe_client.py` : posée une fois puis jamais réécrite,
+    sans fichier, fichier illisible, nom déjà pris, fichier partiel, fichier
+    ignoré par git) ; 3 tours du ticket (`AiteTicketSocieteTour`,
+    `AiteTicketVraiLogoTour` : logo d'exemple d'Odoo, aucun logo, vrai
+    logo) ; essais sans Odoo (`TestModeEmporte`, `tests/restaurant/test_ticket_js.py`) ;
+    le test de la démonstration (Emporté chaque jour, salle « À emporter »,
+    journal de banque). Tests sans Odoo : 140, tous passent. Bases neuves,
+    `/aite_pos_restaurant,/aite_resto_messager`, 521 tests : une seule
+    nouvelle erreur, `test_especes_et_mobile_money_seuls` (le test ne
+    connaissait pas Emporté), corrigée ; ensuite, sur les deux Odoo, aucun
+    échec en dehors des connus (Odoo du client : test_familles_orphelines,
+    test_pas_de_partage_hors_mode, test_addition_groupee ; Odoo récent : les
+    mêmes + test_sans_facturation_odoo_refuse_le_rapport_de_session).
+    Démonstration (`/aite_resto_messager_demo`) : 12 tests, tous passent
+    sur les deux. Mise à niveau réelle par `-u aite_pos_restaurant`, base de
+    production, sur les deux Odoo, depuis **39390da** (18.0.1.0.6) et depuis
+    **639b1f6** (18.0.1.0.5), avec et sans le fichier de la société (et une
+    fois avec `base_vat` installé : le NIU passe le contrôle d'Odoo) :
+    caisse ouverte avec deux ventes, mise à niveau (Emporté attend, la
+    société est posée), fermeture, mise à niveau (Emporté ajouté après
+    Espèces, journal de banque « Emporté »), mise à niveau sans changement
+    (modes, journaux, paiements, registre, société identiques), société
+    renommée par le client puis mise à niveau (nom gardé) : 0 ERROR partout,
+    versions 18.0.1.0.22 / 18.0.1.0.7. Captures (Odoo du client et Odoo
+    récent, base de démonstration, 960 × 600 et 600 × 960) : cinq boutons
+    pour la caissière, six pour la manager, tous entiers à l'écran ;
+    contrôle de fermeture : Emporté à sa ligne, « Emporté Comptage » (Odoo
+    du client) ou « Emporté Nombre » (Odoo récent : la traduction d'Odoo),
+    à côté du comptage des espèces. Ticket de 80 mm (PDF, vraies valeurs,
+    rangé hors du dépôt) : « Restaurant Le Messager », « NIU : … »,
+    « RC : … », sans logo. **Non essayé** sur la vraie tablette,
+    l'imprimante du restaurant ni la base du client.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

@@ -23,7 +23,9 @@ pas) :
 6. six journées de caisse, ouvertes et fermées avec les codes de l'équipe,
    avec des ventes payées dans les quatre modes du Messager (Espèces et
    Mobile Money ; chaque jour, une addition en Orange Money et une en
-   Banque, depuis 18.0.1.0.5), et une vente à l'ardoise d'un client fictif ;
+   Banque, depuis 18.0.1.0.5, et une vente à emporter payée en Emporté, à
+   une table de la salle « À emporter », depuis 18.0.1.0.7), et une vente à
+   l'ardoise d'un client fictif ;
 7. un inventaire de contrôle avec quelques bouteilles manquantes (coulage).
 
 Écritures techniques en ``sudo()``.
@@ -380,6 +382,12 @@ class AiteRestoMessagerDemo(models.AbstractModel):
         mobile = par_cle.get('mobile_money') or Methodes
         orange = par_cle.get('orange_money') or Methodes
         banque = par_cle.get('banque') or Methodes
+        emporte = par_cle.get('emporte') or Methodes
+        # Les ventes « Emporté » (aite_resto_messager 18.0.1.0.7) : aux tables
+        # de la salle « À emporter », une personne.
+        salle_emporter = Carte._salle_emporter(caisse)
+        tables_emporter = salle_emporter.table_ids.filtered('active').sorted('table_number') \
+            if salle_emporter else self.env['restaurant.table']
         ardoise = caisse.payment_method_ids.filtered(lambda m: getattr(m, 'is_aite_credit', False))[:1]
         serveurs = self.env['hr.employee'].search(
             [('company_id', '=', company.id), ('aite_niveau_caisse', '=', 'serveur')])
@@ -405,12 +413,18 @@ class AiteRestoMessagerDemo(models.AbstractModel):
                     methode, partenaire = orange, False
                 elif i == 6 and banque:     # et une en Banque
                     methode, partenaire = banque, False
+                elif i == 8 and emporte:    # et une à emporter, payée en Emporté
+                    methode, partenaire = emporte, False
                 else:
                     methode, partenaire = (mobile if (i + jour) % 3 == 0 and mobile else especes), False
                 quand = self._jour(jour, HEURES[i], (7 * i) % 60)
-                self._vendre(session, lignes, methode, partenaire, quand,
-                             tables[i % len(tables)] if tables else False,
-                             serveurs[i % len(serveurs)] if serveurs else False)
+                if methode == emporte and tables_emporter:
+                    table, personnes = tables_emporter[jour % len(tables_emporter)], 1
+                else:
+                    table, personnes = (tables[i % len(tables)] if tables else False), 2
+                self._vendre(session, lignes, methode, partenaire, quand, table,
+                             serveurs[i % len(serveurs)] if serveurs else False,
+                             personnes=personnes)
                 nb_ventes += 1
             especes_du_jour = sum(session.order_ids.payment_ids.filtered(
                 lambda p: p.payment_method_id == especes).mapped('amount'))
@@ -422,7 +436,7 @@ class AiteRestoMessagerDemo(models.AbstractModel):
             self._dater_mouvements(mouvements, self._jour(jour, 23))
         return "%d journées, %d ventes" % (JOURNEES, nb_ventes)
 
-    def _vendre(self, session, lignes, methode, partenaire, quand, table, serveur):
+    def _vendre(self, session, lignes, methode, partenaire, quand, table, serveur, personnes=2):
         """Une addition payée, envoyée par le chemin de la caisse (sync_from_ui)."""
         valeurs_lignes = []
         total = 0.0
@@ -447,7 +461,7 @@ class AiteRestoMessagerDemo(models.AbstractModel):
             'date_order': fields.Datetime.to_string(quand), 'state': 'paid',
             'sequence_number': len(session.order_ids) + 1,
             'last_order_preparation_change': '{}',
-            'table_id': table.id if table else False, 'customer_count': 2,
+            'table_id': table.id if table else False, 'customer_count': personnes,
             'employee_id': serveur.id if serveur else False,
         }])
 

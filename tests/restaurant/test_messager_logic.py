@@ -1659,6 +1659,76 @@ class TestModesDePaiement(unittest.TestCase):
         self.assertEqual(plan_paiement.ordre_des_modes([]), {})
 
 
+class TestModeEmporte(unittest.TestCase):
+    """« Emporté » (demande du client du 19/12/2026) : l'argent des ventes à
+    emporter, compté à part, juste après Espèces : Orange Money, Mobile
+    Money, Banque, Espèces, Emporté, puis l'ardoise."""
+
+    def test_ordre_a_l_ecran(self):
+        self.assertEqual(plan_paiement.ORDRE_ECRAN,
+                         ('orange_money', 'mobile_money', 'banque', 'especes', 'emporte'))
+        self.assertEqual([plan_paiement.NOMS_ECRAN[c] for c in plan_paiement.ORDRE_ECRAN],
+                         ["Orange Money", "Mobile Money", "Banque", "Espèces", "Emporté"])
+        # Les quatre de la réponse du 18/12/2026 ne changent pas.
+        self.assertNotIn('emporte', plan_paiement.ORDRE)
+        self.assertNotIn('emporte', plan_paiement.NOUVEAUX)
+        self.assertEqual(plan_paiement.NOM_JOURNAL['emporte'], "Emporté")
+
+    def test_reconnaitre_emporte(self):
+        cle = plan_paiement.cle_du_mode
+        for nom in ("Emporté", "EMPORTE", "emportés", "À emporter", "A emporter",
+                    "Ventes à emporter", "Take away", "Takeaway", "Emporté Akwa"):
+            self.assertEqual(cle({nom}), 'emporte', nom)
+        # Un mode d'espèces reste « Espèces », quel que soit son nom.
+        self.assertEqual(cle({"Emporté"}, especes=True), 'especes')
+        for nom in ("Espèces", "Emporium", "Emportement", "Livraison"):
+            self.assertIsNone(cle({nom}), nom)
+
+    def test_juste_apres_especes(self):
+        # Ordre posé par 18.0.1.0.6 : OM 8, MoMo 2, Banque 9, Espèces 1,
+        # ardoise 3 ; Emporté 20 ajouté au rang 0.
+        modes = [(8, 1, 'orange_money'), (2, 2, 'mobile_money'), (9, 3, 'banque'),
+                 (1, 4, 'especes'), (3, 5, None), (20, 0, 'emporte')]
+        rangs = plan_paiement.rangs_avec_emporte(modes, 20)
+        self.assertEqual(rangs, {20: 5, 3: 6})
+        apres = [(i, rangs.get(i, r), c) for i, r, c in modes]
+        self.assertEqual([i for i, _r, _c in sorted(apres, key=lambda m: (m[1], m[0]))],
+                         [8, 2, 9, 1, 20, 3])
+        # Rejoué : rien à changer.
+        self.assertEqual(plan_paiement.rangs_avec_emporte(apres, 20), {})
+        self.assertEqual(plan_paiement.rangs_avec_emporte(apres, 99), {})
+
+    def test_l_ordre_du_client_est_garde(self):
+        # Le client a mis Espèces en tête (rang -5) et son mode « Wave » (5)
+        # avant l'ardoise : Emporté vient juste après Espèces, les autres ne
+        # bougent pas entre eux.
+        modes = [(1, -5, 'especes'), (8, 1, 'orange_money'), (2, 2, 'mobile_money'),
+                 (9, 3, 'banque'), (5, 4, None), (3, 6, None), (20, 0, 'emporte')]
+        rangs = plan_paiement.rangs_avec_emporte(modes, 20)
+        apres = sorted(((i, rangs.get(i, r)) for i, r, _c in modes), key=lambda m: (m[1], m[0]))
+        self.assertEqual([i for i, _r in apres], [1, 20, 8, 2, 9, 5, 3])
+
+    def test_sans_especes_apres_le_dernier_des_quatre(self):
+        # Espèces retiré par le client : après Banque (le dernier des quatre).
+        modes = [(8, 1, 'orange_money'), (2, 2, 'mobile_money'), (9, 3, 'banque'),
+                 (3, 4, None), (20, 0, 'emporte')]
+        rangs = plan_paiement.rangs_avec_emporte(modes, 20)
+        apres = sorted(((i, rangs.get(i, r)) for i, r, _c in modes), key=lambda m: (m[1], m[0]))
+        self.assertEqual([i for i, _r in apres], [8, 2, 9, 20, 3])
+        # Aucun des quatre : en premier.
+        modes = [(3, 1, None), (20, 5, 'emporte')]
+        self.assertEqual(plan_paiement.rangs_avec_emporte(modes, 20), {20: 1, 3: 2})
+
+    def test_ordre_des_modes_avec_emporte(self):
+        # Emporté déjà sur la caisse (créé par le client) quand les quatre
+        # sont posés : rangé juste après Espèces, avant l'ardoise.
+        modes = [(1, 0, 'especes'), (2, 0, 'mobile_money'), (3, 0, None), (20, 0, 'emporte'),
+                 (8, 0, 'orange_money'), (9, 0, 'banque')]
+        rangs = plan_paiement.ordre_des_modes(modes)
+        apres = sorted(((i, rangs.get(i, r)) for i, r, _c in modes), key=lambda m: (m[1], m[0]))
+        self.assertEqual([i for i, _r in apres], [8, 2, 9, 1, 20, 3])
+
+
 class TestPersonnesEmporter(unittest.TestCase):
     """La salle « À emporter » ne demande pas le nombre de personnes (demande
     du client du 19/12/2026) : la case « Demander le nombre de personnes » est

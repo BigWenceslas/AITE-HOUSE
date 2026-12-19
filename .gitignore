@@ -27,3 +27,8 @@ captures/nouvelles/
 # fichiers temporaires LibreOffice / éditeurs
 .~lock.*
 *.swp
+
+# La société du client (nom, NIU, RC) : fichier propre à la livraison de
+# production du Messager, jamais dans le dépôt (public). Le fabricant des
+# zips l'ajoute au seul zip de production (aite_resto_messager 18.0.1.0.7).
+addons/aite_resto_messager/data/societe_client.json

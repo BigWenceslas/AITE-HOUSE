@@ -1,5 +1,6 @@
-// Écran de paiement du Messager (18.0.1.0.6) : les quatre modes de paiement
-// (Orange Money, Mobile Money, Banque, Espèces) sur UNE rangée.
+// Écran de paiement du Messager (18.0.1.0.6 ; 18.0.1.0.7 : « Emporté ») :
+// les cinq modes de paiement (Orange Money, Mobile Money, Banque, Espèces,
+// Emporté) sur UNE rangée.
 //
 // Sous 992 points de large, Odoo met l'écran de paiement en une colonne et
 // range les boutons des modes deux par deux. Sur la tablette du Messager
@@ -8,21 +9,30 @@
 // et des lignes de paiement (on touche la ligne pour taper le montant
 // donné par le client) : à 960 × 430, cette zone tombait à 0 point de haut.
 // À partir de 720 points de large (tablette, téléphone couché), une seule
-// rangée de boutons : la caissière y voit les quatre modes, le manager les
-// quatre et l'ardoise, et la zone « Restant / Monnaie » garde sa place. Un
-// téléphone tenu droit garde deux colonnes.
+// rangée de boutons : la caissière y voit les cinq modes, le manager les
+// cinq et l'ardoise, et la zone « Restant / Monnaie » garde sa place. Un
+// téléphone ou une tablette tenus droits (600 × 960) gardent les deux
+// colonnes d'Odoo : trois rangées (le dernier bouton seul sur la sienne,
+// toute la largeur, quand ils sont cinq).
 @media (min-width: 720px) {
     .pos .payment-screen .paymentmethods.d-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-    // Le manager a un cinquième bouton, « Ardoise client » : cinq par
-    // rangée, pour qu'il garde lui aussi « Restant / Monnaie » à l'écran
-    // (navigateur sans « :has » : quatre par rangée, l'ardoise dessous).
-    .pos .payment-screen .paymentmethods.d-grid:has(> .paymentmethod:nth-child(5):last-child) {
         grid-template-columns: repeat(5, minmax(0, 1fr));
+        // Odoo étale sur deux colonnes le dernier bouton d'un nombre impair
+        // de boutons : sur une seule rangée, il reprend sa place.
         .paymentmethod:last-child {
             grid-column: auto;
         }
+    }
+    // Le manager a un sixième bouton, « Ardoise client » : six par rangée,
+    // pour qu'il garde lui aussi « Restant / Monnaie » à l'écran
+    // (navigateur sans « :has » : cinq par rangée, l'ardoise dessous).
+    .pos .payment-screen .paymentmethods.d-grid:has(> .paymentmethod:nth-child(6):last-child) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    // Une caisse qui n'a que quatre modes (« Emporté » retiré par le client,
+    // ou pas encore posé, caisse ouverte) : quatre par rangée, comme avant.
+    .pos .payment-screen .paymentmethods.d-grid:has(> .paymentmethod:nth-child(4):last-child) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }
 

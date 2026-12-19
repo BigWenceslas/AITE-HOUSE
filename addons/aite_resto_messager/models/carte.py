@@ -96,6 +96,12 @@ CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                            'fond_salle.png')
 CHEMIN_FOND_PORTRAIT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                                     'fond_salle_portrait.png')
+# La société du client (18.0.1.0.7) : fichier FACULTATIF, jamais dans le dépôt
+# git (.gitignore), ajouté au seul zip de PRODUCTION du client. Sans lui, rien
+# ne change. JSON : {"nom": …, "niu": …, "rc": …, "email": ""} (chaque clé
+# facultative ; « email » présent et vide : l'e-mail de la société est vidé).
+CHEMIN_SOCIETE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
+                              'societe_client.json')
 # Les colonnes d'aite_pos_restaurant dont la pose a besoin (dessin portrait ;
 # « Demander le nombre de personnes » des salles, 18.0.1.0.22) :
 # absentes, aite_pos_restaurant n'a pas été mis à niveau.
@@ -133,6 +139,37 @@ def cle_de(nom):
     texte = nom.replace('œ', 'oe').replace('Œ', 'Oe')
     ascii_ = unicodedata.normalize('NFKD', texte).encode('ascii', 'ignore').decode()
     return re.sub(r'[^a-z0-9]+', '_', ascii_.lower()).strip('_')
+
+
+def lire_societe_client(chemin=None):
+    """Le fichier de la société du client (``CHEMIN_SOCIETE``). Rend
+    ``(valeurs, erreur)`` : ``(None, None)`` sans fichier (le cas de tous les
+    zips sauf celui de production du client) ; ``(None, raison)`` s'il est
+    illisible ; sinon ``({'nom', 'niu', 'rc', 'email'}, None)``, chaque clé
+    seulement si le fichier la donne (textes sans espaces autour)."""
+    chemin = chemin or CHEMIN_SOCIETE
+    if not os.path.isfile(chemin):
+        return None, None
+    try:
+        with open(chemin, encoding='utf-8') as fichier:
+            donnees = json.load(fichier)
+    except (OSError, ValueError) as erreur:
+        return None, str(erreur)
+    if not isinstance(donnees, dict):
+        return None, "ce n'est pas un objet JSON"
+    valeurs = {}
+    for cle in ('nom', 'niu', 'rc', 'email'):
+        if cle not in donnees:
+            continue
+        valeur = donnees[cle]
+        if valeur is None:
+            valeur = ""
+        if not isinstance(valeur, str):
+            return None, "la valeur de « %s » n'est pas un texte" % cle
+        valeurs[cle] = valeur.strip()
+    if not any(valeurs.get(cle) for cle in ('nom', 'niu', 'rc')):
+        return None, "ni nom, ni NIU, ni RC"
+    return valeurs, None
 
 
 def nombre(n, singulier, pluriel=None):
@@ -433,6 +470,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             if not company.city:
                 company.city = "Douala"
         recus.add(cle_societe)
+        # --- le nom, le NIU et le RC du client (fichier de la livraison de
+        # production seulement), une fois, sur la société de la caisse.
+        societe_client = self._poser_societe_client(company, caisse, deja)
+        recus |= societe_client['recus']
 
         # --- la salle et ses tables (une fois par caisse). « salle: » : la
         # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ;
@@ -492,6 +533,13 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             # la caisse ouverte, rien n'est changé et la pose suivante le fait.
             modes = self._poser_modes_paiement(caisse, deja, premiere=cle_salle not in deja)
             recus |= modes['recus']
+            # « Emporté » (demande du client du 19/12/2026), une fois, juste
+            # après Espèces : après les quatre, sur une caisse neuve comme sur
+            # une caisse dont les quatre sont déjà posés (18.0.1.0.6).
+            modes['emporte'] = self._poser_mode_emporte(caisse, deja, modes)
+            recus |= modes['emporte']['recus']
+            if modes['emporte']['etat'] == 'ajoute':
+                modes['ordre'] = self._ordre_ecran(caisse)   # pour le bilan
         else:
             modes = {}
 
@@ -636,7 +684,101 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         self._ecrire_registre(deja | recus)
         return self._bilan(caisse, crees, premiere_fois, lies_differents,
-                           salle=salle, ecrans=ecrans, modes=modes)
+                           salle=salle, ecrans=ecrans, modes=modes,
+                           societe_client=societe_client)
+
+    def _poser_societe_client(self, company, caisse, deja):
+        """Le nom, le NIU et le RC du client sur la société de la caisse, lus
+        dans data/societe_client.json (``lire_societe_client``). Ce fichier
+        n'est PAS dans le dépôt git : il n'est ajouté qu'au zip de production
+        du client ; sans lui (zip avec données de test, autre client), rien
+        ne change et le bilan n'en dit rien.
+
+        Posé UNE fois dans la base (registre « societe_client:<société> »),
+        à l'installation ou à la mise à niveau, sur la société qui porte la
+        caisse au service à table contrôlé : nom (``name``), NIU (``vat``,
+        le « N° TVA » d'Odoo : au Cameroun, le numéro d'identifiant unique),
+        RC (``company_registry``, le registre du commerce), e-mail vidé si le
+        fichier le donne vide. Ensuite, ces champs sont au client : changés
+        par lui (Paramètres → Sociétés), une mise à niveau ne les réécrit
+        jamais. Le nom n'est pas posé s'il est déjà celui d'une autre société
+        (les noms de société sont uniques) : le bilan le dit. Un fichier
+        illisible ou un refus d'Odoo : rien n'est posé ni retenu, le bilan le
+        dit, la pose suivante réessaie.
+
+        Rend {'recus', 'etat' (None, 'pose', 'illisible', 'erreur'),
+        'valeurs', 'avant', 'nom_pris', 'erreur'}."""
+        res = {'recus': set(), 'etat': None, 'valeurs': {}, 'avant': {}, 'nom_pris': None,
+               'erreur': None}
+        if not caisse or any(e.startswith('societe_client:') for e in deja):
+            return res
+        donnees, erreur = lire_societe_client()
+        if erreur:
+            res.update(etat='illisible', erreur=erreur)
+            return res
+        if not donnees:
+            return res
+        champs = {'nom': 'name', 'niu': 'vat', 'rc': 'company_registry', 'email': 'email'}
+        valeurs = {}
+        for cle, champ in champs.items():
+            if cle not in donnees or (cle != 'email' and not donnees[cle]):
+                continue
+            if (company[champ] or "") != donnees[cle]:
+                valeurs[champ] = donnees[cle] or False
+        if 'name' in valeurs and self.env['res.company'].sudo().search_count(
+                [('name', '=', valeurs['name']), ('id', '!=', company.id)]):
+            res['nom_pris'] = valeurs.pop('name')
+        res['avant'] = {champ: company[champ] for champ in valeurs}
+        try:
+            with self.env.cr.savepoint():
+                if valeurs:
+                    company.write(valeurs)
+        except Exception as erreur:  # noqa: BLE001 — la carte ne doit pas être annulée
+            _logger.exception("Carte Le Messager — société du client")
+            res.update(etat='erreur', erreur=erreur)
+            return res
+        res.update(etat='pose', valeurs=donnees, recus={'societe_client:%d' % company.id})
+        res['societe'] = company
+        return res
+
+    def _bilan_societe_client(self, societe):
+        """Ce que la pose a fait de la société du client
+        (``_poser_societe_client``) ; rien sans le fichier."""
+        etat = societe.get('etat')
+        fichier = "data/societe_client.json"
+        if etat == 'illisible':
+            return _(" Société : le fichier %(fichier)s de la livraison est illisible "
+                     "(%(erreur)s) : le nom, le NIU et le RC ne sont pas posés. Prévenez AITE "
+                     "Consulting.", fichier=fichier, erreur=societe['erreur'])
+        if etat == 'erreur':
+            return _(" Société : le nom, le NIU et le RC n'ont pas pu être posés (%(erreur)s) ; "
+                     "rien n'a été changé. Prévenez AITE Consulting.", erreur=societe['erreur'])
+        if etat != 'pose':
+            return ""
+        valeurs = societe['valeurs']
+        company = societe['societe']
+        morceaux = []
+        if valeurs.get('nom') and not societe.get('nom_pris'):
+            morceaux.append(_("nom « %s »", company.name))
+        if valeurs.get('niu'):
+            morceaux.append(_("NIU %s", company.vat))
+        if valeurs.get('rc'):
+            morceaux.append(_("RC %s", company.company_registry))
+        if 'email' in valeurs:
+            morceaux.append(_("e-mail « %s »", company.email) if company.email
+                            else _("e-mail vidé"))
+        phrase = _(" Société (fichier de la livraison, posé une fois) : %s.", ", ".join(morceaux))
+        if societe.get('nom_pris'):
+            phrase += _(" Le nom « %(nom)s » est déjà celui d'une autre société de la base : "
+                        "la société garde son nom « %(garde)s ».",
+                        nom=societe['nom_pris'], garde=company.name)
+        lignes = [ligne for cle, ligne in (('niu', "« NIU : … »"), ('rc', "« RC : … »"))
+                  if valeurs.get(cle)]
+        if lignes:
+            phrase += _(" Le ticket de caisse imprime sous le nom %s.", " et ".join(lignes))
+        phrase += _(" Si vous les changez ensuite (Paramètres → Sociétés), une mise à niveau ne "
+                    "les remet pas.")
+        return phrase
 
     def _salle_de_la_caisse(self, caisse):
         """La salle principale de ``caisse``, où le module pose les 47 tables
@@ -1664,20 +1806,146 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                          reordonne=False)
             return bilan
         sur_la_caisse = reconnus()
-        cle_de_mode = {ids[0]: cle for cle, ids in sur_la_caisse.items()}
+        cle_de_mode = {ids[0]: cle for cle, ids in sur_la_caisse.items()
+                       if cle in plan_paiement.ORDRE}
         journaux_crees = {journal: cle for cle, _mode, _comment, journal, _etat in bilan['ajoutes']}
-        for mode in caisse.payment_method_ids.sorted(lambda m: (m.sequence or 0, m.id)):
-            cle = self._cle_du_mode(mode)
-            ardoise = self._est_l_ardoise(mode)
-            bilan['ordre'].append((self._nom_affiche(mode), cle, ardoise))
-            if not cle and not ardoise:
+        bilan['ordre'] = self._ordre_ecran(caisse)
+        for mode in caisse.payment_method_ids:
+            if not self._cle_du_mode(mode) and not self._est_l_ardoise(mode):
                 bilan['autres'].append((mode, journaux_crees.get(mode.journal_id)))
+        bilan['autres'].sort(key=lambda autre: (autre[0].sequence or 0, autre[0].id))
         bilan['recus'] = {cle_finie} | {'%s%s:%d' % (prefixe, cle, ident)
                                         for ident, cle in cle_de_mode.items()}
         if caisse.payment_method_ids.filtered(self._est_l_ardoise):
             bilan['recus'].add(cle_ardoise)     # rangée avec les autres modes
         bilan['finie'] = True
         return bilan
+
+    def _ordre_ecran(self, caisse):
+        """Les modes de la caisse dans l'ordre des boutons de l'écran de
+        paiement : [(nom, clé ou None, ardoise)]."""
+        return [(self._nom_affiche(mode), self._cle_du_mode(mode), self._est_l_ardoise(mode))
+                for mode in caisse.payment_method_ids.sorted(lambda m: (m.sequence or 0, m.id))]
+
+    def _poser_mode_emporte(self, caisse, deja, modes):
+        """Le mode de paiement « Emporté » sur ``caisse`` (demande du client
+        du 19/12/2026) : l'argent des ventes à emporter, reçu comme les
+        autres mais COMPTÉ À PART (ces ventes se voient séparées au contrôle
+        de fermeture et dans les rapports), visible par tous (pas réservé au
+        manager), JUSTE APRÈS Espèces à l'écran de paiement
+        (``plan_paiement.rangs_avec_emporte`` : l'ordre des autres modes ne
+        change pas). Saisi à la main, sans terminal.
+
+        Sur un journal de BANQUE « Emporté » (repris s'il existe et qu'aucun
+        autre mode de la caisse ne l'a, créé sinon, jamais du nom d'un de vos
+        journaux : ``_journal_du_mode``). Pas un second mode d'espèces : Odoo
+        18 l'accepte sur une caisse, avec son journal d'espèces, mais ne
+        compte à la fermeture que le premier mode d'espèces de la caisse
+        (« Only one cash register is supported by point_of_sale ») : le
+        second n'y a ni champ de comptage ni écart. Un mode de banque, lui, a
+        sa ligne, son champ de comptage (prérempli) et son écart au contrôle
+        de fermeture. Conséquence : l'argent d'Emporté n'entre pas dans le
+        comptage des espèces ; il se compte à part.
+
+        Mêmes règles que les quatre modes (``_poser_modes_paiement``) :
+
+        - posé UNE fois (registre « mode_emporte:<caisse> » et
+          « mode_paiement:<caisse>:emporte:<id> ») ; ensuite il est au
+          client : retiré de la caisse, il n'est pas remis (le bilan le
+          dit) ; déplacé, renommé, il est laissé tel quel ;
+        - un mode « Emporté » (« À emporter », « Take away »…) déjà sur la
+          caisse est gardé tel quel, à sa place ; hors de la caisse, il est
+          repris s'il peut servir (``_raison_non_reprise``), sinon il reste
+          tel quel et un mode est créé à côté (le bilan le dit) ;
+        - caisse ouverte (ou les quatre modes pas encore posés) : rien n'est
+          fait ni retenu, le bilan le dit, la pose suivante le fait ;
+        - un échec n'annule pas la carte : rien n'est retenu.
+
+        Rend {'recus', 'etat' (None : rien à dire ; 'attente', 'ajoute',
+        'garde', 'retire', 'erreur'), 'mode', 'comment' ('cree' | 'repris'),
+        'journal', 'etat_journal', 'session', 'non_repris': [(mode du client,
+        raison)], 'autres_caisses', 'reordonne', 'erreur'}."""
+        cle = plan_paiement.EMPORTE
+        res = {'recus': set(), 'etat': None, 'mode': None, 'comment': None, 'journal': None,
+               'etat_journal': None, 'session': None, 'non_repris': [], 'autres_caisses': [],
+               'reordonne': False, 'erreur': None}
+        company = caisse.company_id
+        cle_finie = 'mode_emporte:%d' % caisse.id
+        prefixe = 'mode_paiement:%d:%s:' % (caisse.id, cle)
+        if cle_finie in deja:
+            # Au client : retiré de la caisse (par son id), il n'est pas remis.
+            poses = {int(e[len(prefixe):]) for e in deja
+                     if e.startswith(prefixe) and e[len(prefixe):].isdigit()}
+            if poses and not poses & set(caisse.payment_method_ids.ids):
+                res['etat'] = 'retire'
+            return res
+        if modes.get('erreur') or not modes.get('finie'):
+            # Les quatre attendent la caisse fermée (ou ont échoué) : Emporté,
+            # rangé après Espèces, attend avec eux.
+            res.update(etat='attente', session=modes.get('ouverte'))
+            return res
+        Methodes = self.env['pos.payment.method'].with_context(active_test=True)
+        deja_la = caisse.payment_method_ids.filtered(lambda m: self._cle_du_mode(m) == cle)
+        if deja_la:
+            mode = deja_la.sorted(lambda m: (m.sequence or 0, m.id))[:1]
+            res.update(etat='garde', mode=mode,
+                       recus={cle_finie, '%s%d' % (prefixe, mode.id)})
+            return res
+        # Jamais le journal d'un autre mode de la caisse.
+        exclus = {}
+        for mode in caisse.payment_method_ids.sorted(lambda m: (m.sequence or 0, m.id)):
+            if mode.journal_id:
+                exclus.setdefault(mode.journal_id, self._nom_affiche(mode))
+        choisi = Methodes.browse()
+        for mode in Methodes.search([('company_id', '=', company.id),
+                                     ('id', 'not in', caisse.payment_method_ids.ids)], order='id'):
+            if plan_paiement.cle_du_mode(self._noms_du_mode(mode)) != cle:
+                continue
+            raison = self._raison_non_reprise(mode, company, exclus)
+            if raison:
+                res['non_repris'].append((mode, raison))
+            elif not choisi:
+                choisi = mode
+        session = self.env['pos.session'].search(
+            [('config_id', '=', caisse.id), ('state', '!=', 'closed')], order='id', limit=1)
+        if session:
+            res.update(etat='attente', session=session, non_repris=[])
+            return res    # rien n'est fait ni retenu : la pose suivante le fera
+        try:
+            with self.env.cr.savepoint():
+                if choisi:
+                    mode, comment, journal, etat_journal = choisi, 'repris', choisi.journal_id, None
+                    res['non_repris'] = []
+                else:
+                    journal, etat_journal = self._journal_du_mode(company, cle, exclus)
+                    mode = Methodes.create({'name': plan_paiement.NOMS_ECRAN[cle],
+                                            'journal_id': journal.id, 'company_id': company.id})
+                    comment = 'cree'
+                caisse.write({'payment_method_ids': [(4, mode.id)]})
+                tous = caisse.payment_method_ids
+                rangs = plan_paiement.rangs_avec_emporte(
+                    [(m.id, m.sequence, cle if m == mode else self._cle_du_mode(m)) for m in tous],
+                    mode.id)
+                for rang in sorted(set(rangs.values())):
+                    tous.filtered(lambda m, r=rang: rangs.get(m.id) == r).write({'sequence': rang})
+                partages = [ident for ident in rangs if ident != mode.id]
+                if partages:
+                    # Le rang est un champ du mode : il vaut pour toutes les
+                    # caisses qui ont ce mode.
+                    for autre in self.env['pos.config'].with_context(active_test=False).search(
+                            [('id', '!=', caisse.id), ('payment_method_ids', 'in', partages)],
+                            order='id'):
+                        res['autres_caisses'].append((autre, [
+                            self._nom_affiche(m) for m in autre.payment_method_ids
+                            if m.id in partages]))
+        except Exception as erreur:  # noqa: BLE001 — la carte ne doit pas être annulée
+            _logger.exception("Carte Le Messager — mode de paiement Emporté")
+            res.update(etat='erreur', erreur=erreur, non_repris=[], autres_caisses=[])
+            return res
+        res.update(etat='ajoute', mode=mode, comment=comment, journal=journal,
+                   etat_journal=etat_journal, reordonne=bool(rangs),
+                   recus={cle_finie, '%s%d' % (prefixe, mode.id)})
+        return res
 
     # ------------------------------------------------------------------
     # Le dessin portrait des deux salles (tablette tenue en portrait)
@@ -2182,7 +2450,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans="",
-               modes=None):
+               modes=None, societe_client=None):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -2239,7 +2507,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if caisse:
             bilan += self._bilan_personnes((salle or {}).get('personnes') or {}, caisse,
                                            premiere=premiere_fois)
-        if (modes or {}).get('non_repris'):
+        bilan += self._bilan_societe_client(societe_client or {})
+        if (modes or {}).get('non_repris') or ((modes or {}).get('emporte') or {}).get('non_repris'):
             # Un mode du client qui ne pouvait pas servir : le bilan vient de
             # dire qu'un second mode de ce nom est créé.
             bilan += _(" Rien d'autre n'a été créé en double.")
@@ -2533,9 +2802,29 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         bilan de la salle retire la sienne)."""
         if not modes:
             return ""
-        noms = plan_paiement.NOMS
+        noms = plan_paiement.NOMS_ECRAN
+        EMPORTE = plan_paiement.EMPORTE
         relancer = _("Point de Vente → Configuration → « Poser la carte Le Messager » (ou la mise "
                      "à jour du module)")
+        # « Emporté » (``_poser_mode_emporte``) est dit avec les quatre : un
+        # mode ajouté de plus, rangé de même.
+        emporte = modes.get('emporte') or {}
+        ajoutes = list(modes.get('ajoutes') or [])
+        if emporte.get('etat') == 'ajoute':
+            ajoutes.append((EMPORTE, emporte['mode'], emporte['comment'], emporte['journal'],
+                            emporte['etat_journal']))
+        non_repris = list(modes.get('non_repris') or []) \
+            + [(EMPORTE, mode, raison) for mode, raison in emporte.get('non_repris') or []]
+        autres_caisses = {}
+        for autre, partages in (modes.get('autres_caisses') or []) \
+                + (emporte.get('autres_caisses') or []):
+            liste_partages = autres_caisses.setdefault(autre, [])
+            liste_partages += [nom for nom in partages if nom not in liste_partages]
+        reordonne = modes.get('reordonne') or emporte.get('reordonne')
+        nombres = {1: "le premier", 2: "les deux premiers", 3: "les trois premiers",
+                   4: "les quatre premiers", 5: "les cinq premiers", 6: "les six premiers"}
+        apres_les = {1: "après lui", 2: "après les deux", 3: "après les trois",
+                     4: "après les quatre", 5: "après les cinq", 6: "après les six"}
 
         def liste(cles):
             return " et ".join(", ".join(noms[c] for c in cles).rsplit(", ", 1))
@@ -2562,25 +2851,43 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             return _(" Modes de paiement : non posés (%(erreur)s) ; rien n'a été changé. Prévenez "
                      "AITE Consulting, puis relancez %(relancer)s.",
                      erreur=modes['erreur'], relancer=relancer)
-        if modes.get('retires'):
-            retires = modes['retires']
+        retires = list(modes.get('retires') or [])
+        if emporte.get('etat') == 'retire':
+            retires.append(EMPORTE)
+        if retires:
             phrase += _(" Mode%(s)s de paiement %(liste)s : retiré%(s)s de la caisse par vous, "
                         "%(remis)s.", s="" if len(retires) == 1 else "s", liste=liste(retires),
                         remis=accord(retires, "il n'est pas remis", "ils ne sont pas remis"))
-        if modes.get('ouverte'):
-            session = modes['ouverte']
-            a_ajouter = modes.get('a_ajouter') or []
-            return phrase + _(
+        def caisse_ouverte(session, a_ajouter, ordre_vise):
+            # self.env._ : _() dans une fonction imbriquée ne trouve pas la langue.
+            return self.env._(
                 " Modes de paiement : la caisse « %(caisse)s » est ouverte (session %(session)s) et "
                 "Odoo refuse de changer les modes de paiement d'une caisse ouverte : %(liste)s "
                 "%(pas)s pas encore %(ajoute)s, rien n'est changé. Fermez la caisse (« Fermer la "
                 "caisse », contrôle de fermeture), puis relancez %(relancer)s : %(liste)s "
-                "%(sera)s alors %(ajoute)s, et les boutons rangés dans l'ordre Orange Money, "
-                "Mobile Money, Banque, Espèces.",
+                "%(sera)s alors %(ajoute)s, %(ordre)s.",
                 caisse=session.config_id.name, session=session.name, liste=liste(a_ajouter),
                 pas=accord(a_ajouter, "n'est", "ne sont"),
                 ajoute=accord(a_ajouter, "ajouté", "ajoutés"),
-                sera=accord(a_ajouter, "sera", "seront"), relancer=relancer)
+                sera=accord(a_ajouter, "sera", "seront"), relancer=relancer, ordre=ordre_vise)
+
+        if modes.get('ouverte'):
+            a_ajouter = list(modes.get('a_ajouter') or [])
+            if emporte.get('etat') == 'attente':
+                a_ajouter.append(EMPORTE)
+            return phrase + caisse_ouverte(
+                modes['ouverte'], a_ajouter,
+                _("et les boutons rangés dans l'ordre Orange Money, Mobile Money, Banque, "
+                  "Espèces, Emporté"))
+        # Les quatre déjà posés (ou rangés à l'instant), Emporté attend la
+        # caisse fermée, ou n'a pas pu être posé : dit à la fin.
+        fin = ""
+        if emporte.get('etat') == 'attente' and emporte.get('session'):
+            fin = caisse_ouverte(emporte['session'], [EMPORTE], _("juste après Espèces"))
+        elif emporte.get('etat') == 'erreur':
+            fin = _(" Mode de paiement Emporté : non posé (%(erreur)s) ; rien n'a été changé. "
+                    "Prévenez AITE Consulting, puis relancez %(relancer)s.",
+                    erreur=emporte['erreur'], relancer=relancer)
         if modes.get('ardoise_rangee'):
             phrase += _(" « %s », ajoutée à la caisse depuis la pose des modes de paiement, est "
                         "rangée après eux à l'écran de paiement.",
@@ -2592,9 +2899,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                         liste=liste(absents), est=accord(absents, "n'est", "ne sont"),
                         retire=accord(absents, "retiré", "retirés"),
                         remis=accord(absents, "il n'est pas remis", "ils ne sont pas remis"))
-        if not (modes.get('ajoutes') or modes.get('reordonne')):
-            return phrase
-        ajoutes = modes.get('ajoutes') or []
+        if not (ajoutes or reordonne):
+            return phrase + fin
         morceaux = []
         for cle, mode, comment, journal, etat in ajoutes:
             nom_journal = self._nom_affiche(journal)
@@ -2618,24 +2924,42 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             else:
                 morceaux.append(_("%(nom)s, sur un nouveau journal de banque « %(journal)s »",
                                   nom=noms[cle], journal=nom_journal))
-        ordre = texte_ordre(modes.get('ordre') or [])
+            if cle == EMPORTE:
+                # Le sens du mode, dit une fois (demande du client du 19/12/2026).
+                morceaux[-1] += _(" : l'argent des ventes à emporter, compté à part — au "
+                                  "contrôle de fermeture, Emporté a sa ligne et son montant à "
+                                  "compter, à côté des espèces ; il n'entre pas dans le "
+                                  "comptage des espèces")
+        ordre_modes = modes.get('ordre') or []
+        ordre = texte_ordre(ordre_modes)
+        nb_du_client = len([1 for _nom, cle, _ardoise in ordre_modes if cle])
+        cles_ajoutees = {cle for cle, *_reste in ajoutes}
         if modes.get('premiere'):
             phrase += _(" Modes de paiement de la caisse, dans cet ordre à l'écran de paiement : "
-                        "%s ; les quatre premiers se saisissent à la main (sans liaison avec "
-                        "l'opérateur ni terminal).", ordre)
+                        "%(ordre)s ; %(premiers)s se saisissent à la main (sans liaison avec "
+                        "l'opérateur ni terminal).", ordre=ordre,
+                        premiers=nombres.get(nb_du_client, "les %d premiers" % nb_du_client))
             if morceaux:
                 texte = " ; ".join(morceaux)
                 phrase += " %s%s." % (texte[:1].upper(), texte[1:])
         elif morceaux:
-            phrase += _(" Modes de paiement (votre réponse du 18/12/2026) — %(ajoute)s à la "
+            if cles_ajoutees == {EMPORTE}:
+                demande = _("votre demande du 19/12/2026")
+            elif EMPORTE in cles_ajoutees:
+                demande = _("vos réponses des 18 et 19/12/2026")
+            else:
+                demande = _("votre réponse du 18/12/2026")
+            phrase += _(" %(modes)s (%(demande)s) — %(ajoute)s à la "
                         "caisse, %(saisi)s à la main, sans liaison avec l'opérateur ni terminal : "
                         "%(liste)s.",
+                        modes=accord(ajoutes, "Mode de paiement", "Modes de paiement"),
+                        demande=demande,
                         ajoute=accord(ajoutes, "ajouté", "ajoutés"),
                         saisi=accord(ajoutes, "saisi", "saisis"), liste=" ; ".join(morceaux))
         else:
             phrase += _(" Modes de paiement (votre réponse du 18/12/2026) — les quatre sont déjà "
                         "sur la caisse : rien n'est ajouté, seul l'ordre des boutons change.")
-        for cle, du_client, raison in modes.get('non_repris') or []:
+        for cle, du_client, raison in non_repris:
             journal = self._nom_affiche(du_client.journal_id) if du_client.journal_id else ""
             phrase += _(" Votre mode « %(mode)s »%(journal)s n'est pas repris pour %(nom)s : "
                         "%(raison)s. Il reste tel quel, hors de la caisse ; le mode %(nom)s de la "
@@ -2644,8 +2968,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                         journal=_(" (journal « %s »)", journal) if journal else "",
                         nom=noms[cle], raison=raison)
         for mode, cle_meme_journal in modes.get('autres') or []:
-            phrase += _(" Votre mode « %s » reste sur la caisse, après les quatre",
-                        self._nom_affiche(mode))
+            phrase += _(" Votre mode « %(mode)s » reste sur la caisse, %(apres)s",
+                        mode=self._nom_affiche(mode),
+                        apres=apres_les.get(nb_du_client, "après les %d" % nb_du_client))
             if cle_meme_journal:
                 phrase += _(" ; il est sur le même journal « %(journal)s » que %(nom)s : deux "
                             "boutons pour le même compte, retirez-en un de la caisse s'ils font "
@@ -2662,19 +2987,22 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                             ux="l" if len(gardes) == 1 else "ux",
                             reste=accord(gardes, "reste", "restent"))
             phrase += _(" Ordre des boutons à l'écran de paiement : %s.", ordre)
-        for autre, partages in modes.get('autres_caisses') or []:
+        for autre, partages in autres_caisses.items():
             phrase += _(" Le rang d'un mode vaut pour toutes les caisses qui l'ont : sur la caisse "
                         "« %(caisse)s », %(modes)s %(suit)s aussi cet ordre.",
                         caisse=autre.name, modes=guillemets(partages),
                         suit=accord(partages, "suit", "suivent"))
         if not modes.get('premiere'):
-            boutons = _("les nouveaux boutons") if morceaux else _("le nouvel ordre des boutons")
+            if len(ajoutes) == 1:
+                boutons = _("le nouveau bouton « %s »", noms[ajoutes[0][0]])
+            else:
+                boutons = _("les nouveaux boutons") if morceaux else _("le nouvel ordre des boutons")
             if plan:
                 phrase += _(" Rechargez la caisse sur chaque tablette pour voir %(plan)s et "
                             "%(boutons)s.", plan=plan, boutons=boutons)
             else:
                 phrase += _(" Rechargez la caisse sur chaque tablette pour voir %s.", boutons)
-        return phrase
+        return phrase + fin
 
     def _bilan_emporter(self, emporter):
         """Ce que la pose a fait de la salle « À emporter »

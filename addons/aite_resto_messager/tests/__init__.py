@@ -8,3 +8,4 @@ from . import test_groupes_table
 from . import test_modes_paiement
 from . import test_personnes_emporter
 from . import test_bilan_memorise
+from . import test_societe_client
