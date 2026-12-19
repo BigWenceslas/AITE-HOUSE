@@ -36,6 +36,38 @@
     .aite-plan-etat {
         font-weight: 500;
     }
+    // L'employé gardé sur le plan (« Garder l'employé identifié ») : son nom
+    // et le cadenas, de la hauteur des onglets des salles (36 pixels), pour
+    // que la rangée ne grandisse pas et que le plan garde son échelle.
+    .aite-plan-identifie .btn {
+        font-size: 1rem;
+        line-height: 1.5;
+        padding: 0.25rem 0.6rem;
+        min-height: 2.25rem;
+        white-space: nowrap;
+    }
+    .aite-plan-nom {
+        max-width: 14rem;
+    }
+    // Dans la rangée des onglets des salles, la phrase perd ses marges
+    // hautes et basses quand elle porte les boutons : la rangée garde ses
+    // 44 pixels.
+    .aite-plan-etat-salles:has(.aite-plan-identifie) {
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+    // Écran étroit (tablette debout, 600 pixels) : seuls le nom et le
+    // cadenas, pour tenir à côté des onglets des salles sans ajouter une
+    // rangée (le plan garderait moins de place et rapetisserait). La phrase
+    // reste dans la bulle des deux boutons.
+    @media (max-width: 767.98px) {
+        .aite-plan-sans-code {
+            display: none;
+        }
+        .aite-plan-nom {
+            max-width: 9rem;
+        }
+    }
     &.aite-mode .qr-order-button {
         display: none !important;
     }

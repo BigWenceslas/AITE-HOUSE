@@ -174,6 +174,54 @@ class TestToursVerrou(AiteToursModeCommon):
 
 
 @tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursIdentification(AiteToursModeCommon):
+    """Garder l'employé identifié (demande du Messager du 19/12/2026 : « entrer
+    le code à chaque fois est un peu lourd ») : réglage à 0 (rien ne change),
+    à 2 minutes (une table puis une autre sans code, les 2 minutes, le
+    cadenas, un autre employé, les gestes de responsable, le rechargement, le
+    paiement commencé), et le mode réservé au manager gardé."""
+
+    def test_reglage_a_zero(self):
+        self.assertEqual(self.pos_config.aite_delai_identification, 0)
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteIdentificationZeroTour', login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(self._saisies(addition), [("Coca-Cola", 1.0, "Awa")])
+
+    def test_employe_garde_deux_minutes(self):
+        self.pos_config.aite_delai_identification = 2
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteIdentificationGardeeTour', login='pos_user')
+        addition = self._addition_table_5()
+        table_2 = self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id),
+            ('table_id.table_number', '=', 2)], order='id desc', limit=1)
+        # La table 2 ouverte sans code est au nom d'Awa, gardée : « ouverte
+        # par », l'employé et le journal des saisies.
+        self.assertEqual(table_2.aite_ouverte_par_id, self.employes["Awa"])
+        self.assertEqual(table_2.employee_id, self.employes["Awa"])
+        self.assertEqual(table_2.customer_count, 2)
+        self.assertEqual(self._saisies(table_2), [("Water", 1.0, "Awa")])
+        # Rien d'annulé (Paul gardé a dû retaper un code et ne l'a pas fait),
+        # rien d'encaissé (le paiement commencé n'est pas validé).
+        self.assertEqual(addition.state, 'draft')
+        self.assertEqual(addition.lines.mapped('qty'), [1.0])
+        self.assertFalse(self.env['aite.restaurant.annulation'].search_count(
+            [('config_id', '=', self.pos_config.id)]))
+        self.assertEqual(self._saisies(addition), [("Coca-Cola", 1.0, "Awa")])
+
+    def test_mode_reserve_au_manager_garde(self):
+        compte = self.env['pos.payment.method'].create({
+            'name': "Compte client", 'split_transactions': True,
+            'company_id': self.env.company.id})
+        self.assertEqual(compte.type, 'pay_later')
+        self.pos_config.write({'payment_method_ids': [(4, compte.id)],
+                               'aite_delai_identification': 2})
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteIdentificationArdoiseTour', login='pos_user')
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
 class TestToursCorrectifs(AiteToursModeCommon):
     """Revue de l'incrément 2 : prise en main sur l'écran de paiement,
     déplacement après un abandon, caisse pas encore ouverte, onglets, deux

@@ -25,8 +25,11 @@ patch(Navbar.prototype, {
     async onClickTableTab() {
         if (this.pos.aiteActif) {
             // L'addition affichée : Odoo en pose une neuve pour un numéro
-            // inconnu, avant de nous la donner (setFloatingOrder).
-            this.aiteAdditionAvantNumero = this.pos.get_order() || null;
+            // inconnu, avant de nous la donner (setFloatingOrder). Depuis le
+            // plan, aucune : « Retour » y reste, même avec un employé gardé
+            // (« Garder l'employé identifié »).
+            const surLePlan = this.pos.mainScreen.component?.name === "FloorScreen";
+            this.aiteAdditionAvantNumero = surLePlan ? null : this.pos.get_order() || null;
         }
         return super.onClickTableTab(...arguments);
     },

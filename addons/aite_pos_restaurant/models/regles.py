@@ -3,8 +3,8 @@
 
 Source unique du tableau des droits (spécification, partie 3.3) :
 * le serveur appelle ``autorise`` dans chaque contrôle ;
-* la caisse reçoit ``DROITS``, l'ordre des niveaux et ``DELAI_RETOUR_PLAN``
-  au chargement (``pos.session._load_pos_data``) et applique le même
+* la caisse reçoit ``DROITS``, l'ordre des niveaux, ``DELAI_RETOUR_PLAN`` et
+  ``NIVEAU_RESPONSABLE`` au chargement (``pos.session._load_pos_data``) et applique le même
   algorithme (``PosStore.aitePeut``) ;
 * le rôle de ``pos_hr`` est dérivé du niveau (``role_caisse``).
 
@@ -48,6 +48,13 @@ DROITS = {
 }
 
 DELAI_RETOUR_PLAN = 300  # secondes (T10) : retour au plan verrouillé sans activité
+# Garder l'employé identifié (demande du Messager du 19/12/2026) : réglage de
+# la caisse en minutes, 0 = le code à chaque table (d'office). Au-delà de 0,
+# c'est le seul délai d'inactivité : il ramène au plan verrouillé.
+DELAI_IDENTIFICATION_MAX = 30  # minutes
+# Une identification gardée (code pas retapé depuis le retour au plan) ne
+# donne aucun geste de ce niveau ou au-dessus : le code est redemandé.
+NIVEAU_RESPONSABLE = 'superviseur'
 DELAI_ALERTE = 60  # minutes (Q11) : une table ouverte depuis ce délai passe à l'orange
 # Remise, produit offert : personne en caisse à l'ouverture (Q20) — réglage, pas un droit.
 # Plan de salle : dessiné dans la gestion par le compte Odoo du manager (T17).
@@ -65,6 +72,41 @@ def autorise(niveau, geste):
     if requis is None or niveau not in _RANG:
         return False
     return _RANG[niveau] >= _RANG[requis]
+
+
+def minutes_gardees(valeur):
+    """Le réglage « Garder l'employé identifié » en minutes entières, entre 0
+    et ``DELAI_IDENTIFICATION_MAX`` : vide, illisible ou négatif → 0 ; trop
+    grand → le maximum. La caisse applique la même règle
+    (``utils/identification.js``)."""
+    try:
+        minutes = int(float(valeur or 0))
+    except (TypeError, ValueError):
+        return 0
+    if minutes <= 0:
+        return 0
+    return min(minutes, DELAI_IDENTIFICATION_MAX)
+
+
+def delai_inactivite(valeur):
+    """Le délai d'inactivité de la caisse, en secondes : les minutes gardées
+    s'il y en a, sinon ``DELAI_RETOUR_PLAN`` (le comportement d'avant)."""
+    minutes = minutes_gardees(valeur)
+    return minutes * 60 if minutes else DELAI_RETOUR_PLAN
+
+
+def geste_de_responsable(geste):
+    """Vrai si ``geste`` demande ``NIVEAU_RESPONSABLE`` ou plus. Un geste
+    inconnu compte comme un geste de responsable."""
+    requis = DROITS.get(geste) if isinstance(geste, str) else None
+    if requis is None:
+        return True
+    return _RANG[requis] >= _RANG[NIVEAU_RESPONSABLE]
+
+
+def gestes_de_responsable():
+    """Les gestes du tableau qui demandent un responsable, triés."""
+    return sorted(geste for geste in DROITS if geste_de_responsable(geste))
 
 
 def role_caisse(niveau):

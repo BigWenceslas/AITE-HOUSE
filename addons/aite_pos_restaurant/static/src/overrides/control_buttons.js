@@ -7,7 +7,8 @@
  *   les 5 minutes sans activité quand le premier toucher qui suit n'est pas
  *   une table (l'écouteur d'Odoo ne rappelle alors pas transferOrder) ; un
  *   nouveau déplacement le fait retomber aussi ;
- * - « Remboursement » : réservé au manager (R16) ;
+ * - « Remboursement » : réservé au manager (R16) ; avec une identification
+ *   gardée, le code est redemandé (`aiteConfirmerResponsable`) ;
  * - incrément 3 : « {p} personnes » ouvre l'étape personnes de notre fenêtre
  *   (huit gros boutons, pas de zéro) au lieu de la fenêtre numérique d'Odoo
  *   (« Des convives ? », touche 0, virgule, « Discard ») ; après une
@@ -57,10 +58,15 @@ patch(ControlButtons.prototype, {
         }
         return resultat;
     },
-    clickRefund() {
-        if (this.pos.aiteActif && !this.pos.aitePeut("rembourser")) {
-            this.pos.notification.add(MESSAGES.R16, { type: "danger" });
-            return;
+    async clickRefund() {
+        if (this.pos.aiteActif) {
+            const permis = await this.pos.aiteConfirmerResponsable("rembourser", TITRES.rembourser);
+            if (!permis) {
+                if (permis === false) {
+                    this.pos.notification.add(MESSAGES.R16, { type: "danger" });
+                }
+                return;
+            }
         }
         return super.clickRefund(...arguments);
     },

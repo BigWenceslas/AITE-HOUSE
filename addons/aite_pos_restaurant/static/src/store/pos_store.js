@@ -92,6 +92,27 @@
  * l'en-tête du ticket d'Odoo n'imprime pas « Invités ». Le code, les droits,
  * le verrou, la relecture de l'état des tables et l'addition enregistrée
  * aussitôt ne changent pas.
+ *
+ * Garder l'employé identifié (demande du Messager du 19/12/2026 : « entrer
+ * le code à chaque fois est un peu lourd » ; utils/identification.js) :
+ * réglage de la caisse `aite_delai_identification`, en minutes. À 0
+ * (d'office), tout ce qui précède est inchangé. À N > 0 :
+ * - le retour au plan finit la VISITE (l'addition quittée est enregistrée au
+ *   nom de qui l'a remplie, le code tapé est oublié) mais garde l'employé :
+ *   son nom et le cadenas « Verrouiller » sont sur le plan, et toucher une
+ *   table, « Commandes » ou un numéro ne redemande pas le code ;
+ * - un seul délai d'inactivité, celui du réglage : après N minutes sans
+ *   toucher l'écran, retour au plan VERROUILLÉ (il remplace les 5 minutes ;
+ *   le paiement commencé n'est toujours pas interrompu) ;
+ * - une identification gardée (`aiteGardee` : pas de code tapé depuis le
+ *   retour au plan) ne permet aucun geste de responsable (chef de salle et
+ *   au-dessus : annuler ce qui est parti, espèces, fermer la caisse,
+ *   rembourser, ardoise, prix, Backend) : `aitePeut` répond non et le code
+ *   est redemandé (`aiteConfirmerResponsable`) ; les droits d'un serveur
+ *   restent ceux d'un serveur ;
+ * - le cadenas, le rechargement de la page, les N minutes et l'ouverture de
+ *   la caisse verrouillent ; toucher le nom permet à un autre de prendre la
+ *   main ; chaque tablette garde sa propre identification (en mémoire).
  */
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/store/pos_store";
@@ -118,6 +139,12 @@ import {
     personnesDuTicket,
     salleDemandePersonnes,
 } from "@aite_pos_restaurant/utils/personnes";
+import {
+    codeAuToucher,
+    delaiInactivite,
+    gesteDeResponsable,
+    minutesGardees,
+} from "@aite_pos_restaurant/utils/identification";
 
 /** Écrans qui demandent quelqu'un d'identifié (point de passage `showScreen`). */
 const ECRANS_A_CODE = ["ProductScreen", "PaymentScreen", "TicketScreen"];
@@ -229,7 +256,108 @@ patch(PosStore.prototype, {
         if (!this.aiteActif) {
             return true;
         }
+        if (this.aiteGardee && this.aiteGesteDeResponsable(geste)) {
+            return false; // identification gardée : le code est redemandé
+        }
         return this.aiteEmployePeut(this.cashier, geste);
+    },
+
+    /** Vrai si `geste` demande un responsable (chef de salle et au-dessus,
+     * `session._aite_niveau_responsable`). Voir utils/identification.js. */
+    aiteGesteDeResponsable(geste) {
+        return gesteDeResponsable(
+            geste,
+            this.session?._aite_droits,
+            this.session?._aite_niveaux,
+            this.session?._aite_niveau_responsable || "superviseur"
+        );
+    },
+
+    // ------------------------------------------------------------------
+    // Garder l'employé identifié (demande du Messager du 19/12/2026)
+    // ------------------------------------------------------------------
+
+    /** Les minutes du réglage de la caisse (0 : le code à chaque table). */
+    get aiteMinutesGardees() {
+        return this.aiteActif ? minutesGardees(this.config.aite_delai_identification) : 0;
+    },
+
+    /** Vrai si le retour au plan garde l'employé (réglage au-delà de 0). */
+    get aiteGarderIdentification() {
+        return this.aiteMinutesGardees > 0;
+    },
+
+    /** Le plan montre l'employé gardé, son nom et le cadenas. */
+    get aitePlanIdentifie() {
+        return Boolean(this.aiteGarderIdentification && this.cashier);
+    },
+
+    /** Le bouton d'un geste est montré : la personne identifiée a le droit,
+     * ou l'aurait en retapant son code (identification gardée) ; le geste
+     * passe alors par `aiteConfirmerResponsable`. */
+    aitePeutApresCode(geste) {
+        return (
+            this.aitePeut(geste) ||
+            Boolean(this.aiteActif && this.aiteGardee && this.aiteEmployePeut(this.cashier, geste))
+        );
+    },
+
+    /** Un geste de responsable avec une identification gardée : le code est
+     * redemandé (la personne qui le tape devient l'employé du poste, avec une
+     * visite à code). Sinon, le droit de la personne identifiée. Rend vrai si
+     * le geste est permis, faux s'il ne l'est pas (le refus est à dire par
+     * l'appelant), `null` si la fenêtre du code a été fermée (« Retour » :
+     * rien à dire). */
+    async aiteConfirmerResponsable(geste, titre) {
+        if (!this.aiteActif) {
+            return true;
+        }
+        if (this.aiteGardee && this.aiteGesteDeResponsable(geste)) {
+            const avant = this.cashier;
+            const employe = await this.aiteIdentifier({
+                titre: titre || TITRES.prendreLaMain,
+                sousTitre: TEXTES.codeRedemande,
+            });
+            if (!employe) {
+                return null;
+            }
+            if (employe.id !== avant?.id) {
+                this.aiteApresPriseEnMain();
+            }
+        }
+        return this.aitePeut(geste);
+    },
+
+    /** La fin d'une visite sur le plan (retour au plan, fin d'un geste du
+     * menu) : à 0, le poste se verrouille (comme avant) ; au-delà, l'employé
+     * est gardé, sans son code (`aiteGardee`). L'addition quittée a déjà été
+     * enregistrée par l'appelant. */
+    aiteFinDeVisite() {
+        if (this.aitePlanIdentifie) {
+            this.aiteCodeVisite = null;
+            this.aiteGardee = true;
+        } else {
+            this.aiteVerrouiller();
+        }
+    },
+
+    /** Le nom de l'employé gardé, touché sur le plan : un autre employé (ou
+     * le même) tape son code et devient l'employé du poste. */
+    async aitePrendreLaMain() {
+        const employe = await this.aiteIdentifier({ titre: TITRES.prendreLaMain });
+        if (employe) {
+            this.aiteApresPriseEnMain();
+        }
+        return employe;
+    },
+
+    /** Le cadenas « Verrouiller » du plan : l'addition en cours est
+     * enregistrée au nom de qui l'a remplie, puis le plan est verrouillé ; la
+     * table suivante redemande le code. */
+    aiteVerrouillerMaintenant() {
+        this.dialog.closeAll();
+        this.showScreen("FloorScreen");
+        this.aiteVerrouiller();
     },
 
     // ------------------------------------------------------------------
@@ -298,6 +426,7 @@ patch(PosStore.prototype, {
         }
         this.set_cashier(employe);
         this.aiteCodeVisite = code;
+        this.aiteGardee = false;
     },
 
     /** L'étape « personnes » seule (bouton « 4 personnes », table libre
@@ -492,19 +621,22 @@ patch(PosStore.prototype, {
     aiteVerrouiller() {
         this.reset_cashier();
         this.aiteCodeVisite = null;
+        this.aiteGardee = false;
     },
 
     /** Verrouille si le poste est sur le plan (hors « Déplacer ou
      * réunir ») : après un geste fait depuis le plan (espèces, rapport,
      * fermeture abandonnée, ouverture), le plan ne reste jamais au nom de
-     * quelqu'un. */
+     * quelqu'un. Avec « Garder l'employé identifié » au-delà de 0, la visite
+     * finit seulement : l'employé est gardé, sans son code
+     * (`aiteFinDeVisite`). */
     aiteVerrouillerSurPlan() {
         if (
             this.aiteActif &&
             this.mainScreen.component?.name === "FloorScreen" &&
             !this.isOrderTransferMode
         ) {
-            this.aiteVerrouiller();
+            this.aiteFinDeVisite();
         }
     },
 
@@ -516,6 +648,12 @@ patch(PosStore.prototype, {
         try {
             if (!this.cashier && !(await this.aiteIdentifier({ titre }))) {
                 return;
+            }
+            // Identification gardée et geste de responsable : le code d'abord.
+            if (this.aiteGardee && this.aiteGesteDeResponsable(geste)) {
+                if (!(await this.aiteIdentifier({ titre, sousTitre: TEXTES.codeRedemande }))) {
+                    return;
+                }
             }
             if (!this.aitePeut(geste)) {
                 this.notification.add(refus, { type: "danger" });
@@ -609,9 +747,11 @@ patch(PosStore.prototype, {
         if (name === "FloorScreen") {
             if (!this.isOrderTransferMode) {
                 // L'addition quittée est enregistrée au nom de qui l'a remplie
-                // (la personne est prise à l'appel), puis le poste se verrouille.
+                // (la personne est prise à l'appel), puis le poste se verrouille
+                // (ou, réglage « Garder l'employé identifié » au-delà de 0,
+                // garde l'employé sans son code).
                 this.aiteQuitterAddition();
-                this.aiteVerrouiller();
+                this.aiteFinDeVisite();
                 this.aiteOublierGroupesVides();
             }
             return super.showScreen(name, props);
@@ -839,8 +979,9 @@ patch(PosStore.prototype, {
             return super.showLoginScreen(...arguments);
         }
         // Le cadenas et le « Retour » du contrôle d'ouverture d'Odoo mènent
-        // au plan verrouillé.
+        // au plan verrouillé, même quand l'employé est gardé.
         this.showScreen("FloorScreen");
+        this.aiteVerrouiller();
         this.dialog.closeAll();
     },
 
@@ -857,14 +998,19 @@ patch(PosStore.prototype, {
      * fermées et retour au plan verrouillé (T10 ; écart à Q17, partie 0.4).
      * Le délai d'Odoo (3 minutes, restaurant) et l'écran de veille
      * disparaissent. Exception : l'écran de paiement avec un paiement
-     * commencé. */
+     * commencé. Avec « Garder l'employé identifié » au-delà de 0, le délai
+     * est celui du réglage (un seul délai, qui verrouille aussi l'employé
+     * gardé). */
     get idleTimeout() {
         if (!this.aiteActif) {
             return super.idleTimeout;
         }
         return [
             {
-                timeout: (this.session._aite_delai_retour_plan || 300) * 1000,
+                timeout: delaiInactivite(
+                    this.config.aite_delai_identification,
+                    this.session._aite_delai_retour_plan
+                ),
                 action: () => this.aiteRetourAuPlanSansActivite(),
             },
         ];
@@ -886,6 +1032,7 @@ patch(PosStore.prototype, {
             this.isOrderTransferMode = false;
         }
         this.showScreen("FloorScreen");
+        this.aiteVerrouiller(); // l'employé gardé aussi
         return false; // la minuterie d'Odoo ne passe pas en « inactif »
     },
 
@@ -895,7 +1042,8 @@ patch(PosStore.prototype, {
     // ------------------------------------------------------------------
 
     get employeeIsAdmin() {
-        if (this.aiteActif && !this.cashier) {
+        if (this.aiteActif && (!this.cashier || this.aiteGardee)) {
+            // Identification gardée : ni prix, ni Backend, sans le code.
             return false;
         }
         if (this.aiteActif) {
@@ -916,7 +1064,7 @@ patch(PosStore.prototype, {
     },
 
     cashierHasPriceControlRights() {
-        if (this.aiteActif && !this.cashier) {
+        if (this.aiteActif && (!this.cashier || this.aiteGardee)) {
             return false;
         }
         return super.cashierHasPriceControlRights(...arguments);
@@ -931,7 +1079,9 @@ patch(PosStore.prototype, {
      * bandeau « Ouvrir la caisse » la rappelle. Le serveur vérifie le code
      * (`aite_ouvrir_caisse` ; R3, R27) ; puis vient le contrôle d'ouverture
      * d'Odoo (fond de caisse) ; à sa fermeture, le plan se verrouille
-     * (opening_control_popup.js). Rien hors du plan. Une caisse déjà ouverte
+     * (opening_control_popup.js ; avec « Garder l'employé identifié », la
+     * personne qui a ouvert reste identifiée : aiteFinDeVisite). Rien hors
+     * du plan. Une caisse déjà ouverte
      * par un autre poste ne redemande rien : l'état est relu sur le serveur
      * avant la fenêtre, et le serveur le dit aussi au code tapé. */
     async openOpeningControl() {
@@ -1053,7 +1203,11 @@ patch(PosStore.prototype, {
     },
 
     /** Toucher une table depuis le plan demande toujours le code (T1), sauf
-     * la table d'arrivée d'un « Déplacer ou réunir ». Avant l'ouverture de
+     * la table d'arrivée d'un « Déplacer ou réunir » et, réglage « Garder
+     * l'employé identifié » au-delà de 0, quand un employé est gardé sur le
+     * plan : il continue comme depuis l'écran de commande (nombre de
+     * personnes seul, choix du groupe, sans code ; `showScreen` contrôle la
+     * table d'un collègue). Avant l'ouverture de
      * la caisse : R3, après avoir relu l'état sur le serveur. Depuis l'écran
      * de commande (sélecteur « Table »), la personne identifiée continue,
      * après avoir enregistré l'addition qu'elle quitte ; `showScreen`
@@ -1101,7 +1255,12 @@ patch(PosStore.prototype, {
         const tete = table.parent_id ? table.getParent() : table;
         let personnes = 0;
         let groupe = null; // le groupe retenu, s'il y en a plusieurs à la table
-        if (this.mainScreen.component?.name === "FloorScreen") {
+        const surLePlan = this.mainScreen.component?.name === "FloorScreen";
+        const sansCode =
+            surLePlan &&
+            !this.aiteSuiteTransfert &&
+            !codeAuToucher(this.config.aite_delai_identification, this.cashier);
+        if (surLePlan && !sansCode) {
             if (this.aiteSuiteTransfert) {
                 this.aiteSuiteTransfert = false;
             } else {

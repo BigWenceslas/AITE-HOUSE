@@ -441,12 +441,50 @@ Les familles de la carte (18.0.1.0.14) :
   part payée en espèces (« Partager à parts égales ») ne change pas. Code :
   static/src/utils/monnaie.js, static/src/overrides/payment_screen.js.
 
-18.0.1.0.23 : aucun changement de vue ni de données ; recharger la caisse
-sur chaque tablette après la mise à niveau (« -u aite_pos_restaurant »).
+* garder l'employé identifié (18.0.1.0.24 ; demande du Messager du
+  19/12/2026 : « pour le code des serveurs et caissières, on doit pouvoir
+  configurer le délai d'inactivité, car en pratique entrer le code à chaque
+  fois est un peu lourd ») : un réglage par caisse, Point de Vente →
+  Configuration → Paramètres, bloc Restaurant, juste après le délai de
+  l'orange : « Garder l'employé identifié (minutes sans activité) », de 0 à
+  30, 0 d'office.
+
+  - 0 : rien ne change (le code à chaque table, retour au plan verrouillé
+    après 5 minutes sans toucher l'écran) ;
+  - N > 0 : après un code juste, l'employé reste identifié sur CETTE
+    tablette. Le retour au plan ne l'oublie plus : son nom et le cadenas
+    « Verrouiller » sont sur le plan (dans la phrase d'état, en paysage
+    comme en portrait), et toucher une table (libre : le nombre de
+    personnes seul), « Commandes » ou un numéro ne redemande pas le code.
+    Un seul délai d'inactivité : après N minutes sans toucher l'écran, la
+    tablette revient au plan verrouillé (il remplace les 5 minutes) ; un
+    paiement commencé n'est toujours pas interrompu ;
+  - le cadenas (plan ; barre et menu ≡ d'Odoo), le rechargement de la page
+    et les N minutes verrouillent (l'ouverture de la caisse aussi, avant le
+    code ; la personne qui l'a ouverte reste ensuite identifiée, comme
+    après une table) ; toucher le nom
+    sur le plan permet à un autre employé de prendre la main avec son code ;
+    chaque tablette a sa propre identification ;
+  - une identification gardée (code pas retapé depuis le retour au plan) ne
+    donne aucun geste de responsable (chef de salle et au-dessus :
+    annuler ce qui est parti, espèces, fermer la caisse, rembourser,
+    ardoise et modes « payer plus tard », prix, Backend) : le code est
+    redemandé ; les droits d'un serveur restent ceux d'un serveur ;
+  - le risque, dit dans l'aide et la phrase du réglage : pendant le délai,
+    un autre employé qui touche la tablette commande sous le nom affiché.
+
+  Code : models/regles.py (minutes_gardees, delai_inactivite,
+  geste_de_responsable), static/src/utils/identification.js,
+  static/src/store/pos_store.js, overrides/floor_screen.xml, navbar.xml,
+  control_buttons, ticket_screen.js, payment_screen.js ; vue des réglages.
+
+18.0.1.0.24 : une colonne ajoutée (pos.config) et la vue des réglages ;
+redémarrer le service, « -u aite_pos_restaurant », puis recharger la caisse
+sur chaque tablette.
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.23',
+    'version': '18.0.1.0.24',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

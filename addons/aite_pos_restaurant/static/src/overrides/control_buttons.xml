@@ -33,7 +33,7 @@
 
     <t t-name="aite_pos_restaurant.ControlButtons" t-inherit="point_of_sale.ControlButtons" t-inherit-mode="extension">
         <xpath expr="//t[@t-if='props.showRemainingButtons']//button[i[hasclass('fa-undo')]]" position="attributes">
-            <attribute name="t-if">pos.aitePeut('rembourser')</attribute>
+            <attribute name="t-if">pos.aitePeutApresCode('rembourser')</attribute>
         </xpath>
         <!-- Rangée principale (grand écran). -->
         <xpath expr="//SelectPartnerButton" position="before">

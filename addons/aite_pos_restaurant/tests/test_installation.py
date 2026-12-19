@@ -522,6 +522,50 @@ class TestInstallation(RestaurantCommon):
         champ = self.env['res.config.settings']._fields['pos_aite_phrase_delai']
         self.assertEqual(champ.string, "Ce qui va se passer")
 
+    def test_garder_l_employe_identifie(self):
+        """Demande du Messager du 19/12/2026 : « Garder l'employé identifié
+        (minutes sans activité) », 0 d'office (rien ne change pour les autres
+        restaurants), de 0 à 30 ; se change pendant le service ; sa phrase
+        suit le nombre tapé et dit le risque."""
+        Caisse = self.env['pos.config']
+        champ = Caisse._fields['aite_delai_identification']
+        self.assertEqual(champ.string, "Garder l'employé identifié (minutes sans activité)")
+        self.assertEqual(self.config.aite_delai_identification, 0)
+        self.assertNotIn('aite_delai_identification', self.config._get_forbidden_change_fields())
+        self.assertIn("commande sous le nom affiché", champ.help)
+        for valeur in (0, 1, 5, 30):
+            with self.subTest(valeur=valeur):
+                self.config.aite_delai_identification = valeur
+                self.assertEqual(self.config.aite_delai_identification, valeur)
+        for valeur in (-1, 31, 120):
+            with self.subTest(valeur=valeur), self.assertRaises(ValidationError) as erreur:
+                self.config.aite_delai_identification = valeur
+            self.assertEqual(
+                erreur.exception.args[0],
+                "« Garder l'employé identifié » : de 0 (le code à chaque table) à 30 minutes.")
+        reglages = self.env['res.config.settings'].new({'pos_config_id': self.config.id})
+        reglages.pos_aite_delai_identification = 0
+        self.assertEqual(reglages.pos_aite_phrase_identification,
+                         "Le code est demandé à chaque table. Après 5 minutes sans toucher "
+                         "l'écran, la tablette revient au plan.")
+        reglages.pos_aite_delai_identification = 1
+        self.assertIn("Après 1 minute sans toucher l'écran", reglages.pos_aite_phrase_identification)
+        reglages.pos_aite_delai_identification = 5
+        self.assertIn("Après 5 minutes sans toucher l'écran, la tablette revient au plan "
+                      "verrouillé", reglages.pos_aite_phrase_identification)
+        self.assertIn("sinon le suivant commande sous votre nom",
+                      reglages.pos_aite_phrase_identification)
+        champ = self.env['res.config.settings']._fields['pos_aite_phrase_identification']
+        # Un libellé à lui : deux champs du même modèle au même libellé
+        # écrivent un avertissement à chaque mise à niveau.
+        self.assertEqual(champ.string, "Ce qui va se passer (employé gardé)")
+        arch = self.env['res.config.settings'].get_view(view_type='form')['arch']
+        reglage = etree.fromstring(arch).xpath("//setting[@id='aite_delai_identification']")
+        self.assertEqual(len(reglage), 1)
+        self.assertEqual(reglage[0].xpath(".//field/@name"),
+                         ['pos_aite_delai_identification', 'pos_aite_phrase_identification'])
+        self.assertIn("redemandent toujours le code", reglage[0].get('help'))
+
     def test_un_delai_de_moins_d_une_minute_est_refuse(self):
         for delai in (0, -10):
             with self.subTest(delai=delai), self.assertRaises(ValidationError) as erreur:
@@ -555,11 +599,12 @@ class TestInstallation(RestaurantCommon):
         ids = [r.get('id') for r in vue.xpath("//block[@id='restaurant_section']/setting")]
         aite = [i for i in ids if i and i.startswith('aite_')]
         self.assertEqual(aite, ['aite_mode_restaurant', 'aite_delai_alerte',
+                                'aite_delai_identification',
                                 'aite_vente_sans_table', 'aite_groupes_table',
                                 'aite_refus_epuise', 'aite_grouper_familles'])
         self.assertEqual(ids.index('aite_delai_alerte'), ids.index('aite_mode_restaurant') + 1)
-        for reglage in ('aite_delai_alerte', 'aite_groupes_table', 'aite_refus_epuise',
-                        'aite_grouper_familles'):
+        for reglage in ('aite_delai_alerte', 'aite_delai_identification', 'aite_groupes_table',
+                        'aite_refus_epuise', 'aite_grouper_familles'):
             with self.subTest(reglage=reglage):
                 element = vue.xpath("//setting[@id='%s']" % reglage)[0]
                 self.assertEqual(element.get('invisible'), 'not pos_aite_mode_restaurant')

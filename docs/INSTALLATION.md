@@ -305,7 +305,9 @@ En ligne de commande, c'est équivalent à
   change), les remises désactivées, le partage et l'impression de
   l'addition ; elle laisse « Suivi des modifications de commandes » décoché
   (le journal AITE le remplace). Délai avant l'orange : 60 minutes ; vente
-  sans table : fermée ; produits épuisés : refusés. Si le plan comptable
+  sans table : fermée ; produits épuisés : refusés ; employé gardé
+  identifié : 0 minute (le code à chaque table ; la carte Le Messager pose
+  5 minutes une fois). Si le plan comptable
   n'est pas encore chargé, la caisse est créée au moment où il l'est.
 - **Une caisse créée ensuite** (un bar, par exemple) reçoit d'office ses
   propres **Espèces** (son journal d'espèces, nommé « Espèces Bar ») et
@@ -349,8 +351,11 @@ employés de salle n'ont **pas** de compte Odoo : ils ont un code (§9.6).
 Les réglages de la caisse (Point de Vente → Configuration → Paramètres)
 sont réservés à l'administrateur d'Odoo (AITE). Dans le bloc Restaurant,
 chaque réglage dit sous lui ce qui va se passer : « Délai avant l'orange
-(minutes) », « Autoriser la vente sans table » (caisse fermée), « Refuser
-la vente des produits épuisés ». Les **imprimantes de cuisine et de bar** se
+(minutes) », « Garder l'employé identifié (minutes sans activité) » (0 à
+30 ; au-delà de 0, un employé reste identifié sur sa tablette jusqu'à ce
+délai sans activité ou jusqu'au cadenas « Verrouiller » du plan : un autre
+qui prend la tablette commande sous son nom), « Autoriser la vente sans
+table » (caisse fermée), « Refuser la vente des produits épuisés ». Les **imprimantes de cuisine et de bar** se
 déclarent dans le même bloc (« Imprimantes de préparation », une par poste,
 avec ses familles).
 

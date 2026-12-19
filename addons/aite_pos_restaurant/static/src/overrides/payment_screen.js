@@ -7,7 +7,8 @@
  *
  * La liste suit la personne identifiée à chaque affichage : une caissière
  * qui reprend la main au manager sur l'écran de paiement ne voit plus les
- * modes réservés.
+ * modes réservés. Un manager gardé identifié (« Garder l'employé
+ * identifié ») les voit, mais toucher l'un d'eux redemande son code.
  *
  * Partager à parts égales (demande du Messager : « diviser la facture à
  * part égale par le nombre de personnes qui doivent payer ») :
@@ -52,7 +53,7 @@ import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { makeAwaitable } from "@point_of_sale/app/store/make_awaitable_dialog";
 import { AitePartsPopup } from "@aite_pos_restaurant/components/parts_popup/parts_popup";
-import { TEXTES } from "@aite_pos_restaurant/utils/messages";
+import { TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
 import { monnaieHorsEspeces } from "@aite_pos_restaurant/utils/monnaie";
 import { partagePossible, pasDuPartage } from "@aite_pos_restaurant/utils/parts_egales";
 
@@ -64,7 +65,7 @@ patch(PaymentScreen.prototype, {
             Object.defineProperty(this, "payment_methods_from_config", {
                 configurable: true,
                 get: () =>
-                    this.pos.aitePeut("ardoise")
+                    this.pos.aitePeutApresCode("ardoise")
                         ? tous
                         : tous.filter((mode) => !mode._aite_reserve_manager),
             });
@@ -188,6 +189,14 @@ patch(PaymentScreen.prototype, {
      * d'abord, pour que la monnaie d'une part payée en espèces soit rendue
      * (`add_paymentline` de l'addition fait la part). */
     async addNewPaymentLine(paymentMethod) {
+        // Identification gardée : un mode réservé au manager redemande le code.
+        if (
+            this.pos.aiteActif &&
+            paymentMethod?._aite_reserve_manager &&
+            !(await this.pos.aiteConfirmerResponsable("ardoise", TITRES.ardoise))
+        ) {
+            return false;
+        }
         if (this.aitePart) {
             this.numberBuffer.capture();
         }

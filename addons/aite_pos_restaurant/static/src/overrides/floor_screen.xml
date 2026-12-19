@@ -24,6 +24,31 @@
          coin en haut à droite : elle ne couvre ni le numéro ni la durée. La
          légende dit « ×2 : deux groupes » si la case de la caisse est
          cochée. -->
+    <!-- La phrase d'état du plan. Réglage « Garder l'employé identifié »
+         au-delà de 0, avec un employé gardé (demande du Messager du
+         19/12/2026) : son nom (le toucher : un autre employé prend la main
+         avec son code), « touchez une table, sans code. » et le cadenas
+         « Verrouiller » (le plan se verrouille tout de suite). Le nom de la
+         barre d'Odoo n'est pas montré sous 992 points de large : c'est ici
+         qu'on voit sous quel nom on commande. -->
+    <t t-name="aite_pos_restaurant.PhraseDuPlan">
+        <span t-if="pos.aitePlanIdentifie"
+              class="aite-plan-identifie d-inline-flex flex-wrap align-items-center column-gap-2 row-gap-1">
+            <button class="btn btn-light border aite-plan-nom text-truncate"
+                    t-att-title="aiteTextes.planNomTitre"
+                    t-on-click="() => pos.aitePrendreLaMain()">
+                <i class="fa fa-user me-1" aria-hidden="true"/><t t-esc="pos.cashier.name"/>
+            </button>
+            <span class="aite-plan-sans-code" t-esc="aiteTextes.planIdentifie"/>
+            <button class="btn btn-secondary aite-verrouiller"
+                    t-att-title="aiteTextes.verrouillerTitre"
+                    t-on-click="() => pos.aiteVerrouillerMaintenant()">
+                <i class="fa fa-lock me-1" aria-hidden="true"/><t t-esc="aiteTextes.verrouiller"/>
+            </button>
+        </span>
+        <t t-else="" t-esc="aiteTextes.planEtat"/>
+    </t>
+
     <t t-name="aite_pos_restaurant.FloorScreen" t-inherit="pos_restaurant.FloorScreen" t-inherit-mode="extension">
         <!-- Marque du mode sur le plan : la feuille de style y masque le
              bouton « Obtenir des codes QR » de pos_self_order (installé
@@ -47,8 +72,9 @@
         </xpath>
         <xpath expr="//div[hasclass('floor-selector')]" position="after">
             <div t-if="aitePhraseAvecLesSalles"
-                 class="aite-plan-etat aite-plan-etat-salles align-self-center px-3 py-1 fs-5"
-                 t-esc="aiteTextes.planEtat"/>
+                 class="aite-plan-etat aite-plan-etat-salles align-self-center px-3 py-1 fs-5">
+                <t t-call="aite_pos_restaurant.PhraseDuPlan"/>
+            </div>
         </xpath>
         <xpath expr="//div[hasclass('floor-selector')]/.." position="after">
             <t t-if="pos.aiteActif">
@@ -58,8 +84,9 @@
                     <button class="btn btn-primary btn-lg aite-ouvrir-caisse"
                             t-on-click="() => this.aiteOuvrirLaCaisse()" t-esc="aiteTextes.ouvrirLaCaisse"/>
                 </div>
-                <div t-elif="!aitePhraseAvecLesSalles" class="aite-plan-etat px-3 py-2 fs-5 border-bottom bg-light"
-                     t-esc="aiteTextes.planEtat"/>
+                <div t-elif="!aitePhraseAvecLesSalles" class="aite-plan-etat px-3 py-2 fs-5 border-bottom bg-light">
+                    <t t-call="aite_pos_restaurant.PhraseDuPlan"/>
+                </div>
             </t>
         </xpath>
         <!-- Le dessin portrait (tablette tenue en portrait ; floor_screen.js,

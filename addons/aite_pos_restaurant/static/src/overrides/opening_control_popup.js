@@ -1,5 +1,6 @@
 /** Le contrôle d'ouverture d'Odoo (fond de caisse), après le code : à sa
- * fermeture, le plan se verrouille (la caissière n'y reste pas identifiée).
+ * fermeture, le plan se verrouille (la caissière n'y reste pas identifiée,
+ * sauf avec « Garder l'employé identifié » au-delà de 0 : aiteFinDeVisite).
  * Abandonné (« Retour »), la caisse reste fermée : le code tapé n'autorise
  * plus l'ouverture sur le serveur. */
 import { patch } from "@web/core/utils/patch";

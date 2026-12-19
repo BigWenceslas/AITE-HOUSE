@@ -3,7 +3,10 @@
 
     <!-- Barre de la caisse en mode (partie 1.1 A) :
          - pas de nom d'employé tant que personne n'est identifié ;
-         - pas de cadenas (le plan est toujours verrouillé) ;
+         - pas de cadenas (le plan est toujours verrouillé), sauf avec un
+           employé gardé (« Garder l'employé identifié » au-delà de 0) : il
+           verrouille tout de suite (showLoginScreen, pos_store.js), comme
+           le cadenas du plan ;
          - « Fermer la caisse » toujours dans le menu (pos_hr le réserve au
            rôle manager ; le contrôle est fait dans closeSession, code vérifié
            par le serveur) ; visé par son texte comme le fait pos_hr
@@ -23,10 +26,10 @@
             <attribute name="t-if" add="(!pos.aiteActif or pos.cashier)" separator=" and "/>
         </xpath>
         <xpath expr="//button[hasclass('lock-screen')]" position="attributes">
-            <attribute name="t-if" add="!pos.aiteActif" separator=" and "/>
+            <attribute name="t-if" add="(!pos.aiteActif or pos.aitePlanIdentifie)" separator=" and "/>
         </xpath>
         <xpath expr="//DropdownItem[@onSelected='() => this.pos.showLoginScreen()']" position="attributes">
-            <attribute name="t-if" add="!pos.aiteActif" separator=" and "/>
+            <attribute name="t-if" add="(!pos.aiteActif or pos.aitePlanIdentifie)" separator=" and "/>
         </xpath>
         <xpath expr="//DropdownItem[contains(text(), 'Close Register')]" position="attributes">
             <attribute name="t-if" add="pos.aiteActif" separator=" or "/>

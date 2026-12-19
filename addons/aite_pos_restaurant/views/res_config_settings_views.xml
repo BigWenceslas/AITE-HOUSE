@@ -43,6 +43,21 @@
                         <field name="pos_aite_phrase_delai" readonly="1"/>
                     </div>
                 </setting>
+                <!-- Garder l'employé identifié (demande du Messager du
+                     19/12/2026), juste après le délai de l'orange : un délai
+                     de la caisse, en minutes, lu au chargement de chaque
+                     tablette. 0 d'office (le code à chaque table). La phrase
+                     suit le nombre tapé (pos_aite_phrase_identification) et
+                     dit le risque. Il se change aussi pendant le service : il
+                     s'applique quand la tablette est rechargée. -->
+                <setting id="aite_delai_identification" string="Garder l'employé identifié (minutes sans activité)"
+                         invisible="not pos_aite_mode_restaurant"
+                         help="0 : le code à chaque table. De 1 à 30 : après un code juste, l'employé reste identifié sur la tablette tant qu'elle n'est pas restée ce nombre de minutes sans qu'on la touche. Annuler ce qui est parti, les espèces, l'ardoise, le remboursement et la fermeture de la caisse redemandent toujours le code. Chaque tablette a sa propre identification ; un rechargement de la page verrouille. S'applique quand la tablette est rechargée.">
+                    <field name="pos_aite_delai_identification"/>
+                    <div class="text-muted mt-1 aite-phrase-identification">
+                        <field name="pos_aite_phrase_identification" readonly="1" class="w-100"/>
+                    </div>
+                </setting>
                 <!-- Incrément 3 : la vente sans table (PROF-04-P1), fermée
                      d'office ; visible seulement au service à table contrôlé ;
                      se change caisse fermée, comme la case du mode (les

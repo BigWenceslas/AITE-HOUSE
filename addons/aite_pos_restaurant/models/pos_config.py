@@ -56,6 +56,49 @@ AIDE_DELAI = (
     "table."
 )
 
+# Garder l'employé identifié (demande du Messager du 19/12/2026 : « pour le
+# code des serveurs et caissières, on doit pouvoir configurer le délai
+# d'inactivité, car en pratique entrer le code à chaque fois est un peu
+# lourd »). 0 d'office : rien ne change pour les autres restaurants ; la carte
+# Le Messager pose 5 minutes, une fois. La phrase suit le nombre réglé
+# (``phrase_identification``), comme celle du délai de l'orange.
+AIDE_IDENTIFICATION = (
+    "0 : chaque employé tape son code à chaque table. Plus de 0 : après un code "
+    "juste, l'employé reste identifié sur la tablette ; il touche ses tables "
+    "sans retaper son code, tant que la tablette n'est pas restée ce nombre de "
+    "minutes sans qu'on la touche (de 1 à %(max)d). Ensuite, elle revient au "
+    "plan verrouillé. Attention : pendant ce temps, un autre employé qui touche "
+    "la tablette commande sous le nom affiché ; d'où le cadenas « Verrouiller » "
+    "du plan. Annuler ce qui est parti, les espèces, l'ardoise, le "
+    "remboursement et la fermeture de la caisse redemandent toujours le code. "
+    "Chaque tablette a sa propre identification ; un rechargement verrouille. "
+    "S'applique quand la caisse est rechargée."
+) % {'max': regles.DELAI_IDENTIFICATION_MAX}
+
+PHRASE_IDENTIFICATION_ZERO = (
+    "Le code est demandé à chaque table. Après 5 minutes sans toucher l'écran, "
+    "la tablette revient au plan."
+)
+PHRASE_IDENTIFICATION = (
+    "Après un code juste, l'employé reste identifié sur la tablette : son nom "
+    "s'affiche sur le plan et il touche ses tables sans retaper son code. Après "
+    "{delai} sans toucher l'écran, la tablette revient au plan verrouillé et le "
+    "code est redemandé. Le cadenas « Verrouiller » du plan le fait tout de "
+    "suite : touchez-le en laissant la tablette, sinon le suivant commande sous "
+    "votre nom."
+)
+
+
+def phrase_identification(valeur):
+    """La phrase « ce qui va se passer » du réglage « Garder l'employé
+    identifié », avec le nombre réglé (ramené entre 0 et le maximum)."""
+    minutes = regles.minutes_gardees(valeur)
+    if not minutes:
+        return PHRASE_IDENTIFICATION_ZERO
+    texte = "%d minute" % minutes if minutes == 1 else "%d minutes" % minutes
+    return PHRASE_IDENTIFICATION.format(delai=texte)
+
+
 AIDE_REFUS_EPUISE = (
     "Coché : un produit dont vous suivez le stock (case « Suivre "
     "l'inventaire » de sa fiche, par exemple une bière) ne peut plus être "
@@ -134,6 +177,11 @@ class PosConfig(models.Model):
     aite_refus_epuise = fields.Boolean(
         string="Refuser la vente des produits épuisés", default=True,
         help=AIDE_REFUS_EPUISE)
+    # Lu par la caisse à son chargement, comme le délai de l'orange : il se
+    # change aussi pendant le service et s'applique au rechargement.
+    aite_delai_identification = fields.Integer(
+        string="Garder l'employé identifié (minutes sans activité)", default=0,
+        help=AIDE_IDENTIFICATION)
 
     aite_grouper_familles = fields.Boolean(
         string="Grouper les produits par famille sur l'addition et le ticket",
@@ -316,6 +364,15 @@ class PosConfig(models.Model):
             if config.aite_delai_alerte < 1:
                 raise ValidationError(_(
                     "Le délai avant l'orange doit être d'au moins 1 minute."))
+
+    @api.constrains('aite_delai_identification')
+    def _aite_verifier_delai_identification(self):
+        for config in self:
+            valeur = config.aite_delai_identification
+            if valeur < 0 or valeur > regles.DELAI_IDENTIFICATION_MAX:
+                raise ValidationError(_(
+                    "« Garder l'employé identifié » : de 0 (le code à chaque table) à "
+                    "%(max)d minutes.", max=regles.DELAI_IDENTIFICATION_MAX))
 
     def _get_forbidden_change_fields(self):
         # Aucune addition en cours ne change de règle en plein service : les

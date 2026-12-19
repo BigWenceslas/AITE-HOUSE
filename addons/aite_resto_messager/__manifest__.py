@@ -177,6 +177,28 @@ y sont désormais retirées). Une fois posé (registre
 salle_plan_0109:<caisse>), le plan est à vous. Après la mise à niveau :
 recharger la caisse sur chaque tablette.
 
+Garder l'employé identifié 5 minutes — 18.0.1.0.9
+-------------------------------------------------
+
+Demande du 19/12/2026 au soir : « pour le code des serveurs et caissières,
+on doit pouvoir configurer le délai d'inactivité, car en pratique entrer le
+code à chaque fois est un peu lourd ». Le réglage vient
+d'aite_pos_restaurant 18.0.1.0.24 (Point de Vente → Configuration →
+Paramètres, « Garder l'employé identifié (minutes sans activité) », 0
+d'office). La pose le met à 5 minutes sur la caisse du module, UNE fois
+(registre reglage:delai_identification:<caisse>), à l'installation et à la
+mise à niveau d'une base déjà installée ; même caisse ouverte (chaque
+tablette le lit à son prochain chargement). Une valeur déjà réglée par le
+client est gardée ; changé ensuite (0 compris), il n'est plus jamais
+réécrit. Après un code juste, l'employé reste identifié sur sa tablette :
+son nom et le cadenas « Verrouiller » sont sur le plan, il touche ses
+tables sans retaper son code ; après 5 minutes sans toucher l'écran, la
+tablette revient au plan verrouillé. Le risque, dit par la notification :
+pendant ce temps, un autre employé qui touche la tablette commande sous le
+nom affiché (d'où le cadenas). Les gestes d'un responsable (annuler ce qui
+est parti, espèces, ardoise, remboursement, fermeture) redemandent toujours
+le code.
+
 Pas de nombre de personnes pour les tables à emporter — 18.0.1.0.7
 ------------------------------------------------------------------
 

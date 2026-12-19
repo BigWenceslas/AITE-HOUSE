@@ -132,15 +132,17 @@ class PosSession(models.Model):
     # ------------------------------------------------------------------
 
     def _load_pos_data(self, data):
-        """La caisse reçoit le tableau des droits, l'ordre des niveaux et le
-        délai de retour au plan, comme ``_has_cash_move_perm`` : une seule
-        source, ``regles.py``."""
+        """La caisse reçoit le tableau des droits, l'ordre des niveaux, le
+        délai de retour au plan et le niveau d'un responsable (au-delà, une
+        identification gardée redemande le code), comme
+        ``_has_cash_move_perm`` : une seule source, ``regles.py``."""
         res = super()._load_pos_data(data)
         if self.config_id._aite_actif():
             session = res['data'][0]
             session['_aite_droits'] = dict(regles.DROITS)
             session['_aite_niveaux'] = [code for code, _libelle in regles.NIVEAUX]
             session['_aite_delai_retour_plan'] = regles.DELAI_RETOUR_PLAN
+            session['_aite_niveau_responsable'] = regles.NIVEAU_RESPONSABLE
         return res
 
     def _get_message_author(self):

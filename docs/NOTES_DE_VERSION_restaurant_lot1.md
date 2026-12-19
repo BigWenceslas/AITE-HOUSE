@@ -2657,6 +2657,76 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     1 280 × 800 : 53 tables, aucun chevauchement, rien hors de l'écran,
     aucune pastille coupée. **Non essayé** sur la vraie tablette, la base
     du client ni Odoo Enterprise.
+- **`aite_pos_restaurant` 18.0.1.0.24 et `aite_resto_messager` 18.0.1.0.9 —
+  garder l'employé identifié (19/12/2026)** (demande du client : « pour le
+  code des serveurs et caissières on doit pouvoir configurer le délai
+  d'inactivité car en pratique entrer le code à chaque fois est un peu
+  lourd »). `aite_resto_messager_demo` 18.0.1.0.7 inchangé.
+  - **Le réglage** : Point de Vente → Configuration → Paramètres, bloc du
+    restaurant, juste après « Délai avant l'orange » : « Garder l'employé
+    identifié (minutes sans activité) », par caisse, de 0 à 30 (au-delà,
+    refusé : « de 0 (le code à chaque table) à 30 minutes »). **0 d'office :
+    rien ne change** (le code à chaque table ; après 5 minutes sans toucher
+    l'écran, retour au plan). Une phrase « ce qui va se passer » suit le
+    nombre tapé. Il se change aussi pendant le service ; il s'applique
+    quand la tablette est rechargée.
+  - **De 1 à 30 minutes** : après un code juste, l'employé (serveur,
+    caissière, superviseur, manager) reste identifié **sur cette
+    tablette** : il touche ses tables, « Commandes », le paiement, sans
+    retaper son code. Son nom et le cadenas « Verrouiller » s'affichent sur
+    le plan, dans la rangée des salles (sur une tablette debout de 600
+    points, le nom et le cadenas seuls ; le plan garde la même échelle,
+    mesuré). Toucher le nom : un autre employé prend la main en tapant son
+    code ; toucher le cadenas : le plan se verrouille tout de suite. Chaque
+    tablette a sa propre identification. La caissière qui ouvre la caisse
+    avec son code reste de même identifiée ensuite.
+  - **Une seule règle d'inactivité** : N minutes sans toucher l'écran →
+    retour au plan **verrouillé**, le code est redemandé (avec 0, les 5
+    minutes d'avant). Un paiement commencé (une ligne de paiement saisie)
+    n'est pas interrompu. Le rechargement de la page, la fermeture du
+    navigateur et le cadenas de la barre d'Odoo verrouillent toujours.
+  - **Les droits ne changent jamais** ; les gestes du responsable (niveau
+    superviseur et plus : annuler ce qui est parti, l'ardoise, les espèces,
+    le remboursement, la fermeture de la caisse) **redemandent toujours le
+    code**, même à un manager gardé ; le changement de prix et les remises
+    restent fermés à un employé gardé.
+  - **Le risque, dit dans l'aide du réglage, le bilan, le guide et ces
+    notes** : pendant le délai, un autre serveur qui prend la tablette
+    commande sous le nom affiché (journal des saisies, ventes du serveur).
+    D'où le nom toujours visible et le cadenas « Verrouiller », à toucher en
+    posant la tablette.
+  - **Le Messager** : `aite_resto_messager` pose une fois le réglage à
+    **5 minutes** sur la caisse « Restaurant » (installation et mise à
+    niveau ; registre `reglage:delai_identification:`), jamais réécrit
+    ensuite ; un réglage déjà changé par le client (autre que 0) est
+    gardé ; une ligne au bilan de la mise à niveau dit le réglage et le
+    risque.
+  - **Vérifié** : tests sans Odoo 159 (5 nouveaux : la règle du délai et
+    des gestes du responsable, en Python et en JavaScript, comparées) ;
+    bases neuves, `/aite_pos_restaurant,/aite_resto_messager`, 544 tests
+    (10 nouveaux, dont 3 parcours `TestToursIdentification` : réglage à 0
+    inchangé ; délai de 2 minutes, tables 5 et 2 sans code, « Commandes »,
+    inactivité → plan verrouillé, cadenas, prise de main par un autre
+    employé, annulation de ce qui est parti sous code pour un manager
+    gardé, espèces, remboursement et ardoise sous code, rechargement
+    verrouillé, paiement commencé non interrompu) : Odoo du client 3
+    échecs, Odoo récent 4 échecs, les connus (aucun nouveau). Mises à
+    niveau réelles (`-u aite_pos_restaurant`, base de démonstration)
+    depuis **bba016e** (0.8) et **d834346** (0.7), sur les deux Odoo :
+    5 posé une fois avec sa ligne au bilan ; réglé à 3 par le client puis
+    mise à niveau → 3 gardé ; réglé à 0 puis mise à niveau → 0 gardé ;
+    0 ERROR. Captures (deviceScaleFactor 2) : Paramètres à 5 et à 0 ;
+    plan verrouillé puis avec l'employé gardé en 600 × 960, 960 × 600 et
+    1 280 × 800 : même échelle du plan, rangée des salles de 44 pixels,
+    nom et cadenas dans l'écran, aucune table dessous ; une autre table
+    sans code ; après le cadenas, code redemandé. **Non essayé** sur la
+    vraie tablette, la base du client ni Odoo Enterprise.
+  - **Limite** : sur l'Odoo du client (mars 2025), quand le délai est
+    passé, le premier toucher suivant ramène la caisse au plan (comportement
+    d'Odoo, déjà là avant cette version) : un paiement commencé laissé
+    plus de N minutes sans toucher y revient au premier toucher (rien n'est
+    perdu : l'addition reste ouverte). Sur l'Odoo récent, il reste sur le
+    paiement.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 
@@ -2946,6 +3016,12 @@ incrément.
   pourrait faire passer un retrait pour un déplacement (même niveau
   d'attaque que la falsification de l'identité).
 - **Le code de la visite reste en mémoire** du poste jusqu'au verrou suivant.
+- **« Garder l'employé identifié » (18.0.1.0.24)** : avec un délai de 1 à
+  30 minutes, la tablette laissée sans cadenas commande sous le nom affiché
+  jusqu'à la fin du délai ; quelqu'un d'autre qui la prend pendant ce temps
+  passe pour l'employé affiché dans le journal des saisies. Les gestes du
+  responsable redemandent le code, les droits ne changent pas. Toucher
+  « Verrouiller » en posant la tablette ; 0 remet le code à chaque table.
 - **Hors connexion**, on vend sans contrôle de stock, sans annulation, sans
   ouverture ni fermeture de caisse (Q59) ; les saisies faites pendant la
   coupure sont attribuées à la personne identifiée quand l'addition est

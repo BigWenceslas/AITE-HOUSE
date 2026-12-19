@@ -110,11 +110,19 @@ CHEMIN_FOND_PORTRAIT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 
 CHEMIN_SOCIETE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                               'societe_client.json')
 # Les colonnes d'aite_pos_restaurant dont la pose a besoin (dessin portrait ;
-# « Demander le nombre de personnes » des salles, 18.0.1.0.22) :
-# absentes, aite_pos_restaurant n'a pas été mis à niveau.
+# « Demander le nombre de personnes » des salles, 18.0.1.0.22 ; « Garder
+# l'employé identifié » de la caisse, 18.0.1.0.24) : absentes,
+# aite_pos_restaurant n'a pas été mis à niveau.
 COLONNES_REQUISES = (('restaurant_table', 'aite_portrait_ref'),
                      ('restaurant_floor', 'aite_portrait_largeur'),
-                     ('restaurant_floor', 'aite_demander_personnes'))
+                     ('restaurant_floor', 'aite_demander_personnes'),
+                     ('pos_config', 'aite_delai_identification'))
+# « Garder l'employé identifié » au Messager (demande du 19/12/2026 : « entrer
+# le code à chaque fois est un peu lourd ») : 5 minutes sans activité, posées
+# une fois par caisse (registre « reglage:delai_identification:<caisse> ») ;
+# le client le change ensuite dans les Paramètres, une mise à niveau n'y
+# touche plus.
+DELAI_IDENTIFICATION_MESSAGER = 5
 NOMS_PAR_DEFAUT = ("My Company", "YourCompany", "Ma société", "Votre société",
                    "Mon entreprise", "Restaurant de démonstration")
 NOM_SOCIETE = "Restaurant Le Messager"
@@ -693,6 +701,16 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 caisse.with_context(aite_pose_technique=True).aite_groupes_table = True
             recus.add(cle_groupes)
 
+        # --- garder l'employé identifié : 5 minutes, posées une fois (à
+        # l'installation, ou à la mise à niveau d'une base qui ne les a jamais
+        # reçues). Le client le change ensuite (0 compris) : une mise à
+        # niveau ne le réécrit jamais. Une valeur que le client aurait déjà
+        # posée avant cette version est gardée. Ce n'est pas un réglage
+        # réservé à la caisse fermée : posé même caisse ouverte, chaque
+        # tablette le lit à son prochain chargement.
+        identification = self._poser_delai_identification(caisse, deja)
+        recus |= identification.pop('recus')
+
         # La base porte la carte du client : la graine de développement
         # seed_restaurant.py n'y posera jamais sa carte de démonstration.
         self.env['ir.config_parameter'].sudo().set_param('aite.carte_client', 'messager')
@@ -706,7 +724,25 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         self._ecrire_registre(deja | recus)
         return self._bilan(caisse, crees, premiere_fois, lies_differents,
                            salle=salle, ecrans=ecrans, modes=modes,
-                           societe_client=societe_client)
+                           societe_client=societe_client, identification=identification)
+
+    def _poser_delai_identification(self, caisse, deja):
+        """« Garder l'employé identifié (minutes sans activité) » de la caisse
+        du module : ``DELAI_IDENTIFICATION_MESSAGER`` minutes, une fois
+        (registre « reglage:delai_identification:<caisse> »). Rend {'recus':
+        clés du registre, 'etat': None (rien à faire : déjà posé, pas de
+        caisse), 'pose' (posé cette fois) ou 'client' (le client avait déjà
+        réglé une autre valeur : gardée), 'minutes'}."""
+        if not caisse or 'aite_delai_identification' not in caisse._fields:
+            return {'recus': set(), 'etat': None}
+        cle = 'reglage:delai_identification:%d' % caisse.id
+        if cle in deja:
+            return {'recus': {cle}, 'etat': None}
+        minutes = caisse.aite_delai_identification
+        if minutes:
+            return {'recus': {cle}, 'etat': 'client', 'minutes': minutes}
+        caisse.aite_delai_identification = DELAI_IDENTIFICATION_MESSAGER
+        return {'recus': {cle}, 'etat': 'pose', 'minutes': DELAI_IDENTIFICATION_MESSAGER}
 
     def _poser_societe_client(self, company, caisse, deja):
         """Le nom, le NIU et le RC du client sur la société de la caisse, lus
@@ -2706,7 +2742,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans="",
-               modes=None, societe_client=None):
+               modes=None, societe_client=None, identification=None):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -2764,6 +2800,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             bilan += self._bilan_personnes((salle or {}).get('personnes') or {}, caisse,
                                            premiere=premiere_fois)
         bilan += self._bilan_societe_client(societe_client or {})
+        bilan += self._bilan_identification(identification or {})
         if (modes or {}).get('non_repris') or ((modes or {}).get('emporte') or {}).get('non_repris'):
             # Un mode du client qui ne pouvait pas servir : le bilan vient de
             # dire qu'un second mode de ce nom est créé.
@@ -2791,6 +2828,30 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         bilan += ecrans or ""
         bilan += " " + self._bilan_imprimantes(caisse)
         return bilan
+
+    def _bilan_identification(self, identification):
+        """Ce que la pose a fait de « Garder l'employé identifié », quand ce
+        n'est pas « rien » : posé cette fois (5 minutes), ou une valeur du
+        client gardée (dit une fois)."""
+        etat, minutes = identification.get('etat'), identification.get('minutes')
+        if etat == 'client':
+            return _(" Le code des serveurs et des caissières : vous aviez déjà réglé « Garder "
+                     "l'employé identifié » à %(minutes)s ; votre réglage est gardé (une mise à "
+                     "niveau ne le change plus).", minutes=nombre(minutes, "minute"))
+        if etat != 'pose':
+            return ""
+        return _(" Le code des serveurs et des caissières : après un code juste, l'employé reste "
+                 "identifié sur sa tablette %(minutes)s sans activité (Point de Vente → "
+                 "Configuration → Paramètres, « Garder l'employé identifié » ; 0 = le code à "
+                 "chaque table, comme avant). Son nom s'affiche sur le plan et il touche ses "
+                 "tables sans retaper son code ; après %(minutes)s sans toucher l'écran, la "
+                 "tablette revient au plan verrouillé. Attention : pendant ce temps, un autre "
+                 "employé qui touche la tablette commande sous le nom affiché ; touchez le "
+                 "cadenas « Verrouiller » du plan en laissant la tablette. Annuler ce qui est "
+                 "parti, les espèces, l'ardoise, le remboursement et la fermeture de la caisse "
+                 "redemandent toujours le code. Les tablettes le voient au prochain chargement de "
+                 "la caisse ; une mise à niveau ne change plus ce réglage.",
+                 minutes=nombre(minutes, "minute"))
 
     def _bilan_personnes(self, personnes, caisse, premiere=False):
         """Ce que la pose a fait de « Demander le nombre de personnes » sur la

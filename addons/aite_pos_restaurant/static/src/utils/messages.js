@@ -97,6 +97,10 @@ export const TITRES = {
     commandes: "Votre code — liste des commandes",
     rapport: "Votre code — rapport des ventes",
     prendreLaMain: `Qui prend la main${ESP}? Tapez votre code`,
+    // Garder l'employé identifié (demande du Messager du 19/12/2026) : un
+    // geste de responsable avec une identification gardée redemande le code.
+    rembourser: "Votre code — rembourser",
+    ardoise: "Votre code — ardoise",
     personnes: (numero) => `Table ${numero} — combien de personnes${ESP}?`,
     /** La table a plusieurs groupes (« 12 », « 12B ») : lequel ouvrir. */
     quelGroupe: (numero) => `Table ${numero} — quel groupe${ESP}?`,
@@ -124,6 +128,14 @@ export const TITRES = {
 
 export const TEXTES = {
     planEtat: "Touchez une table, puis tapez votre code.",
+    // Garder l'employé identifié (demande du Messager du 19/12/2026) : sur le
+    // plan, le nom de l'employé gardé (le toucher : un autre prend la main),
+    // la phrase et le cadenas.
+    planIdentifie: "touchez une table, sans code.",
+    planNomTitre: "Un autre employé ? Touchez ici et tapez votre code",
+    verrouiller: "Verrouiller",
+    verrouillerTitre: "Verrouiller la tablette : le code sera redemandé",
+    codeRedemande: "Ce geste demande de retaper le code.",
     caisseFermee:
         "La caisse est fermée. La caissière ou un chef de salle tape son code pour l'ouvrir.",
     ouvrirLaCaisse: "Ouvrir la caisse",

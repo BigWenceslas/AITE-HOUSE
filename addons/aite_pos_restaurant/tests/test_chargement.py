@@ -102,6 +102,19 @@ class TestChargement(RestaurantCommon):
         self.assertTrue(employes["Awa"]['_barcode'], "le badge reste lu hors mode")
         self.assertNotIn('_aite_droits', donnees['pos.session']['data'][0])
 
+    def test_garder_l_employe_identifie_arrive_en_caisse(self):
+        """Demande du Messager du 19/12/2026 : le réglage de la caisse (0
+        d'office) et le niveau d'un responsable (au-delà, une identification
+        gardée redemande le code) arrivent en caisse ; hors mode, rien."""
+        donnees = self._charger_caisse()
+        self.assertEqual(donnees['pos.config']['data'][0]['aite_delai_identification'], 0)
+        session = donnees['pos.session']['data'][0]
+        self.assertEqual(session['_aite_niveau_responsable'], 'superviseur')
+        self.assertEqual(session['_aite_delai_retour_plan'], 300)
+        self.config.aite_delai_identification = 5
+        config = self._charger_caisse()['pos.config']['data'][0]
+        self.assertEqual(config['aite_delai_identification'], 5)
+
     def test_le_delai_et_le_refus_arrivent_en_caisse(self):
         """Incrément 5 : la caisse lit le délai de l'orange et le refus des
         épuisés dans pos.config, chargé avec tous ses champs."""
