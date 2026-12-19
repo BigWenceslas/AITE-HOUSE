@@ -592,7 +592,13 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     tables 107 à 111 et 206 à 211 archivées, un espace après chaque groupe
     de 6 tables dans les halls) **et « À emporter » 40 tables, 300 à 339**
     (entrée « nouveau plan de la salle » des « Corrections après
-    livraison »).
+    livraison »). **Depuis la 18.0.1.0.9 (dessin du client du 19/12/2026,
+    « la disposition finale des tables »), « Salle » a 53 tables** : VIP 1
+    207 206 205 204 / 203 202 201 200 (un grand espace entre les deux
+    rangées), VIP 2 110 109 108 107 / 106 105 104 / 103 102 101 100 ; les
+    tables 107 à 110, 206 et 207 sont réactivées (mêmes enregistrements),
+    111 et 208 à 211 restent archivées (entrée « les VIP de la disposition
+    finale » des « Corrections après livraison »).
     Le plan est dans `models/plan_salle.py` (place et taille de chaque
     table ; depuis la 18.0.1.0.6 : 150 × 40 pixels dans les halls, 150 × 46
     au centre — VIP, Bridge, Comptoir —, 112 × 105 dans la salle « À
@@ -2598,6 +2604,59 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     correction : R29 trois fois sur quatre ; après : quatre « Envoyé »,
     aucune ligne « outdated »). **Non essayé** sur la vraie tablette,
     l'imprimante du restaurant, la base du client ni Odoo Enterprise.
+- **`aite_resto_messager` 18.0.1.0.9 — les VIP de la disposition finale
+  (19/12/2026)** (dessin du client du 19/12/2026 : « Voici la disposition
+  final des tables. Refais le plan de table »). `aite_pos_restaurant`
+  18.0.1.0.23 et `aite_resto_messager_demo` 18.0.1.0.7 inchangés (la
+  démonstration vend aux tables 1 à 10, qui ne bougent pas).
+  - **Salle « Salle » : 53 tables** (47 avant) — Hall 1 13, Hall 2 13,
+    VIP 1 8, Bridge 4, VIP 2 11, Comptoir 4 :
+    - **VIP 1** (200 à 207) : 207 206 205 204 / 203 202 201 200, deux
+      rangées de 4 avec un grand espace entre elles ;
+    - **VIP 2** (100 à 110) : 110 109 108 107 / 106 105 104 (à gauche, au
+      centre, à droite) / 103 102 101 100 ;
+    - halls, Bridge, Comptoir et salle « À emporter » inchangés ; tables
+      111 et 208 à 211 toujours retirées.
+  - **Dessin paysage** (cadre 1 016 × 621 inchangé, tables 150 × 46) :
+    colonnes des rangées de 4 à 196, 357, 518, 679 (celles du Comptoir),
+    rangée de 3 à 196, 437, 679 ; VIP 1 aux hauteurs 100 et 200 (54
+    pixels vides entre les deux rangées, 4 dans le VIP 2), VIP 2 à 390,
+    440, 490. Noms des blocs à la même place : `data/fond_salle.png`
+    identique à l'octet près.
+  - **Dessin portrait** (600 × 800) : VIP sur 4 colonnes (gauches 140,
+    222, 304, 386), tables de 74 × 68 (101 × 67 avant) ; 105 centrée
+    (263) ; 54 points entre les deux rangées du VIP 1 ; Bridge 101 × 68,
+    Comptoir 74 × 68 ; halls inchangés ; `data/fond_salle_portrait.png`
+    refaite (l'empreinte de 18.0.1.0.6 à 0.8 gardée pour la reconnaître).
+  - **Mise à niveau d'une base de 18.0.1.0.6 à 18.0.1.0.8** (le cas du
+    client, restaurant ouvert), une fois (registre `salle_plan_0109:`) :
+    tables des VIP restées à leur place déplacées (mêmes enregistrements,
+    additions ouvertes comprises) ; 107 à 110, 206, 207 : la table
+    archivée de ce numéro est réactivée et mise à sa place (même
+    enregistrement, ventes passées avec), créée seulement si aucune table
+    ne porte ce numéro ; aucune table archivée ; tout ou rien : caisse
+    ouverte, rien ne bouge (la notification dit de fermer la caisse puis
+    de relancer) ; tables du client (déplacées, ajoutées, en double,
+    archivées par lui) jamais touchées, nommées dans la notification. Une
+    base de 18.0.1.0.5 passe directement au plan de 53 tables (seules 111
+    et 208 à 211 archivées).
+  - **Vérifié** : tests sans Odoo 154, tous passent ; bases neuves,
+    `/aite_pos_restaurant,/aite_resto_messager`, 534 tests (4 nouveaux,
+    `TestSalle.test_plan_vip_*`) : Odoo du client 3 échecs, Odoo récent
+    4 échecs, les connus (aucun nouveau). Mises à niveau réelles
+    (`-u aite_pos_restaurant`, base de démonstration) depuis **bba016e**
+    (0.8), **d834346** (0.7) et **39390da** (0.6), et depuis 639b1f6
+    (0.5) passée par bba016e (tables 107 à 111 et 206 à 211 archivées),
+    sur les deux Odoo : caisse ouverte avec une addition sur 105 et une
+    sur 205 → rien ne bouge, notification « attend : la caisse est
+    ouverte » ; additions encaissées, caisse fermée → 53 tables, mêmes
+    enregistrements (107 à 110, 206, 207 réactivés sur la base passée par
+    0.5, créés sur les autres), additions sur leurs tables, 53 places
+    portrait valides ; troisième mise à niveau sans changement ; 8 essais,
+    0 ERROR. Captures (deviceScaleFactor 2) 600 × 960, 960 × 600,
+    1 280 × 800 : 53 tables, aucun chevauchement, rien hors de l'écran,
+    aucune pastille coupée. **Non essayé** sur la vraie tablette, la base
+    du client ni Odoo Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

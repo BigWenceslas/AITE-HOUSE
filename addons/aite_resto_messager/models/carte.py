@@ -12,10 +12,12 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   ``_poser_societe_client``) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
   aite_pos_restaurant) : DEUX salles (plan dans models/plan_salle.py) —
-  « Salle », 47 tables en 6 blocs, placées comme sur le dessin du client du
-  16/12/2026 (VIP refaits et halls espacés le 18/12/2026 ; une base qui
-  avait le plan de 58 tables y passe, voir ``_poser_nouveau_plan``),
-  numérotées 1 à 35 sans 13, 100 à 106 et 200 à 205 (les noms
+  « Salle », 53 tables en 6 blocs, placées comme sur le dessin du client du
+  16/12/2026 (halls espacés le 18/12/2026, VIP refaits sur son dessin du
+  19/12/2026 ; une base qui avait le plan de 58 tables y passe, voir
+  ``_poser_nouveau_plan`` ; une base qui avait celui de 47 tables, de
+  18.0.1.0.6 à 18.0.1.0.8, voir ``_poser_plan_vip``),
+  numérotées 1 à 35 sans 13, 100 à 110 et 200 à 207 (les noms
   des blocs sont sur l'image de fond de la salle ; une base qui avait reçu
   la salle de 12 tables passe au plan réel à la mise à niveau, voir
   ``_poser_salle`` ; une base qui avait reçu le plan 18.0.1.0.3, numéroté 1
@@ -489,7 +491,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ;
         # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs jusqu'en
         # 18.0.1.0.4, dont le bloc « À emporter » 300 à 304 ; 58 en 6 en
-        # 18.0.1.0.5 ; 47 en 6 depuis 18.0.1.0.6, « salle_plan_0106: ») ;
+        # 18.0.1.0.5 ; 47 en 6 de 18.0.1.0.6 à 18.0.1.0.8, « salle_plan_0106: » ;
+        # 53 en 6 depuis 18.0.1.0.9, « salle_plan_0109: ») ;
         # « salle_sans_13: » : elle a reçu ce plan numéroté sans 13
         # (18.0.1.0.4). Une base qui n'a que la première clé passe des 12
         # tables au plan réel, directement sans 13 (``reprise``) ; une base
@@ -512,12 +515,20 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             if not salle.get('bloquees'):
                 recus.add(cle_sans_13)
             # Le nouveau dessin de la salle « Salle » (18.0.1.0.6 : VIP
-            # refaits, tables 206 à 211 et 107 à 111 retirées, espaces dans
-            # les halls), après la renumérotation sans 13 : elle laisse les
-            # tables à leur place de 18.0.1.0.5, d'où elles partent.
+            # refaits, espaces dans les halls ; depuis 18.0.1.0.9, une base
+            # de 18.0.1.0.5 passe directement aux VIP du 19/12/2026, et
+            # seules 111 et 208 à 211 sont retirées), après la
+            # renumérotation sans 13 : elle laisse les tables à leur place de
+            # 18.0.1.0.5, d'où elles partent.
             attente_numero = [ancien for ancien, _nouveau in salle.get('bloquees') or []]
             salle['nouveau_plan'] = self._poser_nouveau_plan(caisse, deja, attente_numero)
             recus |= salle['nouveau_plan']['recus']
+            # Les VIP du 19/12/2026 (18.0.1.0.9), sur une base qui avait la
+            # salle de 47 tables (18.0.1.0.6 à 18.0.1.0.8) : après le
+            # passage précédent, d'où elle part.
+            salle['plan_vip'] = self._poser_plan_vip(caisse, deja, salle['nouveau_plan'])
+            recus |= salle['plan_vip']['recus']
+            crees['tables'] += len(salle['plan_vip']['creees'])
             # La deuxième salle, « À emporter » (18.0.1.0.5), après la
             # première : sur une base qui avait le plan 1 à 34, la
             # renumérotation sans 13 est faite (elle ne touche jamais les
@@ -537,7 +548,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             salle['portrait'] = self._poser_portrait(
                 caisse, deja, attente_numero=attente_numero,
                 attente_emporter=salle['emporter'].get('jointes') or [],
-                attente_plan=salle['nouveau_plan']['attente'])
+                attente_plan=salle['nouveau_plan']['attente'] or salle['plan_vip']['attente'])
             recus |= salle['portrait']['recus']
             # Les quatre modes de paiement du client (18.0.1.0.6), une fois ;
             # la caisse ouverte, rien n'est changé et la pose suivante le fait.
@@ -870,12 +881,13 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return phrase
 
     def _salle_de_la_caisse(self, caisse):
-        """La salle principale de ``caisse``, où le module pose les 47 tables
+        """La salle principale de ``caisse``, où le module pose les 53 tables
         du plan (« Salle ») : sa première salle, hors la salle « À emporter »
         du module (``_salle_emporter``). Quand le client en a ajouté d'autres
         (Odoo les range par ordre puis par nom : une salle « Bar » passe
         devant « Salle »), celle qui porte le plus de tables dessinées par le
-        module — au plan réel, au plan de 58 tables de 18.0.1.0.5, au bloc
+        module — au plan réel, au plan de 47 tables de 18.0.1.0.6 à
+        18.0.1.0.8, au plan de 58 tables de 18.0.1.0.5, au bloc
         « À emporter » de 18.0.1.0.4, au plan 18.0.1.0.3 sous leur ancien
         numéro, ou restées au dessin d'origine des 12 ; à égalité, la
         première. Sans cela, une mise à niveau poserait les
@@ -895,9 +907,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return max(salles, key=lambda salle: du_module[salle.id])   # à égalité : la première
 
     def _poser_salle(self, caisse, reprise=False, deja_plan=False, deja_sans_13=False):
-        """La salle principale de la caisse, « Salle » : les 47 tables du plan
+        """La salle principale de la caisse, « Salle » : les 53 tables du plan
         réel (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18,
-        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 106, VIP 1 200 à 205 —
+        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 110, VIP 1 200 à 207 —
         aucune table 13 ; les tables à emporter ont leur salle,
         ``_poser_salle_emporter``), placées comme sur le dessin
         du client ; elles tiennent sans défilement, à leur taille, sur une
@@ -1163,11 +1175,13 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         """Le nouveau dessin de la salle « Salle » (demandes du client du
         18/12/2026, models/plan_salle.py) sur une base qui avait le plan de 58
         tables (18.0.1.0.4, 18.0.1.0.5, ou la première version de 18.0.1.0.6) :
-        VIP 1 de 6 tables (205 204 / 203 202 / 201 200, à gauche et à droite),
-        VIP 2 de 7 tables (106 105 / 104 103 102 / 101 100), un espace après
-        chaque groupe de 6 tables dans les halls (en partant du bas), et les
-        tables 206 à 211 et 107 à 111 retirées. Sur une base neuve, le plan est
-        déjà posé ainsi : rien à faire.
+        un espace après chaque groupe de 6 tables dans les halls (en partant
+        du bas) et les VIP du moment — depuis 18.0.1.0.9, ceux du dessin du
+        19/12/2026 : VIP 1 de 8 tables (207 206 205 204 / 203 202 201 200),
+        VIP 2 de 11 (110 109 108 107 / 106 105 104 / 103 102 101 100), et
+        les tables 111 et 208 à 211 retirées (jusqu'en 18.0.1.0.8 : VIP 1 de
+        6 tables, VIP 2 de 7, 107 à 111 et 206 à 211 retirées). Sur une base
+        neuve, le plan est déjà posé ainsi : rien à faire.
 
         Règle (``plan_salle.etat_nouveau_plan``, ``etat_retrait``,
         ``nouveau_plan_a_faire``) :
@@ -1297,6 +1311,138 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         for numero in a_faire['archiver']:
             actives[numero].write({'active': False})
             bilan['archivees'].append(numero)
+        bilan['finie'] = True
+        bilan['recus'].add(cle)
+        return bilan
+
+    # ------------------------------------------------------------------
+    # Les VIP du 19/12/2026 (18.0.1.0.9)
+    # ------------------------------------------------------------------
+
+    def _poser_plan_vip(self, caisse, deja, nouveau_plan=None):
+        """Les VIP du dessin du client du 19/12/2026 (« la disposition finale
+        des tables », models/plan_salle.py) sur une base qui avait la salle
+        de 47 tables (18.0.1.0.6 à 18.0.1.0.8) : VIP 1 de 8 tables (207 206
+        205 204 / 203 202 201 200, un grand espace entre les deux rangées),
+        VIP 2 de 11 tables (110 109 108 107 / 106 105 104 / 103 102 101 100) ;
+        la salle passe de 47 à 53 tables. Les halls, le Bridge et le
+        Comptoir ne bougent pas. Sur une base neuve, ou après le passage
+        depuis le plan de 58 tables (``_poser_nouveau_plan``, qui pose
+        directement ces VIP), tout est déjà à sa place : rien à faire.
+
+        Règle (``plan_salle.etat_plan_vip``, ``plan_vip_a_faire``) — la même
+        que celle du passage de 18.0.1.0.6 :
+
+        - une table des VIP restée à sa place de 18.0.1.0.6 (à
+          ``plan_salle.TOLERANCE_PORTRAIT`` pixels près, active, seule de son
+          numéro, dans la salle « Salle » du module) prend sa nouvelle place
+          et sa nouvelle taille : même enregistrement, ses additions et ses
+          ventes avec ; sa forme et ses places assises ne sont pas touchées ;
+        - les tables 107 à 110, 206 et 207 reviennent : sans table active de
+          ce numéro, la table ARCHIVÉE de ce numéro (archivée par 18.0.1.0.6,
+          ou par le client) est réactivée et mise à sa place — même
+          enregistrement, ses ventes passées avec, jamais une seconde table
+          de ce numéro (``plan_salle.table_archivee_a_reprendre``) ; sans
+          aucune table de ce numéro (base installée en 18.0.1.0.6 ou après),
+          elle est créée ; 111 et 208 à 211 restent archivées ;
+        - une table déplacée, redimensionnée ou ajoutée par le client (une
+          table 107 qu'il aurait créée lui-même, par exemple) n'est jamais
+          touchée (le bilan la nomme) ; deux tables actives du même numéro
+          non plus ; une autre table du plan qu'il a archivée ne revient pas ;
+        - aucune table n'est archivée : une addition ouverte n'empêche rien,
+          elle reste sur sa table ;
+        - RIEN n'est fait tant que la caisse est ouverte (une tablette qui
+          n'a pas rechargé la caisse montrerait encore l'ancien plan, sans
+          les tables remises) : le bilan le dit, et la pose suivante (caisse
+          fermée) fait tout d'un coup ; de même tant que le passage depuis le
+          plan de 58 tables attend (``nouveau_plan`` : rendu par
+          ``_poser_nouveau_plan``) ;
+        - une table à déplacer encore réunie à une autre SANS addition
+          ouverte en est séparée (``_separer``, comme la caisse à
+          l'encaissement) ; une table réactivée n'est réunie à aucune.
+
+        Registre : « salle_plan_0109:<caisse> » une fois le passage fait ;
+        ensuite la salle est au client, plus rien n'est déplacé ni réactivé.
+
+        Rend {'recus', 'salle', 'deplacees', 'reactivees', 'creees',
+        'client', 'doublons', 'separees', 'prevues' (à faire, quand la pose
+        attend), 'attente', 'ouverte' (session), 'apres_nouveau_plan'
+        (attend le passage depuis le plan de 58 tables), 'finie'}."""
+        bilan = {'recus': set(), 'salle': self.env['restaurant.floor'], 'deplacees': [],
+                 'reactivees': [], 'creees': [], 'client': [], 'doublons': [], 'separees': [],
+                 'prevues': [], 'attente': False, 'ouverte': None, 'apres_nouveau_plan': False,
+                 'finie': False}
+        cle = 'salle_plan_0109:%d' % caisse.id
+        if cle in deja:
+            bilan['finie'] = True
+            return bilan    # la salle est au client
+        salle = self._salle_de_la_caisse(caisse)
+        if not salle:
+            return bilan
+        bilan['salle'] = salle
+        if nouveau_plan is not None and not nouveau_plan.get('finie'):
+            bilan.update(attente=True, apres_nouveau_plan=True)
+            return bilan
+        Tables = self.env['restaurant.table'].with_context(active_test=False)
+        salles = caisse.with_context(active_test=False).floor_ids | salle
+        par_numero = {}
+        for table in Tables.search([('floor_id', 'in', salles.ids),
+                                    ('table_number', 'in', list(plan_salle.NUMEROS))], order='id'):
+            par_numero.setdefault(table.table_number, Tables.browse())
+            par_numero[table.table_number] |= table
+        actives = {numero: tables.filtered('active') for numero, tables in par_numero.items()}
+
+        def dessin(table):
+            return {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN}
+
+        places = {}
+        for numero, tables in actives.items():
+            if not tables:
+                continue
+            if len(tables) > 1:
+                bilan['doublons'].append(numero)
+            table = tables[:1]
+            places[numero] = plan_salle.etat_plan_vip(
+                numero, dessin(table), active=True, dans_la_salle=table.floor_id == salle,
+                seule=len(tables) == 1)
+        archivees = [numero for numero, tables in par_numero.items() if not actives[numero]]
+        session = self.env['pos.session'].sudo().search(
+            [('config_id', 'in', (caisse | salle.pos_config_ids).ids), ('state', '!=', 'closed')],
+            order='id', limit=1)
+        a_faire = plan_salle.plan_vip_a_faire(places, archivees, caisse_ouverte=bool(session))
+        bilan['doublons'].sort()
+        bilan.update(attente=a_faire['attente'], prevues=a_faire['prevues'],
+                     client=[n for n in a_faire['client'] if n not in bilan['doublons']])
+        if a_faire['attente']:
+            bilan['ouverte'] = session
+            return bilan    # rien n'est fait ni retenu : la pose suivante le fera
+        # Réunions restées sans addition ouverte : séparées d'abord (une
+        # table réunie est dessinée contre sa table mère, pas à sa place).
+        for numero in a_faire['deplacer']:
+            groupe = self._groupe_reuni(actives[numero])
+            if len(groupe) > 1 and self._tables_servies(groupe):
+                continue    # la caisse les séparera à l'encaissement
+            liees = self._separer(actives[numero])
+            if liees:
+                bilan['separees'].append((numero, liees))
+        for numero in a_faire['deplacer']:
+            nouvelle = plan_salle.table_du_plan(numero)
+            actives[numero].write({champ: nouvelle[champ] for champ in plan_salle.CHAMPS_PLACE})
+            bilan['deplacees'].append(numero)
+        for numero in a_faire['reactiver']:
+            choisie = Tables.browse(plan_salle.table_archivee_a_reprendre(
+                [(t.id, numero, dessin(t), t.floor_id == salle) for t in par_numero[numero]]))
+            nouvelle = plan_salle.table_du_plan(numero)
+            valeurs = dict({champ: nouvelle[champ] for champ in plan_salle.CHAMPS_PLACE},
+                           active=True, floor_id=salle.id)
+            if 'parent_id' in choisie._fields:
+                valeurs['parent_id'] = False
+            choisie.write(valeurs)
+            bilan['reactivees'].append(numero)
+        for numero in a_faire['creer']:
+            Tables.create(dict(plan_salle.table_du_plan(numero), table_number=numero,
+                               floor_id=salle.id))
+            bilan['creees'].append(numero)
         bilan['finie'] = True
         bilan['recus'].add(cle)
         return bilan
@@ -2734,6 +2880,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             phrase += self._bilan_sans_13(salle)
         nouveau = salle.get('nouveau_plan') or {}
         phrase += self._bilan_nouveau_plan(nouveau)
+        vip = salle.get('plan_vip') or {}
+        phrase += self._bilan_plan_vip(vip)
         emporter = salle.get('emporter') or {}
         phrase += self._bilan_emporter(emporter)
         portrait = salle.get('portrait') or {}
@@ -2745,9 +2893,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                                               or emporter.get('fond'))) or any(
             r['salle'] == emporter.get('salle') for r in portraits)
         salle_change = salle.get('passage') or salle.get('renumerotees') or \
-            nouveau.get('deplacees') or nouveau.get('archivees') or any(
+            nouveau.get('deplacees') or nouveau.get('archivees') or vip.get('deplacees') or \
+            vip.get('reactivees') or vip.get('creees') or any(
                 r['salle'] != emporter.get('salle') for r in portraits)
-        if salle_change or emporter_change and not nouveau.get('attente'):
+        if salle_change or emporter_change and not (nouveau.get('attente') or vip.get('attente')):
             phrase += self._recharger_plan()
         elif emporter_change:
             # Le nouveau plan de « Salle » attend : seule la salle « À
@@ -2770,11 +2919,117 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                      tables=nombre(len(emporter.table_ids.filtered('active')), "table"))
         return _("le nouveau plan")
 
+    def _dessin_vip(self):
+        """Les deux VIP du plan du moment, en clair (rangées de gauche à
+        droite, de haut en bas)."""
+        def rangees(vip):
+            return " / ".join(" ".join(str(n) for n in rangee) for rangee in vip)
+
+        return _("VIP 1 de %(n1)d tables (%(vip1)s, un grand espace entre les deux rangées) ; "
+                 "VIP 2 de %(n2)d tables (%(vip2)s)",
+                 n1=sum(len(r) for r in plan_salle.VIP1), vip1=rangees(plan_salle.VIP1),
+                 n2=sum(len(r) for r in plan_salle.VIP2), vip2=rangees(plan_salle.VIP2))
+
+    def _bilan_plan_vip(self, vip):
+        """Ce que la pose a fait des VIP du 19/12/2026 (``_poser_plan_vip``),
+        ou pourquoi elle attend et quoi faire. Rien quand il n'y avait rien à
+        faire, ou quand elle attend le passage depuis le plan de 58 tables
+        (son bilan le dit déjà)."""
+        def plages(numeros):
+            # « 107 à 110, 206 et 207 » : le dernier morceau après « et »
+            # (comme ``_bilan_nouveau_plan``).
+            debut, virgule, fin = plan_salle.plages(numeros).rpartition(", ")
+            return "%s et %s" % (debut, fin) if virgule else fin
+
+        def accord(elements, singulier, pluriel):
+            return singulier if len(elements) == 1 else pluriel
+
+        if not vip or vip.get('apres_nouveau_plan') or vip.get('finie') and not any(
+                vip.get(cle) for cle in ('deplacees', 'reactivees', 'creees', 'doublons',
+                                         'separees')):
+            return ""
+        salle = vip.get('salle')
+        nom = salle.name if salle else plan_salle.NOM_SALLE
+        if vip.get('attente'):
+            prevues = vip.get('prevues') or []
+            return _(" Le nouveau plan des VIP de la salle « %(nom)s » (votre dessin du "
+                     "19/12/2026 : %(dessin)s ; %(tables)s) attend : la caisse est ouverte "
+                     "(session %(session)s) ; une tablette qui n'a pas rechargé la caisse "
+                     "montrerait encore l'ancien plan. Rien n'est forcé : aucune table n'a "
+                     "bougé ni n'est ajoutée (%(prevues)s à poser : %(numeros)s). Fermez la "
+                     "caisse, puis relancez « Poser la carte Le Messager » (Point de Vente → "
+                     "Configuration) ou la mise à jour du module : le nouveau plan sera posé "
+                     "d'un coup ; les additions restent sur leurs tables.",
+                     nom=nom, dessin=self._dessin_vip(),
+                     tables=nombre(plan_salle.NB_TABLES, "table"),
+                     session=vip['ouverte'].name if vip.get('ouverte') else "",
+                     prevues=nombre(len(prevues), "table"), numeros=plages(prevues))
+        phrase = ""
+        deplacees = vip.get('deplacees') or []
+        reactivees = vip.get('reactivees') or []
+        creees = vip.get('creees') or []
+        if deplacees or reactivees or creees:
+            phrase += _(" Nouveau plan des VIP de la salle « %(nom)s » (votre dessin du "
+                        "19/12/2026) : %(dessin)s ; %(tables)s.", nom=nom,
+                        dessin=self._dessin_vip(), tables=nombre(plan_salle.NB_TABLES, "table"))
+        if deplacees:
+            phrase += _(" %(n)s %(mises)s à %(leur)s nouvelle place : %(memes)s, %(leurs)s "
+                        "additions et %(leurs)s ventes restent dessus.",
+                        n=nombre(len(deplacees), "table"),
+                        mises=accord(deplacees, "mise", "mises"),
+                        leur=accord(deplacees, "sa", "leur"),
+                        memes=accord(deplacees, "même table", "mêmes tables"),
+                        leurs=accord(deplacees, "ses", "leurs"))
+        if reactivees:
+            phrase += _(" %(tables)s %(numeros)s %(remise)s sur le plan : %(la_table)s "
+                        "archivée%(s)s de %(ce)s %(numero)s %(est)s %(reactivee)s, à %(sa)s "
+                        "place (%(memes)s, %(leurs)s ventes passées avec) ; aucune table n'est "
+                        "créée en double.",
+                        tables=accord(reactivees, "Table", "Tables"),
+                        numeros=plages(reactivees),
+                        remise=accord(reactivees, "remise", "remises"),
+                        la_table=accord(reactivees, "la table", "les tables"),
+                        s=accord(reactivees, "", "s"), ce=accord(reactivees, "ce", "ces"),
+                        numero=accord(reactivees, "numéro", "numéros"),
+                        est=accord(reactivees, "est", "sont"),
+                        reactivee=accord(reactivees, "réactivée", "réactivées"),
+                        sa=accord(reactivees, "sa", "leur"),
+                        memes=accord(reactivees, "même table", "mêmes tables"),
+                        leurs=accord(reactivees, "ses", "leurs"))
+        if creees:
+            phrase += _(" %(tables)s %(numeros)s %(creee)s à %(sa)s place.",
+                        tables=accord(creees, "Table", "Tables"), numeros=plages(creees),
+                        creee=accord(creees, "créée", "créées"), sa=accord(creees, "sa", "leur"))
+        for numero, liees in vip.get('separees') or []:
+            phrase += _(" La table %(numero)s était réunie à %(tables)s %(liees)s sans commande "
+                        "ouverte : %(elles)s sont séparées, comme la caisse le fait à "
+                        "l'encaissement.", numero=numero,
+                        tables=accord(liees, "la table", "les tables"), liees=plages(liees),
+                        elles=accord([numero] + liees, "elle", "elles"))
+        doublons = vip.get('doublons') or []
+        if doublons:
+            phrase += _(" Plusieurs tables actives portent %(le)s %(numeros)s : aucune n'est "
+                        "touchée. Gardez-en une seule par numéro, à sa place du nouveau plan "
+                        "(Point de Vente → Configuration → Plans de salle).",
+                        le=accord(doublons, "le numéro", "les numéros"), numeros=plages(doublons))
+        client = vip.get('client') or []
+        if client and (deplacees or reactivees or creees):
+            phrase += _(" %(tables)s %(numeros)s : %(mise)s par vous (déplacée, modifiée ou "
+                        "ajoutée), %(reste)s à %(sa)s place — vérifiez %(aucune)s sous une "
+                        "table du nouveau plan (Point de Vente → Configuration → Plans de "
+                        "salle).",
+                        tables=accord(client, "Table", "Tables"), numeros=plages(client),
+                        mise=accord(client, "mise", "mises"),
+                        reste=accord(client, "elle reste", "elles restent"),
+                        sa=accord(client, "sa", "leur"),
+                        aucune=accord(client, "qu'elle n'est pas", "qu'aucune n'est"))
+        return phrase
+
     def _bilan_nouveau_plan(self, nouveau):
         """Ce que la pose a fait du nouveau dessin de la salle « Salle »
         (``_poser_nouveau_plan``), ou pourquoi il attend et quoi faire."""
         def plages(numeros):
-            # « 107 à 111 et 206 à 211 » : le dernier morceau après « et ».
+            # « 111 et 208 à 211 » : le dernier morceau après « et ».
             # (Texte simple : ``_`` ne trouve pas la langue dans une
             # fonction locale.)
             debut, virgule, fin = plan_salle.plages(numeros).rpartition(", ")
@@ -2791,9 +3046,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         nom = salle.name if salle else plan_salle.NOM_SALLE
         relancer = _("« Poser la carte Le Messager » (Point de Vente → Configuration) ou la mise "
                      "à jour du module")
-        dessin = _("VIP 1 de 6 tables, 200 à 205 ; VIP 2 de 7 tables, 100 à 106 ; un espace "
-                   "après chaque groupe de 6 tables dans les halls ; tables %s retirées",
-                   plages(plan_salle.NUMEROS_RETIRES))
+        dessin = _("%(vip)s ; un espace après chaque groupe de 6 tables dans les halls ; "
+                   "tables %(retirees)s retirées", vip=self._dessin_vip(),
+                   retirees=plages(plan_salle.NUMEROS_RETIRES))
         phrase = ""
         if nouveau.get('attente'):
             raisons, consignes = [], []
@@ -2833,8 +3088,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             return phrase
         deplacees, archivees = nouveau.get('deplacees') or [], nouveau.get('archivees') or []
         if deplacees or archivees:
-            phrase += _(" Nouveau plan de la salle « %(nom)s » (vos demandes du 18/12/2026) : "
-                        "%(dessin)s ; %(tables)s.", nom=nom, dessin=dessin,
+            phrase += _(" Nouveau plan de la salle « %(nom)s » (vos demandes du 18 et du "
+                        "19/12/2026) : %(dessin)s ; %(tables)s.", nom=nom, dessin=dessin,
                         tables=nombre(plan_salle.NB_TABLES, "table"))
         if deplacees:
             phrase += _(" %(n)s %(mises)s à %(leur)s nouvelle place : %(memes)s, %(leurs)s "

@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Restaurant Le Messager — le plan réel de la salle « Salle » (58 tables en
-6 blocs, numérotées 1 à 35 sans 13), la salle « À emporter » (30 tables, 300 à
-329), le passage de l'ancienne numérotation (1 à 34) à la nouvelle, celui
+Restaurant Le Messager — le plan réel de la salle « Salle » (53 tables en
+6 blocs, numérotées 1 à 35 sans 13, VIP du dessin du client du 19/12/2026),
+la salle « À emporter » (40 tables, 300 à 339), le passage des anciens
+dessins au nouveau, le passage de l'ancienne numérotation (1 à 34) à la nouvelle, celui
 des tables 300 à 304 de la salle « Salle » à la salle « À emporter », et les
 écrans de cuisine, et les quatre modes de paiement (réponse du client du
 18/12/2026 à Q56), tests sans Odoo.
@@ -48,17 +49,26 @@ ZONES = {'1024x768': (1024, 632), '1280x800': (1280, 662)}
 
 # Le plan attendu, écrit ici une seconde fois, bloc par bloc, tel que le
 # client l'a dessiné, sans table 13 (demande du 18/12/2026 : « après 12 c'est
-# 14 jusqu'à 35 »), avec les VIP réduits (demandes du 18/12/2026, 18.0.1.0.6 :
-# VIP 1 = 205|204 / 203|202 / 201|200, VIP 2 = 106|105 / 104 103 102 /
-# 101|100) : {bloc: rangées de numéros, de gauche à droite et de haut en bas}.
+# 14 jusqu'à 35 »), avec les VIP de son dessin du 19/12/2026 (« la
+# disposition finale des tables », 18.0.1.0.9 : VIP 1 = 207 206 205 204 /
+# (grand espace) / 203 202 201 200, VIP 2 = 110 109 108 107 / 106 105 104 /
+# 103 102 101 100) : {bloc: rangées de numéros, de gauche à droite et de haut
+# en bas}.
 DESSIN_DU_CLIENT = {
     'comptoir': [[4, 3, 2, 1]],
     'hall1': [[n] for n in (18, 17, 16, 15, 14, 12, 11, 10, 9, 8, 7, 6, 5)],
     'bridge': [[19, 20], [22, 21]],
     'hall2': [[n] for n in range(35, 22, -1)],
-    'vip2': [[106, 105], [104, 103, 102], [101, 100]],
-    'vip1': [[205, 204], [203, 202], [201, 200]],
+    'vip2': [[110, 109, 108, 107], [106, 105, 104], [103, 102, 101, 100]],
+    'vip1': [[207, 206, 205, 204], [203, 202, 201, 200]],
 }
+# Les VIP de 18.0.1.0.6 à 18.0.1.0.8 (demandes du 18/12/2026) : VIP 1 =
+# 205|204 / 203|202 / 201|200, VIP 2 = 106|105 / 104 103 102 / 101|100.
+DESSIN_0106 = dict(
+    DESSIN_DU_CLIENT,
+    vip2=[[106, 105], [104, 103, 102], [101, 100]],
+    vip1=[[205, 204], [203, 202], [201, 200]],
+)
 # Le plan de 58 tables de 18.0.1.0.4 et 18.0.1.0.5 : VIP de 12 tables en 3
 # rangées de 4, halls sans espace.
 DESSIN_0105 = dict(
@@ -76,11 +86,16 @@ DESSIN_0103 = dict(
     hall2=[[n] for n in range(34, 21, -1)],
     emporter=[[300, 301, 302, 303, 304]],
 )
-NUMEROS_ATTENDUS = (list(range(1, 13)) + list(range(14, 36)) + list(range(100, 107))
-                    + list(range(200, 206)))
+NUMEROS_ATTENDUS = (list(range(1, 13)) + list(range(14, 36)) + list(range(100, 111))
+                    + list(range(200, 208)))
+NUMEROS_0106 = (list(range(1, 13)) + list(range(14, 36)) + list(range(100, 107))
+                + list(range(200, 206)))
 NUMEROS_0105 = (list(range(1, 13)) + list(range(14, 36)) + list(range(100, 112))
                 + list(range(200, 212)))
-RETIRES = list(range(107, 112)) + list(range(206, 212))
+RETIRES = [111] + list(range(208, 212))
+# Retirées de 18.0.1.0.6 à 18.0.1.0.8 ; remises par le dessin du 19/12/2026.
+RETIRES_0106 = list(range(107, 112)) + list(range(206, 212))
+REPRIS = [107, 108, 109, 110, 206, 207]
 # Les numéros de la salle telle que la laissait 18.0.1.0.4 : sans 13, avec le
 # bloc « À emporter ».
 NUMEROS_0104 = NUMEROS_0105 + list(range(300, 305))
@@ -117,11 +132,14 @@ class TestPlanReel(unittest.TestCase):
     def setUp(self):
         self.tables = {n: plan_salle.table_du_plan(n) for n in plan_salle.NUMEROS}
 
-    def test_47_tables_les_bons_numeros(self):
-        self.assertEqual(plan_salle.NB_TABLES, 47)
+    def test_53_tables_les_bons_numeros(self):
+        self.assertEqual(plan_salle.NB_TABLES, 53)
         self.assertEqual(list(plan_salle.NUMEROS), NUMEROS_ATTENDUS)
-        self.assertEqual(len(set(plan_salle.NUMEROS)), 47, "aucun numéro en double")
+        self.assertEqual(len(set(plan_salle.NUMEROS)), 53, "aucun numéro en double")
         self.assertEqual(list(plan_salle.NUMEROS_RETIRES), RETIRES)
+        self.assertEqual(list(plan_salle.NUMEROS_RETIRES_0106), RETIRES_0106)
+        self.assertEqual(list(plan_salle.NUMEROS_REPRIS), REPRIS)
+        self.assertEqual(list(plan_salle.NUMEROS_0106), NUMEROS_0106)
         self.assertFalse(set(plan_salle.NUMEROS) & set(RETIRES))
         for numero in RETIRES:
             self.assertIsNone(plan_salle.table_du_plan(numero), "%d retirée" % numero)
@@ -133,11 +151,11 @@ class TestPlanReel(unittest.TestCase):
         self.assertIsNone(plan_salle.table_du_plan(0))
         for numero in range(300, 340):
             self.assertIsNone(plan_salle.table_du_plan(numero), "les tables à emporter ont leur salle")
-        # Par bloc : Hall 1 13, Hall 2 13, VIP 1 6, Bridge 4, VIP 2 7, Comptoir 4.
+        # Par bloc : Hall 1 13, Hall 2 13, VIP 1 8, Bridge 4, VIP 2 11, Comptoir 4.
         par_bloc = {}
         for numero in plan_salle.NUMEROS:
             par_bloc[plan_salle.TABLES[numero][0]] = par_bloc.get(plan_salle.TABLES[numero][0], 0) + 1
-        self.assertEqual(par_bloc, {'hall1': 13, 'hall2': 13, 'vip1': 6, 'bridge': 4, 'vip2': 7,
+        self.assertEqual(par_bloc, {'hall1': 13, 'hall2': 13, 'vip1': 8, 'bridge': 4, 'vip2': 11,
                                     'comptoir': 4})
 
     def test_six_blocs_leurs_noms_et_leurs_places(self):
@@ -203,24 +221,35 @@ class TestPlanReel(unittest.TestCase):
             self.assertGreaterEqual(table['width'], 120, numero)
             self.assertGreaterEqual(table['height'], 40, numero)
 
-    def test_vip_une_colonne_a_gauche_une_a_droite_le_milieu_libre(self):
-        """VIP 1 : 205 204 / 203 202 / 201 200, une colonne à gauche, une à
-        droite, le milieu vide ; VIP 2 : 106 105 / 104 103 102 / 101 100, les
-        deux colonnes du VIP 1 et, pour 103, le milieu."""
+    def test_vip_comme_sur_le_dessin_du_19_12_2026(self):
+        """VIP 1 : 207 206 205 204 / 203 202 201 200, deux rangées de quatre
+        avec un grand espace vide entre les deux ; VIP 2 : 110 109 108 107 /
+        106 105 104 / 103 102 101 100, la rangée du milieu à gauche, au centre
+        et à droite. Les rangées de quatre sont sur les quatre colonnes du
+        Comptoir (même largeur que lui) ; les noms des blocs n'ont pas bougé."""
         t = self.tables
-        gauche, droite = t[205]['position_h'], t[204]['position_h']
-        for n in (205, 203, 201, 106, 104, 101):
-            self.assertEqual(t[n]['position_h'], gauche, n)
-        for n in (204, 202, 200, 105, 102, 100):
-            self.assertEqual(t[n]['position_h'], droite, n)
-        # Le milieu du VIP 1 est libre : l'écart vaut plus de deux tables.
-        self.assertGreater(droite - (gauche + t[205]['width']), 2 * t[205]['width'])
-        # La 103 est au milieu, entre les deux colonnes.
-        milieu = t[103]['position_h'] + t[103]['width'] / 2
-        self.assertAlmostEqual(milieu, (gauche + droite + t[204]['width']) / 2, delta=1)
-        # Les deux VIP ont l'emprise de la rangée du Comptoir.
-        self.assertEqual(gauche, t[4]['position_h'])
-        self.assertEqual(droite, t[1]['position_h'])
+        comptoir = [t[n]['position_h'] for n in (4, 3, 2, 1)]
+        for rangee in DESSIN_DU_CLIENT['vip1'] + [DESSIN_DU_CLIENT['vip2'][0],
+                                                  DESSIN_DU_CLIENT['vip2'][2]]:
+            self.assertEqual([t[n]['position_h'] for n in rangee], comptoir, rangee)
+        # La rangée du milieu du VIP 2 : à gauche, au centre, à droite.
+        gauche, droite = comptoir[0], comptoir[-1] + t[1]['width']
+        self.assertEqual(t[106]['position_h'], gauche)
+        self.assertEqual(t[104]['position_h'] + t[104]['width'], droite)
+        self.assertAlmostEqual(t[105]['position_h'] + t[105]['width'] / 2,
+                               (gauche + droite) / 2, delta=1)
+        # Le grand espace du VIP 1 : plus haut qu'une table, plus de dix fois
+        # l'écart ordinaire entre deux rangées (celui du VIP 2).
+        espace = t[203]['position_v'] - (t[207]['position_v'] + t[207]['height'])
+        ordinaire = t[106]['position_v'] - (t[110]['position_v'] + t[110]['height'])
+        self.assertGreater(espace, t[207]['height'])
+        self.assertGreater(espace, 10 * ordinaire)
+        # Les tables des VIP gardent leur taille (150 × 46) ; les noms des
+        # blocs, leur place : l'image de fond paysage est la même.
+        self.assertEqual({(t[n]['width'], t[n]['height']) for n in t
+                          if plan_salle.TABLES[n][0] in ('vip1', 'vip2')}, {(150, 46)})
+        self.assertIn(("VIP 1", 196, 85), plan_salle.ETIQUETTES)
+        self.assertIn(("VIP 2", 196, 375), plan_salle.ETIQUETTES)
 
     def test_un_espace_apres_chaque_groupe_de_6_tables_dans_les_halls(self):
         """En partant du bas : un espace entre 10 et 11 et entre 17 et 18
@@ -636,9 +665,9 @@ class TestSalleEmporter(unittest.TestCase):
         self.assertIsNone(plan_salle.table_emporter(5))
         for numero, table in self.tables.items():
             self.assertEqual((table['seats'], table['shape']), (1, 'square'), numero)
-        # Aucun numéro commun avec la salle « Salle » : 87 numéros distincts.
+        # Aucun numéro commun avec la salle « Salle » : 93 numéros distincts.
         self.assertFalse(set(plan_salle.NUMEROS) & set(plan_salle.NUMEROS_EMPORTER))
-        self.assertEqual(len(set(plan_salle.NUMEROS) | set(plan_salle.NUMEROS_EMPORTER)), 87)
+        self.assertEqual(len(set(plan_salle.NUMEROS) | set(plan_salle.NUMEROS_EMPORTER)), 93)
 
     def test_l_ancien_dessin_de_30_tables_est_garde(self):
         """18.0.1.0.5 : 5 rangées de 6, 148 × 105 ; chaque place est reconnue
@@ -836,13 +865,14 @@ class TestSalleEmporter(unittest.TestCase):
 
 
 class TestNouveauPlan(unittest.TestCase):
-    """18.0.1.0.6 — demandes du client du 18/12/2026 : VIP réduits (VIP 1 de 6
-    tables, VIP 2 de 7), un espace après chaque groupe de 6 tables dans les
-    halls, tables 107 à 111 et 206 à 211 retirées. Une base de 18.0.1.0.5 (58
-    tables) passe au nouveau dessin à la mise à niveau : les tables restées à
-    leur place prennent leur nouvelle place, les tables retirées sont
-    archivées, tout d'un coup, et rien tant que la caisse est ouverte ou
-    qu'une table à retirer est servie."""
+    """18.0.1.0.6 — demandes du client du 18/12/2026 : VIP réduits, un espace
+    après chaque groupe de 6 tables dans les halls, tables retirées. Une base
+    de 18.0.1.0.5 (58 tables) passe au nouveau dessin à la mise à niveau :
+    les tables restées à leur place prennent leur nouvelle place, les tables
+    retirées sont archivées, tout d'un coup, et rien tant que la caisse est
+    ouverte ou qu'une table à retirer est servie. Depuis 18.0.1.0.9, une telle
+    base passe directement aux VIP du 19/12/2026 : seules 111 et 208 à 211
+    sont retirées."""
 
     def test_l_ancien_dessin_est_garde(self):
         self.assertEqual(list(plan_salle.NUMEROS_0105), NUMEROS_0105)
@@ -854,12 +884,13 @@ class TestNouveauPlan(unittest.TestCase):
         self.assertEqual(plan_salle.table_du_plan_0105(5)['position_v'], 16 + 47 * 12)
         self.assertEqual(plan_salle.table_du_plan_0105(211)['position_h'], 196)
         self.assertIsNone(plan_salle.table_du_plan_0105(300))
-        # Le Comptoir et le Bridge n'ont pas bougé ; les halls et les VIP, si
-        # (sauf 100 et 200, en bas à droite de leur VIP dans les deux dessins).
+        # Le Comptoir et le Bridge n'ont pas bougé ; les halls, si ; dans les
+        # VIP, la rangée du bas (203 à 200, 103 à 100) et la 104 sont à la
+        # même place dans les deux dessins, les autres ont bougé.
         for numero in plan_salle.NUMEROS:
             pareil = plan_salle.table_du_plan(numero) == plan_salle.table_du_plan_0105(numero)
             self.assertEqual(pareil, plan_salle.TABLES[numero][0] in ('comptoir', 'bridge')
-                             or numero in (100, 200), numero)
+                             or numero in (100, 101, 102, 103, 104, 200, 201, 202, 203), numero)
 
     def test_etat_d_une_table_du_plan(self):
         e = plan_salle.etat_nouveau_plan
@@ -879,7 +910,10 @@ class TestNouveauPlan(unittest.TestCase):
         self.assertEqual(e(16, ancienne, active=False), 'client')
         self.assertEqual(e(16, ancienne, dans_la_salle=False), 'client')
         self.assertEqual(e(16, ancienne, seule=False), 'client')
-        self.assertEqual(e(108, plan_salle.table_du_plan_0105(108)), 'client', "retirée")
+        self.assertEqual(e(208, plan_salle.table_du_plan_0105(208)), 'client', "retirée")
+        # 107 à 110, 206, 207 : sur le plan du moment, elles passent à leur
+        # nouvelle place.
+        self.assertEqual(e(108, plan_salle.table_du_plan_0105(108)), 'a_deplacer')
         # La salle « À emporter ».
         self.assertEqual(e(310, plan_salle.table_emporter_0105(310), salle='emporter'),
                          'a_deplacer')
@@ -891,18 +925,18 @@ class TestNouveauPlan(unittest.TestCase):
 
     def test_etat_d_une_table_retiree(self):
         e = plan_salle.etat_retrait
-        ancienne = plan_salle.table_du_plan_0105(107)
-        self.assertEqual(e(107, ancienne), 'a_archiver')
-        self.assertEqual(e(107, ancienne, en_service=True), 'en_service')
-        self.assertEqual(e(107, ancienne, active=False), 'faite')
-        self.assertEqual(e(107, ancienne, active=False, en_service=True), 'faite')
-        self.assertEqual(e(107, dict(ancienne, position_h=ancienne['position_h'] + 4)),
+        ancienne = plan_salle.table_du_plan_0105(111)
+        self.assertEqual(e(111, ancienne), 'a_archiver')
+        self.assertEqual(e(111, ancienne, en_service=True), 'en_service')
+        self.assertEqual(e(111, ancienne, active=False), 'faite')
+        self.assertEqual(e(111, ancienne, active=False, en_service=True), 'faite')
+        self.assertEqual(e(111, dict(ancienne, position_h=ancienne['position_h'] + 4)),
                          'a_archiver')
         # Déplacée par le client : il s'en sert peut-être, jamais archivée.
-        self.assertEqual(e(107, dict(ancienne, position_h=500)), 'client')
-        self.assertEqual(e(107, dict(ancienne, position_h=500), en_service=True), 'client')
-        self.assertEqual(e(107, ancienne, dans_la_salle=False), 'client')
-        self.assertEqual(e(107, ancienne, seule=False), 'client')
+        self.assertEqual(e(111, dict(ancienne, position_h=500)), 'client')
+        self.assertEqual(e(111, dict(ancienne, position_h=500), en_service=True), 'client')
+        self.assertEqual(e(111, ancienne, dans_la_salle=False), 'client')
+        self.assertEqual(e(111, ancienne, seule=False), 'client')
 
     def _places(self, etat='a_deplacer'):
         return {n: ('faite' if plan_salle.table_du_plan(n) == plan_salle.table_du_plan_0105(n)
@@ -913,8 +947,9 @@ class TestNouveauPlan(unittest.TestCase):
             self._places(), {n: 'a_archiver' for n in RETIRES})
         self.assertFalse(a_faire['attente'])
         self.assertTrue(a_faire['finie'])
-        self.assertEqual(len(a_faire['deplacer']) + len(a_faire['faites']), 47)
-        self.assertEqual(len(a_faire['faites']), 10, "Comptoir, Bridge, 100 et 200")
+        self.assertEqual(len(a_faire['deplacer']) + len(a_faire['faites']), 53)
+        self.assertEqual(len(a_faire['faites']), 17,
+                         "Comptoir, Bridge, 100 à 104 et 200 à 203")
         self.assertEqual(a_faire['archiver'], RETIRES)
         self.assertEqual((a_faire['client'], a_faire['en_service'], a_faire['gardees']),
                          ([], [], []))
@@ -926,15 +961,15 @@ class TestNouveauPlan(unittest.TestCase):
         self.assertFalse(a_faire['finie'])
         self.assertEqual((a_faire['deplacer'], a_faire['archiver']), ([], []))
 
-    def test_table_107_servie_rien_meme_caisse_fermee(self):
+    def test_table_111_servie_rien_meme_caisse_fermee(self):
         retraits = {n: 'a_archiver' for n in RETIRES}
-        retraits[107] = 'en_service'
+        retraits[111] = 'en_service'
         a_faire = plan_salle.nouveau_plan_a_faire(self._places(), retraits)
         self.assertTrue(a_faire['attente'])
         self.assertEqual((a_faire['deplacer'], a_faire['archiver'], a_faire['en_service']),
-                         ([], [], [107]))
+                         ([], [], [111]))
         # Encaissée : tout d'un coup.
-        retraits[107] = 'a_archiver'
+        retraits[111] = 'a_archiver'
         a_faire = plan_salle.nouveau_plan_a_faire(self._places(), retraits)
         self.assertFalse(a_faire['attente'])
         self.assertEqual(a_faire['archiver'], RETIRES)
@@ -944,14 +979,14 @@ class TestNouveauPlan(unittest.TestCase):
         places[15] = 'client'
         del places[16]      # supprimée par le client
         retraits = {n: 'a_archiver' for n in RETIRES}
-        retraits.update({208: 'client', 109: 'faite', 110: None})
+        retraits.update({208: 'client', 209: 'faite', 210: None})
         a_faire = plan_salle.nouveau_plan_a_faire(places, retraits)
         self.assertFalse(a_faire['attente'])
         self.assertTrue(a_faire['finie'])
         self.assertEqual(a_faire['client'], [15])
         self.assertNotIn(16, a_faire['deplacer'] + a_faire['faites'] + a_faire['client'])
         self.assertEqual(a_faire['gardees'], [208])
-        self.assertEqual(a_faire['archivees'], [109, 110])
+        self.assertEqual(a_faire['archivees'], [209, 210])
         self.assertNotIn(208, a_faire['archiver'])
         # Une table retirée par le client mais servie ne fait pas attendre.
         retraits[208] = 'client'
@@ -977,6 +1012,7 @@ class TestNouveauPlan(unittest.TestCase):
         """Le dessin portrait de la première version de 18.0.1.0.6 (non
         livrée) est reconnu et remplacé : ses places, son image."""
         self.assertIn(plan_salle.PORTRAIT_0105, plan_salle.PORTRAITS_ANCIENS)
+        self.assertIn(plan_salle.PORTRAIT_0106, plan_salle.PORTRAITS_ANCIENS)
         self.assertIn(plan_salle.PORTRAIT_EMPORTER_0105, plan_salle.PORTRAITS_EMPORTER_ANCIENS)
         self.assertEqual(sorted(plan_salle.PORTRAIT_0105), NUMEROS_0105)
         self.assertEqual(sorted(plan_salle.PORTRAIT_EMPORTER_0105), list(range(300, 330)))
@@ -990,14 +1026,197 @@ class TestNouveauPlan(unittest.TestCase):
                                plan_salle.PORTRAIT_0105[numero], True), 'a_poser', numero)
         self.assertEqual(e(320, plan_salle.table_emporter(320),
                            plan_salle.PORTRAIT_EMPORTER_0105[320], True, 'emporter'), 'a_poser')
-        # Le Comptoir : même place en paysage, mais 5 pixels plus bas en
-        # portrait (son nom passe au-dessus de la pastille rouge) : reposé.
+        # Le Comptoir : même place en paysage, mais pas la même en portrait
+        # (18.0.1.0.6 : 5 pixels plus bas, son nom passe au-dessus de la
+        # pastille rouge ; 18.0.1.0.9 : les VIP sur quatre colonnes) : reposé.
         self.assertEqual(plan_salle.TABLES_0105[1], plan_salle.TABLES[1])
         self.assertEqual(plan_salle.PORTRAIT_0105[1], (386, 728, 74, 67))
-        self.assertEqual(plan_salle.PORTRAIT[1], (386, 733, 74, 67))
+        self.assertEqual(plan_salle.PORTRAIT[1], (386, 727, 74, 68))
         self.assertEqual(e(1, plan_salle.table_du_plan(1), plan_salle.PORTRAIT_0105[1], True),
                          'a_poser')
         self.assertEqual(e(1, plan_salle.table_du_plan(1), plan_salle.PORTRAIT[1], True), 'faite')
+
+
+class TestPlanVip(unittest.TestCase):
+    """18.0.1.0.9 — dessin à la main du client du 19/12/2026 (« Voici la
+    disposition finale des tables. Refais le plan de table. ») : VIP 1 de 8
+    tables, VIP 2 de 11. Une base de 18.0.1.0.6 à 18.0.1.0.8 (47 tables)
+    passe au nouveau plan à la mise à niveau : les tables des VIP restées à
+    leur place prennent leur nouvelle place, 107 à 110, 206 et 207 reviennent
+    (la table archivée de ce numéro est réactivée, sinon créée), tout d'un
+    coup, et rien tant que la caisse est ouverte ; aucune table n'est
+    archivée."""
+
+    def test_l_ancien_dessin_de_47_tables_est_garde(self):
+        self.assertEqual(list(plan_salle.NUMEROS_0106), NUMEROS_0106)
+        for bloc, rangees in DESSIN_0106.items():
+            hauts = []
+            for rangee in rangees:
+                self.assertEqual(len({plan_salle.TABLES_0106[n][2] for n in rangee}), 1, rangee)
+                hauts.append(plan_salle.TABLES_0106[rangee[0]][2])
+                gauches = [plan_salle.TABLES_0106[n][1] for n in rangee]
+                self.assertEqual(gauches, sorted(set(gauches)), rangee)
+                for numero in rangee:
+                    self.assertEqual(plan_salle.TABLES_0106[numero][0], bloc, numero)
+            self.assertEqual(hauts, sorted(set(hauts)), bloc)
+        self.assertEqual(plan_salle.table_du_plan_0106(205)['position_h'], 196)
+        self.assertEqual(plan_salle.table_du_plan_0106(103)['position_h'], 437)
+        self.assertIsNone(plan_salle.table_du_plan_0106(107))
+        self.assertIsNone(plan_salle.table_du_plan_0106(300))
+        # Les halls, le Bridge et le Comptoir n'ont pas bougé ; dans les VIP,
+        # seules 200, 204 et 100 sont à la même place dans les deux dessins.
+        for numero in plan_salle.NUMEROS_0106:
+            pareil = plan_salle.table_du_plan(numero) == plan_salle.table_du_plan_0106(numero)
+            self.assertEqual(pareil, plan_salle.TABLES[numero][0] not in ('vip1', 'vip2')
+                             or numero in (100, 200, 204), numero)
+        # Une table de ce dessin est une table du module.
+        self.assertEqual(plan_salle.etat_table(205, plan_salle.table_du_plan_0106(205)),
+                         'plan_0106')
+        self.assertIn('plan_0106', plan_salle.ETATS_DU_MODULE)
+
+    def test_le_dessin_portrait_de_47_tables_est_garde(self):
+        """Le dessin portrait livré de 18.0.1.0.6 à 18.0.1.0.8 est reconnu
+        (une table qui le porte reçoit le nouveau), son image aussi."""
+        self.assertEqual(sorted(plan_salle.PORTRAIT_0106), NUMEROS_0106)
+        self.assertEqual(plan_salle.PORTRAIT_0106[205], (140, 44, 101, 67))
+        self.assertEqual(plan_salle.PORTRAIT_0106[1], (386, 733, 74, 67))
+        self.assertIn('3648d14900f28ddfcd485941140569a879ac1d2d835548597cfba1fd45fa228b',
+                      plan_salle.EMPREINTES_FOND_PORTRAIT_ANCIENNES)
+        e = plan_salle.etat_portrait
+        # Le Bridge et le Comptoir n'ont pas bougé en paysage, mais bien en
+        # portrait : reposés ; les halls n'ont bougé nulle part : faits.
+        for numero in (1, 19, 22):
+            self.assertNotEqual(plan_salle.PORTRAIT[numero], plan_salle.PORTRAIT_0106[numero])
+            self.assertEqual(e(numero, plan_salle.table_du_plan(numero),
+                               plan_salle.PORTRAIT_0106[numero], True), 'a_poser', numero)
+        for numero in (5, 18, 35):
+            self.assertEqual(plan_salle.PORTRAIT[numero], plan_salle.PORTRAIT_0106[numero])
+            self.assertEqual(e(numero, plan_salle.table_du_plan(numero),
+                               plan_salle.PORTRAIT_0106[numero], True), 'faite', numero)
+        # Une table des VIP mise à sa nouvelle place : sa référence ne vaut
+        # plus, sa place portrait est reposée.
+        self.assertEqual(e(205, plan_salle.table_du_plan(205), plan_salle.PORTRAIT_0106[205],
+                           False), 'a_poser')
+
+    def test_etat_d_une_table(self):
+        e = plan_salle.etat_plan_vip
+        ancienne, nouvelle = plan_salle.table_du_plan_0106(205), plan_salle.table_du_plan(205)
+        self.assertEqual(e(205, ancienne), 'a_deplacer')
+        self.assertEqual(e(205, nouvelle), 'faite')
+        t = plan_salle.TOLERANCE_PORTRAIT
+        self.assertEqual(e(205, dict(ancienne, position_h=ancienne['position_h'] + t)),
+                         'a_deplacer')
+        self.assertEqual(e(205, dict(ancienne, position_h=ancienne['position_h'] + t + 1)),
+                         'client')
+        self.assertEqual(e(205, dict(ancienne, width=200)), 'client')
+        # La forme et les places assises ne comptent pas.
+        self.assertEqual(e(205, dict(ancienne, shape='round', seats=6)), 'a_deplacer')
+        self.assertEqual(e(205, ancienne, dans_la_salle=False), 'client')
+        self.assertEqual(e(205, ancienne, seule=False), 'client')
+        self.assertEqual(e(205, ancienne, active=False), 'client')
+        # Même place dans les deux dessins (204, halls) : faite, même glissée
+        # de quelques pixels (elle n'est pas « recalée »).
+        self.assertEqual(e(204, plan_salle.table_du_plan_0106(204)), 'faite')
+        seize = plan_salle.table_du_plan(16)
+        self.assertEqual(e(16, dict(seize, position_v=seize['position_v'] + 3)), 'faite')
+        self.assertEqual(e(16, dict(seize, position_v=seize['position_v'] + 30)), 'client')
+        # 107 à 110, 206, 207 : à leur nouvelle place, faites ; ailleurs, au
+        # client (posées par lui), même à leur place de 18.0.1.0.5.
+        self.assertEqual(e(107, plan_salle.table_du_plan(107)), 'faite')
+        self.assertEqual(e(107, plan_salle.table_du_plan_0105(107)), 'client')
+        self.assertEqual(e(207, dict(plan_salle.table_du_plan(207), position_h=900)), 'client')
+        # Hors du plan.
+        self.assertEqual(e(111, plan_salle.table_du_plan_0105(111)), 'client')
+        self.assertEqual(e(300, plan_salle.table_emporter(300)), 'client')
+
+    def _places_0106(self, etat='a_deplacer'):
+        """Une base de 18.0.1.0.6 à 18.0.1.0.8 intacte : chaque table du plan
+        de 47 tables à sa place."""
+        return {n: ('faite' if plan_salle.table_du_plan(n) == plan_salle.table_du_plan_0106(n)
+                    else etat) for n in plan_salle.NUMEROS_0106}
+
+    def test_base_venue_de_18_0_1_0_5_caisse_fermee(self):
+        """Les tables 107 à 110, 206, 207 archivées par 18.0.1.0.6 : réactivées
+        (jamais recréées) ; les 10 tables des VIP qui changent de place,
+        déplacées ; rien n'est archivé."""
+        a_faire = plan_salle.plan_vip_a_faire(self._places_0106(), RETIRES_0106)
+        self.assertFalse(a_faire['attente'])
+        self.assertTrue(a_faire['finie'])
+        self.assertEqual(a_faire['deplacer'], [101, 102, 103, 104, 105, 106, 201, 202, 203, 205])
+        self.assertEqual(a_faire['reactiver'], REPRIS)
+        self.assertEqual(a_faire['creer'], [])
+        self.assertEqual(len(a_faire['faites']), 37)
+        self.assertEqual((a_faire['client'], a_faire['absentes']), ([], []))
+        self.assertNotIn('archiver', a_faire)
+
+    def test_base_installee_en_18_0_1_0_6_ou_apres(self):
+        """Aucune table 107 à 110, 206, 207 dans la base : créées."""
+        a_faire = plan_salle.plan_vip_a_faire(self._places_0106(), [])
+        self.assertEqual(a_faire['creer'], REPRIS)
+        self.assertEqual(a_faire['reactiver'], [])
+        # Une seule archivée (la 108, par le client) : celle-là est reprise,
+        # les autres créées.
+        a_faire = plan_salle.plan_vip_a_faire(self._places_0106(), [108])
+        self.assertEqual(a_faire['reactiver'], [108])
+        self.assertEqual(a_faire['creer'], [107, 109, 110, 206, 207])
+
+    def test_caisse_ouverte_rien(self):
+        a_faire = plan_salle.plan_vip_a_faire(self._places_0106(), RETIRES_0106,
+                                              caisse_ouverte=True)
+        self.assertTrue(a_faire['attente'])
+        self.assertFalse(a_faire['finie'])
+        self.assertEqual((a_faire['deplacer'], a_faire['reactiver'], a_faire['creer']),
+                         ([], [], []))
+        self.assertEqual(len(a_faire['prevues']), 16, "dit dans le bilan")
+
+    def test_rejouee_rien_meme_caisse_ouverte(self):
+        places = {n: 'faite' for n in plan_salle.NUMEROS}
+        a_faire = plan_salle.plan_vip_a_faire(places, RETIRES, caisse_ouverte=True)
+        self.assertFalse(a_faire['attente'])
+        self.assertTrue(a_faire['finie'])
+        self.assertEqual((a_faire['deplacer'], a_faire['reactiver'], a_faire['creer'],
+                          a_faire['prevues']), ([], [], [], []))
+
+    def test_tables_du_client_n_empechent_rien(self):
+        """La 105 déplacée par le client, une 107 qu'il a posée lui-même, la
+        16 qu'il a archivée : jamais touchées, rien n'est recréé en double ;
+        le reste est fait."""
+        places = self._places_0106()
+        places[105] = 'client'
+        places[107] = 'client'
+        del places[16]
+        a_faire = plan_salle.plan_vip_a_faire(places, RETIRES_0106 + [16])
+        self.assertFalse(a_faire['attente'])
+        self.assertEqual(a_faire['client'], [105, 107])
+        self.assertEqual(a_faire['absentes'], [16], "une table archivée par le client ne revient pas")
+        self.assertEqual(a_faire['reactiver'], [108, 109, 110, 206, 207])
+        self.assertNotIn(105, a_faire['deplacer'])
+
+    def test_table_archivee_a_reprendre(self):
+        choisir = plan_salle.table_archivee_a_reprendre
+        a_sa_place = plan_salle.table_du_plan_0105(107)
+        ailleurs = dict(a_sa_place, position_h=900)
+        self.assertIsNone(choisir([]))
+        self.assertEqual(choisir([(4, 107, ailleurs, True)]), 4)
+        # La salle du module d'abord, puis la place de 18.0.1.0.5, puis la
+        # plus récente.
+        self.assertEqual(choisir([(4, 107, a_sa_place, False), (9, 107, ailleurs, True)]), 9)
+        self.assertEqual(choisir([(4, 107, a_sa_place, True), (9, 107, ailleurs, True)]), 4)
+        self.assertEqual(choisir([(4, 107, ailleurs, True), (9, 107, ailleurs, True)]), 9)
+
+    def test_le_nouveau_plan_tient_dans_la_largeur(self):
+        """Quatre tables par rangée, entre les deux halls, sans toucher
+        aucune autre table, dans l'emprise inchangée (1 016 × 621)."""
+        t = plan_salle.TABLES
+        vip = [n for n in plan_salle.NUMEROS if t[n][0] in ('vip1', 'vip2')]
+        droite_hall1 = t[18][1] + t[18][3]
+        gauche_hall2 = t[35][1]
+        for n in vip:
+            self.assertGreater(t[n][1], droite_hall1, n)
+            self.assertLess(t[n][1] + t[n][3], gauche_hall2, n)
+        self.assertEqual(plan_salle.EMPRISE, (1016, 621))
+        self.assertEqual(plan_salle.EMPRISE, plan_salle._emprise(plan_salle.TABLES_0106))
+
 
 def champ(type_='char', comodele=None, requis=False, defaut=False, calcule=False):
     return {'type': type_, 'comodele': comodele, 'requis': requis, 'defaut': defaut,
@@ -1113,23 +1332,29 @@ class TestDessinPortrait(unittest.TestCase):
                     self.assertLess(p[a][0], p[b][0], (a, b))
                 if plan_salle.TABLES[a][0] == plan_salle.TABLES[b][0]:
                     self.assertEqual(pa == pb, p[a][0] == p[b][0], (a, b))
-        # Comme sur la maquette validée (maquette_portrait_v3) : les deux VIP
-        # sur deux colonnes, à gauche et à droite, la 103 au milieu ; le
-        # Bridge au milieu ; le Comptoir sur toute la largeur des VIP.
-        gauche, droite = p[205][0], p[204][0] + p[204][2]
-        for n in (205, 203, 201, 106, 104, 101, 4):
-            self.assertEqual(p[n][0], gauche, n)
-        for n in (204, 202, 200, 105, 102, 100, 1):
-            # À un pixel près : les largeurs sont des pixels entiers.
-            self.assertAlmostEqual(p[n][0] + p[n][2], droite, delta=1, msg=n)
-        for n in (103,):
-            self.assertAlmostEqual(p[n][0] + p[n][2] / 2, (gauche + droite) / 2, delta=1)
+        # Comme sur le dessin du client du 19/12/2026 : les rangées de quatre
+        # des VIP sur les quatre colonnes du Comptoir, la 105 au centre de la
+        # rangée du milieu du VIP 2 ; le Bridge au milieu (maquette validée
+        # le 18/12/2026).
+        comptoir = [p[n][0] for n in (4, 3, 2, 1)]
+        for rangee in DESSIN_DU_CLIENT['vip1'] + [DESSIN_DU_CLIENT['vip2'][0],
+                                                  DESSIN_DU_CLIENT['vip2'][2]]:
+            self.assertEqual([p[n][0] for n in rangee], comptoir, rangee)
+            self.assertEqual({p[n][2:] for n in rangee}, {p[1][2:]}, rangee)
+        gauche, droite = p[4][0], p[1][0] + p[1][2]
+        self.assertEqual(p[106][0], gauche)
+        self.assertEqual(p[104][0] + p[104][2], droite)
+        self.assertAlmostEqual(p[105][0] + p[105][2] / 2, (gauche + droite) / 2, delta=1)
         bridge = (p[19][0], p[20][0] + p[20][2])
         self.assertAlmostEqual(sum(bridge) / 2, (gauche + droite) / 2, delta=1)
         self.assertEqual(p[19][0], p[22][0])
         self.assertEqual(p[20][0], p[21][0])
-        # Le milieu du VIP 1 est libre : plus large qu'une table.
-        self.assertGreater(p[204][0] - (p[205][0] + p[205][2]), p[205][2])
+        # Le grand espace du VIP 1, entre ses deux rangées : plus de trois fois
+        # l'écart ordinaire entre deux rangées (celui du VIP 2).
+        espace = p[203][1] - (p[207][1] + p[207][3])
+        ordinaire = p[106][1] - (p[110][1] + p[110][3])
+        self.assertEqual(ordinaire, plan_salle.ECART_RANGEES_PORTRAIT)
+        self.assertGreater(espace, 3 * ordinaire)
         # Les halls : un espace après chaque groupe de 6 tables, en partant du
         # bas, au moins deux fois l'écart ordinaire.
         for colonne, groupes in ((DESSIN_DU_CLIENT['hall1'], ((11, 10), (18, 17))),
@@ -1206,9 +1431,11 @@ class TestDessinPortrait(unittest.TestCase):
             gauche, haut = hauts[nom.upper()]
             self.assertEqual(gauche, min(b[0] for b in du_bloc), nom)
             ecart = min(b[1] for b in du_bloc) - (haut + plan_salle.HAUTEUR_ETIQUETTE_PORTRAIT)
-            # « COMPTOIR » est plus large que sa première table : monté
-            # au-dessus de la pastille rouge.
-            marge = plan_salle.MARGE_PASTILLE_PORTRAIT if cle == 'comptoir' else 0
+            # « COMPTOIR », « VIP 1 », « VIP 2 » sont (comptés) plus larges
+            # que leur première table moins la pastille : montés au-dessus de
+            # la pastille rouge.
+            marge = plan_salle.MARGE_PASTILLE_PORTRAIT \
+                if cle in ('comptoir', 'vip1', 'vip2') else 0
             self.assertTrue(marge <= ecart <= 6 + marge,
                             "%s : %d pixels au-dessus de son bloc" % (nom, ecart))
         self.assertEqual(min(h for _t, _g, h in plan_salle.ETIQUETTES_PORTRAIT), 2)

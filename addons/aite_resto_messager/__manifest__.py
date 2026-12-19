@@ -31,13 +31,14 @@ Il pose ensuite, une seule fois :
 * la caisse « Restaurant » au service à table contrôlé, avec DEUX salles
   (un onglet par salle sur la caisse) :
 
-  - la salle « Salle » : 47 tables en 6 blocs, placées comme sur le dessin
+  - la salle « Salle » : 53 tables en 6 blocs, placées comme sur le dessin
     du client du 16/12/2026 (l'entrée du public en haut, le comptoir en bas),
     numérotées sans 13 (demande du client du 18/12/2026 : après 12, c'est
     14) : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18 (la 18 en haut), Bridge
-    19 à 22 (19 20 / 22 21), Hall 2 23 à 35 (la 35 en haut), VIP 2 100 à
-    106 (106 105 / 104 103 102 / 101 100), VIP 1 200 à 205 (205 204 / 203
-    202 / 201 200, une colonne à gauche, une à droite, le milieu libre) ;
+    19 à 22 (19 20 / 22 21), Hall 2 23 à 35 (la 35 en haut), et les VIP de
+    la disposition finale du client (19/12/2026) : VIP 2 100 à 110 (110 109
+    108 107 / 106 105 104 / 103 102 101 100), VIP 1 200 à 207 (207 206 205
+    204 / 203 202 201 200, un grand espace entre les deux rangées) ;
     dans chaque hall, un espace après chaque groupe de 6 tables en partant
     du bas (entre 10 et 11 et entre 17 et 18, entre 28 et 29 et entre 34 et
     35) ; aucune table 13 ; les noms des blocs sont écrits sur l'image de
@@ -127,6 +128,54 @@ de cuisine servent, les imprimantes sont facultatives : avec les deux, un
 plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
 cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
 restent la solution.
+
+Les VIP de la disposition finale — 18.0.1.0.9
+---------------------------------------------
+
+Dessin du client du 19/12/2026 (« la disposition finale des tables ») :
+VIP 1 de 8 tables en deux rangées de 4 (207 206 205 204 en haut, 203 202
+201 200 en bas, un grand espace entre les deux), VIP 2 de 11 tables en
+trois rangées (110 109 108 107 / 106 105 104, à gauche, au centre, à
+droite / 103 102 101 100). La salle « Salle » passe de 47 à 53 tables ;
+les halls, le Bridge, le Comptoir et la salle « À emporter » ne bougent
+pas ; l'image paysage des noms des blocs ne change pas (les noms restent à
+la même place). Une fois, sur la caisse du module (base de 18.0.1.0.6,
+18.0.1.0.7 ou 18.0.1.0.8 — le cas du client, restaurant ouvert) :
+
+* chaque table des VIP restée à sa place de 18.0.1.0.6 (active, dans la
+  salle du module, seule table active à porter son numéro, à 10 pixels
+  près) prend sa nouvelle place et sa nouvelle taille : c'est la même
+  table, ses additions (même ouvertes) et ses ventes restent dessus (ses
+  places assises et sa forme ne sont pas touchées) ;
+* les tables 107 à 110, 206 et 207 reviennent : la table ARCHIVÉE de ce
+  numéro (archivée en 18.0.1.0.6) est réactivée et mise à sa place — même
+  table, ses ventes passées avec, jamais une seconde table du même numéro ;
+  sur une base installée en 18.0.1.0.6 ou après (aucune table de ce
+  numéro), elle est créée ; 111 et 208 à 211 restent archivées ;
+* aucune table n'est archivée ; tout est fait d'un coup, ou rien : tant que
+  la caisse est ouverte (une tablette qui n'a pas rechargé la caisse
+  montrerait encore l'ancien plan), aucune table ne bouge, n'est réactivée
+  ni créée ; la notification dit de fermer la caisse puis de relancer
+  « Poser la carte Le Messager » (ou la mise à jour du module) ; la pose
+  suivante fait tout, les additions restent sur leurs tables ;
+* une table que vous avez déplacée, redimensionnée ou ajoutée (une table
+  107 créée par vous, par exemple) n'est jamais touchée, et l'archivée de
+  ce numéro n'est alors pas réactivée ; deux tables actives du même numéro
+  ne sont pas touchées ; une autre table du plan que vous avez archivée ne
+  revient pas (la notification les nomme) ; une table à déplacer réunie à
+  une autre sans addition ouverte en est séparée, comme la caisse le fait à
+  l'encaissement.
+
+Le dessin portrait de la salle « Salle » est refait (VIP de 74 × 68 points,
+13,3 × 12,2 mm, sur 4 colonnes ; la 105 au centre ; un espace bien visible
+entre les deux rangées du VIP 1) et posé avec le nouveau plan, avec sa
+nouvelle image des noms (data/fond_salle_portrait.png) ; celui de
+18.0.1.0.6 à 18.0.1.0.8 est remplacé. Une base de 18.0.1.0.5 (plan de 58
+tables) passe directement à ce plan (voir « Nouveau plan de la salle
+« Salle » et 40 tables à emporter — 18.0.1.0.6 » : seules 111 et 208 à 211
+y sont désormais retirées). Une fois posé (registre
+salle_plan_0109:<caisse>), le plan est à vous. Après la mise à niveau :
+recharger la caisse sur chaque tablette.
 
 Pas de nombre de personnes pour les tables à emporter — 18.0.1.0.7
 ------------------------------------------------------------------
@@ -380,8 +429,9 @@ mise à niveau, menu « Poser la carte ») :
   de Hall de 120 × 52 points (21,5 × 9,3 mm sur la tablette tenue en
   portrait, plein écran ; numéro, durée et pastilles sur une ligne, dans
   la table, comme en paysage), 6 points entre deux tables et 20 entre deux
-  groupes de 6 ; tables des VIP et du Bridge de 101 × 67 (18,1 × 12,0 mm),
-  du Comptoir de 74 × 67 (13,3 × 12,0 mm) ; le dessin portrait est déduit
+  groupes de 6 ; tables du Bridge de 101 × 68 (18,1 × 12,2 mm), des VIP et
+  du Comptoir de 74 × 68 (13,3 × 12,2 mm ; 18.0.1.0.9 : jusque-là 101 × 67
+  aux VIP, 67 de haut partout) ; le dessin portrait est déduit
   du dessin paysage, bloc par bloc (rangées, colonnes et espaces entre
   groupes gardés) ;
 * la salle « À emporter » reçoit un dessin portrait de 5 colonnes × 8
@@ -443,7 +493,9 @@ caisse du module :
   et ses ventes restent dessus (ses places assises et sa forme ne sont pas
   touchées) ; le Comptoir, le Bridge, les tables 100 et 200 ne bougent pas ;
 * les tables 107 à 111 et 206 à 211 restées à leur place sont ARCHIVÉES,
-  jamais supprimées : leurs ventes passées restent dans les rapports ;
+  jamais supprimées : leurs ventes passées restent dans les rapports
+  (depuis 18.0.1.0.9, seules 111 et 208 à 211 : les autres prennent leur
+  place des VIP de la disposition finale) ;
 * tout est fait d'un coup, ou rien : tant que la caisse est ouverte (une
   tablette qui n'a pas rechargé la caisse montrerait encore une table
   archivée et pourrait y ouvrir une addition), ou qu'une table à retirer a
@@ -561,7 +613,7 @@ chaque tablette.
 Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
 ----------------------------------------------------
 
-La salle passe au plan réel (47 tables en 6 blocs, et la salle « À
+La salle passe au plan réel (53 tables en 6 blocs, et la salle « À
 emporter » de 40 tables), une fois : les tables 1
 à 12 restées telles que le module les avait posées prennent la place, la
 taille, la forme et les places du plan (même si une addition y est ouverte :
@@ -609,7 +661,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.8',
+    'version': '18.0.1.0.9',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
