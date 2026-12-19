@@ -21,7 +21,7 @@ pas) :
    facturées (une payée, une à échéance proche, une en retard), une
    confirmée en attente de livraison ; prix d'achat en légère hausse ;
 6. six journées de caisse, ouvertes et fermées avec les codes de l'équipe,
-   avec des ventes payées dans les quatre modes du Messager (Espèces et
+   avec des ventes payées dans les cinq modes du Messager (Espèces et
    Mobile Money ; chaque jour, une addition en Orange Money et une en
    Banque, depuis 18.0.1.0.5, et une vente à emporter payée en Emporté, à
    une table de la salle « À emporter », depuis 18.0.1.0.7), et une vente à
@@ -383,7 +383,7 @@ class AiteRestoMessagerDemo(models.AbstractModel):
         orange = par_cle.get('orange_money') or Methodes
         banque = par_cle.get('banque') or Methodes
         emporte = par_cle.get('emporte') or Methodes
-        # Les ventes « Emporté » (aite_resto_messager 18.0.1.0.7) : aux tables
+        # Les ventes « Emporté » (aite_resto_messager 18.0.1.0.8) : aux tables
         # de la salle « À emporter », une personne.
         salle_emporter = Carte._salle_emporter(caisse)
         tables_emporter = salle_emporter.table_ids.filtered('active').sorted('table_number') \

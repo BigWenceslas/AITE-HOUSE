@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
 
-    <!-- La société en tête du ticket (18.0.1.0.22, receipt_header.js) : pas
+    <!-- La société en tête du ticket (18.0.1.0.23, receipt_header.js) : pas
          de logo d'exemple « Your logo » quand la société n'a pas de vrai
-         logo ; « RC : … » sous le numéro fiscal (« NIU : … » au Cameroun).
-         Un vrai logo s'imprime comme avant. -->
+         logo ; « RC : … » sous le numéro fiscal (« NIU : … » au Cameroun) ;
+         ni l'un ni l'autre quand l'en-tête personnalisé de la caisse le dit
+         déjà. Un vrai logo s'imprime comme avant. -->
     <t t-name="aite_pos_restaurant.ReceiptHeader" t-inherit="point_of_sale.ReceiptHeader" t-inherit-mode="extension">
         <xpath expr="//img[hasclass('pos-receipt-logo')]" position="attributes">
             <attribute name="t-if">aiteLogo</attribute>
@@ -14,6 +15,9 @@
         </xpath>
         <xpath expr="//div[hasclass('pos-receipt-contact')]/t[@t-if='props.data.company.vat']" position="after">
             <div t-if="aiteTexteRc" class="aite-ticket-rc" t-esc="aiteTexteRc"/>
+        </xpath>
+        <xpath expr="//div[hasclass('pos-receipt-contact')]/t[@t-if='props.data.company.vat']" position="attributes">
+            <attribute name="t-if">aiteNumeroFiscal</attribute>
         </xpath>
     </t>
 

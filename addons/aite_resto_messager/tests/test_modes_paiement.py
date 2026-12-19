@@ -22,7 +22,7 @@ Voici les différents mode de paiement ») — aite_resto_messager 18.0.1.0.6.
   rien ;
 - une vente payée en Orange Money et en Banque : le contrôle de fermeture
   montre les quatre modes, les écritures vont dans les bons journaux ;
-- « Emporté » (demande du client du 19/12/2026, 18.0.1.0.7) : juste après
+- « Emporté » (demande du client du 19/12/2026, 18.0.1.0.8) : juste après
   Espèces, sur un journal de banque « Emporté », visible par tous ; posé
   aussi sur une caisse dont les quatre sont déjà posés (18.0.1.0.6), caisse
   fermée ; caisse ouverte, il attend ; retiré par le client, pas remis ;
@@ -562,7 +562,7 @@ class TestModesPaiement(TransactionCase):
         self.assertNotIn(momo.journal_id, par_journal)
 
     # ------------------------------------------------------------------
-    # « Emporté » (demande du client du 19/12/2026, 18.0.1.0.7)
+    # « Emporté » (demande du client du 19/12/2026, 18.0.1.0.8)
     # ------------------------------------------------------------------
 
     def test_emporte_base_neuve(self):
@@ -682,8 +682,8 @@ class TestModesPaiement(TransactionCase):
                       self._registre())
 
     def test_emporte_deja_sur_la_caisse(self):
-        """« Take away », déjà sur la caisse : gardé tel quel, à sa place,
-        rien n'est créé."""
+        """« Take away », déjà sur la caisse, rangé au bout : repris tel
+        quel, rangé une fois juste après Espèces ; rien n'est créé."""
         self._revenir_a_0106()
         journal = self.env['account.journal'].create(
             {'name': "TA", 'type': 'bank', 'company_id': self.company.id})
@@ -693,10 +693,79 @@ class TestModesPaiement(TransactionCase):
         self.caisse.write({'payment_method_ids': [(4, du_client.id)]})
         bilan = self._mettre_a_niveau()
         self.assertEqual(self._modes().mapped('name'),
-                         ORDRE[:4] + ["Ardoise client", "Take away"])
+                         ORDRE[:4] + ["Take away", "Ardoise client"])
         self.assertFalse(self.Methodes.search([('name', '=', "Emporté")]))
-        self.assertNotIn("Emporté", bilan)
+        self.assertIn("Mode de paiement Emporté : votre mode « Take away » (journal « TA »), déjà "
+                      "sur la caisse, est repris tel quel ; aucun second mode « Emporté » n'est "
+                      "créé. Il est rangé juste après Espèces", bilan)
         self.assertIn('mode_emporte:%d' % self.caisse.id, self._registre())
+        # Déplacé ensuite par le client : laissé là.
+        du_client.sequence = 99
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._modes()[-1:], du_client)
+        self.assertNotIn("Emporté", bilan)
+
+    def _emporte_a_la_main(self, rang, type_journal='bank'):
+        """« Emporté » créé à la main comme le disait la fiche de réglages du
+        19/12/2026 : journal « Emporté » (type Banque), mode ajouté à la
+        caisse ; ``rang`` : sa place (après Espèces, ou en tête quand le
+        glisser-déposer de l'étape 8 n'a pas été fait)."""
+        self._revenir_a_0106()
+        journal = self.env['account.journal'].create(
+            {'name': "Emporté", 'type': type_journal, 'code': 'EMPM',
+             'company_id': self.company.id})
+        mode = self.env['pos.payment.method'].create(
+            {'name': "Emporté", 'journal_id': journal.id, 'company_id': self.company.id,
+             'is_cash_count': type_journal == 'cash', 'sequence': rang})
+        self.caisse.write({'payment_method_ids': [(4, mode.id)]})
+        return mode
+
+    def test_emporte_cree_a_la_main_selon_la_fiche(self):
+        """La fiche suivie jusqu'au bout (Emporté juste après Espèces) : la
+        mise à niveau le reprend, ne crée ni mode ni journal, ne déplace
+        rien."""
+        # Même rang qu'Espèces, créé après lui : juste après à l'écran.
+        mode = self._emporte_a_la_main(4)
+        self.assertEqual(self._modes().mapped('name'), ORDRE + ["Ardoise client"])
+        avant = [(m.id, m.sequence, m.journal_id.id) for m in self._modes()]
+        nb = (self.Methodes.search_count([]), self.env['account.journal'].search_count([]))
+        bilan = self._mettre_a_niveau()
+        self.assertEqual([(m.id, m.sequence, m.journal_id.id) for m in self._modes()], avant)
+        self.assertEqual((self.Methodes.search_count([]),
+                          self.env['account.journal'].search_count([])), nb)
+        self.assertIn("votre mode « Emporté » (journal « Emporté »), déjà sur la caisse, est "
+                      "repris tel quel ; aucun second mode « Emporté » n'est créé.", bilan)
+        self.assertNotIn("rangé juste après Espèces", bilan)
+        self.assertIn('mode_paiement:%d:emporte:%d' % (self.caisse.id, mode.id), self._registre())
+        bilan = self._mettre_a_niveau()
+        self.assertNotIn("Emporté", bilan)
+
+    def test_emporte_cree_a_la_main_en_tete(self):
+        """Ajouté à la main sans le glisser-déposer (Odoo le met en tête) :
+        repris et rangé juste après Espèces."""
+        mode = self._emporte_a_la_main(-1)
+        self.assertEqual(self._modes()[:1], mode)
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._modes().mapped('name'), ORDRE + ["Ardoise client"])
+        self.assertEqual(self.Methodes.search_count(
+            [('company_id', '=', self.company.id), ('name', '=', "Emporté")]), 1)
+        self.assertIn("Il est rangé juste après Espèces à l'écran de paiement (rechargez la "
+                      "caisse sur chaque tablette) : Orange Money, Mobile Money, Banque, "
+                      "Espèces, Emporté, puis Ardoise client (réservée au manager).", bilan)
+
+    def test_emporte_du_client_sur_un_journal_d_especes(self):
+        """« Emporté » créé à la main sur un journal d'ESPÈCES : jamais pris
+        pour Espèces ni doublé ; rangé après Espèces (sinon Odoo le
+        prendrait pour le tiroir compté) ; le bilan dit qu'Odoo ne le compte
+        pas à la fermeture."""
+        mode = self._emporte_a_la_main(-1, type_journal='cash')
+        bilan = self._mettre_a_niveau()
+        self.assertEqual(self._modes().mapped('name'), ORDRE + ["Ardoise client"])
+        self.assertEqual(self._modes().filtered('is_cash_count')[:1], self._mode("Espèces"))
+        self.assertEqual(self._mode("Emporté"), mode)
+        self.assertIn("Attention : il est sur un journal d'espèces. Odoo ne compte à la "
+                      "fermeture que le premier mode d'espèces de la caisse", bilan)
+        self.assertIn("Rien n'a été créé en double.", bilan)
 
     def test_emporte_journal_du_meme_nom_qui_ne_peut_pas_servir(self):
         """Un journal d'espèces « Emporté » du client : jamais pris ; le

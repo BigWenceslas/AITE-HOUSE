@@ -586,3 +586,47 @@ registry.category("web_tour.tours").add("AitePartsEgalesPourboireTour", {
             plusDImprimante(),
         ].flat(),
 });
+
+/** La monnaie ne se rend que sur les espèces payées (18.0.1.0.23,
+ * utils/monnaie.js) : 60 000 dus, 70 000 tapés sur « Bank » ; « Valider »
+ * est refusé (la fenêtre le dit), l'addition reste à payer. Corrigé à
+ * 60 000, puis payé 70 000 en espèces : 10 000 rendus, validé. */
+registry.category("web_tour.tours").add("AiteMonnaieHorsEspecesTour", {
+    steps: () =>
+        [
+            ...ouvrirLaTable("5", "2", ["Coca-Cola"]),
+            PaymentScreen.clickPaymentMethod("Bank"),
+            PaymentScreen.enterPaymentLineAmount("Bank", "70000"),
+            lignes([["Bank", 70000]]),
+            PaymentScreen.clickValidate(),
+            {
+                content: "la fenêtre dit que la monnaie se rend en espèces",
+                trigger: ".modal .modal-title:contains('La monnaie se rend en espèces')",
+            },
+            {
+                content: "elle dit le mode et le geste",
+                trigger: ".modal .modal-body:contains('Bank'):contains('tapez le montant restant dû')",
+            },
+            { content: "fermer", trigger: ".modal .modal-footer .btn-primary", run: "click" },
+            {
+                content: "toujours sur l'écran de paiement",
+                trigger: ".payment-screen:not(:has(.modal))",
+            },
+            Aite.verifier("l'addition n'est pas validée", () => {
+                const order = posmodel.get_order();
+                return order.state === "draft" || `état ${order.state}`;
+            }),
+            // Le montant exact sur la carte, puis la monnaie sur des espèces.
+            {
+                content: "supprimer la ligne de la carte",
+                trigger: ".paymentlines .paymentline.selected .delete-button",
+                run: "click",
+            },
+            PaymentScreen.clickPaymentMethod("Cash"),
+            PaymentScreen.enterPaymentLineAmount("Cash", "70000"),
+            lignes([["Cash", 70000]]),
+            imprimanteSimulee(),
+            ...valide(),
+            plusDImprimante(),
+        ].flat(),
+});

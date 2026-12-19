@@ -37,6 +37,7 @@ def _charger(nom):
 plan_salle, CHEMIN_SALLE = _charger('plan_salle')
 plan_ecrans, CHEMIN_ECRANS = _charger('plan_ecrans')
 plan_paiement, CHEMIN_PAIEMENT = _charger('plan_paiement')
+plan_societe, CHEMIN_SOCIETE_PY = _charger('plan_societe')
 
 # Zone du plan mesurée dans Chrome, barre, rangée des onglets des deux salles
 # (avec la phrase d'état) et légende déduites : aite_pos_restaurant
@@ -1679,8 +1680,12 @@ class TestModeEmporte(unittest.TestCase):
         for nom in ("Emporté", "EMPORTE", "emportés", "À emporter", "A emporter",
                     "Ventes à emporter", "Take away", "Takeaway", "Emporté Akwa"):
             self.assertEqual(cle({nom}), 'emporte', nom)
-        # Un mode d'espèces reste « Espèces », quel que soit son nom.
-        self.assertEqual(cle({"Emporté"}, especes=True), 'especes')
+        # Un mode d'espèces est « Espèces », quel que soit son nom… sauf
+        # « Emporté » (18.0.1.0.8 : créé à la main par le client sur un
+        # journal d'espèces, il n'est jamais pris pour Espèces ni doublé).
+        self.assertEqual(cle({"Emporté"}, especes=True), 'emporte')
+        self.assertEqual(cle({"Cash", "Espèces"}, especes=True), 'especes')
+        self.assertEqual(cle({"Caisse Akwa"}, especes=True), 'especes')
         for nom in ("Espèces", "Emporium", "Emportement", "Livraison"):
             self.assertIsNone(cle({nom}), nom)
 
@@ -1727,6 +1732,35 @@ class TestModeEmporte(unittest.TestCase):
         rangs = plan_paiement.ordre_des_modes(modes)
         apres = sorted(((i, rangs.get(i, r)) for i, r, _c in modes), key=lambda m: (m[1], m[0]))
         self.assertEqual([i for i, _r in apres], [8, 2, 9, 1, 20, 3])
+
+
+class TestEnteteDuTicket(unittest.TestCase):
+    """La société du client sur le ticket (18.0.1.0.8) : l'en-tête de la
+    caisse dit-il déjà le NIU ou le RC (la fiche de réglages du 19/12/2026) ?
+    Alors la pose ne les écrit pas dans la société (rien en double sur le
+    ticket). Même règle que ``enteteDit`` (aite_pos_restaurant, utils/ticket.js).
+    Valeurs FICTIVES."""
+
+    def test_fiche_de_reglages(self):
+        entete = "NIU : M000000000000X\nRC : RC/TEST/2026/B/0001"
+        self.assertTrue(plan_societe.entete_dit(entete, 'niu', "M000000000000X"))
+        self.assertTrue(plan_societe.entete_dit(entete, 'rc', "RC/TEST/2026/B/0001"))
+
+    def test_le_mot_entier(self):
+        dit = plan_societe.entete_dit
+        self.assertTrue(dit("niu: 1", 'niu'))
+        self.assertTrue(dit("RCCM : RC/TEST", 'rc'))
+        self.assertTrue(dit("Rc:X", 'rc'))
+        for entete in ("Bar de l'Arc, Merci", "Bureau du centre", "", None, False):
+            self.assertFalse(dit(entete, 'rc'), entete)
+            self.assertFalse(dit(entete, 'niu'), entete)
+
+    def test_le_numero_ecrit_autrement(self):
+        dit = plan_societe.entete_dit
+        self.assertTrue(dit("Identifiant M 0000-0000-0000 X", 'niu', "M000000000000X"))
+        self.assertTrue(dit("Registre RC / TEST / 2026 / B / 0001", 'rc', "RC-TEST-2026-B-0001"))
+        self.assertFalse(dit("Table 12", 'niu', "12"), "numéro trop court : pas cherché")
+        self.assertFalse(dit("Bienvenue", 'niu', "M000000000000X"))
 
 
 class TestPersonnesEmporter(unittest.TestCase):

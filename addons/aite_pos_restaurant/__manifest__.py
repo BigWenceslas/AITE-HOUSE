@@ -400,32 +400,53 @@ Les familles de la carte (18.0.1.0.14) :
   comme Odoo ; sur un Odoo plus ancien (celui du 19/03/2025), l'envoi
   n'est pas daté : rien ne change. Aucun changement de vue ni de données ;
   recharger la caisse sur chaque tablette après la mise à niveau.
-* la société en tête du ticket (18.0.1.0.22 ; demande du Messager du
+* la société en tête du ticket (18.0.1.0.23 ; demande du Messager du
   19/12/2026 : son NIU et son registre du commerce sur le ticket, pas de
   logo) : le même en-tête sert au ticket, à l'addition et au ticket
   d'entrée ou de sortie d'espèces.
 
   - au Cameroun (pays de la société, ou à défaut son pays fiscal), le
     numéro fiscal de la société (Paramètres → Sociétés, champ « N° TVA »)
-    s'imprime « NIU : … » ; Odoo imprimait « N° TVA : … » (le Cameroun n'a
-    pas de libellé propre dans Odoo). Un pays qui a son libellé garde celui
-    d'Odoo ;
+    s'imprime « NIU : … » ; Odoo imprimait « N° TVA : … » (« Numéro
+    d'identification fiscale : … » sur l'Odoo de mars 2025 : le Cameroun
+    n'a pas de libellé propre dans Odoo). Un pays qui a son libellé garde
+    celui d'Odoo ;
   - le registre du commerce de la société (Paramètres → Sociétés, champ
     « ID de la société », ``company_registry``), quand il est rempli,
     s'imprime sous le numéro fiscal : « RC : … » (Odoo ne l'imprimait
     pas) ;
+  - rien en double avec l'en-tête personnalisé de la caisse (Point de
+    Vente → Configuration → Paramètres, « En-tête & pied de page
+    personnalisés ») : quand il dit déjà le NIU (« NIU : … ») ou le RC
+    (« RC : … », « RCCM : … »), ou leur numéro, la ligne du numéro fiscal
+    ou du RC de la société n'est pas imprimée en plus (c'est ce qu'a fait
+    le Messager avec sa fiche de réglages du 19/12/2026) ;
   - le logo n'est plus imprimé quand la société n'a pas de vrai logo :
     aucun logo, ou le logo d'exemple « Your logo » posé par Odoo à la
     création de la base (champ d'Odoo ``uses_default_logo``, maintenant
-    chargé par la caisse). Un vrai logo s'imprime comme avant.
+    chargé par la caisse). Un vrai logo, ou une image posée par le client
+    (même une image blanche), s'imprime comme avant.
 
-  Aucun changement de vue ni de données ; recharger la caisse sur chaque
-  tablette après la mise à niveau. Code : static/src/utils/ticket.js,
-  static/src/overrides/receipt_header.js et .xml, models/res_company.py.
+  Code : static/src/utils/ticket.js, static/src/overrides/receipt_header.js
+  et .xml, models/res_company.py.
+* la monnaie se rend en espèces (18.0.1.0.23 ; contrôle du mode
+  « Emporté » du Messager) : Odoo enregistre la monnaie rendue sur le
+  premier mode d'espèces de la caisse, quel que soit le mode payé au-delà
+  de l'addition. Un montant tapé au-delà du dû sur un autre mode
+  (« Emporté », Orange Money, Banque…) faussait les deux comptes de la
+  fermeture : ce mode comptait le billet du client, les espèces la monnaie
+  sortie du tiroir. « Valider » est maintenant refusé quand la monnaie à
+  rendre dépasse ce qui a été payé en espèces ; la fenêtre dit de taper sur
+  ce mode le montant restant dû (ou de toucher Espèces). La monnaie d'une
+  part payée en espèces (« Partager à parts égales ») ne change pas. Code :
+  static/src/utils/monnaie.js, static/src/overrides/payment_screen.js.
+
+18.0.1.0.23 : aucun changement de vue ni de données ; recharger la caisse
+sur chaque tablette après la mise à niveau (« -u aite_pos_restaurant »).
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.22',
+    'version': '18.0.1.0.23',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

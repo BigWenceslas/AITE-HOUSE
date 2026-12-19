@@ -2286,7 +2286,8 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
   « lorsque l'on ajoute un nouvel article dans une commande déjà envoyée,
   ça ne part pas » ; R29, « Rien n'est parti : un autre poste a modifié
   cette table », à chaque toucher de « J'envoie »). Même version que la
-  case « Demander le nombre de personnes », pas encore livrée.
+  case « Demander le nombre de personnes ». Livrée dans les zips express
+  18.0.1.0.7 du 19/12/2026 (commit d834346).
   - **Cause** (reproduite) : Odoo 18 publié après mars 2025 date chaque
     envoi en cuisine ou au bar avec l'horloge de la tablette
     (`updateLastOrderChange` → `metadata.serverDate`), et son serveur
@@ -2342,7 +2343,8 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     de son Odoo, et l'heure des tablettes (« Date et heure automatiques »).
 - **`aite_resto_messager` 18.0.1.0.7 — le bilan de la mise à niveau dans le
   menu (19/12/2026)**. Même version que les tables à emporter sans nombre
-  de personnes, pas encore livrée.
+  de personnes. Livrée dans les zips express 18.0.1.0.7 du 19/12/2026
+  (commit d834346).
   - **Avant** : le bilan d'une installation ou d'une mise à niveau
     n'allait qu'au journal du serveur ; « Mettre à niveau » n'affiche rien,
     et le menu « Poser la carte Le Messager », que le LISEZMOI donnait comme
@@ -2396,10 +2398,12 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     montre « Dernière mise à niveau (version 18.0.1.0.7), le 19/12/2026 à
     06:20 : » et, depuis 39390da, la phrase des tables à emporter, puis
     « Ce que ce menu vient de faire : » ; elle défile.
-- **`aite_resto_messager` 18.0.1.0.7 — le mode de paiement « Emporté »
-  (19/12/2026)** (demande du client : l'argent reçu pour les ventes à
-  emporter, compté à part, visible par toute l'équipe). Même version, pas
-  encore livrée.
+- **`aite_resto_messager` 18.0.1.0.8 et `aite_resto_messager_demo`
+  18.0.1.0.7 — le mode de paiement « Emporté » (19/12/2026)** (demande du
+  client : l'argent reçu pour les ventes à emporter, compté à part, visible
+  par toute l'équipe). Zips 18.0.1.0.8 du 19/12/2026 (écrite d'abord en
+  18.0.1.0.7 ; ce numéro est celui des zips express faits depuis d834346,
+  qui n'ont pas Emporté).
   - **Le mode** : « Emporté », cinquième bouton de l'écran de paiement,
     juste après Espèces : Orange Money, Mobile Money, Banque, Espèces,
     Emporté, puis Ardoise client (manager). Visible par tous ; saisi à la
@@ -2416,30 +2420,50 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     premier. Un mode de banque, lui, a au contrôle de fermeture sa ligne, son
     montant à compter (prérempli) et son écart. L'argent d'Emporté n'entre
     donc pas dans le comptage des espèces. **Limite** : la monnaie rendue est
-    toujours enregistrée par Odoo sur le mode d'espèces ; sur Emporté, taper
-    le montant exact de l'addition (comme pour Orange Money, Mobile Money et
-    Banque).
+    toujours enregistrée par Odoo sur le mode d'espèces (une ligne négative
+    sur Espèces) ; sur Emporté, taper le montant restant dû (comme pour
+    Orange Money, Mobile Money et Banque). Depuis `aite_pos_restaurant`
+    18.0.1.0.23, « Valider » est refusé quand la monnaie à rendre dépasse les
+    espèces payées (fenêtre « La monnaie se rend en espèces », qui nomme le
+    mode). **Comptabilité** : les paiements d'Emporté restent « en cours »
+    sur le journal de banque « Emporté » jusqu'à ce que le comptable les
+    transfère en caisse ou les rapproche à la main (aucun relevé bancaire).
   - **La pose** suit les règles des quatre modes : caisse ouverte, Emporté
     attend (et le bilan le dit) ; posé une fois (registre `mode_emporte:` et
     `mode_paiement:<caisse>:emporte:<id>`) ; un mode « Emporté » déjà sur la
     caisse, ou un mode de la société du même nom, est repris ; un mode
     retiré par le client n'est pas remis ; l'ordre des boutons choisi par le
     client n'est pas réécrit : Emporté est rangé juste après Espèces sans
-    déplacer les autres. Un journal « Emporté » qui ne peut pas servir donne
+    déplacer les autres. Un « Emporté » créé à la main par le client (fiche
+    de réglages du 19/12/2026 : journal de banque « Emporté », ajouté à la
+    caisse, glissé sous Espèces) est repris tel quel, aucun second mode ni
+    journal ; s'il n'est pas juste après Espèces (Odoo met en tête un mode
+    ajouté à la main), il y est rangé une fois ; un « Emporté » du client sur
+    un journal d'ESPÈCES est reconnu comme Emporté (jamais pris pour
+    Espèces), gardé, et le bilan dit qu'Odoo ne le compte pas à la
+    fermeture et comment faire. Un journal « Emporté » qui ne peut pas servir donne
     « Emporté (2) ». Bilan : « Mode de paiement (votre demande du
     19/12/2026) — ajouté à la caisse … : Emporté, sur un nouveau journal de
     banque « Emporté » : l'argent des ventes à emporter, compté à part — au
     contrôle de fermeture, Emporté a sa ligne et son montant à compter, à
     côté des espèces ; il n'entre pas dans le comptage des espèces. »
-  - **L'écran de paiement** (`static/src/scss/paiement.scss`) : à partir de
-    720 points de large, une rangée de cinq boutons (six avec l'ardoise du
-    manager) ; en dessous, la grille d'Odoo (deux par rangée, le dernier
-    seul sur toute la largeur quand ils sont cinq).
+  - **L'écran de paiement** (`static/src/scss/paiement.scss`) : de 720 à
+    991 points de large, une rangée de cinq boutons (six avec l'ardoise du
+    manager), plus basse sous 500 points de haut (960 × 430, la tablette
+    avec les barres d'Android : total, boutons et « Valider » moins hauts,
+    la ligne du paiement et « Valider » visibles) ; en dessous de 720, la
+    grille d'Odoo (deux par rangée, le dernier seul sur toute la largeur
+    quand ils sont cinq) ; à partir de 992 points (ordinateur, disposition
+    d'Odoo à deux volets), deux colonnes de boutons moins hauts : à
+    1 280 × 800, la liste des modes défilait et cachait Emporté, Espèces
+    et l'ardoise ; maintenant tout est visible et « Valider » reste à
+    l'écran.
   - **Démonstration** (`aite_resto_messager_demo` 18.0.1.0.7) : une vente
     Emporté par jour, sur une table de la salle « À emporter », 1 personne.
-- **`aite_pos_restaurant` 18.0.1.0.22 et `aite_resto_messager` 18.0.1.0.7 —
-  la société du client sur le ticket (19/12/2026).** Mêmes versions, pas
-  encore livrées.
+- **`aite_pos_restaurant` 18.0.1.0.23 et `aite_resto_messager` 18.0.1.0.8 —
+  la société du client sur le ticket (19/12/2026).** Zips 18.0.1.0.8 du
+  19/12/2026 (écrite d'abord en 18.0.1.0.22 / 18.0.1.0.7, numéros pris par
+  les zips express).
   - **Le ticket** (générique, `aite_pos_restaurant`) : sous le nom de la
     société, « NIU : … » au lieu de « N° TVA : … » quand la société (ou son
     pays fiscal) est au Cameroun et que le pays n'a pas de libellé de TVA
@@ -2456,13 +2480,32 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     fois (registre `societe_client:`) le nom, le NIU et le RC sur la société
     de la caisse et vide son e-mail ; ensuite, plus jamais : ce que le
     client change (Paramètres → Sociétés) reste. Sans le fichier, rien ne
-    change ; fichier illisible ou nom déjà pris par une autre société : rien
-    n'est écrit et le bilan le dit. Bilan : « Société (fichier de la
-    livraison, posé une fois) : nom « … », NIU …, RC …, e-mail vidé. Le
-    ticket de caisse imprime sous le nom « NIU : … » et « RC : … ». Si vous
-    les changez ensuite (Paramètres → Sociétés), une mise à niveau ne les
-    remet pas. »
-  - **Vérifié** (C et D) : tests écrits avec des valeurs fictives (jamais le NIU ni
+    change ; fichier illisible (un BOM en tête est accepté) ou base à
+    plusieurs sociétés : rien n'est écrit et le bilan le dit. Bilan :
+    « Société (fichier de la livraison, posé une fois) : nom « … », NIU …
+    (champ « N° TVA »), RC … (champ « ID de la société »), e-mail vidé.
+    Après rechargement de la caisse sur chaque tablette, le ticket imprime
+    sous le nom « NIU : … » et « RC : … ». Si vous les changez ensuite
+    (Paramètres → Sociétés), une mise à niveau ne les remet pas. »
+  - **Le client qui a suivi la fiche de réglages du 19/12/2026** (« N° TVA »
+    vide, RC dans « ID de la société », « NIU : … » et « RC : … » dans
+    l'en-tête du ticket de la caisse, image blanche en logo) : rien n'est
+    imprimé deux fois ni défait. Le module ne pose pas un numéro que
+    l'en-tête d'une caisse de la société dit déjà (le mot « NIU » ou « RC »
+    en mot entier, sans casse, ou le numéro lui-même, sans espaces ni
+    ponctuation) : le bilan dit « Le NIU est déjà dans l'en-tête du ticket
+    de la caisse « … » … : il n'est pas écrit dans la société ». Un NIU ou un
+    RC déjà écrits dans la société sont gardés, même différents (« Votre NIU
+    « … », déjà écrit dans la société, est gardé »). Le ticket
+    (`aite_pos_restaurant`, `enteteDit`, `numeroFiscalAImprimer`) n'imprime
+    pas la ligne NIU ni la ligne RC de la société quand l'en-tête de la
+    caisse les dit déjà (sur l'Odoo de mars 2025, la ligne d'Odoo s'appelle
+    « Numéro d'identification fiscale » : même règle). Le logo du client,
+    même une image blanche, n'est jamais touché. Un NIU refusé par le
+    contrôle de TVA d'Odoo (`base_vat`) est posé sans ce contrôle, dans un
+    point de reprise à part (le nom et le RC restent posés), et le bilan le
+    dit.
+  - **Vérifié** (première version, commit 27aea45) : tests écrits avec des valeurs fictives (jamais le NIU ni
     le RC du client) : 9 tests d'Emporté (`tests/test_modes_paiement.py` :
     base neuve, mise à niveau depuis 18.0.1.0.6, caisse ouverte, retiré pas
     remis, ordre du client gardé, mode du client repris, déjà sur la
@@ -2500,6 +2543,61 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     rangé hors du dépôt) : « Restaurant Le Messager », « NIU : … »,
     « RC : … », sans logo. **Non essayé** sur la vraie tablette,
     l'imprimante du restaurant ni la base du client.
+  - **Corrigé après les deux contrôles** (logique ; écrans, ticket et
+    textes), zips 18.0.1.0.8 :
+    - monnaie rendue sur un autre mode qu'Espèces (Odoo la sort du tiroir
+      des Espèces, et la fermeture la comptait sur les espèces) : « Valider »
+      est refusé quand la monnaie dépasse les espèces payées
+      (`static/src/utils/monnaie.js`, `payment_screen.js`, fenêtre « La
+      monnaie se rend en espèces » qui nomme le mode). Rejeté pour « Parts
+      égales » : payer plus que sa part sur un mode autre qu'Espèces (payer
+      pour un autre) reste permis tant que l'addition n'est pas dépassée,
+      aucune monnaie n'est rendue ;
+    - un « Emporté » du client sur un journal d'espèces était pris pour
+      Espèces : il est reconnu comme Emporté (`plan_paiement.cle_du_mode`) ;
+    - base à plusieurs sociétés : rien n'est posé (avant : la société de la
+      caisse, avec le contrôle « nom déjà pris ») ;
+    - NIU refusé par `base_vat` : posé sans ce contrôle, à part, le nom et
+      le RC restent posés (avant : rien n'était posé) ;
+    - fichier de la société avec un BOM : lu ;
+    - fiche de réglages suivie : ni NIU ni RC en double (ci-dessus), un
+      « Emporté » créé à la main repris et rangé une fois après Espèces ;
+    - écran de paiement à partir de 992 points (ordinateur) : la liste des
+      modes défilait et cachait Emporté, Espèces et l'ardoise ; à 960 × 430,
+      la ligne du paiement et « Valider » ne tenaient pas ;
+    - textes : « mise à niveau » partout, espaces insécables devant « : »,
+      « ; », « » » et après « « » dans la fenêtre du bilan, « Après
+      rechargement de la caisse sur chaque tablette », manifestes, guide et
+      périmètre. Non changé : la liste des imprimantes de préparation, redite
+      à chaque bilan.
+  - **Revérifié (zips 18.0.1.0.8)** : tests sans Odoo 144, tous passent ;
+    bases neuves, `/aite_pos_restaurant,/aite_resto_messager`, 530 tests
+    (9 nouveaux : fiche de réglages, plusieurs sociétés, BOM, numéros
+    gardés, NIU refusé, trois « Emporté » créés à la main, ticket sans
+    doublon, monnaie hors espèces) : Odoo du client 3 échecs, Odoo récent
+    4 échecs, les connus (aucun nouveau), dont les tours de « J'envoie »
+    (`TestToursEnvoiHorloge`) sans échec ; après le dernier changement (le
+    RC déjà dans la société n'est plus signalé), `TestSocieteClient`,
+    `TestModesPaiement` et `TestToursTicketSociete` relancés : 47 tests,
+    aucun échec, sur les deux ; démonstration 12 tests sans échec sur les
+    deux. Mise à niveau réelle par `-u aite_pos_restaurant`, base de
+    production, sur les deux Odoo, depuis **d834346** (zips express
+    18.0.1.0.7), **39390da** (18.0.1.0.6) et **639b1f6** (18.0.1.0.5),
+    avec et sans le fichier de la société : caisse ouverte avec deux ventes,
+    mise à niveau, fermeture, mise à niveau (Emporté ajouté après Espèces,
+    un seul), mise à niveau sans changement, société renommée puis mise à
+    niveau (nom gardé) : 12 essais, 0 ERROR, versions 18.0.1.0.23 /
+    18.0.1.0.8. Depuis d834346 sur une base où la fiche de réglages a été
+    faite (valeurs fictives, une journée de ventes fermée) : un seul
+    « Emporté » (celui du client, même id, même journal), en-tête, N° TVA
+    vide, RC, logo (image blanche) inchangés, seconde mise à niveau sans
+    changement ; ticket de 80 mm en PDF avant et après identique (« NIU : … »
+    et « RC : … » une fois chacun). Captures (deviceScaleFactor 2) : écran
+    de paiement 600 × 960, 960 × 600 et 1 280 × 800, fermeture, bilan du
+    menu, « J'envoie » sur une tablette 10 minutes en retard (avant la
+    correction : R29 trois fois sur quatre ; après : quatre « Envoyé »,
+    aucune ligne « outdated »). **Non essayé** sur la vraie tablette,
+    l'imprimante du restaurant, la base du client ni Odoo Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

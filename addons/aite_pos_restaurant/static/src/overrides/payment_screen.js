@@ -39,13 +39,21 @@
  *   oublié (il se refait d'un toucher) ;
  * - « Annuler le partage » rend le comportement d'Odoo : les lignes déjà
  *   créées restent, la ligne suivante paie le reste dû ; il n'est plus
- *   proposé quand toutes les parts sont encaissées. */
+ *   proposé quand toutes les parts sont encaissées.
+ *
+ * Monnaie rendue (18.0.1.0.23, utils/monnaie.js) : « Valider » est refusé
+ * quand la monnaie à rendre dépasse ce qui a été payé en espèces (un
+ * montant tapé au-delà du dû sur « Emporté », Orange Money, Banque…) :
+ * Odoo la sortirait du tiroir des Espèces et le mode payé compterait le
+ * billet donné ; les deux comptes de la fermeture seraient faux. */
 import { patch } from "@web/core/utils/patch";
 import { floatIsZero } from "@web/core/utils/numbers";
+import { AlertDialog } from "@web/core/confirmation_dialog/confirmation_dialog";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { makeAwaitable } from "@point_of_sale/app/store/make_awaitable_dialog";
 import { AitePartsPopup } from "@aite_pos_restaurant/components/parts_popup/parts_popup";
 import { TEXTES } from "@aite_pos_restaurant/utils/messages";
+import { monnaieHorsEspeces } from "@aite_pos_restaurant/utils/monnaie";
 import { partagePossible, pasDuPartage } from "@aite_pos_restaurant/utils/parts_egales";
 
 patch(PaymentScreen.prototype, {
@@ -207,6 +215,30 @@ patch(PaymentScreen.prototype, {
             order.update({ employee_id: this.pos.get_cashier() });
         }
         return super.validateOrder(...arguments);
+    },
+
+    /** La monnaie ne se rend que sur les espèces payées (voir en tête). */
+    async _isOrderValid(isForceValidate) {
+        const order = this.currentOrder;
+        if (this.pos.aiteActif && order) {
+            const lignes = order.payment_ids || [];
+            const especes = lignes
+                .filter((ligne) => ligne.payment_method_id?.is_cash_count)
+                .reduce((total, ligne) => total + ligne.get_amount(), 0);
+            const monnaie = order.get_change();
+            if (monnaieHorsEspeces(monnaie, especes, this.pos.currency.rounding) > 0) {
+                const autre = lignes.filter(
+                    (ligne) => !ligne.payment_method_id?.is_cash_count && ligne.get_amount() > 0
+                );
+                const mode = autre.at(-1)?.payment_method_id?.name || "";
+                this.dialog.add(AlertDialog, {
+                    title: TEXTES.monnaieHorsEspecesTitre,
+                    body: TEXTES.monnaieHorsEspeces(this.env.utils.formatCurrency(monnaie), mode),
+                });
+                return false;
+            }
+        }
+        return super._isOrderValid(...arguments);
     },
 
     /** Odoo 18 publié avant le 07/04/2025 (commit 70416c427, paquets Debian)

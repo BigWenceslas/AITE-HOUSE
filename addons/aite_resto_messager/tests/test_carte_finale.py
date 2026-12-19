@@ -262,7 +262,8 @@ class TestCarteFinale(TransactionCase):
         action = self.env['aite.resto.messager.carte'].action_poser_carte()
         # Ce que le menu vient de faire (avant, le bilan gardé de
         # l'installation, voir test_bilan_memorise.py).
-        message = action['params']['message'].split("Ce que ce menu vient de faire :\n")[1]
+        message = action['params']['message'].replace('\u00a0', ' ').split(
+            "Ce que ce menu vient de faire :\n")[1]
         self.assertIn("%s : Carte posée : 199 produits en 41 familles (dont 1 hors caisse en "
                       "attendant son prix : Salade au thon) ; salle « Salle » : 47 tables ; salle "
                       "« À emporter » : 40 tables."
@@ -309,4 +310,5 @@ class TestCarteFinale(TransactionCase):
         resultat = action.with_user(manager).with_context(
             allowed_company_ids=self.env.company.ids).run()
         self.assertEqual(resultat['tag'], 'display_notification')
-        self.assertIn("Carte posée : 199 produits", resultat['params']['message'])
+        self.assertIn("Carte posée : 199 produits",
+                      resultat['params']['message'].replace('\u00a0', ' '))

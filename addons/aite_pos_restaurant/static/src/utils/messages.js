@@ -256,6 +256,14 @@ export const TEXTES = {
         `Part ${rang} sur ${nombre}${ESP}: ${montant} (${especes} en espèces)`,
     /** Une part intermédiaire payée en espèces au-delà de la part. */
     monnaieARendre: (montant) => `Monnaie à rendre${ESP}: ${montant}`,
+    /** « Valider » refusé : de la monnaie à rendre au-delà des espèces
+     * payées (utils/monnaie.js). */
+    monnaieHorsEspecesTitre: "La monnaie se rend en espèces",
+    monnaieHorsEspeces: (monnaie, mode) =>
+        `Monnaie à rendre${ESP}: ${monnaie}. Odoo la sort du tiroir des Espèces, ` +
+        `mais elle vient d'un paiement sur «${ESP}${mode}${ESP}». ` +
+        `Sur «${ESP}${mode}${ESP}», tapez le montant restant dû, pas le billet ` +
+        "donné par le client. Si le client paie en espèces, touchez Espèces.",
     partsReglees: (nombre) => `Les ${nombre} parts sont encaissées. Validez le paiement.`,
     additionReglee: "Toute l'addition est encaissée. Validez le paiement.",
     annulerLePartage: "Annuler le partage",

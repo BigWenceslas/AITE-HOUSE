@@ -23,7 +23,7 @@ NODE = shutil.which('node')
 
 ESSAIS = r'''
 import assert from "node:assert/strict";
-import { logoAImprimer, texteNiu, texteRc } from "./ticket.mjs";
+import { enteteDit, logoAImprimer, numeroFiscalAImprimer, texteNiu, texteRc } from "./ticket.mjs";
 
 const ESP = "\u00a0";
 const CM = { code: "CM", vat_label: false };
@@ -70,6 +70,35 @@ essai("logo : pas imprimé sans vrai logo, imprimé sinon", () => {
     assert.equal(logoAImprimer(undefined), true);
 });
 
+essai("en-tête de la caisse qui dit déjà le NIU ou le RC : rien en double", () => {
+    // La fiche de réglages du 19/12/2026 : deux lignes dans l'en-tête.
+    const entete = "NIU : M000000000000X\nRC : RC/TEST/2026/B/0001";
+    const societe = { vat: "M000000000000X", company_registry: "RC/TEST/2026/B/0001", country_id: CM };
+    assert.equal(numeroFiscalAImprimer(societe, entete), false);
+    assert.equal(texteRc(societe, entete), "");
+    // Sans en-tête : les deux lignes.
+    assert.equal(numeroFiscalAImprimer(societe, ""), true);
+    assert.equal(numeroFiscalAImprimer(societe, false), true);
+    assert.equal(texteRc(societe, undefined), `RC${ESP}: RC/TEST/2026/B/0001`);
+    // Pas de numéro : pas de ligne.
+    assert.equal(numeroFiscalAImprimer({ vat: "" }, ""), false);
+});
+
+essai("enteteDit : le mot entier, ou le numéro", () => {
+    assert.equal(enteteDit("niu: 123", "niu"), true);
+    assert.equal(enteteDit("RCCM : RC/TEST", "rc"), true);
+    assert.equal(enteteDit("Rc:X", "rc"), true);
+    // Pas dans un autre mot : « Arc », « Bureau », « Merci ».
+    assert.equal(enteteDit("Bar de l'Arc, Merci", "rc"), false);
+    assert.equal(enteteDit("Bureau du centre", "niu"), false);
+    // Le numéro seul, écrit autrement (espaces, tirets).
+    assert.equal(enteteDit("Identifiant M 0000-0000-0000 X", "niu", "M000000000000X"), true);
+    assert.equal(enteteDit("Registre RC / TEST / 2026 / B / 0001", "rc", "RC-TEST-2026-B-0001"), true);
+    // Un numéro trop court n'est pas cherché.
+    assert.equal(enteteDit("Table 12", "niu", "12"), false);
+    assert.equal(enteteDit("", "niu", "M000000000000X"), false);
+});
+
 let echecs = 0;
 for (const [nom, f] of essais) {
     try {
@@ -97,7 +126,7 @@ class TestTicketJs(unittest.TestCase):
             sortie = subprocess.run([NODE, essais], capture_output=True, text=True, timeout=60,
                                     cwd=dossier)
         self.assertEqual(sortie.returncode, 0, sortie.stdout + sortie.stderr)
-        self.assertIn("6/6", sortie.stdout)
+        self.assertIn("8/8", sortie.stdout)
 
 
 if __name__ == '__main__':

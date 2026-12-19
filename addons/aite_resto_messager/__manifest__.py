@@ -24,9 +24,10 @@ Il pose ensuite, une seule fois :
 
 * la société « Restaurant Le Messager », à Douala, seulement si elle porte
   encore un nom par défaut à la première pose (un vrai nom n'est jamais
-  changé, et jamais deux sociétés du même nom) ; avec le zip de production
-  du client seulement, son nom, son NIU et son registre du commerce (voir
-  « La société du client sur le ticket — 18.0.1.0.7 ») ;
+  changé, et jamais deux sociétés du même nom), sauf le fichier de la
+  livraison : avec le zip de production du client seulement, son nom, son
+  NIU et son registre du commerce, posés une fois (voir « La société du
+  client sur le ticket — 18.0.1.0.8 ») ;
 * la caisse « Restaurant » au service à table contrôlé, avec DEUX salles
   (un onglet par salle sur la caisse) :
 
@@ -66,7 +67,8 @@ Il pose ensuite, une seule fois :
   Banque, Espèces, Emporté** (puis l'ardoise, réservée au manager), tous
   saisis à la main, sans liaison avec l'opérateur ni terminal (« Emporté » :
   l'argent des ventes à emporter, compté à part, sur un journal de banque
-  « Emporté » ; voir « Le mode de paiement « Emporté » — 18.0.1.0.7 ») : « Espèces » (journal d'espèces) et « Mobile Money » (journal de
+  « Emporté » ; voir « Le mode de paiement « Emporté » — 18.0.1.0.8 ») :
+  « Espèces » (journal d'espèces) et « Mobile Money » (journal de
   banque « Mobile Money ») sont ceux de la caisse ; « Orange Money » est sur
   un journal de banque « Orange Money » (créé s'il manque) et « Banque » sur
   le journal de banque de la société créé avec le plan comptable (les
@@ -166,80 +168,6 @@ les tablettes le voient au prochain chargement de la caisse. Mise à niveau :
 jour, la pose ne fait rien et la notification demande « -u
 aite_pos_restaurant ». Rejouée, elle ne réécrit rien.
 
-Le mode de paiement « Emporté » — 18.0.1.0.7
---------------------------------------------
-
-Demande du client du 19/12/2026 : un mode de paiement « Emporté » pour
-l'argent des ventes à emporter, reçu comme les autres mais compté à part
-(ces ventes se voient séparées à la fermeture de caisse et dans les
-rapports), visible par tous, placé juste après Espèces. Une fois, sur la
-caisse du module, caisse fermée :
-
-* le mode « Emporté » est ajouté, saisi à la main, sans terminal, visible
-  par la caissière comme par le manager (il n'est pas réservé au manager
-  comme l'ardoise) ; l'écran de paiement montre, dans cet ordre : Orange
-  Money, Mobile Money, Banque, Espèces, Emporté, puis Ardoise client
-  (manager). Seul « Emporté » prend sa place, juste après Espèces ; l'ordre
-  des autres modes ne change pas (si vous avez mis Espèces en tête, Emporté
-  vient en deuxième) ;
-* il est sur un journal de BANQUE « Emporté », à lui (repris s'il existe et
-  qu'aucun autre mode de la caisse ne l'a ; créé sinon, jamais du nom d'un
-  de vos journaux : « Emporté (2) »). Pourquoi pas un second mode
-  d'espèces : Odoo 18 accepte un second mode d'espèces sur une caisse, avec
-  son propre journal de caisse, mais ne compte à la fermeture que le
-  premier (« Espèces ») : le second n'y aurait ni champ de comptage ni
-  écart (vérifié sur les deux versions d'Odoo 18 essayées). Un mode de
-  banque, lui, a au contrôle de fermeture sa ligne (le total des ventes
-  Emporté), son champ de comptage, prérempli, et son écart. Conséquence :
-  l'argent d'Emporté n'entre pas dans le comptage des espèces ; gardez-le
-  à part et comptez-le à part. Comme sur Orange Money, Mobile Money et
-  Banque, Odoo rend la monnaie en espèces : tapez sur Emporté le montant de
-  l'addition, pas le billet donné ;
-* les ventes payées en Emporté sont dans les rapports de session et
-  l'analyse des ventes sous leur nom, à part des espèces ; en comptabilité,
-  sur le journal « Emporté » ;
-* un mode à vous déjà sur la caisse sous ce nom (« Emporté », « À
-  emporter », « Take away »…) est gardé tel quel, à sa place ; hors de la
-  caisse, il est repris s'il peut servir (sinon il reste tel quel, un mode
-  est créé à côté et la notification le dit).
-
-Caisse ouverte pendant la mise à niveau : rien n'est changé (Odoo refuse de
-changer les modes d'une caisse ouverte) ; la notification le dit : fermez
-la caisse, puis relancez « Poser la carte Le Messager » (Point de Vente →
-Configuration) ou la mise à niveau. Ensuite le mode est à vous : retiré de
-la caisse, il n'est pas remis (la notification le dit) ; déplacé ou
-renommé, il est laissé tel quel (registre mode_emporte:<caisse>). Après la
-mise à niveau : recharger la caisse sur chaque tablette. Sur une tablette
-(720 points de large ou plus), les cinq boutons tiennent sur une rangée
-(six avec l'ardoise pour le manager) ; tenue droite (600 × 960), deux
-colonnes, Emporté seul sur la troisième rangée.
-
-La société du client sur le ticket — 18.0.1.0.7
------------------------------------------------
-
-Le zip de PRODUCTION du client contient un fichier
-data/societe_client.json (nom « Restaurant Le Messager », NIU, registre du
-commerce, e-mail vide). Ce fichier n'est pas dans le dépôt git du module ni
-dans le zip avec données de test : sans lui, rien ne change. Avec lui, une
-fois (à l'installation ou à la mise à niveau), sur la société de la caisse :
-
-* nom, NIU (champ « N° TVA » d'Odoo, ``vat`` : au Cameroun, le numéro
-  d'identifiant unique ; Odoo n'a pas de contrôle de ce numéro pour le
-  Cameroun, il est posé tel quel) et registre du commerce (champ « ID de
-  la société », ``company_registry``) posés ; e-mail vidé (rien n'est
-  imprimé). Le nom n'est pas posé s'il est déjà celui d'une autre société
-  de la base ;
-* la notification dit ce qui a été posé ; ensuite ces champs sont à vous :
-  changés dans Paramètres → Sociétés, une mise à niveau ne les réécrit
-  jamais (registre societe_client:<société>) ;
-* le ticket de caisse imprime sous le nom « NIU : … » et « RC : … », et
-  plus le logo d'exemple « Your logo » d'Odoo (aite_pos_restaurant
-  18.0.1.0.22 ; un vrai logo, ajouté ensuite dans Paramètres → Sociétés,
-  s'imprime). Recharger la caisse sur chaque tablette.
-
-Un fichier illisible n'est pas posé (la notification le dit, la pose
-suivante réessaie).
-
 Le bilan de la mise à niveau dans le menu — 18.0.1.0.7
 ------------------------------------------------------
 
@@ -273,6 +201,109 @@ renvoie au journal du serveur. La fenêtre du bilan va à la ligne entre les
 sociétés et entre les deux bilans, s'élargit (640 points au plus) et défile
 quand le bilan est plus haut que l'écran ; elle reste ouverte jusqu'à ce
 qu'on la ferme.
+
+Le mode de paiement « Emporté » — 18.0.1.0.8
+--------------------------------------------
+
+Demande du client du 19/12/2026 : un mode de paiement « Emporté » pour
+l'argent des ventes à emporter, reçu comme les autres mais compté à part
+(ces ventes se voient séparées à la fermeture de caisse et dans les
+rapports), visible par tous, placé juste après Espèces. Une fois, sur la
+caisse du module, caisse fermée :
+
+* le mode « Emporté » est ajouté, saisi à la main, sans terminal, visible
+  par la caissière comme par le manager (il n'est pas réservé au manager
+  comme l'ardoise) ; l'écran de paiement montre, dans cet ordre : Orange
+  Money, Mobile Money, Banque, Espèces, Emporté, puis Ardoise client
+  (manager). Seul « Emporté » prend sa place, juste après Espèces ; l'ordre
+  des autres modes ne change pas (si vous avez mis Espèces en tête, Emporté
+  vient en deuxième) ;
+* il est sur un journal de BANQUE « Emporté », à lui (repris s'il existe et
+  qu'aucun autre mode de la caisse ne l'a ; créé sinon, jamais du nom d'un
+  de vos journaux : « Emporté (2) »). Pourquoi pas un second mode
+  d'espèces : Odoo 18 accepte un second mode d'espèces sur une caisse, avec
+  son propre journal de caisse, mais ne compte à la fermeture que le
+  premier (« Espèces ») : le second n'y aurait ni champ de comptage ni
+  écart (vérifié sur les deux versions d'Odoo 18 essayées). Un mode de
+  banque, lui, a au contrôle de fermeture sa ligne (le total des ventes
+  Emporté), sa case de comptage, préremplie (« Emporté Nombre », ou
+  « Emporté Comptage » selon la version d'Odoo : tapez-y le montant compté
+  de l'argent d'Emporté), et son écart. Conséquence : l'argent d'Emporté
+  n'entre pas dans le comptage des espèces ; gardez-le à part et
+  comptez-le à part ;
+* la monnaie se rend en espèces : Odoo sort la monnaie du tiroir des
+  Espèces. Sur Emporté, tapez le montant restant dû, pas le billet donné ;
+  la caisse refuse maintenant « Valider » quand la monnaie à rendre dépasse
+  les espèces payées (aite_pos_restaurant 18.0.1.0.23) ;
+* les ventes payées en Emporté sont dans les rapports de session et
+  l'analyse des ventes sous leur nom, à part des espèces ; en comptabilité,
+  sur le journal « Emporté » : les paiements y restent « en cours » jusqu'à
+  ce que le comptable les transfère en caisse ou les rapproche à la main
+  (c'est de l'argent liquide, aucun relevé bancaire ne les rapprochera) ;
+* un mode « Emporté » que vous avez créé vous-même (« Emporté », « À
+  emporter », « Take away »…, comme le disait la fiche de réglages du
+  19/12/2026) est repris : déjà sur la caisse, il est gardé tel quel, sans
+  second mode ni second journal, et rangé une fois juste après Espèces s'il
+  n'y est pas (Odoo le met en tête quand on l'ajoute à la main) ; sur un
+  journal d'espèces, il est gardé aussi, et la notification dit qu'Odoo ne
+  le compte pas à la fermeture ; hors de la caisse, il est repris s'il peut
+  servir (sinon il reste tel quel, un mode est créé à côté et la
+  notification le dit).
+
+Caisse ouverte pendant la mise à niveau : rien n'est ajouté (Odoo refuse de
+changer les modes d'une caisse ouverte) ; la notification le dit : fermez
+la caisse, puis relancez « Poser la carte Le Messager » (Point de Vente →
+Configuration) ou la mise à niveau. Ensuite le mode est à vous : retiré de
+la caisse, il n'est pas remis (la notification le dit) ; déplacé ou
+renommé, il est laissé tel quel (registre mode_emporte:<caisse>). Après la
+mise à niveau : recharger la caisse sur chaque tablette. Écran de paiement :
+de 720 à 991 points de large (la tablette couchée, 960 × 600), les cinq
+boutons tiennent sur une rangée (six avec l'ardoise pour le manager) ;
+tenue droite (600 × 960), deux colonnes, Emporté seul sur la troisième
+rangée pour la caissière, à côté de l'ardoise pour le manager ; à partir
+de 992 points (un écran d'ordinateur, 1280 × 800), les modes sont sur deux
+colonnes à gauche, moins hauts, et « Valider » reste à l'écran.
+
+La société du client sur le ticket — 18.0.1.0.8
+-----------------------------------------------
+
+Le zip de PRODUCTION du client contient un fichier
+data/societe_client.json (nom « Restaurant Le Messager », NIU, registre du
+commerce, e-mail vide). Ce fichier n'est pas dans le dépôt git du module ni
+dans le zip avec données de test : sans lui, rien ne change. Avec lui, une
+fois (à l'installation ou à la mise à niveau), sur la société de la caisse,
+quand la base n'a qu'une société (sinon rien n'est posé : on ne sait pas
+laquelle est le restaurant, la notification le dit) :
+
+* le nom est posé ; l'e-mail est vidé (rien n'est imprimé) ;
+* le NIU (champ « N° TVA » d'Odoo, ``vat`` : au Cameroun, le numéro
+  d'identifiant unique) et le registre du commerce (champ « ID de la
+  société », ``company_registry``) sont posés s'ils sont vides. Un numéro
+  déjà écrit par vous est gardé (la notification le dit s'il diffère). Pas
+  quand l'en-tête du ticket de la caisse les dit déjà : la fiche de
+  réglages du 19/12/2026 vous a fait écrire « NIU : … » et « RC : … » dans
+  l'en-tête personnalisé de la caisse et laisser « N° TVA » vide ; ils ne
+  sont alors pas écrits dans la société, et le ticket ne les imprime
+  qu'une fois. L'en-tête de la caisse et le logo ne sont jamais touchés ;
+* Odoo n'a pas de contrôle de ce numéro pour le Cameroun : il est posé tel
+  quel. Si un contrôle d'Odoo le refuse (base_vat, pour une société d'un
+  autre pays), le nom et le RC sont posés quand même, et le NIU sans ce
+  contrôle ; la notification le dit ;
+* la notification dit ce qui a été posé ; ensuite ces champs sont à vous :
+  changés dans Paramètres → Sociétés, une mise à niveau ne les réécrit
+  jamais (registre societe_client:<société>) ;
+* le ticket de caisse imprime sous le nom « NIU : … » et « RC : … », et
+  plus le logo d'exemple « Your logo » d'Odoo (aite_pos_restaurant
+  18.0.1.0.23 ; un vrai logo, ou l'image blanche de la fiche de réglages,
+  s'imprime comme avant). Recharger la caisse sur chaque tablette.
+
+Un fichier illisible n'est pas posé (la notification le dit, la pose
+suivante réessaie) ; un fichier enregistré avec une marque d'ordre (BOM) se
+lit.
+
+Mise à niveau en 18.0.1.0.8 : « -u aite_pos_restaurant », depuis une base
+installée avec les zips 18.0.1.0.2 à 18.0.1.0.7 ; la notification du
+menu « Poser la carte Le Messager » dit ce qui a été fait.
 
 Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou 18.0.1.0.5 — 18.0.1.0.6
 ----------------------------------------------------------------------
@@ -578,7 +609,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.7',
+    'version': '18.0.1.0.8',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
@@ -590,8 +621,9 @@ ensemble (manifeste ``excludes`` et message en français).
         'data/carte_data.xml',
         'views/carte_views.xml',
     ],
-    # L'écran de paiement : les quatre modes sur une rangée (18.0.1.0.6) ;
-    # le bilan du menu « Poser la carte Le Messager » lisible (18.0.1.0.7).
+    # L'écran de paiement : les modes sur une rangée (18.0.1.0.6 ; cinq avec
+    # « Emporté », 18.0.1.0.8) ; le bilan du menu « Poser la carte Le
+    # Messager » lisible (18.0.1.0.7).
     'assets': {
         'point_of_sale._assets_pos': ['aite_resto_messager/static/src/**/*'],
         'web.assets_backend': ['aite_resto_messager/static/backend/bilan.scss'],

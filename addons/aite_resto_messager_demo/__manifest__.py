@@ -64,7 +64,7 @@ et 206 à 211 retirées ; salle « À emporter » de 40 tables, 300 à 339) ; le
 données de test ne changent pas (les ventes de test sont aux tables 1 à 10,
 qui restent).
 
-18.0.1.0.7 : suit aite_resto_messager 18.0.1.0.7 (le mode de paiement
+18.0.1.0.7 : suit aite_resto_messager 18.0.1.0.8 (le mode de paiement
 « Emporté », juste après Espèces : l'argent des ventes à emporter, compté à
 part). Sur une base neuve, chaque journée de test a une vente à emporter
 payée en Emporté, à une table de la salle « À emporter » (une personne) :

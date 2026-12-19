@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""La société sur le ticket de caisse (18.0.1.0.22).
+"""La société sur le ticket de caisse (18.0.1.0.23).
 
 La caisse charge déjà le nom, le N° TVA (``vat``), le registre du commerce
 (``company_registry``) et le pays de la société ; elle charge en plus

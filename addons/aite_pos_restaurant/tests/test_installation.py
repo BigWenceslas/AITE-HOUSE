@@ -87,7 +87,7 @@ class TestInstallation(RestaurantCommon):
             # 18.0.1.0.6), installée dans la même base, pose aussi sur la
             # caisse de la société neuve les deux modes de plus que son
             # client a demandés (réponse à Q56 du 18/12/2026), et « Emporté »
-            # (18.0.1.0.7, sa demande du 19/12/2026) : le reste du test vaut
+            # (18.0.1.0.8, sa demande du 19/12/2026) : le reste du test vaut
             # pour Espèces et Mobile Money.
             ajoutes = modes.filtered(lambda m: m.name in ("Orange Money", "Banque", "Emporté"))
             self.assertEqual(sorted(ajoutes.mapped('name')), ["Banque", "Emporté", "Orange Money"])

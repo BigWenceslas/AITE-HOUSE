@@ -39,7 +39,8 @@ class TestBilanMemorise(TransactionCase):
         action = self.Carte.with_context(**contexte).action_poser_carte()
         self.assertEqual(action['tag'], 'display_notification')
         self.assertEqual(action['params']['className'], 'o_aite_bilan_carte')
-        return action['params']['message']
+        # Les espaces insécables de la fenêtre (18.0.1.0.8) lues comme des espaces.
+        return action['params']['message'].replace('\u00a0', ' ')
 
     def test_l_installation_a_garde_son_bilan(self):
         """La base de test vient d'être installée : son bilan est gardé, et
@@ -121,6 +122,7 @@ class TestBilanMemorise(TransactionCase):
                        {'societe': None, 'texte': "Pour toute la base."}]}))
         message = self.Carte.with_context(
             allowed_company_ids=[self.env.company.id]).action_poser_carte()['params']['message']
+        message = message.replace('\u00a0', ' ')
         dernier = message.split(SEPARATION)[0]
         self.assertNotIn(autre.name, message)
         self.assertIn("Ma société : posé.\nPour toute la base.", dernier)
@@ -130,7 +132,7 @@ class TestBilanMemorise(TransactionCase):
             'lignes': [{'societe': autre.id, 'texte': "Société hors de mes droits : posé."}]}))
         message = self.Carte.with_context(
             allowed_company_ids=[self.env.company.id], tz='Africa/Douala',
-        ).action_poser_carte()['params']['message']
+        ).action_poser_carte()['params']['message'].replace('\u00a0', ' ')
         self.assertTrue(message.startswith(
             "Dernière mise à niveau, le 19/12/2026 à 08:52 : rien pour vos sociétés."
             + SEPARATION), message)

@@ -26,7 +26,7 @@ Tous saisis à la main, sans liaison avec l'opérateur ni terminal.
   (après les quatre) ; un mode posé par le module puis retiré par le client
   n'est pas remis.
 
-Le mode « Emporté » (demande du client du 19/12/2026, 18.0.1.0.7) : l'argent
+Le mode « Emporté » (demande du client du 19/12/2026, 18.0.1.0.8) : l'argent
 des ventes à emporter, reçu comme les autres, mais compté à part (le client
 veut voir ces ventes séparées à la fermeture de caisse et dans les
 rapports), visible par tous, JUSTE APRÈS Espèces : Orange Money, Mobile
@@ -50,7 +50,7 @@ MODES = (
 )
 ORDRE = tuple(cle for cle, _nom in MODES)
 NOMS = dict(MODES)
-# « Emporté » (18.0.1.0.7), juste après Espèces : posé à part des quatre
+# « Emporté » (18.0.1.0.8), juste après Espèces : posé à part des quatre
 # (models/carte.py, ``_poser_mode_emporte``), mais rangé et reconnu avec eux.
 EMPORTE = 'emporte'
 ORDRE_ECRAN = ORDRE + (EMPORTE,)
@@ -100,10 +100,15 @@ def cle_du_mode(noms, especes=False):
     commence par un alias compte (« Orange Money Douala », « Mobile money
     MTN », « Banque Atlantique ») ; « Carte bancaire », « Virement » ou le
     seul nom d'une banque (« Afriland ») ne sont pas reconnus. « Emporté »
-    (« À emporter », « Take away ») est reconnu aussi (18.0.1.0.7)."""
-    if especes:
-        return 'especes'
+    (« À emporter », « Take away ») est reconnu aussi (18.0.1.0.8), MÊME sur
+    un mode d'espèces : un client qui l'a créé lui-même sur un journal
+    d'espèces garde son mode, qui n'est jamais pris pour « Espèces »."""
     normalises = {nom_normalise(nom) for nom in noms if nom}
+    if especes:
+        if any(_porte_l_alias(nom, alias) for nom in normalises
+               for alias in ALIAS[EMPORTE]):
+            return EMPORTE
+        return 'especes'
     for cle in ORDRE_ECRAN:
         for alias in ALIAS.get(cle, ()):
             if any(_porte_l_alias(nom, alias) for nom in normalises):

@@ -1026,6 +1026,20 @@ class TestToursPartsEgales(AiteToursModeCommon):
                           for p in addition.payment_ids if p.is_change], [("Cash", -2499)])
         self.assertEqual(addition.aite_parts_egales, 2)
 
+    def test_monnaie_hors_especes_refusee(self):
+        """60 000 dus, 70 000 tapés sur la carte : « Valider » refusé (Odoo
+        aurait sorti 10 000 du tiroir des espèces, la carte aurait compté
+        70 000). Payé ensuite 70 000 en espèces : 10 000 rendus en espèces."""
+        self._en_francs_cfa()
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteMonnaieHorsEspecesTour', login='pos_user')
+        addition = self._addition(5)
+        self.assertEqual(addition.state, 'paid')
+        self.assertEqual(addition.amount_total, 60000)
+        self.assertEqual(self._paiements(addition), [("Cash", 70000)])
+        self.assertEqual([(p.payment_method_id.name, p.amount)
+                          for p in addition.payment_ids if p.is_change], [("Cash", -10000)])
+
     def test_parts_egales_annuler(self):
         """Un paiement avant le partage, retour au panier, puis « Annuler le
         partage » : Odoo reprend la main ; le ticket ne parle pas de partage."""
@@ -2275,3 +2289,19 @@ class TestToursTicketSociete(AiteToursModeCommon):
         self.assertFalse(societe.uses_default_logo)
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteTicketVraiLogoTour', login='pos_user')
+
+    def test_fiche_de_reglages_rien_en_double(self):
+        """La fiche de réglages du 19/12/2026 suivie : « NIU : … » et « RC :
+        … » écrits dans l'en-tête personnalisé de la caisse, le RC aussi
+        dans la société (« ID de la société »), une image blanche en logo ;
+        et le N° TVA rempli en plus. Le NIU et le RC ne s'impriment qu'une
+        fois (ceux de l'en-tête) ; l'image du client est gardée."""
+        image = io.BytesIO()
+        Image.new('RGB', (200, 10), (255, 255, 255)).save(image, 'PNG')
+        societe = self._societe(vat="M000000000000X", company_registry="RC/TEST/2026/B/0001",
+                                logo=base64.b64encode(image.getvalue()))
+        self.assertFalse(societe.uses_default_logo)
+        self.pos_config.write({'is_header_or_footer': True,
+                               'receipt_header': "NIU : M000000000000X\nRC : RC/TEST/2026/B/0001"})
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteTicketEnteteTour', login='pos_user')

@@ -1,4 +1,4 @@
-// Écran de paiement du Messager (18.0.1.0.6 ; 18.0.1.0.7 : « Emporté ») :
+// Écran de paiement du Messager (18.0.1.0.6 ; 18.0.1.0.8 : « Emporté ») :
 // les cinq modes de paiement (Orange Money, Mobile Money, Banque, Espèces,
 // Emporté) sur UNE rangée.
 //
@@ -8,8 +8,8 @@
 // la deuxième rangée de boutons prenait la place de « Restant / Monnaie »
 // et des lignes de paiement (on touche la ligne pour taper le montant
 // donné par le client) : à 960 × 430, cette zone tombait à 0 point de haut.
-// À partir de 720 points de large (tablette, téléphone couché), une seule
-// rangée de boutons : la caissière y voit les cinq modes, le manager les
+// De 720 à 991 points de large (tablette couchée, téléphone couché), une
+// seule rangée de boutons : la caissière y voit les cinq modes, le manager les
 // cinq et l'ardoise, et la zone « Restant / Monnaie » garde sa place. Un
 // téléphone ou une tablette tenus droits (600 × 960) gardent les deux
 // colonnes d'Odoo : trois rangées (le dernier bouton seul sur la sienne,
@@ -39,12 +39,77 @@
 // Tablette avec les barres d'Android (960 × 430 points) : boutons des modes
 // moins hauts, pour laisser à « Restant / Monnaie » et à la ligne de
 // paiement (qu'on touche pour taper le montant donné) un peu plus de place.
+// Les boutons Client / Facture, « Mettre sur ardoise » (manager) et
+// « Partager à parts égales » passent aussi sur une seule rangée, moins
+// hauts, comme le montant dû et « Valider » : avant (18.0.1.0.8), chez le
+// manager, ils prenaient toute la hauteur et « Valider » sortait de
+// l'écran ; chez la caissière, la ligne de paiement était cachée.
 @media (min-width: 720px) and (max-height: 500px) {
     .pos .payment-screen .paymentmethods.d-grid .paymentmethod {
         padding-top: 0.2rem;
         padding-bottom: 0.2rem;
         .payment-method-icon {
             max-height: 32px;
+        }
+    }
+    .pos .payment-screen .paymentlines-container .total {
+        padding-top: 0.1rem !important;
+        padding-bottom: 0.1rem !important;
+        font-size: 1.6rem;
+    }
+    .pos .payment-screen .switchpane .btn {
+        min-height: 44px;
+        padding-top: 0.3rem !important;
+        padding-bottom: 0.3rem !important;
+        line-height: 1.5 !important;
+    }
+    .pos .payment-screen .payment-buttons {
+        flex-direction: row !important;
+        > * {
+            flex: 1 1 0 !important;
+            width: auto !important;
+            min-width: 0;
+        }
+        > :first-child {
+            flex-grow: 2 !important;
+            flex-direction: row !important;
+        }
+        .btn {
+            // « Mettre sur ardoise » (aite_pos_credit) : py-3 mb-2.
+            padding-top: 0.15rem !important;
+            padding-bottom: 0.15rem !important;
+            margin-bottom: 0 !important;
+            font-size: 1rem;
+            line-height: 1.5 !important;
+            align-items: center !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
+
+// À partir de 992 points de large (écran d'ordinateur, 1280 × 800), Odoo
+// passe à la mise en page large : les modes en colonne à gauche, au-dessus
+// des boutons Client / Facture, du pavé numérique et de « Valider ». Avec
+// cinq modes (six pour le manager), la liste ne tenait plus : l'Odoo récent
+// la faisait défiler sans signe visible (Emporté, ou Espèces, Emporté et
+// l'ardoise cachés), l'Odoo de mars 2025 faisait défiler tout le volet et
+// « Valider » passait sous le bas de l'écran (18.0.1.0.8). Les modes y sont
+// maintenant sur deux colonnes, moins hauts : tous se voient, et
+// « Valider » reste à l'écran.
+@media (min-width: 992px) {
+    .pos .payment-screen .left-content {
+        .paymentmethods.flex-column {
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            .paymentmethod {
+                padding-top: 0.6rem;
+                padding-bottom: 0.6rem;
+                .payment-method-icon {
+                    max-height: 32px;
+                }
+            }
         }
     }
 }

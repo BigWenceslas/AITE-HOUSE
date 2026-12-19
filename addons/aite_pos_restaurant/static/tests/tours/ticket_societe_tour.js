@@ -1,5 +1,5 @@
 /* global posmodel */
-/** La société en tête du ticket (18.0.1.0.22 ; demande du Messager du
+/** La société en tête du ticket (18.0.1.0.23 ; demande du Messager du
  * 19/12/2026 : son NIU et son registre du commerce sur le ticket, pas de
  * logo). Valeurs FICTIVES, posées par le test (test_tours.py,
  * TestToursTicketSociete).
@@ -8,7 +8,12 @@
  *   commerce remplis, logo d'exemple d'Odoo : l'addition imprime « NIU : … »
  *   (et plus « N° TVA »), « RC : … », et pas de logo ;
  * - AiteTicketVraiLogoTour : un vrai logo, ni numéro ni registre : le logo
- *   s'imprime comme avant, ni « NIU » ni « RC ». */
+ *   s'imprime comme avant, ni « NIU » ni « RC » ;
+ * - AiteTicketEnteteTour (18.0.1.0.23) : la fiche de réglages du 19/12/2026
+ *   suivie (« NIU : … » et « RC : … » dans l'en-tête personnalisé de la
+ *   caisse, RC dans la société, image blanche en logo), et le N° TVA rempli
+ *   en plus : le NIU et le RC ne s'impriment qu'une fois, l'image du client
+ *   est gardée. */
 import * as ProductScreen from "@point_of_sale/../tests/tours/utils/product_screen_util";
 import * as FloorScreen from "@pos_restaurant/../tests/tours/utils/floor_screen_util";
 import * as Aite from "@aite_pos_restaurant/../tests/tours/aite_util";
@@ -69,7 +74,7 @@ function enTete(presents, absents, logo) {
         const texte = normal(contact?.textContent);
         // L'espace insécable avant « : » (ESP) est gardée dans le ticket ;
         // `normal` la ramène, comme toute espace, à une espace simple.
-        if (!contact?.textContent.includes(`NIU${ESP}:`) && presents.some((m) => m.startsWith("NIU"))) {
+        if (!contact?.textContent.includes(`NIU${ESP}:`) && presents.some((m) => m.startsWith(`NIU${ESP}`))) {
             return `pas d'espace insécable dans « NIU : » : ${texte}`;
         }
         for (const morceau of presents.map(normal)) {
@@ -108,6 +113,34 @@ registry.category("web_tour.tours").add("AiteTicketSocieteTour", {
                 ["TVA", "Tax ID"],
                 false
             ),
+            plusDImprimante(),
+        ].flat(),
+});
+
+/** Combien de fois `morceau` est dans l'en-tête du ticket imprimé. */
+function compter(morceau, attendu) {
+    return Aite.verifier(`« ${morceau} » ${attendu} fois`, () => {
+        const racine = document.createElement("div");
+        racine.innerHTML = (window.aiteTicketsHtml || [])[0] || "";
+        const texte = normal(racine.querySelector(".pos-receipt-contact")?.textContent);
+        const fois = texte.split(normal(morceau)).length - 1;
+        return fois === attendu || `${fois} fois : ${texte}`;
+    });
+}
+
+registry.category("web_tour.tours").add("AiteTicketEnteteTour", {
+    steps: () =>
+        [
+            ...ouvrirLaTable5(),
+            ...imprimerLAddition(),
+            // L'en-tête du client est écrit avec des espaces simples.
+            enTete(
+                ["Société Fictive Essai", "NIU : M000000000000X", "RC : RC/TEST/2026/B/0001"],
+                ["TVA", "Tax ID", "identification fiscale"],
+                true
+            ),
+            compter("M000000000000X", 1),
+            compter("RC/TEST/2026/B/0001", 1),
             plusDImprimante(),
         ].flat(),
 });

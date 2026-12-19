@@ -42,7 +42,7 @@ class TestEcransCuisine(TransactionCase):
 
     def _bilan(self):
         # Ce que le menu vient de faire (sans le bilan gardé de l'installation).
-        message = self.Carte.action_poser_carte()['params']['message']
+        message = self.Carte.action_poser_carte()['params']['message'].replace('\u00a0', ' ')
         return message.split("Ce que ce menu vient de faire :\n")[1]
 
     def test_sans_l_application_aucun_ecran_et_le_bilan_le_dit(self):

@@ -6,7 +6,10 @@ CARTE_FINALE.md dans le dossier de livraison). Ce fichier ne contient AUCUNE
 donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
 
 - la société « Restaurant Le Messager », à Douala, seulement si elle porte
-  encore un nom par défaut (un vrai nom n'est jamais changé) ;
+  encore un nom par défaut (un vrai nom n'est jamais changé), sauf le
+  fichier de la livraison de production (data/societe_client.json, hors
+  du dépôt git) : son nom, son NIU et son RC, posés une fois (voir
+  ``_poser_societe_client``) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
   aite_pos_restaurant) : DEUX salles (plan dans models/plan_salle.py) —
   « Salle », 47 tables en 6 blocs, placées comme sur le dessin du client du
@@ -27,7 +30,9 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   Q56 : Orange Money, Mobile Money, Banque, Espèces, dans cet ordre à
   l'écran de paiement ; « Espèces » et « Mobile Money », posés avec la
   caisse par aite_pos_restaurant, sont gardés ; voir
-  ``_poser_modes_paiement``) ; « Demander le nombre de personnes » décoché
+  ``_poser_modes_paiement``), puis « Emporté » juste après Espèces (demande
+  du 19/12/2026, 18.0.1.0.8 ; un mode du client de ce nom est repris ; voir
+  ``_poser_mode_emporte``) ; « Demander le nombre de personnes » décoché
   une fois sur la salle « À emporter » (demande du client du 19/12/2026 :
   pas de nombre de personnes pour les tables à emporter ; voir
   ``_poser_personnes_emporter``) ; et, à chaque pose, le dessin portrait des
@@ -75,7 +80,7 @@ from odoo import _, api, fields, models
 from odoo.modules.module import get_manifest
 from odoo.tools import sql
 
-from . import plan_ecrans, plan_paiement, plan_salle
+from . import plan_ecrans, plan_paiement, plan_salle, plan_societe
 from .plan_ecrans import MODELE_ECRAN, POSTES
 
 _logger = logging.getLogger(__name__)
@@ -96,7 +101,7 @@ CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                            'fond_salle.png')
 CHEMIN_FOND_PORTRAIT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                                     'fond_salle_portrait.png')
-# La société du client (18.0.1.0.7) : fichier FACULTATIF, jamais dans le dépôt
+# La société du client (18.0.1.0.8) : fichier FACULTATIF, jamais dans le dépôt
 # git (.gitignore), ajouté au seul zip de PRODUCTION du client. Sans lui, rien
 # ne change. JSON : {"nom": …, "niu": …, "rc": …, "email": ""} (chaque clé
 # facultative ; « email » présent et vide : l'e-mail de la société est vidé).
@@ -151,7 +156,8 @@ def lire_societe_client(chemin=None):
     if not os.path.isfile(chemin):
         return None, None
     try:
-        with open(chemin, encoding='utf-8') as fichier:
+        # utf-8-sig : un fichier enregistré avec une marque d'ordre (BOM) se lit aussi.
+        with open(chemin, encoding='utf-8-sig') as fichier:
             donnees = json.load(fichier)
     except (OSError, ValueError) as erreur:
         return None, str(erreur)
@@ -270,6 +276,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # puis ce que le menu vient de faire.
         message = "%s\n\n%s\n%s" % (self._texte_dernier_bilan(self.env.companies),
                                      _("Ce que ce menu vient de faire :"), "\n".join(bilans))
+        # Espaces insécables dans les guillemets et avant « : » (18.0.1.0.8) :
+        # « salle « » ne finit plus une ligne de la fenêtre.
+        message = re.sub(r'« ', '«\u00a0', message)
+        message = re.sub(r' (»|:|;|\?|!)', '\u00a0\\1', message)
         return {
             'type': 'ir.actions.client', 'tag': 'display_notification',
             'params': {'title': _("Carte Le Messager"), 'message': message,
@@ -696,20 +706,36 @@ class AiteRestoMessagerCarte(models.AbstractModel):
 
         Posé UNE fois dans la base (registre « societe_client:<société> »),
         à l'installation ou à la mise à niveau, sur la société qui porte la
-        caisse au service à table contrôlé : nom (``name``), NIU (``vat``,
-        le « N° TVA » d'Odoo : au Cameroun, le numéro d'identifiant unique),
-        RC (``company_registry``, le registre du commerce), e-mail vidé si le
-        fichier le donne vide. Ensuite, ces champs sont au client : changés
-        par lui (Paramètres → Sociétés), une mise à niveau ne les réécrit
-        jamais. Le nom n'est pas posé s'il est déjà celui d'une autre société
-        (les noms de société sont uniques) : le bilan le dit. Un fichier
-        illisible ou un refus d'Odoo : rien n'est posé ni retenu, le bilan le
-        dit, la pose suivante réessaie.
+        caisse au service à table contrôlé, et seulement si la base n'a
+        qu'UNE société (sinon on ne sait pas laquelle est le restaurant :
+        rien n'est posé, le bilan le dit) :
 
-        Rend {'recus', 'etat' (None, 'pose', 'illisible', 'erreur'),
-        'valeurs', 'avant', 'nom_pris', 'erreur'}."""
-        res = {'recus': set(), 'etat': None, 'valeurs': {}, 'avant': {}, 'nom_pris': None,
-               'erreur': None}
+        - nom (``name``) ;
+        - NIU (``vat``, le « N° TVA » d'Odoo : au Cameroun, le numéro
+          d'identifiant unique) et RC (``company_registry``, « ID de la
+          société »), seulement s'ils sont VIDES : un numéro déjà écrit par
+          le client est gardé (le bilan le dit s'il diffère du fichier) ; et
+          pas quand l'en-tête du ticket d'une caisse de la société les dit
+          déjà (la fiche de réglages du 19/12/2026 : « NIU : … » et « RC :
+          … » dans l'en-tête personnalisé, N° TVA laissé vide ;
+          ``plan_societe.entete_dit``) : le ticket ne les imprime pas deux
+          fois ;
+        - e-mail vidé si le fichier le donne vide.
+
+        Le nom, le RC et l'e-mail sont écrits d'abord ; le NIU à part : si
+        Odoo le refuse (contrôle des numéros de TVA de base_vat, pour un pays
+        qui en a un), il est posé sans ce contrôle, comme le permet base_vat
+        (le numéro vient du client), et le bilan le dit. Ensuite, ces champs
+        sont au client : changés par lui (Paramètres → Sociétés), une mise à
+        niveau ne les réécrit jamais. Un fichier illisible ou un refus
+        d'Odoo : rien n'est retenu, le bilan le dit, la pose suivante
+        réessaie.
+
+        Rend {'recus', 'etat' (None, 'pose', 'illisible', 'erreur',
+        'plusieurs'), 'valeurs', 'ecrits', 'gardes', 'dans_entete',
+        'niu_sans_controle', 'erreur', 'nb_societes'}."""
+        res = {'recus': set(), 'etat': None, 'valeurs': {}, 'ecrits': {}, 'gardes': {},
+               'dans_entete': {}, 'niu_sans_controle': None, 'erreur': None, 'nb_societes': 0}
         if not caisse or any(e.startswith('societe_client:') for e in deja):
             return res
         donnees, erreur = lire_societe_client()
@@ -718,17 +744,34 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             return res
         if not donnees:
             return res
-        champs = {'nom': 'name', 'niu': 'vat', 'rc': 'company_registry', 'email': 'email'}
+        nb_societes = self.env['res.company'].sudo().search_count([])
+        if nb_societes > 1:
+            res.update(etat='plusieurs', nb_societes=nb_societes)
+            return res
+        entetes = self.env['pos.config'].sudo().with_context(active_test=False).search(
+            [('company_id', '=', company.id)], order='id')
         valeurs = {}
-        for cle, champ in champs.items():
-            if cle not in donnees or (cle != 'email' and not donnees[cle]):
+        if donnees.get('nom') and company.name != donnees['nom']:
+            valeurs['name'] = donnees['nom']
+        numeros = {}
+        for cle, champ in (('niu', 'vat'), ('rc', 'company_registry')):
+            if not donnees.get(cle):
                 continue
-            if (company[champ] or "") != donnees[cle]:
-                valeurs[champ] = donnees[cle] or False
-        if 'name' in valeurs and self.env['res.company'].sudo().search_count(
-                [('name', '=', valeurs['name']), ('id', '!=', company.id)]):
-            res['nom_pris'] = valeurs.pop('name')
-        res['avant'] = {champ: company[champ] for champ in valeurs}
+            actuel = (company[champ] or "").strip()
+            if actuel == donnees[cle]:
+                continue    # déjà dans la société (la fiche de réglages : le RC)
+            caisses = entetes.filtered(
+                lambda c, k=cle: plan_societe.entete_dit(c.receipt_header, k, donnees[k]))
+            if caisses:
+                res['dans_entete'][cle] = caisses
+            elif not actuel:
+                numeros[champ] = donnees[cle]
+            elif actuel != donnees[cle]:
+                res['gardes'][cle] = actuel
+        if 'email' in donnees and (company.email or "") != donnees['email']:
+            valeurs['email'] = donnees['email'] or False
+        if 'company_registry' in numeros:
+            valeurs['company_registry'] = numeros['company_registry']
         try:
             with self.env.cr.savepoint():
                 if valeurs:
@@ -737,7 +780,26 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             _logger.exception("Carte Le Messager — société du client")
             res.update(etat='erreur', erreur=erreur)
             return res
-        res.update(etat='pose', valeurs=donnees, recus={'societe_client:%d' % company.id})
+        ecrits = dict(valeurs)
+        if 'vat' in numeros:
+            try:
+                with self.env.cr.savepoint():
+                    company.write({'vat': numeros['vat']})
+            except Exception as refus:  # noqa: BLE001 — contrôle de base_vat
+                _logger.info("Carte Le Messager — NIU refusé par le contrôle d'Odoo (%s) : "
+                             "posé sans ce contrôle", refus)
+                try:
+                    with self.env.cr.savepoint():
+                        company.with_context(no_vat_validation=True).write(
+                            {'vat': numeros['vat']})
+                    res['niu_sans_controle'] = str(refus)
+                except Exception as erreur:  # noqa: BLE001
+                    _logger.exception("Carte Le Messager — NIU du client")
+                    res.update(etat='erreur', erreur=erreur, ecrits=ecrits)
+                    return res
+            ecrits['vat'] = numeros['vat']
+        res.update(etat='pose', valeurs=donnees, ecrits=ecrits,
+                   recus={'societe_client:%d' % company.id})
         res['societe'] = company
         return res
 
@@ -750,34 +812,61 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             return _(" Société : le fichier %(fichier)s de la livraison est illisible "
                      "(%(erreur)s) : le nom, le NIU et le RC ne sont pas posés. Prévenez AITE "
                      "Consulting.", fichier=fichier, erreur=societe['erreur'])
+        if etat == 'plusieurs':
+            return _(" Société : la base a %(nombre)d sociétés ; le nom, le NIU et le RC du "
+                     "fichier de la livraison ne sont posés sur aucune (on ne sait pas laquelle "
+                     "est le restaurant). Écrivez-les vous-même sur la société du restaurant "
+                     "(Paramètres → Sociétés).", nombre=societe['nb_societes'])
         if etat == 'erreur':
-            return _(" Société : le nom, le NIU et le RC n'ont pas pu être posés (%(erreur)s) ; "
-                     "rien n'a été changé. Prévenez AITE Consulting.", erreur=societe['erreur'])
+            deja = societe.get('ecrits') or {}
+            phrase = _(" Société : le NIU n'a pas pu être posé (%(erreur)s)",
+                       erreur=societe['erreur']) if deja else \
+                _(" Société : le nom, le NIU et le RC n'ont pas pu être posés (%(erreur)s) ; "
+                  "rien n'a été changé", erreur=societe['erreur'])
+            return phrase + _(". Prévenez AITE Consulting.")
         if etat != 'pose':
             return ""
         valeurs = societe['valeurs']
+        ecrits = societe.get('ecrits') or {}
         company = societe['societe']
         morceaux = []
-        if valeurs.get('nom') and not societe.get('nom_pris'):
+        if 'name' in ecrits:
             morceaux.append(_("nom « %s »", company.name))
-        if valeurs.get('niu'):
-            morceaux.append(_("NIU %s", company.vat))
-        if valeurs.get('rc'):
-            morceaux.append(_("RC %s", company.company_registry))
-        if 'email' in valeurs:
+        if 'vat' in ecrits:
+            morceaux.append(_("NIU %s (champ « N° TVA »)", company.vat))
+        if 'company_registry' in ecrits:
+            morceaux.append(_("RC %s (champ « ID de la société »)", company.company_registry))
+        if 'email' in ecrits:
             morceaux.append(_("e-mail « %s »", company.email) if company.email
                             else _("e-mail vidé"))
-        phrase = _(" Société (fichier de la livraison, posé une fois) : %s.", ", ".join(morceaux))
-        if societe.get('nom_pris'):
-            phrase += _(" Le nom « %(nom)s » est déjà celui d'une autre société de la base : "
-                        "la société garde son nom « %(garde)s ».",
-                        nom=societe['nom_pris'], garde=company.name)
-        lignes = [ligne for cle, ligne in (('niu', "« NIU : … »"), ('rc', "« RC : … »"))
-                  if valeurs.get(cle)]
+        if morceaux:
+            phrase = _(" Société (fichier de la livraison, posé une fois) : %s.",
+                       ", ".join(morceaux))
+        else:
+            phrase = _(" Société (fichier de la livraison) : rien à changer.")
+        libelles = {'niu': "NIU", 'rc': "RC"}
+        for cle, caisses in (societe.get('dans_entete') or {}).items():
+            phrase += _(" Le %(quoi)s est déjà dans l'en-tête du ticket de la caisse %(caisses)s "
+                        "(Point de Vente → Configuration → Paramètres) : il n'est pas écrit dans "
+                        "la société, pour ne pas l'imprimer deux fois.",
+                        quoi=libelles[cle],
+                        caisses=", ".join("« %s »" % c.name for c in caisses))
+        for cle, garde in (societe.get('gardes') or {}).items():
+            phrase += _(" Votre %(quoi)s « %(garde)s », déjà écrit dans la société, est gardé (le "
+                        "fichier de la livraison dit « %(fichier)s »).",
+                        quoi=libelles[cle], garde=garde, fichier=valeurs.get(cle))
+        if societe.get('niu_sans_controle'):
+            phrase += _(" Odoo refusait ce NIU (%s) : il est posé sans ce contrôle, tel que vous "
+                        "l'avez donné.", societe['niu_sans_controle'])
+        lignes = [ligne for champ, ligne in (('vat', "« NIU : … »"),
+                                             ('company_registry', "« RC : … »"))
+                  if champ in ecrits]
         if lignes:
-            phrase += _(" Le ticket de caisse imprime sous le nom %s.", " et ".join(lignes))
-        phrase += _(" Si vous les changez ensuite (Paramètres → Sociétés), une mise à niveau ne "
-                    "les remet pas.")
+            phrase += _(" Après rechargement de la caisse sur chaque tablette, le ticket imprime "
+                        "sous le nom %s.", " et ".join(lignes))
+        if morceaux:
+            phrase += _(" Si vous les changez ensuite (Paramètres → Sociétés), une mise à "
+                        "niveau ne les remet pas.")
         return phrase
 
     def _salle_de_la_caisse(self, caisse):
@@ -1868,7 +1957,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         cle = plan_paiement.EMPORTE
         res = {'recus': set(), 'etat': None, 'mode': None, 'comment': None, 'journal': None,
                'etat_journal': None, 'session': None, 'non_repris': [], 'autres_caisses': [],
-               'reordonne': False, 'erreur': None}
+               'reordonne': False, 'erreur': None, 'especes': False}
         company = caisse.company_id
         cle_finie = 'mode_emporte:%d' % caisse.id
         prefixe = 'mode_paiement:%d:%s:' % (caisse.id, cle)
@@ -1885,11 +1974,32 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             res.update(etat='attente', session=modes.get('ouverte'))
             return res
         Methodes = self.env['pos.payment.method'].with_context(active_test=True)
+        # Reconnu par son nom, même sur un journal d'espèces (créé à la main
+        # par le client, comme le disait la fiche de réglages du 19/12/2026) :
+        # jamais un second bouton « Emporté ».
         deja_la = caisse.payment_method_ids.filtered(lambda m: self._cle_du_mode(m) == cle)
         if deja_la:
             mode = deja_la.sorted(lambda m: (m.sequence or 0, m.id))[:1]
-            res.update(etat='garde', mode=mode,
+            res.update(etat='garde', mode=mode, journal=mode.journal_id,
+                       especes=bool(mode.is_cash_count or mode.journal_id.type == 'cash'),
                        recus={cle_finie, '%s%d' % (prefixe, mode.id)})
+            # Juste après Espèces (Odoo le met en tête quand on l'ajoute à la
+            # main) : seul Emporté change de place, une fois. Le rang d'un
+            # mode s'écrit même caisse ouverte (Odoo ne refuse que les autres
+            # champs).
+            try:
+                with self.env.cr.savepoint():
+                    tous = caisse.payment_method_ids
+                    rangs = plan_paiement.rangs_avec_emporte(
+                        [(m.id, m.sequence, cle if m == mode else self._cle_du_mode(m))
+                         for m in tous], mode.id)
+                    for rang in sorted(set(rangs.values())):
+                        tous.filtered(lambda m, r=rang: rangs.get(m.id) == r).write(
+                            {'sequence': rang})
+                    res['reordonne'] = bool(rangs)
+            except Exception:  # noqa: BLE001 — l'ordre n'annule pas la reprise
+                _logger.exception("Carte Le Messager — rang du mode Emporté du client")
+            res['ordre'] = self._ordre_ecran(caisse)
             return res
         # Jamais le journal d'un autre mode de la caisse.
         exclus = {}
@@ -2805,7 +2915,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         noms = plan_paiement.NOMS_ECRAN
         EMPORTE = plan_paiement.EMPORTE
         relancer = _("Point de Vente → Configuration → « Poser la carte Le Messager » (ou la mise "
-                     "à jour du module)")
+                     "à niveau du module)")
         # « Emporté » (``_poser_mode_emporte``) est dit avec les quatre : un
         # mode ajouté de plus, rangé de même.
         emporte = modes.get('emporte') or {}
@@ -2820,7 +2930,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 + (emporte.get('autres_caisses') or []):
             liste_partages = autres_caisses.setdefault(autre, [])
             liste_partages += [nom for nom in partages if nom not in liste_partages]
-        reordonne = modes.get('reordonne') or emporte.get('reordonne')
+        # Emporté repris du client (« garde ») : son rang est dit à la fin.
+        reordonne = modes.get('reordonne') or (emporte.get('etat') == 'ajoute'
+                                               and emporte.get('reordonne'))
         nombres = {1: "le premier", 2: "les deux premiers", 3: "les trois premiers",
                    4: "les quatre premiers", 5: "les cinq premiers", 6: "les six premiers"}
         apres_les = {1: "après lui", 2: "après les deux", 3: "après les trois",
@@ -2888,6 +3000,24 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             fin = _(" Mode de paiement Emporté : non posé (%(erreur)s) ; rien n'a été changé. "
                     "Prévenez AITE Consulting, puis relancez %(relancer)s.",
                     erreur=emporte['erreur'], relancer=relancer)
+        elif emporte.get('etat') == 'garde':
+            # Le mode « Emporté » créé à la main par le client : repris, rien
+            # n'est créé en double.
+            journal = emporte.get('journal')
+            fin = _(" Mode de paiement Emporté : votre mode « %(mode)s »%(journal)s, déjà sur la "
+                    "caisse, est repris tel quel ; aucun second mode « Emporté » n'est créé.",
+                    mode=self._nom_affiche(emporte['mode']),
+                    journal=_(" (journal « %s »)", self._nom_affiche(journal)) if journal else "")
+            if emporte.get('reordonne'):
+                fin += _(" Il est rangé juste après Espèces à l'écran de paiement (rechargez la "
+                         "caisse sur chaque tablette) : %s.",
+                         texte_ordre(emporte.get('ordre') or []))
+            if emporte.get('especes'):
+                fin += _(" Attention : il est sur un journal d'espèces. Odoo ne compte à la "
+                         "fermeture que le premier mode d'espèces de la caisse (Espèces) : "
+                         "Emporté n'y a ni case de comptage ni écart. Pour le compter à part, "
+                         "créez un mode « Emporté » sur un journal de type Banque et retirez "
+                         "celui-ci de la caisse.")
         if modes.get('ardoise_rangee'):
             phrase += _(" « %s », ajoutée à la caisse depuis la pose des modes de paiement, est "
                         "rangée après eux à l'écran de paiement.",
@@ -3020,7 +3150,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         principale = emporter.get('principale')
         nom_principale = principale.name if principale else plan_salle.NOM_SALLE
         relancer = _("Point de Vente → Configuration → « Poser la carte Le Messager » (ou la mise "
-                     "à jour du module)")
+                     "à niveau du module)")
         if emporter.get('retiree'):
             return _(" La salle « %(nom)s » posée par le module a été supprimée sur votre base : "
                      "elle n'est pas recréée, et les tables à emporter qui n'y étaient pas encore "
@@ -3299,7 +3429,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             phrase += _(" %(tables)s %(numeros)s : %(attendent)s, car le numéro suivant est "
                         "encore porté par une autre table (%(pourquoi)s). Pour finir, donnez un autre numéro à %(obstacles)s (Point de "
                         "Vente → Configuration → Plans de salle), puis relancez Point de Vente → "
-                        "Configuration → « Poser la carte Le Messager » (ou la mise à jour du "
+                        "Configuration → « Poser la carte Le Messager » (ou la mise à niveau du "
                         "module) : les tables en attente seront alors renumérotées à leur tour.",
                         tables=accord(anciens, "Table", "Tables"), numeros=plages(anciens),
                         attendent=accord(anciens, "elle garde son numéro pour l'instant",
