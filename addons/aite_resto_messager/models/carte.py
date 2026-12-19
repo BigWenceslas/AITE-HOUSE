@@ -9,13 +9,15 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   encore un nom par défaut (un vrai nom n'est jamais changé) ;
 - sur la caisse « Restaurant » au service à table contrôlé (créée par
   aite_pos_restaurant) : DEUX salles (plan dans models/plan_salle.py) —
-  « Salle », 58 tables en 6 blocs, placées comme sur le dessin du client du
-  16/12/2026, numérotées 1 à 35 sans 13, 100 à 111 et 200 à 211 (les noms
+  « Salle », 47 tables en 6 blocs, placées comme sur le dessin du client du
+  16/12/2026 (VIP refaits et halls espacés le 18/12/2026 ; une base qui
+  avait le plan de 58 tables y passe, voir ``_poser_nouveau_plan``),
+  numérotées 1 à 35 sans 13, 100 à 106 et 200 à 205 (les noms
   des blocs sont sur l'image de fond de la salle ; une base qui avait reçu
   la salle de 12 tables passe au plan réel à la mise à niveau, voir
   ``_poser_salle`` ; une base qui avait reçu le plan 18.0.1.0.3, numéroté 1
   à 34, est renumérotée sans 13, voir ``_renumeroter_sans_13``), puis « À
-  emporter », 30 tables 300 à 329 (demande du client du 18/12/2026 ; les
+  emporter », 40 tables 300 à 339 (demande du client du 18/12/2026 ; les
   tables 300 à 304 posées jusqu'en 18.0.1.0.4 dans la salle « Salle » y
   passent à la mise à niveau, voir ``_poser_salle_emporter``) ; « Grouper
   les produits par famille sur l'addition et le ticket » coché une fois, et
@@ -293,7 +295,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # --- la salle et ses tables (une fois par caisse). « salle: » : la
         # base a reçu une salle (12 tables jusqu'en 18.0.1.0.1) ;
         # « salle_plan: » : elle a reçu le plan réel (63 tables en 7 blocs jusqu'en
-        # 18.0.1.0.4, dont le bloc « À emporter » 300 à 304 ; 58 en 6 depuis) ;
+        # 18.0.1.0.4, dont le bloc « À emporter » 300 à 304 ; 58 en 6 en
+        # 18.0.1.0.5 ; 47 en 6 depuis 18.0.1.0.6, « salle_plan_0106: ») ;
         # « salle_sans_13: » : elle a reçu ce plan numéroté sans 13
         # (18.0.1.0.4). Une base qui n'a que la première clé passe des 12
         # tables au plan réel, directement sans 13 (``reprise``) ; une base
@@ -303,7 +306,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # libère un numéro, chaque pose (mise à niveau ou menu) reprend là où
         # elle s'était arrêtée. De même pour la salle « À emporter »
         # (18.0.1.0.5) : « table_emporter:<caisse>:<numéro> » pour chaque
-        # table reçue, « salle_emporter: » quand les 30 le sont.
+        # table reçue, « salle_emporter: » quand les 30 le sont,
+        # « salle_emporter_40: » quand les 40 le sont, au dessin de 18.0.1.0.6.
         if caisse:
             cle_salle, cle_plan = 'salle:%d' % caisse.id, 'salle_plan:%d' % caisse.id
             cle_sans_13 = 'salle_sans_13:%d' % caisse.id
@@ -314,6 +318,13 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             recus |= {cle_salle, cle_plan}
             if not salle.get('bloquees'):
                 recus.add(cle_sans_13)
+            # Le nouveau dessin de la salle « Salle » (18.0.1.0.6 : VIP
+            # refaits, tables 206 à 211 et 107 à 111 retirées, espaces dans
+            # les halls), après la renumérotation sans 13 : elle laisse les
+            # tables à leur place de 18.0.1.0.5, d'où elles partent.
+            attente_numero = [ancien for ancien, _nouveau in salle.get('bloquees') or []]
+            salle['nouveau_plan'] = self._poser_nouveau_plan(caisse, deja, attente_numero)
+            recus |= salle['nouveau_plan']['recus']
             # La deuxième salle, « À emporter » (18.0.1.0.5), après la
             # première : sur une base qui avait le plan 1 à 34, la
             # renumérotation sans 13 est faite (elle ne touche jamais les
@@ -326,9 +337,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             # portrait), après les deux salles : il suit les tables là où
             # les deux poses les ont laissées. Rejoué à chaque pose.
             salle['portrait'] = self._poser_portrait(
-                caisse, deja,
-                attente_numero=[ancien for ancien, _nouveau in salle.get('bloquees') or []],
-                attente_emporter=salle['emporter'].get('jointes') or [])
+                caisse, deja, attente_numero=attente_numero,
+                attente_emporter=salle['emporter'].get('jointes') or [],
+                attente_plan=salle['nouveau_plan']['attente'])
             recus |= salle['portrait']['recus']
             # Les quatre modes de paiement du client (18.0.1.0.6), une fois ;
             # la caisse ouverte, rien n'est changé et la pose suivante le fait.
@@ -481,20 +492,22 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                            salle=salle, ecrans=ecrans, modes=modes)
 
     def _salle_de_la_caisse(self, caisse):
-        """La salle principale de ``caisse``, où le module pose les 58 tables
+        """La salle principale de ``caisse``, où le module pose les 47 tables
         du plan (« Salle ») : sa première salle, hors la salle « À emporter »
         du module (``_salle_emporter``). Quand le client en a ajouté d'autres
         (Odoo les range par ordre puis par nom : une salle « Bar » passe
         devant « Salle »), celle qui porte le plus de tables dessinées par le
-        module — au plan réel, au bloc « À emporter » de 18.0.1.0.4, au plan
-        18.0.1.0.3 sous leur ancien numéro, ou restées au dessin d'origine des
-        12 ; à égalité, la première. Sans cela, une mise à niveau poserait les
+        module — au plan réel, au plan de 58 tables de 18.0.1.0.5, au bloc
+        « À emporter » de 18.0.1.0.4, au plan 18.0.1.0.3 sous leur ancien
+        numéro, ou restées au dessin d'origine des 12 ; à égalité, la
+        première. Sans cela, une mise à niveau poserait les
         tables du plan dans la salle ajoutée par le client."""
         salles = caisse.floor_ids - self._salle_emporter(caisse)
         if len(salles) < 2:
             return salles
         du_module = dict.fromkeys(salles.ids, 0)
-        numeros = sorted(set(plan_salle.NUMEROS) | set(plan_salle.NUMEROS_0103))
+        numeros = sorted(set(plan_salle.NUMEROS) | set(plan_salle.NUMEROS_0105)
+                         | set(plan_salle.NUMEROS_0103))
         for table in self.env['restaurant.table'].search(
                 [('floor_id', 'in', salles.ids), ('table_number', 'in', numeros)]):
             etat = plan_salle.etat_table(
@@ -504,9 +517,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return max(salles, key=lambda salle: du_module[salle.id])   # à égalité : la première
 
     def _poser_salle(self, caisse, reprise=False, deja_plan=False, deja_sans_13=False):
-        """La salle principale de la caisse, « Salle » : les 58 tables du plan
+        """La salle principale de la caisse, « Salle » : les 47 tables du plan
         réel (models/plan_salle.py : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18,
-        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 111, VIP 1 200 à 211 —
+        Bridge 19 à 22, Hall 2 23 à 35, VIP 2 100 à 106, VIP 1 200 à 205 —
         aucune table 13 ; les tables à emporter ont leur salle,
         ``_poser_salle_emporter``), placées comme sur le dessin
         du client ; elles tiennent sans défilement, à leur taille, sur une
@@ -709,6 +722,208 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return bilan
 
     # ------------------------------------------------------------------
+    # Le nouveau dessin de la salle « Salle » (18.0.1.0.6)
+    # ------------------------------------------------------------------
+
+    def _tables_servies(self, tables):
+        """Les ids des ``tables`` qui portent une addition ouverte (brouillon)
+        ou un groupe ouvert (« 107B », aite_pos_restaurant)."""
+        if not tables:
+            return set()
+        Commandes = self.env['pos.order'].sudo()
+        ids = set(Commandes.search([('state', '=', 'draft'),
+                                    ('table_id', 'in', tables.ids)]).table_id.ids)
+        if 'aite_table_groupe_id' in Commandes._fields:
+            ids |= set(Commandes.search([('state', '=', 'draft'),
+                                         ('aite_table_groupe_id', 'in', tables.ids)]
+                                        ).aite_table_groupe_id.ids)
+        return ids
+
+    def _groupe_reuni(self, table):
+        """Les tables ACTIVES réunies à ``table`` sur la caisse (Odoo 18 :
+        ``parent_id`` ; sa table mère, ses filles, de proche en proche),
+        ``table`` comprise. Une table archivée n'est plus sur la caisse
+        (« Supprimer » dans la caisse archive la table) : elle ne compte pas,
+        même si elle garde sa table mère."""
+        Tables = self.env['restaurant.table']
+        if not table.active or 'parent_id' not in Tables._fields:
+            return table
+        groupe, a_voir = table, table
+        while a_voir:
+            liees = a_voir.parent_id.filtered('active') | Tables.search(
+                [('parent_id', 'in', a_voir.ids)])
+            a_voir = liees - groupe
+            groupe |= a_voir
+        return groupe
+
+    def _tables_en_service(self, tables):
+        """Les ids des ``tables`` actives en service : une addition ouverte ou
+        un groupe ouvert sur la table, ou sur une table active réunie à elle
+        (la caisse ouvre la table mère quand on touche une table réunie, et
+        sépare les tables quand l'addition est encaissée). Des tables réunies
+        sans addition ouverte ne sont pas en service : la caisse fermée, la
+        pose les sépare elle-même (``_separer``)."""
+        return {table.id for table in tables.filtered('active')
+                if self._tables_servies(self._groupe_reuni(table))}
+
+    def _separer(self, table):
+        """Sépare ``table`` des tables réunies à elle (sa table mère et ses
+        filles, archivées comprises), comme la caisse le fait à
+        l'encaissement : ``parent_id`` vidé ; aucune place n'est touchée.
+        Rend les numéros des tables actives qui lui étaient réunies."""
+        if 'parent_id' not in table._fields:
+            return []
+        Tables = self.env['restaurant.table'].with_context(active_test=False)
+        filles = Tables.search([('parent_id', '=', table.id)])
+        liees = (table.parent_id | filles).filtered('active')
+        filles.write({'parent_id': False})
+        if table.parent_id:
+            table.parent_id = False
+        return sorted(liees.mapped('table_number'))
+
+    def _poser_nouveau_plan(self, caisse, deja, attente_numero=()):
+        """Le nouveau dessin de la salle « Salle » (demandes du client du
+        18/12/2026, models/plan_salle.py) sur une base qui avait le plan de 58
+        tables (18.0.1.0.4, 18.0.1.0.5, ou la première version de 18.0.1.0.6) :
+        VIP 1 de 6 tables (205 204 / 203 202 / 201 200, à gauche et à droite),
+        VIP 2 de 7 tables (106 105 / 104 103 102 / 101 100), un espace après
+        chaque groupe de 6 tables dans les halls (en partant du bas), et les
+        tables 206 à 211 et 107 à 111 retirées. Sur une base neuve, le plan est
+        déjà posé ainsi : rien à faire.
+
+        Règle (``plan_salle.etat_nouveau_plan``, ``etat_retrait``,
+        ``nouveau_plan_a_faire``) :
+
+        - une table du plan restée à sa place de 18.0.1.0.5 (à
+          ``plan_salle.TOLERANCE_PORTRAIT`` pixels près, active, seule de son
+          numéro, dans la salle « Salle » du module) prend sa nouvelle place et
+          sa nouvelle taille : même enregistrement, ses additions avec ; sa
+          forme et ses places assises ne sont pas touchées ;
+        - une table retirée restée à sa place est ARCHIVÉE (jamais supprimée :
+          ses ventes passées restent dans les rapports) ;
+        - une table déplacée ou modifiée par le client, retirée ou non, n'est
+          jamais touchée (le bilan la nomme) : une table retirée que le client
+          a déplacée sert peut-être à sa nouvelle place, il l'archive lui-même
+          si elle ne sert plus ;
+        - seules les tables ACTIVES comptent : une table archivée (par le
+          client, ou « Supprimer » dans la caisse) n'est jamais touchée et
+          n'empêche rien (un double archivé d'une table restée à sa place ne
+          la protège pas) ; deux tables actives du même numéro ne sont pas
+          touchées (le bilan le dit) ;
+        - RIEN n'est fait tant que la caisse est ouverte (une tablette qui n'a
+          pas rechargé la caisse montrerait encore une table archivée et
+          pourrait y ouvrir une addition), ni tant qu'une table à retirer a une
+          addition ouverte ou un groupe ouvert, sur elle ou sur une table
+          réunie à elle (rien n'est forcé ; elle resterait sur le plan, sous
+          une table mise à sa place) : le bilan le dit, et la pose suivante
+          (caisse fermée, addition encaissée) fait tout d'un coup ;
+        - une table à retirer ou à déplacer encore réunie à une autre SANS
+          addition ouverte (la caisse fermée : réunion restée d'un service)
+          en est séparée (``_separer``, comme la caisse à l'encaissement) :
+          sinon une table retirée ne pourrait jamais l'être (la caisse ne
+          sépare des tables qu'à l'encaissement), et Odoo dessinerait une
+          table déplacée contre sa table mère, pas à sa nouvelle place.
+
+        ``attente_numero`` : les anciens numéros des tables qui attendent leur
+        renumérotation sans 13 (base de 18.0.1.0.3 dont un numéro est pris
+        par une table du client) : le nouveau dessin attend aussi, pour ne
+        pas mêler les deux dessins ; il est posé d'un coup à la pose qui finit
+        la renumérotation.
+
+        Registre : « salle_plan_0106:<caisse> » une fois le passage fait ;
+        ensuite la salle est au client, plus rien n'est déplacé ni archivé.
+
+        Rend {'recus', 'salle', 'deplacees', 'archivees', 'en_service',
+        'gardees' (tables retirées du client), 'client' (tables du plan du
+        client), 'doublons' (numéros portés par plusieurs tables actives),
+        'separees' ([(numéro, numéros des tables qui lui étaient réunies)]),
+        'attente', 'ouverte' (session), 'renumerotation' (attend la
+        renumérotation sans 13), 'finie'}."""
+        bilan = {'recus': set(), 'salle': self.env['restaurant.floor'], 'deplacees': [],
+                 'archivees': [], 'en_service': [], 'gardees': [], 'client': [],
+                 'doublons': [], 'separees': [],
+                 'attente': False, 'ouverte': None, 'renumerotation': False, 'finie': False}
+        cle = 'salle_plan_0106:%d' % caisse.id
+        if cle in deja:
+            bilan['finie'] = True
+            return bilan    # la salle est au client
+        salle = self._salle_de_la_caisse(caisse)
+        if not salle:
+            return bilan
+        bilan['salle'] = salle
+        if attente_numero:
+            bilan.update(attente=True, renumerotation=True)
+            return bilan
+        Tables = self.env['restaurant.table'].with_context(active_test=False)
+        salles = caisse.with_context(active_test=False).floor_ids | salle
+        numeros = list(plan_salle.NUMEROS) + list(plan_salle.NUMEROS_RETIRES)
+        par_numero = {}
+        for table in Tables.search([('floor_id', 'in', salles.ids),
+                                    ('table_number', 'in', numeros)], order='id'):
+            par_numero.setdefault(table.table_number, Tables.browse())
+            par_numero[table.table_number] |= table
+        # Seules les tables actives comptent (voir plus haut).
+        actives = {numero: tables.filtered('active') for numero, tables in par_numero.items()}
+        retirees = Tables.browse([t.id for numero in plan_salle.NUMEROS_RETIRES
+                                  for t in actives.get(numero, Tables.browse())])
+        en_service = self._tables_en_service(retirees)
+
+        def dessin(table):
+            return {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN}
+
+        places, retraits = {}, {}
+        for numero, tables in actives.items():
+            if not tables:
+                if numero in plan_salle.NUMEROS_RETIRES:
+                    retraits[numero] = 'faite'
+                continue    # une table du plan archivée : au client
+            if len(tables) > 1:
+                bilan['doublons'].append(numero)
+            table, seule = tables[:1], len(tables) == 1
+            if numero in plan_salle.NUMEROS_RETIRES:
+                retraits[numero] = plan_salle.etat_retrait(
+                    numero, dessin(table), active=True, dans_la_salle=table.floor_id == salle,
+                    seule=seule, en_service=table.id in en_service)
+            else:
+                places[numero] = plan_salle.etat_nouveau_plan(
+                    numero, dessin(table), active=True,
+                    dans_la_salle=table.floor_id == salle, seule=seule)
+        session = self.env['pos.session'].sudo().search(
+            [('config_id', 'in', (caisse | salle.pos_config_ids).ids), ('state', '!=', 'closed')],
+            order='id', limit=1)
+        a_faire = plan_salle.nouveau_plan_a_faire(places, retraits, caisse_ouverte=bool(session))
+        bilan['doublons'].sort()
+        bilan.update(en_service=a_faire['en_service'], attente=a_faire['attente'],
+                     gardees=[n for n in a_faire['gardees'] if n not in bilan['doublons']],
+                     client=[n for n in a_faire['client'] if n not in bilan['doublons']])
+        if a_faire['attente']:
+            bilan['ouverte'] = session
+            return bilan    # rien n'est fait ni retenu : la pose suivante le fera
+        # Réunions restées sans addition ouverte (la caisse est fermée, et
+        # aucune table à retirer n'est en service) : séparées d'abord.
+        for numero in a_faire['deplacer'] + a_faire['archiver']:
+            groupe = self._groupe_reuni(actives[numero])
+            if len(groupe) > 1 and self._tables_servies(groupe):
+                # Une table du plan réunie à une table servie (addition
+                # restée d'une session fermée) : la caisse les séparera à
+                # l'encaissement. (Une table à retirer servie attend : voir
+                # plus haut.)
+                continue
+            liees = self._separer(actives[numero])
+            if liees:
+                bilan['separees'].append((numero, liees))
+        for numero in a_faire['deplacer']:
+            nouvelle = plan_salle.table_du_plan(numero)
+            actives[numero].write({champ: nouvelle[champ] for champ in plan_salle.CHAMPS_PLACE})
+            bilan['deplacees'].append(numero)
+        for numero in a_faire['archiver']:
+            actives[numero].write({'active': False})
+            bilan['archivees'].append(numero)
+        bilan['finie'] = True
+        bilan['recus'].add(cle)
+        return bilan
+
+    # ------------------------------------------------------------------
     # La deuxième salle : « À emporter » (18.0.1.0.5)
     # ------------------------------------------------------------------
 
@@ -725,8 +940,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     def _poser_salle_emporter(self, caisse, deja, premiere=False):
         """La deuxième salle de la caisse, « À emporter » (demande du client
         du 18/12/2026 : « une deuxième plan avec au moins 30 tables pour les
-        emporter ») : 30 tables, 300 à 329, 1 place chacune, 5 rangées de 6
-        (models/plan_salle.py), sur la caisse, après la salle « Salle ».
+        emporter », puis 40) : 40 tables, 300 à 339, 1 place chacune, 5
+        rangées de 8 (models/plan_salle.py), sur la caisse, après la salle
+        « Salle ». (En 18.0.1.0.5 : 30 tables, 300 à 329, 5 rangées de 6 ;
+        voir plus bas.)
 
         La salle : celle du module (``_salle_emporter``) si elle existe ;
         sinon une salle ACTIVE de la caisse que le client a appelée « À
@@ -769,11 +986,25 @@ class AiteRestoMessagerCarte(models.AbstractModel):
           la toucher ouvre la mère. Elle attend que les tables soient séparées
           (la caisse le fait d'elle-même quand l'addition est encaissée).
 
+        Le dessin de 18.0.1.0.6 (40 tables en 5 rangées de 8, au lieu de 30 en
+        5 rangées de 6) : chaque table 300 à 329 de la salle « À emporter »
+        restée à sa place de 18.0.1.0.5 (à ``plan_salle.TOLERANCE_PORTRAIT``
+        pixels près, active, seule de son numéro) prend sa nouvelle place et
+        sa nouvelle taille (``plan_salle.etat_nouveau_plan``) : même
+        enregistrement, ses additions avec ; une table que le client a
+        déplacée dans la salle n'est pas touchée (le bilan la nomme). Les
+        numéros 330 à 339 suivent la règle ci-dessus (créés s'ils sont
+        libres). Rien de tout cela ne retire une table : la pose est faite
+        même caisse ouverte (les tablettes voient le nouveau dessin une fois
+        la caisse rechargée).
+
         Registre : « table_emporter:<caisse>:<numéro> » pour chaque numéro
         reçu (créé, déplacé, ou déjà dans la salle) — il n'est plus jamais
-        touché, même supprimé ensuite par le client ; « salle_emporter:<caisse> »
-        quand tous les numéros sont reçus : la salle est alors au client, plus
-        rien n'y est posé. Rejouée, la pose ne refait rien.
+        touché, même supprimé ensuite par le client ;
+        « salle_emporter:<caisse> » quand les 30 numéros de 18.0.1.0.5 l'ont
+        été, « salle_emporter_40:<caisse> » quand les 40 le sont et que le
+        nouveau dessin est posé : la salle est alors au client, plus rien n'y
+        est posé. Rejouée, la pose ne refait rien.
 
         L'image de fond de la salle « Salle » portait aussi « À EMPORTER » :
         si elle est encore exactement l'image livrée jusqu'en 18.0.1.0.4,
@@ -787,25 +1018,29 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         'groupes', 'gardees', 'occupes': [(numéro, table)], 'jointes', 'fond',
         'finie', 'premiere', 'retiree' (salle du module supprimée par le
         client), 'archivees' et 'ailleurs' (salles du client de ce nom,
-        archivées ou hors de la caisse), 'autres_caisses'}."""
+        archivées ou hors de la caisse), 'autres_caisses', 'replacees'
+        (tables mises à leur place du dessin de 18.0.1.0.6), 'du_client'
+        (tables de la salle que le client a déplacées)}."""
         bilan = {'recus': set(), 'salle': self.env['restaurant.floor'], 'nouvelle': False,
                  'adoptee': False, 'salle_du_client': None, 'creees': [], 'deplacees': [],
                  'en_service': [], 'groupes': [], 'gardees': [], 'occupes': [], 'jointes': [],
                  'fond': None, 'finie': False, 'premiere': premiere, 'retiree': False,
                  'archivees': self.env['restaurant.floor'], 'ailleurs': self.env['restaurant.floor'],
-                 'autres_caisses': self.env['pos.config']}
+                 'autres_caisses': self.env['pos.config'], 'replacees': [], 'du_client': []}
         cle = 'salle_emporter:%d' % caisse.id
+        cle_finie = 'salle_emporter_40:%d' % caisse.id
         cle_posee = 'salle_emporter_posee:%d' % caisse.id
         salle = self._salle_emporter(caisse)
-        if cle in deja:
+        if cle_finie in deja:
             bilan.update(salle=salle, finie=True)
             return bilan    # la salle est au client
         if cle_posee in deja and not (salle and salle.active):
             # Le client a supprimé (ou archivé : « Supprimer » dans la caisse
             # archive la salle et ses tables) la salle posée par le module
-            # avant qu'elle ait tous ses numéros : c'est son choix, elle n'est
-            # pas recréée, plus rien n'est posé.
-            bilan.update(retiree=True, finie=True, recus={cle})
+            # avant qu'elle ait tous ses numéros (ou avant le dessin de 40
+            # tables) : c'est son choix, elle n'est pas recréée, plus rien
+            # n'est posé.
+            bilan.update(retiree=True, finie=True, recus={cle, cle_finie})
             return bilan
         principale = self._salle_de_la_caisse(caisse)
         bilan['principale'] = principale
@@ -847,7 +1082,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         elif not salle.active:
             # Archivée avant la clé « posée » (ne devrait pas arriver) : même
             # règle, elle est au client.
-            bilan.update(salle=salle, retiree=True, finie=True, recus={cle, cle_posee})
+            bilan.update(salle=salle, retiree=True, finie=True,
+                         recus={cle, cle_finie, cle_posee})
             return bilan
         bilan['salle'] = salle
 
@@ -909,9 +1145,28 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         bilan['jointes'] = a_faire['jointes']
         bilan['recus'] |= {'table_emporter:%d:%d' % (caisse.id, numero)
                            for numero in a_faire['creer'] + a_faire['deplacer'] + a_faire['faites']}
+        # Le dessin de 18.0.1.0.6 : les tables restées à leur place de
+        # 18.0.1.0.5 dans la salle prennent leur nouvelle place.
+        poses = set(a_faire['creer']) | set(a_faire['deplacer'])
+        for numero, tables in sorted(par_numero.items()):
+            table = tables[:1]
+            if numero in poses or table.floor_id != salle or not table.active:
+                continue
+            etat = plan_salle.etat_nouveau_plan(
+                numero, {champ: table[champ] for champ in plan_salle.CHAMPS_DESSIN},
+                active=True, seule=len(tables) == 1, salle='emporter')
+            if etat == 'a_deplacer':
+                nouvelle = plan_salle.table_emporter(numero)
+                table.write({champ: nouvelle[champ] for champ in plan_salle.CHAMPS_PLACE})
+                bilan['replacees'].append(numero)
+            elif etat == 'client' and len(tables) == 1:
+                bilan['du_client'].append(numero)
         bilan['finie'] = a_faire['finie']
-        if a_faire['finie']:
+        if all(numero in recus or numero in a_faire['creer'] + a_faire['deplacer']
+               + a_faire['faites'] for numero in plan_salle.NUMEROS_EMPORTER_0105):
             bilan['recus'].add(cle)
+        if a_faire['finie']:
+            bilan['recus'].add(cle_finie)
 
         # L'image des noms des blocs de la salle « Salle » : sans « À EMPORTER »,
         # seulement si c'est encore exactement l'image livrée jusqu'en 18.0.1.0.4.
@@ -1239,7 +1494,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # Le dessin portrait des deux salles (tablette tenue en portrait)
     # ------------------------------------------------------------------
 
-    def _poser_portrait(self, caisse, deja, attente_numero=(), attente_emporter=()):
+    def _poser_portrait(self, caisse, deja, attente_numero=(), attente_emporter=(),
+                        attente_plan=False):
         """Le dessin portrait des salles « Salle » et « À emporter » de la
         caisse (demande du client du 18/12/2026 : les serveurs tiennent la
         tablette en portrait ; plan dans models/plan_salle.py, affiché par
@@ -1278,10 +1534,16 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         ``attente_emporter`` : ceux des tables 300 à 304 qui attendent de
         passer dans la salle « À emporter » (réunies à une autre table) :
         elles n'ont pas encore de place portrait, le bilan le dit à part.
+        ``attente_plan`` : le nouveau dessin de la salle « Salle »
+        (``_poser_nouveau_plan``) attend (caisse ouverte, ou table à retirer
+        encore servie) : ses tables sont à leur place de 18.0.1.0.5, rien
+        n'est posé sur le dessin portrait de cette salle cette fois (une
+        place portrait déjà posée pour le dessin d'avant reste valable) ;
+        il l'est avec le nouveau dessin.
 
         Rend {'recus': clés du registre, 'salles': [{'salle', 'nom',
         'posees', 'faites', 'autres', 'sans_portrait', 'attente_numero',
-        'attente_emporter', 'cadre', 'fond'}]} (``sans_portrait`` : numéros des
+        'attente_emporter', 'cadre', 'fond', 'attente_plan'}]} (``sans_portrait`` : numéros des
         tables actives de la salle qui n'ont pas de place portrait valable
         après la pose, hors tables en attente)."""
         bilan = {'recus': set(), 'salles': []}
@@ -1298,7 +1560,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 continue
             resultat = {'salle': salle, 'nom': salle.name, 'posees': [], 'faites': [],
                         'autres': [], 'sans_portrait': [], 'attente_numero': [],
-                        'attente_emporter': [], 'cadre': False, 'fond': None}
+                        'attente_emporter': [], 'cadre': False, 'fond': None,
+                        'attente_plan': False}
+            if cle_salle == 'principale' and attente_plan:
+                resultat['attente_plan'] = True
+                bilan['salles'].append(resultat)
+                continue
             cle = 'salle_portrait:%d' % salle.id
             deja_recu = cle in deja
             if plan_salle.cadre_portrait_a_poser(
@@ -1371,6 +1638,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             phrase += _(" Dessin portrait (tablette tenue en portrait) posé : %s.",
                         " ; ".join(morceaux))
         for r in salles:
+            if r.get('attente_plan'):
+                phrase += _(" Salle « %s » : son dessin portrait sera posé avec le nouveau plan "
+                            "(voir ci-dessus) ; d'ici là, une tablette tenue en portrait la "
+                            "montre comme avant.", r['nom'])
+                continue
             if r['fond'] == 'remplacer':
                 phrase += _(" Salle « %s » : l'image des noms des blocs en portrait est mise "
                             "à jour.", r['nom'])
@@ -1761,8 +2033,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # Le plan et les boutons changent ensemble (le cas courant d'une mise
         # à niveau caisse fermée) : une seule consigne de recharger, après le
         # texte des modes, qui cite les deux.
-        recharger_plan = _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
-        plan = phrase_salle.endswith(recharger_plan)
+        plan = None
+        emporter = ((salle or {}).get('emporter') or {}).get('salle')
+        for quoi in (None, emporter):
+            if (quoi is None or quoi) and phrase_salle.endswith(self._recharger_plan(quoi)):
+                plan = self._ce_qui_change(quoi)
+                recharger_plan = self._recharger_plan(quoi)
         phrase_modes = self._bilan_modes(modes or {}, plan=plan)
         if plan and "Rechargez la caisse" in phrase_modes:
             phrase_salle = phrase_salle[:-len(recharger_plan)]
@@ -1850,23 +2126,182 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                         "blocs (Hall 1, VIP 1…) n'y sont pas écrits.")
         if salle.get('sans_13'):
             phrase += self._bilan_sans_13(salle)
+        nouveau = salle.get('nouveau_plan') or {}
+        phrase += self._bilan_nouveau_plan(nouveau)
         emporter = salle.get('emporter') or {}
         phrase += self._bilan_emporter(emporter)
         portrait = salle.get('portrait') or {}
         phrase += self._bilan_portrait(portrait)
-        if salle.get('passage') or salle.get('renumerotees') or (
-                not emporter.get('premiere') and (emporter.get('creees') or emporter.get('deplacees')
-                                                  or emporter.get('fond'))) or (
-                not emporter.get('premiere') and any(
-                    r['posees'] or r['cadre'] or r['fond'] in ('poser', 'remplacer')
-                    for r in portrait.get('salles', []))):
-            phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan.")
+        portraits = [r for r in portrait.get('salles', []) if not emporter.get('premiere') and (
+            r['posees'] or r['cadre'] or r['fond'] in ('poser', 'remplacer'))]
+        emporter_change = emporter.get('replacees') or (
+            not emporter.get('premiere') and (emporter.get('creees') or emporter.get('deplacees')
+                                              or emporter.get('fond'))) or any(
+            r['salle'] == emporter.get('salle') for r in portraits)
+        salle_change = salle.get('passage') or salle.get('renumerotees') or \
+            nouveau.get('deplacees') or nouveau.get('archivees') or any(
+                r['salle'] != emporter.get('salle') for r in portraits)
+        if salle_change or emporter_change and not nouveau.get('attente'):
+            phrase += self._recharger_plan()
+        elif emporter_change:
+            # Le nouveau plan de « Salle » attend : seule la salle « À
+            # emporter » a changé, la consigne ne promet pas le nouveau plan.
+            phrase += self._recharger_plan(emporter.get('salle'))
         return phrase
 
-    def _bilan_modes(self, modes, plan=False):
+    def _recharger_plan(self, emporter=None):
+        """La consigne de recharger la caisse après un changement du plan :
+        « le nouveau plan », ou seulement la salle ``emporter`` (« À
+        emporter ») quand le nouveau plan de la salle « Salle » attend."""
+        return _(" Rechargez la caisse sur chaque tablette pour voir %s.",
+                 self._ce_qui_change(emporter))
+
+    def _ce_qui_change(self, emporter=None):
+        """Ce que la tablette montrera de nouveau une fois la caisse
+        rechargée (voir ``_recharger_plan``)."""
+        if emporter:
+            return _("la salle « %(nom)s » de %(tables)s", nom=emporter.name,
+                     tables=nombre(len(emporter.table_ids.filtered('active')), "table"))
+        return _("le nouveau plan")
+
+    def _bilan_nouveau_plan(self, nouveau):
+        """Ce que la pose a fait du nouveau dessin de la salle « Salle »
+        (``_poser_nouveau_plan``), ou pourquoi il attend et quoi faire."""
+        def plages(numeros):
+            # « 107 à 111 et 206 à 211 » : le dernier morceau après « et ».
+            # (Texte simple : ``_`` ne trouve pas la langue dans une
+            # fonction locale.)
+            debut, virgule, fin = plan_salle.plages(numeros).rpartition(", ")
+            return "%s et %s" % (debut, fin) if virgule else fin
+
+        def accord(elements, singulier, pluriel):
+            return singulier if len(elements) == 1 else pluriel
+
+        if not nouveau or nouveau.get('finie') and not any(
+                nouveau.get(cle) for cle in ('deplacees', 'archivees', 'gardees', 'doublons',
+                                             'separees')):
+            return ""
+        salle = nouveau.get('salle')
+        nom = salle.name if salle else plan_salle.NOM_SALLE
+        relancer = _("« Poser la carte Le Messager » (Point de Vente → Configuration) ou la mise "
+                     "à jour du module")
+        dessin = _("VIP 1 de 6 tables, 200 à 205 ; VIP 2 de 7 tables, 100 à 106 ; un espace "
+                   "après chaque groupe de 6 tables dans les halls ; tables %s retirées",
+                   plages(plan_salle.NUMEROS_RETIRES))
+        phrase = ""
+        if nouveau.get('attente'):
+            raisons, consignes = [], []
+            en_service = nouveau.get('en_service') or []
+            if en_service:
+                raisons.append(_("%(tables)s %(numeros)s, qui %(doit)s être %(retiree)s, %(est)s "
+                                 "encore %(servie)s (commande ouverte ou groupe ouvert, sur "
+                                 "%(elle)s ou sur une table réunie à %(elle)s)",
+                                 elle=accord(en_service, "elle", "elles"),
+                                 tables=accord(en_service, "la table", "les tables"),
+                                 numeros=plages(en_service),
+                                 doit=accord(en_service, "doit", "doivent"),
+                                 retiree=accord(en_service, "retirée", "retirées"),
+                                 est=accord(en_service, "est", "sont"),
+                                 servie=accord(en_service, "servie", "servies")))
+                consignes.append(_("fermez la commande de %(tables)s %(numeros)s (encaissez-%(la)s ; "
+                                   "la caisse sépare alors les tables réunies)",
+                                   tables=accord(en_service, "la table", "des tables"),
+                                   numeros=plages(en_service),
+                                   la=accord(en_service, "la", "les")))
+            if nouveau.get('ouverte'):
+                raisons.append(_("la caisse est ouverte (session %s) : une tablette qui n'a pas "
+                                 "rechargé la caisse montrerait encore les tables retirées",
+                                 nouveau['ouverte'].name))
+                consignes.append(_("fermez la caisse"))
+            if nouveau.get('renumerotation'):
+                raisons.append(_("la salle n'est pas encore entièrement numérotée sans 13 (voir "
+                                 "ci-dessus) : les deux dessins ne sont pas mêlés"))
+                consignes.append(_("libérez le numéro dit ci-dessus"))
+            consigne = _(" et ").join(consignes)
+            phrase += _(" Le nouveau plan de la salle « %(nom)s » (%(dessin)s) attend : "
+                        "%(raisons)s. Rien n'est forcé : aucune table n'a bougé ni n'est "
+                        "retirée. %(consigne)s, puis relancez %(relancer)s : le nouveau plan "
+                        "sera posé d'un coup.",
+                        nom=nom, dessin=dessin, raisons=" ; ".join(raisons),
+                        consigne=consigne[:1].upper() + consigne[1:], relancer=relancer)
+            return phrase
+        deplacees, archivees = nouveau.get('deplacees') or [], nouveau.get('archivees') or []
+        if deplacees or archivees:
+            phrase += _(" Nouveau plan de la salle « %(nom)s » (vos demandes du 18/12/2026) : "
+                        "%(dessin)s ; %(tables)s.", nom=nom, dessin=dessin,
+                        tables=nombre(plan_salle.NB_TABLES, "table"))
+        if deplacees:
+            phrase += _(" %(n)s %(mises)s à %(leur)s nouvelle place : %(memes)s, %(leurs)s "
+                        "additions et %(leurs)s ventes restent dessus.",
+                        n=nombre(len(deplacees), "table"),
+                        mises=accord(deplacees, "mise", "mises"),
+                        leur=accord(deplacees, "sa", "leur"),
+                        memes=accord(deplacees, "même table", "mêmes tables"),
+                        leurs=accord(deplacees, "ses", "leurs"))
+        if archivees:
+            phrase += _(" %(tables)s %(numeros)s %(retiree)s du plan : %(archivee)s, pas "
+                        "%(supprimee)s (%(leurs)s ventes passées restent dans les rapports).",
+                        tables=accord(archivees, "Table", "Tables"), numeros=plages(archivees),
+                        retiree=accord(archivees, "retirée", "retirées"),
+                        archivee=accord(archivees, "archivée", "archivées"),
+                        supprimee=accord(archivees, "supprimée", "supprimées"),
+                        leurs=accord(archivees, "ses", "leurs"))
+        gardees = nouveau.get('gardees') or []
+        if gardees:
+            phrase += _(" %(tables)s %(numeros)s : vous %(l)saviez %(deplacee)s ou %(modifiee)s, "
+                        "%(elle)s %(n_est)s pas %(retiree)s — si %(elle)s ne %(sert)s plus, "
+                        "retirez-%(la)s vous-même (« Modifier le plan » sur la caisse).",
+                        tables=accord(gardees, "Table", "Tables"), numeros=plages(gardees),
+                        l=accord(gardees, "l'", "les "),
+                        deplacee=accord(gardees, "déplacée", "déplacées"),
+                        modifiee=accord(gardees, "modifiée", "modifiées"),
+                        elle=accord(gardees, "elle", "elles"),
+                        n_est=accord(gardees, "n'est", "ne sont"),
+                        retiree=accord(gardees, "retirée", "retirées"),
+                        sert=accord(gardees, "sert", "servent"),
+                        la=accord(gardees, "la", "les"))
+        for numero, liees in nouveau.get('separees') or []:
+            phrase += _(" La table %(numero)s était réunie à %(tables)s %(liees)s sans commande "
+                        "ouverte : %(elles)s sont séparées, comme la caisse le fait à "
+                        "l'encaissement.", numero=numero,
+                        tables=accord(liees, "la table", "les tables"), liees=plages(liees),
+                        elles=accord([numero] + liees, "elle", "elles"))
+        doublons = nouveau.get('doublons') or []
+        if doublons:
+            phrase += _(" Plusieurs tables actives portent %(le)s %(numeros)s : aucune n'est "
+                        "touchée.", le=accord(doublons, "le numéro", "les numéros"),
+                        numeros=plages(doublons))
+            du_plan = [n for n in doublons if n not in plan_salle.NUMEROS_RETIRES]
+            if du_plan:
+                phrase += _(" Pour %(le)s %(numeros)s, gardez-en une seule, à sa place du "
+                            "nouveau plan (Point de Vente → Configuration → Plans de salle).",
+                            le=accord(du_plan, "le numéro", "les numéros"),
+                            numeros=plages(du_plan))
+            retires = [n for n in doublons if n in plan_salle.NUMEROS_RETIRES]
+            if retires:
+                phrase += _(" %(le)s %(numeros)s %(n_est)s plus sur le plan : retirez ces tables "
+                            "vous-même (« Modifier le plan » sur la caisse).",
+                            le=accord(retires, "Le numéro", "Les numéros"),
+                            numeros=plages(retires),
+                            n_est=accord(retires, "n'est", "ne sont"))
+        client = nouveau.get('client') or []
+        if client and (deplacees or archivees):
+            phrase += _(" %(tables)s %(numeros)s : %(deplacee)s ou %(modifiee)s par vous, "
+                        "%(reste)s à %(sa)s place — vérifiez %(aucune)s sous une table du "
+                        "nouveau plan (Point de Vente → Configuration → Plans de salle).",
+                        tables=accord(client, "Table", "Tables"), numeros=plages(client),
+                        deplacee=accord(client, "déplacée", "déplacées"),
+                        modifiee=accord(client, "modifiée", "modifiées"),
+                        reste=accord(client, "elle reste", "elles restent"),
+                        sa=accord(client, "sa", "leur"),
+                        aucune=accord(client, "qu'elle n'est pas", "qu'aucune n'est"))
+        return phrase
+
+    def _bilan_modes(self, modes, plan=None):
         """Ce que la pose a fait des modes de paiement
         (``_poser_modes_paiement``), et ce qu'il reste au client à faire quand
-        la caisse était ouverte. ``plan`` : le plan a changé aussi ; la
+        la caisse était ouverte. ``plan`` : le plan a changé aussi (« le
+        nouveau plan », ou « la salle « À emporter » de 40 tables ») ; la
         consigne de recharger la caisse cite alors le plan et les boutons (le
         bilan de la salle retire la sienne)."""
         if not modes:
@@ -2008,8 +2443,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if not modes.get('premiere'):
             boutons = _("les nouveaux boutons") if morceaux else _("le nouvel ordre des boutons")
             if plan:
-                phrase += _(" Rechargez la caisse sur chaque tablette pour voir le nouveau plan "
-                            "et %s.", boutons)
+                phrase += _(" Rechargez la caisse sur chaque tablette pour voir %(plan)s et "
+                            "%(boutons)s.", plan=plan, boutons=boutons)
             else:
                 phrase += _(" Rechargez la caisse sur chaque tablette pour voir %s.", boutons)
         return phrase
@@ -2107,6 +2542,28 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             phrase += _(" %(tables)s dans la salle « %(nom)s » : %(numeros)s.",
                         tables=nombre(len(creees), "table créée", "tables créées"), nom=nom,
                         numeros=plages(creees))
+        replacees = emporter.get('replacees') or []
+        if replacees:
+            phrase += _(" Salle « %(nom)s » : %(tables)s %(numeros)s %(mises)s à %(leur)s place "
+                        "du nouveau dessin (%(total)s en %(rangees)d rangées de %(colonnes)d) : "
+                        "%(memes)s, %(leurs)s additions restent dessus.",
+                        nom=nom, tables=accord(replacees, "la table", "les tables"),
+                        numeros=plages(replacees), mises=accord(replacees, "mise", "mises"),
+                        leur=accord(replacees, "sa", "leur"), total=details['tables'],
+                        rangees=details['rangees'], colonnes=details['colonnes'],
+                        memes=accord(replacees, "même table", "mêmes tables"),
+                        leurs=accord(replacees, "ses", "leurs"))
+        du_client = emporter.get('du_client') or []
+        if du_client and (replacees or creees):
+            phrase += _(" Salle « %(nom)s » : %(tables)s %(numeros)s, %(deplacee)s par vous, "
+                        "%(reste)s à %(sa)s place — vérifiez %(aucune)s sous une table du "
+                        "nouveau dessin.",
+                        nom=nom, tables=accord(du_client, "la table", "les tables"),
+                        numeros=plages(du_client),
+                        deplacee=accord(du_client, "déplacée", "déplacées"),
+                        reste=accord(du_client, "reste", "restent"),
+                        sa=accord(du_client, "sa", "leur"),
+                        aucune=accord(du_client, "qu'elle n'est pas", "qu'aucune n'est"))
         if emporter.get('en_service'):
             phrase += _(" %(tables)s %(numeros)s : une addition y est ouverte, elle continue dans "
                         "la salle « %(nom)s ».",

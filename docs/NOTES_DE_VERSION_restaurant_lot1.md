@@ -586,10 +586,17 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     18.0.1.0.2. **Depuis la 18.0.1.0.5 (18/12/2026), les tables à emporter
     ont leur propre salle** « À emporter », 300 à 329 : le bloc « À
     emporter » et son nom quittent la salle « Salle », qui garde 58 tables
-    en 6 blocs (voir « Corrections après livraison »).
+    en 6 blocs (voir « Corrections après livraison »). **Depuis la
+    18.0.1.0.6 (demandes du 18/12/2026), « Salle » a 47 tables** (VIP 1
+    205 204 / 203 202 / 201 200, VIP 2 106 105 / 104 103 102 / 101 100,
+    tables 107 à 111 et 206 à 211 archivées, un espace après chaque groupe
+    de 6 tables dans les halls) **et « À emporter » 40 tables, 300 à 339**
+    (entrée « nouveau plan de la salle » des « Corrections après
+    livraison »).
     Le plan est dans `models/plan_salle.py` (place et taille de chaque
-    table : 150 × 41 pixels dans les halls, 150 × 46 au centre, 120 × 46 à
-    emporter). Places : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1 —
+    table ; depuis la 18.0.1.0.6 : 150 × 40 pixels dans les halls, 150 × 46
+    au centre — VIP, Bridge, Comptoir —, 112 × 105 dans la salle « À
+    emporter »). Places : Hall 4, VIP 2, Bridge 2, Comptoir 1, À emporter 1 —
     **hypothèse à confirmer par le client**. Le plan se retouche dans Point
     de Vente → Configuration → Plans de salle.
   - **Les noms des blocs sont écrits sur le plan** (« HALL 1 », « VIP 1 »,
@@ -2017,6 +2024,136 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     avant.
   - **Non essayé** sur la base du client, la vraie tablette (rotation,
     plein écran, au doigt), l'imprimante du restaurant ni Odoo Enterprise.
+- **`aite_resto_messager` 18.0.1.0.6 — nouveau plan de la salle, 40 tables
+  à emporter (19/12/2026)** (demandes du client du 18/12/2026, plan dessiné
+  à la main : VIP plus petits, « créer un espace après chaque 6 tables
+  partant du bas » dans les halls, 40 tables à emporter ; maquette portrait
+  validée avec lui). Même version que les deux entrées précédentes (pas
+  encore livrée) ; `aite_pos_restaurant` 18.0.1.0.21 inchangé ;
+  `aite_resto_messager_demo` 18.0.1.0.5 → **18.0.1.0.6** (sa description
+  seulement : ses données de test, aux tables 1 à 10, ne changent pas).
+  - **Salle « Salle » : 47 tables** (58 avant) — Hall 1 13, Hall 2 13,
+    VIP 1 6, Bridge 4, VIP 2 7, Comptoir 4 :
+    - **VIP 1** (200 à 205) : 205 204 / 203 202 / 201 200, une colonne à
+      gauche, une à droite, le milieu libre ;
+    - **VIP 2** (100 à 106) : 106 105 / 104 103 102 / 101 100 ;
+    - **halls** : un espace après chaque groupe de 6 tables en partant du
+      bas — entre 10 et 11 et entre 17 et 18 (Hall 1), entre 28 et 29 et
+      entre 34 et 35 (Hall 2) ;
+    - **tables retirées** : 107 à 111 et 206 à 211, **archivées, jamais
+      supprimées** (leurs ventes restent dans les rapports).
+  - **Dessin paysage** (cadre inchangé 1 016 × 621, donc même échelle) :
+    tables de hall 150 × 40 (41 avant), 5 pixels entre deux tables d'un
+    groupe, 17 entre deux groupes (3,4 fois plus) ; VIP sur trois colonnes
+    (gauches 196, 437, 679 ; rangées à 100, 150, 200 et 390, 440, 490 ;
+    150 × 46), Bridge et Comptoir à leur place. Les noms des blocs ne
+    bougent pas : `data/fond_salle.png` refaite est identique à l'octet
+    près (même empreinte).
+  - **Dessin portrait** (600 × 800, comme la maquette) : halls 120 × 52
+    (54 avant), 6 pixels entre deux tables, 20 entre deux groupes ; VIP 1
+    sur deux colonnes (gauche et droite), VIP 2 sur trois, Bridge centré,
+    tables de 101 × 67 ; Comptoir sur quatre colonnes (74 × 67), son nom
+    écrit 14 pixels plus haut que les autres (« COMPTOIR » est plus large
+    que la table 4 : la pastille rouge de cette table en cachait le « O ») ;
+    `data/fond_salle_portrait.png` refaite (nouvelle empreinte, l'ancienne
+    gardée pour la reconnaître).
+  - **Salle « À emporter » : 40 tables, 300 à 339** (330 à 339 nouvelles,
+    1 place), de gauche à droite puis de haut en bas : paysage 8 colonnes
+    × 5 rangées (112 × 105), portrait 5 colonnes × 8 rangées (106 × 85).
+  - **Mise à niveau** (`-u aite_pos_restaurant`, depuis 18.0.1.0.5 ou
+    plus ancien, ou la première version de 18.0.1.0.6) — fonctions pures
+    `etat_nouveau_plan`, `etat_retrait`, `nouveau_plan_a_faire`
+    (`models/plan_salle.py`), pose `_poser_nouveau_plan` (`models/carte.py`) :
+    - une table du plan restée à sa place du plan de 58 tables (à 10
+      pixels près, active, seule table active de son numéro, dans la salle
+      du module)
+      prend sa nouvelle place et sa nouvelle taille (même enregistrement :
+      additions et ventes avec ; forme et places assises non touchées) ;
+      une table retirée restée à sa place est archivée ;
+    - **tout ou rien** : tant que la caisse est ouverte, ou qu'une table à
+      retirer a une commande ouverte ou un groupe ouvert, sur elle ou sur
+      une table réunie à elle, rien ne bouge dans « Salle » et rien n'est
+      archivé (sinon une
+      table retirée resterait sous une table déplacée à sa place, et une
+      tablette non rechargée montrerait des tables archivées) ; la
+      notification dit quoi faire (« Fermez la commande de la table 107
+      (encaissez-la ; …) et fermez la caisse, puis relancez « Poser la carte
+      Le Messager » ») ; le dessin portrait de « Salle » attend avec lui ;
+    - des tables réunies sur la caisse **sans** commande ouverte (réunion
+      restée d'un service : Odoo 18 ne sépare des tables qu'à
+      l'encaissement, ou quand on fait glisser la table hors du groupe) sont
+      séparées par la pose, caisse fermée, si l'une est à retirer ou à
+      déplacer (la notification le dit) ; sans cela une table retirée
+      réunie à une autre ne pouvait jamais l'être (la consigne « encaissez
+      la commande » était impossible à suivre) ;
+    - seules les tables **actives** comptent : une table archivée
+      (« Supprimer » dans la caisse archive) n'empêche rien et n'est jamais
+      touchée (une 111 archivée encore réunie à la 110 bloquait tout ; un
+      double archivé de la 107 l'empêchait d'être retirée ; une 105
+      d'origine archivée faisait oublier sa copie active) ; deux tables
+      actives du même numéro ne sont pas touchées, la notification le dit
+      (« Plusieurs tables actives portent le numéro 107… ») ;
+    - une table déplacée par le client n'est jamais touchée (la
+      notification la nomme) ; une table retirée qu'il a déplacée n'est pas
+      archivée (il s'en sert peut-être ; une table archivée ne se réactive
+      qu'en mode développeur) : la notification lui dit de la retirer
+      lui-même si elle ne sert plus ;
+    - « À emporter » : 330 à 339 créées (sauf numéro déjà porté par une
+      table du client) et 300 à 329 restées à leur place remises en 5
+      rangées de 8, même caisse ouverte (rien n'y est retiré) ; la
+      consigne dit alors « Rechargez la caisse … pour voir la salle « À
+      emporter » de 40 tables » (pas « le nouveau plan », qui attend) ;
+    - anciens dessins gardés pour les reconnaître (`TABLES_0105`,
+      `TABLES_EMPORTER_0105`, `PORTRAIT_0105`, `PORTRAIT_EMPORTER_0105`,
+      ancienne empreinte de l'image portrait) ; registre
+      `salle_plan_0106:<caisse>` et `salle_emporter_40:<caisse>` : une fois
+      posé, le plan est au client ; rejouée, la mise à niveau ne change
+      rien.
+  - **Revue contradictoire** (corrigé avant livraison) : tables réunies
+    sans commande, tables archivées, numéros en double (voir plus haut) ;
+    la consigne de recharger ne promet plus « le nouveau plan » quand il
+    attend ; « Tables 107 à 111 et 206 à 211 » écrit partout de la même
+    façon ; le nom COMPTOIR au-dessus de la pastille rouge en portrait.
+  - **Vérifié** : tests sans Odoo 125 (tous passent) ; bases neuves,
+    478 tests (`/aite_pos_restaurant,/aite_resto_messager`) : Odoo du
+    client 3 échecs, Odoo récent 4 échecs, les mêmes qu'avant
+    (aucun nouveau ; quatre tests du nouveau plan ajoutés : tables réunies
+    sans commande séparées, table réunie à une table servie qui attend,
+    tables archivées qui ne comptent pas, numéro porté par deux tables) ;
+    démonstration : 12 tests, aucun échec. Mise à niveau
+    réelle par `-u aite_pos_restaurant`, base de démonstration :
+    - depuis **639b1f6** (18.0.1.0.5, le cas du client), sur les deux Odoo,
+      caisse ouverte avec une vente payée (table 5) et une **commande
+      ouverte sur la table 107** : 1er passage — « Salle » inchangée (58
+      tables, aucune archivée), « À emporter » 40 tables, notification
+      « … attend : la table 107, qui doit être retirée, est encore servie
+      … ; la caisse est ouverte … Fermez la commande de la table 107 … et
+      fermez la caisse, puis relancez … » ; la 107 encaissée et la caisse
+      fermée, 2e passage — 37 tables déplacées, 11 archivées, la vente de
+      la 107 sur sa table archivée, dessin portrait et modes de paiement
+      posés, une seule consigne de recharger ; 3e passage sans aucun
+      changement ; 0 ERROR ;
+    - depuis **93a7dd2** (première version de 18.0.1.0.6, dessin portrait
+      déjà posé), même scénario : le dessin portrait d'avant reste valable
+      au 1er passage, remplacé au 2e (les 47 places portrait, le Comptoir
+      compris, et la nouvelle image) ;
+    - depuis **9a9fee2** (18.0.1.0.3, plan numéroté 1 à 34 avec le bloc
+      « À emporter »), caisse fermée : un seul passage renumérote, crée la
+      salle « À emporter » et pose le nouveau plan ;
+    - les quatre bases finissent avec les mêmes tables, actives et
+      archivées, aux mêmes places et tailles (paysage et portrait) ; seule
+      différence, depuis 93a7dd2 : les tables archivées gardent leur place
+      portrait d'avant (sans effet, elles ne sont plus sur le plan).
+    Captures (Playwright, base venue de 639b1f6) : 600 × 960 — « Salle »
+    en portrait à l'échelle 1, tables de hall 120 × 52 points (9,3 mm),
+    espace entre groupes 20 points (6 entre deux tables), aucun
+    chevauchement, COMPTOIR lisible au-dessus de la pastille rouge de la
+    table 4 ; « À emporter » 5 × 8, tables 106 × 85 ; 960 × 600 —
+    échelle 0,7488 comme avant, tables de hall 112 × 30 (5,4 mm), espace
+    entre groupes 12,7 points (3,7 entre deux tables) ; « À emporter »
+    8 × 5, tables 84 × 79.
+  - **Non essayé** sur la base du client, la vraie tablette ni Odoo
+    Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

@@ -40,7 +40,7 @@ class TestGardeFou(TransactionCase):
 
     def test_seconde_societe(self):
         """Une seconde société (plan comptable camerounais) reçoit sa caisse
-        « Restaurant », ses salles de 58 et 30 tables et le coût moyen de ses
+        « Restaurant », ses salles de 47 et 40 tables et le coût moyen de ses
         boissons ; les produits, partagés, ne sont pas créés en double."""
         produits = self.env['product.template'].search_count([])
         societe = self.env['res.company'].create({

@@ -4,26 +4,33 @@ il est testé tel quel par tests/restaurant/test_messager_logic.py.
 
 Deux salles sur la caisse, dans cet ordre (onglets de la caisse) :
 
-1. « Salle » : 58 tables en 6 blocs, placées comme sur le dessin du client
-   (16/12/2026) : l'entrée du public en haut, le comptoir en bas. Numéros 1 à
-   35 SANS 13 (demande du client du 18/12/2026 : « après 12 c'est 14 jusqu'à
-   35 »), plus 100 à 111 et 200 à 211 :
+1. « Salle » : 47 tables en 6 blocs, placées comme sur le dessin du client
+   (16/12/2026, VIP refaits et halls espacés à sa demande du 18/12/2026) :
+   l'entrée du public en haut, le comptoir en bas. Numéros 1 à 35 SANS 13
+   (demande du client du 18/12/2026 : « après 12 c'est 14 jusqu'à 35 »),
+   plus 100 à 106 et 200 à 205 :
 
-    Hall 1 (18 à 14,   (place libre en haut)           Hall 2 (35 à 23)
-    puis 12 à 5)       VIP 1 (211 à 200, 3 × 4)        une colonne
-    une colonne        Bridge (19 20 / 22 21)          à droite,
-    à gauche,          VIP 2 (111 à 100, 3 × 4)        de haut en bas
-    de haut en bas     Comptoir (4 3 2 1)
+    Hall 1 (18 | 17 à 14,  (place libre en haut)            Hall 2 (35 | 34 à
+    12, 11 | 10 à 5)       VIP 1 (205 204 / 203 202 /       29 | 28 à 23)
+    une colonne            201 200 : à gauche et à droite)  une colonne
+    à gauche,              Bridge (19 20 / 22 21)           à droite,
+    de haut en bas ;       VIP 2 (106 105 / 104 103 102 /   de haut en bas ;
+    un espace après        101 100)                         un espace après
+    chaque groupe de       Comptoir (4 3 2 1)               chaque groupe de
+    6 tables, du bas                                        6 tables, du bas
+
+   (VIP 1 : une colonne à gauche, une à droite, rien au milieu ; VIP 2 : deux
+   tables en haut et en bas, à gauche et à droite, trois au milieu.)
 
 2. « À emporter » (demande du client du 18/12/2026 : « une deuxième plan
-   avec au moins 30 tables pour les emporter ») : 30 tables, 300 à 329,
-   1 place chacune, 5 rangées de 6, numéros croissants de gauche à droite
-   puis de haut en bas (300 en haut à gauche, 329 en bas à droite). Jusqu'en
-   18.0.1.0.4, les tables 300 à 304 étaient un bloc « À emporter » en haut au
-   centre de la salle « Salle » (``table_emporter_0104``) : depuis
-   18.0.1.0.5, elles sont dans cette salle, et la place qu'elles laissent en
-   haut au centre de la salle « Salle » reste libre (aucune autre table n'a
-   bougé).
+   avec au moins 30 tables pour les emporter », puis 40 le même jour) : 40
+   tables, 300 à 339, 1 place chacune, 5 rangées de 8, numéros croissants de
+   gauche à droite puis de haut en bas (300 en haut à gauche, 339 en bas à
+   droite). Jusqu'en 18.0.1.0.4, les tables 300 à 304 étaient un bloc « À
+   emporter » en haut au centre de la salle « Salle »
+   (``table_emporter_0104``) : depuis 18.0.1.0.5, elles sont dans cette
+   salle, et la place qu'elles laissent en haut au centre de la salle
+   « Salle » reste libre.
 
 Les deux dessins sont calés sur la zone du plan d'une tablette tenue en
 paysage de 1 024 × 768 (1 024 × 632 pixels une fois la barre, la rangée des
@@ -34,16 +41,16 @@ sur un autre écran (la tablette du Messager : 960 × 600 en plein écran ; une
 tablette tenue en portrait), la caisse met le plan de la salle affichée —
 tables et image des noms — à l'échelle de la place (aite_pos_restaurant
 18.0.1.0.19 et 18.0.1.0.20), et les deux salles ont la même échelle. Les tables de la salle
-« Salle » sont larges et basses (150 × 41 à 46 pixels) : c'est le prix de
-13 tables l'une sous l'autre dans chaque hall ; celles de la salle « À
-emporter » ont la place d'être grandes (148 × 105 pixels).
+« Salle » sont larges et basses (150 × 40 à 46 pixels) : c'est le prix de
+13 tables l'une sous l'autre dans chaque hall, avec deux espaces ; celles de
+la salle « À emporter » ont la place d'être grandes (112 × 105 pixels).
 
 Les noms des blocs de la salle « Salle » ne sont pas des tables : ils sont
 écrits sur son image de fond (``ETIQUETTES``, image data/fond_salle.png
 fabriquée par data/fabriquer_fond_salle.py). La salle « À emporter » n'a pas
 d'image : son nom est sur son onglet.
 
-Trois anciens dessins sont gardés, pour reconnaître à la mise à niveau une
+Les anciens dessins sont gardés, pour reconnaître à la mise à niveau une
 table restée telle que le module l'avait posée :
 
 - jusqu'en 18.0.1.0.1, 12 tables (3 rangées de 4, plus grandes) :
@@ -55,7 +62,15 @@ table restée telle que le module l'avait posée :
 - de 18.0.1.0.2 à 18.0.1.0.4, le bloc « À emporter » (300 à 304) de la salle
   « Salle » : ``table_emporter_0104``. Depuis 18.0.1.0.5, chaque table 300
   à 304 restée à cette place passe dans la salle « À emporter »
-  (``etat_emporter``, ``emporter_a_faire``).
+  (``etat_emporter``, ``emporter_a_faire``) ;
+- de 18.0.1.0.4 à 18.0.1.0.5 (et la première version, non livrée, de
+  18.0.1.0.6), la salle « Salle » de 58 tables (VIP 1 211 à 200 et VIP 2
+  111 à 100 en 3 rangées de 4, halls sans espace) : ``table_du_plan_0105`` ;
+  et la salle « À emporter » de 30 tables (300 à 329, 5 rangées de 6) :
+  ``table_emporter_0105``. Depuis 18.0.1.0.6, chaque table restée à sa
+  place d'alors prend sa place du nouveau dessin, et les tables 206 à 211
+  et 107 à 111, que le client a retirées, sont archivées
+  (``etat_nouveau_plan``, ``etat_retrait``, ``nouveau_plan_a_faire``).
 """
 
 # Les blocs de la salle « Salle », dans l'ordre du dessin : clé → (nom écrit
@@ -76,15 +91,46 @@ NOM_SALLE = "Salle"
 NOM_SALLE_EMPORTER = "À emporter"
 PLACES_EMPORTER = 1
 
-# Les quatre colonnes du centre (VIP 1, VIP 2, comptoir) et les deux du
-# milieu (Bridge).
+# Les quatre colonnes du centre (Bridge, comptoir ; VIP jusqu'en
+# 18.0.1.0.5), les trois des VIP (à gauche, au milieu, à droite) et les deux
+# du milieu (Bridge).
 COLONNES_CENTRE = (196, 357, 518, 679)
+COLONNES_VIP = (196, 437, 679)
 LARGEUR = 150
+# Les halls (18/12/2026 : « créer un espace après chaque 6 tables partant du
+# bas ») : 13 tables de 40 pixels de haut, 5 pixels entre deux tables d'un
+# groupe, 17 entre deux groupes (plus de trois fois plus : l'espace se voit) ;
+# la première en haut à 17 pixels, sous le nom du hall, la dernière en bas
+# à 621 : même emprise qu'avant les espaces (1 016 × 621), même échelle à
+# l'écran. Chaque table n'a perdu qu'un pixel de haut (41 avant).
+HAUT_HALL = 17
+HAUTEUR_HALL = 40
+ECART_HALL = 5
+ECART_GROUPE_HALL = 17
+TABLES_PAR_GROUPE = 6
 
 
-def _colonne(bloc, numeros, gauche, haut):
+def _colonne(bloc, numeros, gauche):
     """13 tables l'une sous l'autre, dans l'ordre où les numéros sont donnés
-    (de haut en bas)."""
+    (de haut en bas), par groupes de ``TABLES_PAR_GROUPE`` en partant du bas
+    (6, 6 et 1 table en haut) séparés par un espace."""
+    numeros = list(numeros)
+    groupes = (len(numeros) - 1) // TABLES_PAR_GROUPE   # espaces dans la colonne
+    places = []
+    for rang, numero in enumerate(numeros):
+        # Les espaces au-dessus de cette table : le nombre de groupes plus
+        # hauts qu'elle, en comptant les groupes depuis le bas.
+        au_dessus = groupes - (len(numeros) - 1 - rang) // TABLES_PAR_GROUPE
+        places.append((numero, bloc, gauche,
+                       HAUT_HALL + (HAUTEUR_HALL + ECART_HALL) * rang
+                       + (ECART_GROUPE_HALL - ECART_HALL) * au_dessus,
+                       LARGEUR, HAUTEUR_HALL))
+    return places
+
+
+def _colonne_0105(bloc, numeros, gauche, haut):
+    """Jusqu'en 18.0.1.0.5 : 13 tables de 41 pixels l'une sous l'autre, au
+    pas de 47, sans espace."""
     return [(numero, bloc, gauche, haut + 47 * rang, LARGEUR, 41)
             for rang, numero in enumerate(numeros)]
 
@@ -97,19 +143,49 @@ def _rangees(bloc, numeros, haut, colonnes=COLONNES_CENTRE):
             for rang, numero in enumerate(numeros)]
 
 
+def _rangees_vip(bloc, rangees, haut):
+    """Un VIP : des rangées de 46 pixels de haut, au pas de 50, données de
+    gauche à droite, de haut en bas. Deux tables : une à gauche, une à
+    droite, rien au milieu ; trois : à gauche, au milieu, à droite."""
+    places = []
+    for rang, numeros in enumerate(rangees):
+        colonnes = COLONNES_VIP if len(numeros) == 3 else (COLONNES_VIP[0], COLONNES_VIP[-1])
+        places += [(numero, bloc, colonne, haut + 50 * rang, LARGEUR, 46)
+                   for numero, colonne in zip(numeros, colonnes)]
+    return places
+
+
 # Le bloc « À emporter » de la salle « Salle », de 18.0.1.0.2 à 18.0.1.0.4 :
 # 300 à 304, en haut au centre, de gauche à droite.
 BLOC_EMPORTER_0104 = [(300 + rang, 'emporter', 196 + 129 * rang, 30, 120, 46) for rang in range(5)]
 
+# Les deux VIP (demande du client du 18/12/2026, dessin à la main) : VIP 1,
+# 6 tables, deux colonnes ; VIP 2, 7 tables, 2 / 3 / 2.
+VIP1 = ((205, 204), (203, 202), (201, 200))
+VIP2 = ((106, 105), (104, 103, 102), (101, 100))
 
-def _dessin(hall1, bridge, hall2, emporter=False):
+
+def _dessin(hall1, bridge, hall2):
     """(numéro, bloc, gauche, haut, largeur, hauteur), en pixels, pour chaque
-    table de la salle « Salle ». Seuls les numéros des deux halls et du Bridge
-    changent d'une numérotation à l'autre ; les places, jamais. ``emporter`` :
-    avec l'ancien bloc « À emporter » (jusqu'en 18.0.1.0.4)."""
+    table de la salle « Salle » (dessin du 18/12/2026)."""
     return (
-        _colonne('hall1', hall1, 8, 16)
-        + _colonne('hall2', hall2, 866, 16)
+        _colonne('hall1', hall1, 8)
+        + _colonne('hall2', hall2, 866)
+        + _rangees_vip('vip1', VIP1, 100)
+        + _rangees('bridge', bridge, 270, COLONNES_CENTRE[1:3])
+        + _rangees_vip('vip2', VIP2, 390)
+        + _rangees('comptoir', (4, 3, 2, 1), 560)
+    )
+
+
+def _dessin_0105(hall1, bridge, hall2, emporter=False):
+    """Le dessin de la salle « Salle » jusqu'en 18.0.1.0.5 (VIP de 12 tables
+    en 3 rangées de 4, halls sans espace). Seuls les numéros des deux halls et
+    du Bridge changent d'une numérotation à l'autre ; les places, jamais.
+    ``emporter`` : avec l'ancien bloc « À emporter » (jusqu'en 18.0.1.0.4)."""
+    return (
+        _colonne_0105('hall1', hall1, 8, 16)
+        + _colonne_0105('hall2', hall2, 866, 16)
         + (BLOC_EMPORTER_0104 if emporter else [])
         + _rangees('vip1', range(211, 199, -1), 100)
         + _rangees('bridge', bridge, 270, COLONNES_CENTRE[1:3])
@@ -125,17 +201,20 @@ def _tables(dessin):
 
 # Le numéro que le client ne veut pas voir sur une table (18/12/2026).
 NUMERO_RETIRE = 13
-# Le plan de la salle « Salle » : 1 à 35 sans 13, 100 à 111, 200 à 211 (58
+# Le plan de la salle « Salle » : 1 à 35 sans 13, 100 à 106, 200 à 205 (47
 # tables). Hall 1 de haut en bas : 18 17 16 15 14 12 11 10 9 8 7 6 5 ;
 # Bridge : 19 20 / 22 21 ; Hall 2 de haut en bas : 35 à 23.
-TABLES = _tables(_dessin(
-    hall1=(18, 17, 16, 15, 14, 12, 11, 10, 9, 8, 7, 6, 5),
-    bridge=(19, 20, 22, 21),
-    hall2=range(35, 22, -1)))
+HALL1 = (18, 17, 16, 15, 14, 12, 11, 10, 9, 8, 7, 6, 5)
+HALL2 = tuple(range(35, 22, -1))
+BRIDGE = (19, 20, 22, 21)
+TABLES = _tables(_dessin(hall1=HALL1, bridge=BRIDGE, hall2=HALL2))
+# Le plan de 58 tables tel que le module le posait de 18.0.1.0.4 à
+# 18.0.1.0.5 (et dans la première version, non livrée, de 18.0.1.0.6).
+TABLES_0105 = _tables(_dessin_0105(hall1=HALL1, bridge=BRIDGE, hall2=HALL2))
 # Le même plan tel que le module le posait en 18.0.1.0.2 et 18.0.1.0.3
 # (numéros 1 à 34, avec 13, et le bloc « À emporter » 300 à 304) : les mêmes
 # places, chaque table 13 à 34 un numéro plus bas.
-TABLES_0103 = _tables(_dessin(
+TABLES_0103 = _tables(_dessin_0105(
     hall1=range(17, 4, -1),
     bridge=(18, 19, 21, 20),
     hall2=range(34, 21, -1),
@@ -144,24 +223,34 @@ TABLES_0103 = _tables(_dessin(
 TABLES_EMPORTER_0104 = _tables(BLOC_EMPORTER_0104)
 NUMEROS_EMPORTER_0104 = tuple(sorted(TABLES_EMPORTER_0104))
 
-# La salle « À emporter » : 300 à 329, 5 rangées de 6, de gauche à droite
-# puis de haut en bas ; tables de 148 × 105 pixels, 24 pixels entre deux
+# La salle « À emporter » : 300 à 339, 5 rangées de 8, de gauche à droite
+# puis de haut en bas ; tables de 112 × 105 pixels, 16 pixels entre deux
 # colonnes, 18 entre deux rangées ; même emprise que la salle « Salle »
 # (1 016 × 621), donc même échelle à l'écran.
-COLONNES_EMPORTER = 6
+COLONNES_EMPORTER = 8
 RANGEES_EMPORTER = 5
 TABLES_EMPORTER = {
-    300 + rang: ('emporter', 8 + 172 * (rang % COLONNES_EMPORTER),
-                 24 + 123 * (rang // COLONNES_EMPORTER), 148, 105)
+    300 + rang: ('emporter', 8 + 128 * (rang % COLONNES_EMPORTER),
+                 24 + 123 * (rang // COLONNES_EMPORTER), 112, 105)
     for rang in range(COLONNES_EMPORTER * RANGEES_EMPORTER)}
+# La salle « À emporter » de 18.0.1.0.5 : 300 à 329, 5 rangées de 6, tables
+# de 148 × 105 pixels.
+TABLES_EMPORTER_0105 = {
+    300 + rang: ('emporter', 8 + 172 * (rang % 6), 24 + 123 * (rang // 6), 148, 105)
+    for rang in range(30)}
 NUMEROS_EMPORTER = tuple(sorted(TABLES_EMPORTER))
 NB_TABLES_EMPORTER = len(NUMEROS_EMPORTER)
+NUMEROS_EMPORTER_0105 = tuple(sorted(TABLES_EMPORTER_0105))
 # Les numéros du plan, du plus petit au plus grand : l'ordre de création des
 # tables, donc celui de la liste du téléphone (Odoo la trie par ordre de
 # création).
 NUMEROS = tuple(sorted(TABLES))
 NB_TABLES = len(NUMEROS)
 NUMEROS_0103 = tuple(sorted(TABLES_0103))
+NUMEROS_0105 = tuple(sorted(TABLES_0105))
+# Les tables que le client a retirées des VIP (18/12/2026) : 206 à 211 et
+# 107 à 111. Elles sont archivées, jamais supprimées (leurs ventes restent).
+NUMEROS_RETIRES = tuple(sorted(set(NUMEROS_0105) - set(NUMEROS)))
 NB_TABLES_ORIGINE = 12
 # Les numéros du plan 18.0.1.0.3 qui changent : 13 à 34 deviennent 14 à 35.
 A_RENUMEROTER = tuple(range(NUMERO_RETIRE, 35))
@@ -206,7 +295,7 @@ CHAMPS_PLACE = ('width', 'height', 'position_h', 'position_v')
 # Les états (``etat_table``) d'une table dessinée par le module dans la salle
 # « Salle », hier ou aujourd'hui : ils désignent la salle du module quand la
 # caisse en a plusieurs.
-ETATS_DU_MODULE = ('plan', 'emporter_0104', 'plan_0103', 'origine')
+ETATS_DU_MODULE = ('plan', 'plan_0105', 'emporter_0104', 'plan_0103', 'origine')
 
 
 def _dessin_de(tables, numero):
@@ -222,15 +311,29 @@ def _dessin_de(tables, numero):
 
 def table_du_plan(numero):
     """Le dessin de la table ``numero`` dans le plan de la salle « Salle »
-    (1 à 35 sans 13, 100 à 111, 200 à 211) ; ``None`` pour un numéro qui
-    n'est pas dans ce plan (13 et les tables à emporter compris)."""
+    (1 à 35 sans 13, 100 à 106, 200 à 205) ; ``None`` pour un numéro qui
+    n'est pas dans ce plan (13, les tables retirées des VIP et les tables à
+    emporter compris)."""
     return _dessin_de(TABLES, numero)
 
 
+def table_du_plan_0105(numero):
+    """Le dessin de la table ``numero`` dans la salle « Salle » de 58 tables
+    telle que le module la posait de 18.0.1.0.4 à 18.0.1.0.5 (1 à 35 sans
+    13, 100 à 111, 200 à 211) ; ``None`` hors de ce plan."""
+    return _dessin_de(TABLES_0105, numero)
+
+
 def table_emporter(numero):
-    """Le dessin de la table ``numero`` (300 à 329) dans la salle « À
+    """Le dessin de la table ``numero`` (300 à 339) dans la salle « À
     emporter » ; ``None`` hors de cette salle."""
     return _dessin_de(TABLES_EMPORTER, numero)
+
+
+def table_emporter_0105(numero):
+    """Le dessin de la table ``numero`` (300 à 329) dans la salle « À
+    emporter » de 30 tables de 18.0.1.0.5 ; ``None`` hors de cette salle."""
+    return _dessin_de(TABLES_EMPORTER_0105, numero)
 
 
 def table_emporter_0104(numero):
@@ -270,6 +373,8 @@ def etat_table(numero, dessin, active=True, dans_la_salle=True, seule=True):
     valeurs pour CHAMPS_DESSIN.
 
     - ``'plan'`` : déjà dessinée comme dans le plan de la salle « Salle » ;
+    - ``'plan_0105'`` : restée exactement à sa place de la salle de 58
+      tables (18.0.1.0.4 et 18.0.1.0.5) ;
     - ``'emporter_0104'`` : table 300 à 304 restée exactement à sa place du
       bloc « À emporter » de la salle « Salle » (jusqu'en 18.0.1.0.4) ;
     - ``'plan_0103'`` : restée exactement à sa place du plan 18.0.1.0.3, sous
@@ -288,6 +393,7 @@ def etat_table(numero, dessin, active=True, dans_la_salle=True, seule=True):
                         dessin.get('seats')) == (100, 100, 1):
         return 'odoo'
     for etat, attendu in (('plan', table_du_plan(numero)),
+                          ('plan_0105', table_du_plan_0105(numero)),
                           ('emporter_0104', table_emporter_0104(numero)),
                           ('plan_0103', table_du_plan_0103(numero)),
                           ('origine', table_d_origine(numero))):
@@ -306,19 +412,21 @@ def etat_renumerotation(numero, dessin, active=True, dans_la_salle=True, seule=T
     CHAMPS_PLACE comptent : la forme et les places assises peuvent avoir été
     changées par le client, elles ne sont pas touchées).
 
-    - ``'faite'`` : à sa place du plan sans 13 sous ce numéro (posée sans 13,
-      ou déjà renumérotée : elle ne l'est jamais deux fois) ;
+    - ``'faite'`` : à sa place du plan sans 13 sous ce numéro, celui du
+      moment ou celui de 58 tables (18.0.1.0.4 et 18.0.1.0.5) : posée sans
+      13, ou déjà renumérotée (elle ne l'est jamais deux fois) ;
     - ``'a_renumeroter'`` : table 13 à 34 restée à sa place du plan
       18.0.1.0.3, sous son ancien numéro ;
     - ``'client'`` : tout le reste (déplacée, redimensionnée, archivée, rangée
       dans une autre salle, numéro porté par deux tables) : jamais touchée.
 
-    Aucune place du plan 18.0.1.0.3 n'est celle du même numéro dans le plan
-    sans 13 (testé) : les deux premiers cas ne se confondent jamais.
+    Aucune place du plan 18.0.1.0.3 n'est celle du même numéro dans l'un ou
+    l'autre plan sans 13 (testé) : les deux premiers cas ne se confondent
+    jamais.
     """
     if not (active and dans_la_salle and seule):
         return 'client'
-    if _a_la_place(dessin, table_du_plan(numero)):
+    if _a_la_place(dessin, table_du_plan(numero)) or _a_la_place(dessin, table_du_plan_0105(numero)):
         return 'faite'
     if numero in A_RENUMEROTER and _a_la_place(dessin, table_du_plan_0103(numero)):
         return 'a_renumeroter'
@@ -405,7 +513,7 @@ def obstacles(bloquees):
 
 def etat_emporter(numero, dessin, active=True, ou='principale', seule=True, jointe=False):
     """Où en est, pour la salle « À emporter », la table ``numero`` (300 à
-    329) trouvée dans la base ? ``dessin`` : ses valeurs pour CHAMPS_DESSIN
+    339) trouvée dans la base ? ``dessin`` : ses valeurs pour CHAMPS_DESSIN
     (seuls CHAMPS_PLACE comptent : la forme et les places assises changées
     par le client ne la protègent pas, elles ne sont pas touchées) ; ``ou`` :
     ``'emporter'`` (dans la salle « À emporter » du module), ``'principale'``
@@ -427,7 +535,7 @@ def etat_emporter(numero, dessin, active=True, ou='principale', seule=True, join
       attend : une fois les tables séparées (la caisse les sépare d'elle-même
       quand l'addition est encaissée), une nouvelle pose la déplace ;
     - ``'client'`` : tout le reste (déplacée, redimensionnée, archivée, dans
-      une autre salle, numéro porté par deux tables, ou un numéro 305 à 329
+      une autre salle, numéro porté par deux tables, ou un numéro 305 à 339
       déjà porté par une table du client) : jamais touchée.
     """
     if not (active and seule):
@@ -440,7 +548,7 @@ def etat_emporter(numero, dessin, active=True, ou='principale', seule=True, join
 
 
 def emporter_a_faire(etats, recus=()):
-    """La salle « À emporter », numéro par numéro (300 à 329). ``etats`` :
+    """La salle « À emporter », numéro par numéro (300 à 339). ``etats`` :
     {numéro: résultat de ``etat_emporter``, ou ``None`` si aucune table de la
     caisse ne porte ce numéro} (un numéro absent vaut ``None``) ; ``recus`` :
     les numéros que la salle a déjà reçus (registre) — jamais retouchés,
@@ -448,7 +556,7 @@ def emporter_a_faire(etats, recus=()):
 
     Rend un dictionnaire de listes de numéros, croissants :
 
-    - ``'creer'`` : aucune table de la caisse ne porte ce numéro (305 à 329,
+    - ``'creer'`` : aucune table de la caisse ne porte ce numéro (305 à 339,
       ou une table 300 à 304 supprimée par le client) : elle est créée à sa
       place de la salle « À emporter » ;
     - ``'deplacer'`` : table 300 à 304 restée à sa place de la salle
@@ -485,6 +593,116 @@ def emporter_a_faire(etats, recus=()):
         else:
             sortie['occupes'].append(numero)
     sortie['finie'] = not (sortie['occupes'] or sortie['jointes'])
+    return sortie
+
+
+# ----------------------------------------------------------------------
+# Le nouveau dessin de la salle « Salle » et de la salle « À emporter »
+# (18.0.1.0.6, demandes du client du 18/12/2026 : VIP refaits, espaces dans
+# les halls, 40 tables à emporter), à la mise à niveau d'une base qui avait
+# les dessins de 18.0.1.0.5.
+# ----------------------------------------------------------------------
+
+def etat_nouveau_plan(numero, dessin, active=True, dans_la_salle=True, seule=True,
+                      salle='principale'):
+    """Où en est, pour le nouveau dessin, la table ``numero`` (un numéro du
+    plan) trouvée dans la salle « Salle » (``salle='principale'``) ou « À
+    emporter » (``salle='emporter'``) du module ? ``dessin`` : ses valeurs
+    pour CHAMPS_DESSIN (seuls CHAMPS_PLACE comptent : la forme et les places
+    assises changées par le client ne la protègent pas, elles ne sont pas
+    touchées).
+
+    - ``'faite'`` : exactement à sa place du nouveau dessin ;
+    - ``'a_deplacer'`` : à sa place du dessin de 18.0.1.0.5 (salle de 58
+      tables, ou salle « À emporter » de 30 tables), à ``TOLERANCE_PORTRAIT``
+      pixels près (un glissement involontaire dans « Modifier le plan » ne
+      compte pas, comme pour le dessin portrait) : elle prend sa nouvelle
+      place et sa nouvelle taille — même enregistrement, ses additions avec ;
+    - ``'client'`` : tout le reste (déplacée, redimensionnée, archivée, dans
+      une autre salle, numéro porté par deux tables, ou un numéro hors du
+      plan) : jamais touchée.
+    """
+    nouvelle = table_du_plan(numero) if salle == 'principale' else table_emporter(numero)
+    ancienne = table_du_plan_0105(numero) if salle == 'principale' else table_emporter_0105(numero)
+    if not (active and dans_la_salle and seule and nouvelle):
+        return 'client'
+    if _a_la_place(dessin, nouvelle):
+        return 'faite'
+    if _pres_de_la_place(dessin, ancienne):
+        return 'a_deplacer'
+    return 'client'
+
+
+def etat_retrait(numero, dessin, active=True, dans_la_salle=True, seule=True, en_service=False):
+    """Où en est la table ``numero``, l'une des tables retirées des VIP par le
+    client (``NUMEROS_RETIRES`` : 206 à 211, 107 à 111), trouvée dans la
+    base ? ``en_service`` : une addition ouverte (brouillon) ou un groupe
+    ouvert (« 107B ») est sur la table, ou sur une table active réunie à elle
+    sur la caisse (des tables réunies sans addition ouverte ne sont pas en
+    service : la pose les sépare).
+
+    - ``'faite'`` : déjà archivée (``active`` faux ; par le module ou par le
+      client) : rien à faire ;
+    - ``'a_archiver'`` : active, seule de son numéro, dans la salle « Salle »
+      du module, à sa place du dessin de 18.0.1.0.5 (à ``TOLERANCE_PORTRAIT``
+      pixels près), sans addition ouverte : elle est archivée — jamais
+      supprimée, ses ventes passées restent ;
+    - ``'en_service'`` : la même, mais en service (voir plus haut) : rien
+      n'est forcé, elle attend ;
+    - ``'client'`` : déplacée ou redimensionnée par le client, dans une autre
+      salle, ou numéro porté par deux tables actives : elle est à lui, jamais
+      archivée par le module (il s'en sert peut-être à sa nouvelle place ; une
+      table archivée ne se réactive qu'en mode développeur).
+    """
+    if not active:
+        return 'faite'
+    if not (dans_la_salle and seule and _pres_de_la_place(dessin, table_du_plan_0105(numero))):
+        return 'client'
+    return 'en_service' if en_service else 'a_archiver'
+
+
+def nouveau_plan_a_faire(places, retraits, caisse_ouverte=False):
+    """Le passage de la salle « Salle » au nouveau dessin. ``places`` :
+    {numéro du plan: résultat de ``etat_nouveau_plan``, ou ``None`` si aucune
+    table de la caisse ne porte ce numéro} ; ``retraits`` : {numéro retiré:
+    résultat de ``etat_retrait``, ou ``None``} ; ``caisse_ouverte`` : une
+    session de caisse est ouverte sur une caisse de la salle.
+
+    Rend un dictionnaire : ``'deplacer'``, ``'faites'``, ``'client'``
+    (numéros du plan) ; ``'archiver'``, ``'archivees'`` (déjà archivées ou
+    absentes), ``'en_service'``, ``'gardees'`` (numéros retirés : à archiver,
+    déjà faits, qui attendent, au client) ; ``'attente'`` : vrai si RIEN
+    n'est fait cette fois — la caisse est ouverte (une tablette qui n'a pas
+    rechargé la caisse montrerait encore une table archivée et pourrait y
+    ouvrir une addition), ou une table à retirer est en service (addition ou
+    groupe ouvert, sur elle ou une table réunie à elle ; elle resterait sur
+    le plan, sous une table déplacée à sa place) : les tables ne bougent pas,
+    aucune n'est
+    archivée, la pose suivante (caisse fermée, addition encaissée) fait tout
+    d'un coup ; et ``'finie'`` : vrai quand le passage est fait (cette fois ou
+    avant) — les tables du client ne l'empêchent pas, elles restent telles
+    quelles.
+    """
+    sortie = {'deplacer': [], 'faites': [], 'client': [], 'archiver': [], 'archivees': [],
+              'en_service': [], 'gardees': []}
+    for numero in NUMEROS:
+        etat = places.get(numero)
+        if etat == 'a_deplacer':
+            sortie['deplacer'].append(numero)
+        elif etat == 'faite':
+            sortie['faites'].append(numero)
+        elif etat is not None:
+            sortie['client'].append(numero)
+    for numero in NUMEROS_RETIRES:
+        etat = retraits.get(numero)
+        cle = {'a_archiver': 'archiver', 'en_service': 'en_service', 'client': 'gardees'}.get(
+            etat, 'archivees')
+        sortie[cle].append(numero)
+    sortie['attente'] = bool(caisse_ouverte or sortie['en_service']) and bool(
+        sortie['deplacer'] or sortie['archiver'] or sortie['en_service'])
+    if sortie['attente']:
+        sortie['deplacer'], sortie['archiver'] = [], []
+    sortie['finie'] = not sortie['attente']
     return sortie
 
 
@@ -533,10 +751,14 @@ def plages(numeros):
 #
 # Les places portrait sont DÉDUITES du dessin paysage (``TABLES``), bloc par
 # bloc : les rangées (même haut en paysage) gardent leur ordre de haut en
-# bas, chaque table garde sa colonne (même gauche en paysage) et un écart
-# plus grand que les autres entre deux rangées du paysage (un groupe de
-# tables séparé du suivant) en reste un en portrait ; le pas et la taille
-# des tables se calculent pour remplir le cadre. Une table du module n'a
+# bas, chaque table garde sa colonne (même gauche en paysage, dans son bloc)
+# et un écart plus grand que les autres entre deux rangées du paysage (un
+# groupe de tables séparé du suivant : les espaces des halls) en reste un en
+# portrait ; le pas et la taille des tables se calculent pour remplir le
+# cadre. Depuis 18.0.1.0.6 (VIP refaits), chaque bloc du milieu a ses
+# colonnes (``_colonnes_du_bloc``) : VIP 1 à gauche et à droite, VIP 2 sur
+# trois colonnes, Bridge au milieu, Comptoir sur quatre — comme la maquette
+# validée avec le client le 18/12/2026. Une table du module n'a
 # donc jamais deux places contradictoires, et un plan paysage retouché par
 # le module (tables ajoutées, retirées, espacées) donne de lui-même son
 # dessin portrait ; les tests purs (tests/restaurant) vérifient qu'il tient
@@ -549,42 +771,71 @@ CADRE_PORTRAIT = (600, 800)
 # « basses » pour la caisse, comme en paysage : numéro, durée et pastilles
 # sur une ligne, DANS la table (la pastille rouge d'Odoo ne déborde pas sur
 # la table du dessus). Nom du hall au-dessus, dans une bande de 24 pixels ;
-# 6 pixels entre deux tables ; 12 de plus entre deux groupes.
+# 6 pixels entre deux tables ; 14 de plus entre deux groupes (20 pixels en
+# tout : plus de trois fois l'écart ordinaire), tables de 52 pixels de haut.
 HALLS_PORTRAIT = {'hall1': 6, 'hall2': 474}
 LARGEUR_HALL_PORTRAIT = 120
 HAUT_HALL_PORTRAIT = 24
 ECART_HALL_PORTRAIT = 6
-ECART_GROUPE_PORTRAIT = 12
+ECART_GROUPE_PORTRAIT = 14
 # Le milieu, de 140 à 460 pixels (14 pixels de chaque hall : la pastille
 # rouge d'une table du milieu, à cheval sur son coin en haut à droite, ne
-# touche pas le Hall 2) : autant de colonnes que de gauches différentes
-# parmi les tables du milieu en paysage (4), dans le même ordre, 8 pixels
-# entre deux colonnes. Chaque bloc a son nom au-dessus (bande de 20 pixels
-# sous 6 pixels d'écart avec le bloc précédent) ; 14 pixels entre deux
-# rangées (la pastille rouge ne déborde pas sur la table du dessus).
+# touche pas le Hall 2), 8 pixels entre deux colonnes. Un bloc qui occupe
+# toute la largeur du milieu en paysage (VIP 1, VIP 2, Comptoir) y est posé
+# sur au moins ``COLONNES_MIN_PORTRAIT`` colonnes (autant que de tables dans
+# sa plus longue rangée, s'il y en a plus : 4 au Comptoir), chaque table à
+# la colonne la plus proche de sa place en paysage (VIP 1 : à gauche et à
+# droite, la colonne du milieu vide) ; un bloc plus étroit (Bridge) garde
+# ses colonnes côte à côte, au milieu, à la largeur des tables des VIP.
+# Chaque bloc a son nom au-dessus (bande de 20 pixels sous 3 pixels d'écart
+# avec le bloc précédent ; le nom est écrit en bas de sa bande) ; 14 pixels
+# entre deux rangées (la pastille rouge ne déborde pas sur la table du
+# dessus). Un nom plus large que la première table de son bloc moins
+# ``MARGE_PASTILLE_PORTRAIT`` (« COMPTOIR », environ 96 pixels, au-dessus
+# d'une table de 74) passerait sous la pastille rouge de cette table, qui
+# déborde d'environ 12 pixels au-dessus de son coin en haut à droite
+# (« COMPT●IR ») : sa bande est montée d'autant (``bande_du_bloc_portrait`` ;
+# ``LARGEUR_LETTRE_PORTRAIT`` : largeur comptée large d'une capitale grasse
+# de 16 pixels).
 CENTRE_PORTRAIT = (140, 460)
 ECART_COLONNES_PORTRAIT = 8
+COLONNES_MIN_PORTRAIT = 3
 HAUT_CENTRE_PORTRAIT = 24
 BANDE_NOM_PORTRAIT = 20
-ECART_BLOCS_PORTRAIT = 6
+ECART_BLOCS_PORTRAIT = 3
 ECART_RANGEES_PORTRAIT = 14
+MARGE_PASTILLE_PORTRAIT = 14
+LARGEUR_LETTRE_PORTRAIT = 13
 ORDRE_CENTRE = ('vip1', 'bridge', 'vip2', 'comptoir')
-# La salle « À emporter » : 5 colonnes × 6 rangées, 300 à 329 de gauche à
-# droite puis de haut en bas, dans le même cadre (même échelle que la salle
-# « Salle »). 12 pixels entre deux colonnes, 14 entre deux rangées ; 16
+# La salle « À emporter » : 5 colonnes × 8 rangées, 300 à 339 de gauche à
+# droite puis de haut en bas (tables de 106 × 85 pixels), dans le même
+# cadre (même échelle que la salle « Salle »). 12 pixels entre deux
+# colonnes, 14 entre deux rangées ; 16
 # pixels en haut et à droite : la pastille rouge, à cheval sur le coin en
 # haut à droite d'une table, n'est pas coupée au bord de l'écran.
 COLONNES_EMPORTER_PORTRAIT = 5
-RANGEES_EMPORTER_PORTRAIT = 6
+RANGEES_EMPORTER_PORTRAIT = 8
 ECART_COLONNES_EMPORTER_PORTRAIT = 12
+
+
+def bande_du_bloc_portrait(bloc, largeur):
+    """La hauteur de la bande du nom au-dessus du bloc ``bloc`` du milieu,
+    en portrait, quand ses tables ont ``largeur`` pixels de large :
+    ``BANDE_NOM_PORTRAIT``, plus ``MARGE_PASTILLE_PORTRAIT`` si le nom est
+    plus large que la table moins la place de la pastille rouge."""
+    nom = BLOCS[bloc][0]
+    if LARGEUR_LETTRE_PORTRAIT * len(nom) > largeur - MARGE_PASTILLE_PORTRAIT:
+        return BANDE_NOM_PORTRAIT + MARGE_PASTILLE_PORTRAIT
+    return BANDE_NOM_PORTRAIT
 
 
 def _rangees_du_bloc(hauts):
     """Les rangées d'un bloc d'après les hauts de ses tables en paysage :
     ({haut: rang}, {rang: nombre d'écarts de groupe au-dessus}). Un pas
     entre deux rangées plus grand de 15 % que le plus petit pas du bloc
-    (47 pixels dans les halls : un espace de plus de 7 pixels ajouté entre
-    deux tables) sépare deux groupes."""
+    (45 pixels dans les halls : un espace de plus de 7 pixels ajouté entre
+    deux tables ; les espaces des halls en ajoutent 12) sépare deux
+    groupes."""
     hauts = sorted(set(hauts))
     rangs = {haut: rang for rang, haut in enumerate(hauts)}
     ecarts = [b - a for a, b in zip(hauts, hauts[1:])]
@@ -619,40 +870,68 @@ def _portrait_salle(tables=None, cadre=None):
                               + ECART_GROUPE_PORTRAIT * groupes[rang],
                               LARGEUR_HALL_PORTRAIT, pas - ECART_HALL_PORTRAIT)
     du_centre = [n for n in sorted(tables) if tables[n][0] in ORDRE_CENTRE]
-    colonnes = sorted({tables[n][1] for n in du_centre})
-    if not colonnes:
+    if not du_centre:
         return places
-    gauche_centre, droite_centre = CENTRE_PORTRAIT
-    largeur = (droite_centre - gauche_centre
-               - ECART_COLONNES_PORTRAIT * (len(colonnes) - 1)) // len(colonnes)
     blocs = []
     for bloc in ORDRE_CENTRE:
         numeros = [n for n in du_centre if tables[n][0] == bloc]
         if numeros:
             rangs, groupes = _rangees_du_bloc(tables[n][2] for n in numeros)
-            blocs.append((numeros, rangs, groupes))
-    rangees = sum(len(rangs) for _n, rangs, _g in blocs)
-    fixe = (HAUT_CENTRE_PORTRAIT + (BANDE_NOM_PORTRAIT + ECART_BLOCS_PORTRAIT) * len(blocs)
-            - ECART_BLOCS_PORTRAIT
-            + sum(ECART_RANGEES_PORTRAIT * (len(rangs) - 1)
+            colonnes = _colonnes_du_bloc(tables, numeros, du_centre)
+            blocs.append((numeros, rangs, groupes, colonnes,
+                          bande_du_bloc_portrait(bloc, colonnes[1])))
+    rangees = sum(len(rangs) for _n, rangs, _g, _c, _b in blocs)
+    fixe = (HAUT_CENTRE_PORTRAIT + ECART_BLOCS_PORTRAIT * (len(blocs) - 1)
+            + sum(bande + ECART_RANGEES_PORTRAIT * (len(rangs) - 1)
                   + ECART_GROUPE_PORTRAIT * groupes[len(rangs) - 1]
-                  for _n, rangs, groupes in blocs))
+                  for _n, rangs, groupes, _c, bande in blocs))
     hauteur = (hauteur_cadre - fixe) // rangees
     haut_bloc = HAUT_CENTRE_PORTRAIT
-    for numeros, rangs, groupes in blocs:
+    for numeros, rangs, groupes, (gauches, largeur), bande in blocs:
         for numero in numeros:
             rang = rangs[tables[numero][2]]
             places[numero] = (
-                gauche_centre + (largeur + ECART_COLONNES_PORTRAIT)
-                * colonnes.index(tables[numero][1]),
-                haut_bloc + BANDE_NOM_PORTRAIT + (hauteur + ECART_RANGEES_PORTRAIT) * rang
+                gauches[tables[numero][1]],
+                haut_bloc + bande + (hauteur + ECART_RANGEES_PORTRAIT) * rang
                 + ECART_GROUPE_PORTRAIT * groupes[rang],
                 largeur, hauteur)
         dernier = len(rangs) - 1
-        haut_bloc += (BANDE_NOM_PORTRAIT + (hauteur + ECART_RANGEES_PORTRAIT) * dernier
+        haut_bloc += (bande + (hauteur + ECART_RANGEES_PORTRAIT) * dernier
                       + ECART_GROUPE_PORTRAIT * groupes[dernier] + hauteur
                       + ECART_BLOCS_PORTRAIT)
     return places
+
+
+def _colonnes_du_bloc(tables, numeros, du_centre):
+    """Les colonnes portrait d'un bloc du milieu : ({gauche en paysage:
+    gauche en portrait}, largeur des tables). ``du_centre`` : les numéros de
+    tous les blocs du milieu (pour savoir si ce bloc en occupe toute la
+    largeur en paysage)."""
+    gauche_centre, droite_centre = CENTRE_PORTRAIT
+    largeur_centre = droite_centre - gauche_centre
+    gauches = sorted({tables[n][1] for n in numeros})
+    tout = [tables[n][1] for n in du_centre]
+    g_min, g_max = min(tout), max(tout)
+    par_rangee = {}
+    for numero in numeros:
+        par_rangee[tables[numero][2]] = par_rangee.get(tables[numero][2], 0) + 1
+    largeur_min = ((largeur_centre - ECART_COLONNES_PORTRAIT * (COLONNES_MIN_PORTRAIT - 1))
+                   // COLONNES_MIN_PORTRAIT)
+    if gauches[0] == g_min and gauches[-1] == g_max and g_max > g_min:
+        # Toute la largeur : une grille, chaque table à la colonne la plus
+        # proche de sa place en paysage.
+        colonnes = max(COLONNES_MIN_PORTRAIT, max(par_rangee.values()))
+        largeur = (largeur_centre - ECART_COLONNES_PORTRAIT * (colonnes - 1)) // colonnes
+        return ({gauche: gauche_centre + (largeur + ECART_COLONNES_PORTRAIT)
+                 * round((gauche - g_min) * (colonnes - 1) / (g_max - g_min))
+                 for gauche in gauches}, largeur)
+    # Plus étroit : ses colonnes côte à côte, au milieu.
+    largeur = min(largeur_min, (largeur_centre - ECART_COLONNES_PORTRAIT * (len(gauches) - 1))
+                  // len(gauches))
+    debut = gauche_centre + (largeur_centre - largeur * len(gauches)
+                             - ECART_COLONNES_PORTRAIT * (len(gauches) - 1)) // 2
+    return ({gauche: debut + (largeur + ECART_COLONNES_PORTRAIT) * rang
+             for rang, gauche in enumerate(gauches)}, largeur)
 
 
 def _portrait_emporter(cadre=None):
@@ -691,8 +970,12 @@ def _etiquettes_portrait():
                   for bloc in HALLS_PORTRAIT if du_bloc(bloc)]
     # L'entrée du public : en haut, au-dessus des colonnes du centre.
     etiquettes.append(("▲ ENTRÉE DU PUBLIC", CENTRE_PORTRAIT[0] + 62, 2))
+    # En haut de la bande de son bloc (``bande_du_bloc_portrait`` : au-dessus
+    # de la pastille rouge de la première table quand le nom est plus large
+    # qu'elle).
     etiquettes += [(noms[bloc], min(p[0] for p in du_bloc(bloc)),
-                    min(p[1] for p in du_bloc(bloc)) - HAUTEUR_ETIQUETTE_PORTRAIT)
+                    min(p[1] for p in du_bloc(bloc))
+                    - bande_du_bloc_portrait(bloc, du_bloc(bloc)[0][2]))
                    for bloc in ORDRE_CENTRE if du_bloc(bloc)]
     return tuple(etiquettes)
 
@@ -702,27 +985,56 @@ ETIQUETTES_PORTRAIT = _etiquettes_portrait()
 # (data/fond_salle.png) : l'image portrait n'est posée que sur une salle qui
 # a encore exactement cette image — sur une image du client, les noms du
 # module seraient faux. Si l'image paysage est refaite, ajouter la nouvelle
-# empreinte ici (et garder l'ancienne).
+# empreinte ici (et garder l'ancienne). (Le dessin de 18.0.1.0.6 garde les
+# noms des blocs à leur place : l'image paysage refaite est la même, octet
+# pour octet.)
 EMPREINTE_FOND = 'b682ffda217f329d675c248c8ed49a20eb271fb475a30003bc7ebe2bbf8c1fe7'
 EMPREINTES_FONDS_PAYSAGE_DU_MODULE = (EMPREINTE_FOND,)
 # L'empreinte de l'image portrait livrée (data/fond_salle_portrait.png).
-EMPREINTE_FOND_PORTRAIT = 'e1253c47e750dfff21c7cab49dce203f175acad33afd6d4b838260c69ad749a7'
+EMPREINTE_FOND_PORTRAIT = '3648d14900f28ddfcd485941140569a879ac1d2d835548597cfba1fd45fa228b'
 
 # Les dessins portrait livrés AVANT celui-ci, pour les reconnaître à la mise
-# à niveau et les remplacer par le dessin du moment (le premier dessin
-# portrait est celui-ci : rien encore). Quand le dessin portrait change (le
-# plan paysage est retouché, ou les tailles du portrait), y ajouter
-# l'ancien : ``PORTRAITS_ANCIENS`` ({numéro: place} de la salle « Salle »),
-# ``PORTRAITS_EMPORTER_ANCIENS`` (salle « À emporter »), ``CADRES_PORTRAIT_
-# ANCIENS`` (largeur, hauteur) et ``EMPREINTES_FOND_PORTRAIT_ANCIENNES``
-# (SHA-256 de l'ancienne image portrait). Une table qui porte encore une
-# ancienne place portrait du module reçoit la nouvelle ; un cadre ou une
-# image portrait du module sont remplacés ; ce que le client a mis lui-même
-# (fiche de la table ou de la salle, mode développeur) n'est jamais touché.
-PORTRAITS_ANCIENS = ()
-PORTRAITS_EMPORTER_ANCIENS = ()
+# à niveau et les remplacer par le dessin du moment. Quand le dessin portrait
+# change (le plan paysage est retouché, ou les tailles du portrait), y
+# ajouter l'ancien : ``PORTRAITS_ANCIENS`` ({numéro: place} de la salle
+# « Salle »), ``PORTRAITS_EMPORTER_ANCIENS`` (salle « À emporter »),
+# ``CADRES_PORTRAIT_ANCIENS`` (largeur, hauteur) et
+# ``EMPREINTES_FOND_PORTRAIT_ANCIENNES`` (SHA-256 de l'ancienne image
+# portrait). Une table qui porte encore une ancienne place portrait du module
+# reçoit la nouvelle ; un cadre ou une image portrait du module sont
+# remplacés ; ce que le client a mis lui-même (fiche de la table ou de la
+# salle, mode développeur) n'est jamais touché.
+#
+# Le premier dessin portrait (première version de 18.0.1.0.6, non livrée,
+# sur le plan de 58 tables) : halls de 13 tables de 120 × 54 au pas de 60,
+# sans espace ; milieu sur quatre colonnes de 74 × 67 pixels.
+_HAUTS_0105 = {'vip1': (44, 125, 206), 'bridge': (299, 380), 'vip2': (473, 554, 635),
+               'comptoir': (728,)}
+
+
+def _portrait_0105():
+    places = {}
+    for bloc, gauche in (('hall1', 6), ('hall2', 474)):
+        numeros = HALL1 if bloc == 'hall1' else HALL2
+        for rang, numero in enumerate(numeros):
+            places[numero] = (gauche, 24 + 60 * rang, 120, 54)
+    for numero, (bloc, gauche, haut, _l, _h) in TABLES_0105.items():
+        if bloc in _HAUTS_0105:
+            rang = sorted({t[2] for t in TABLES_0105.values() if t[0] == bloc}).index(haut)
+            places[numero] = (140 + 82 * COLONNES_CENTRE.index(gauche),
+                              _HAUTS_0105[bloc][rang], 74, 67)
+    return places
+
+
+PORTRAIT_0105 = _portrait_0105()
+# La salle « À emporter » de 30 tables (5 colonnes × 6 rangées de 106 × 119).
+PORTRAIT_EMPORTER_0105 = {300 + rang: (6 + 118 * (rang % 5), 16 + 133 * (rang // 5), 106, 119)
+                          for rang in range(30)}
+PORTRAITS_ANCIENS = (PORTRAIT_0105,)
+PORTRAITS_EMPORTER_ANCIENS = (PORTRAIT_EMPORTER_0105,)
 CADRES_PORTRAIT_ANCIENS = ()
-EMPREINTES_FOND_PORTRAIT_ANCIENNES = ()
+EMPREINTES_FOND_PORTRAIT_ANCIENNES = (
+    'e1253c47e750dfff21c7cab49dce203f175acad33afd6d4b838260c69ad749a7',)
 # L'écart toléré, en pixels du dessin paysage, entre la place paysage d'une
 # table et celle du plan (ou celle de sa référence) : un glissement
 # involontaire dans « Modifier le plan » ne compte pas. La même valeur

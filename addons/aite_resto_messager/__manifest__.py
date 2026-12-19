@@ -28,18 +28,22 @@ Il pose ensuite, une seule fois :
 * la caisse « Restaurant » au service à table contrôlé, avec DEUX salles
   (un onglet par salle sur la caisse) :
 
-  - la salle « Salle » : 58 tables en 6 blocs, placées comme sur le dessin
+  - la salle « Salle » : 47 tables en 6 blocs, placées comme sur le dessin
     du client du 16/12/2026 (l'entrée du public en haut, le comptoir en bas),
     numérotées sans 13 (demande du client du 18/12/2026 : après 12, c'est
     14) : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18 (la 18 en haut), Bridge
     19 à 22 (19 20 / 22 21), Hall 2 23 à 35 (la 35 en haut), VIP 2 100 à
-    111, VIP 1 200 à 211 ; aucune table 13 ; les noms des blocs sont écrits
-    sur l'image de fond de la salle (data/fond_salle.png, jamais posée à la
-    place d'une image du client) ;
+    106 (106 105 / 104 103 102 / 101 100), VIP 1 200 à 205 (205 204 / 203
+    202 / 201 200, une colonne à gauche, une à droite, le milieu libre) ;
+    dans chaque hall, un espace après chaque groupe de 6 tables en partant
+    du bas (entre 10 et 11 et entre 17 et 18, entre 28 et 29 et entre 34 et
+    35) ; aucune table 13 ; les noms des blocs sont écrits sur l'image de
+    fond de la salle (data/fond_salle.png, jamais posée à la place d'une
+    image du client) ;
   - la salle « À emporter » (demande du client du 18/12/2026 : une deuxième
-    salle d'au moins 30 tables pour les emporter) : 30 tables, 300 à 329,
-    d'une place, en 5 rangées de 6 (300 à 305 en haut, 324 à 329 en bas),
-    plus grandes que les tables de la salle, sans image de fond.
+    salle d'au moins 30 tables pour les emporter, puis 40) : 40 tables, 300
+    à 339, d'une place, en 5 rangées de 8 (300 à 307 en haut, 332 à 339 en
+    bas), plus grandes que les tables de la salle, sans image de fond.
 
   Toutes les tables d'une salle sont visibles sans défilement sur une
   tablette, en paysage comme en portrait (la caisse met le plan de chaque
@@ -187,20 +191,24 @@ mise à niveau, menu « Poser la carte ») :
 * la salle « Salle » reçoit un dessin portrait de 600 × 800 : HALL 1 à
   gauche, HALL 2 à droite, l'entrée du public en haut, VIP 1, BRIDGE,
   VIP 2 et COMPTOIR au milieu, mêmes numéros dans le même ordre ; tables
-  de Hall de 120 × 54 points (21,5 × 9,7 mm sur la tablette tenue en
+  de Hall de 120 × 52 points (21,5 × 9,3 mm sur la tablette tenue en
   portrait, plein écran ; numéro, durée et pastilles sur une ligne, dans
-  la table, comme en paysage), tables du milieu de 74 × 67 (13,3 ×
-  12,0 mm) ; le dessin portrait est déduit du dessin paysage, bloc par
-  bloc (rangées, colonnes et espaces entre groupes gardés) ;
-* la salle « À emporter » reçoit un dessin portrait de 5 colonnes × 6
-  rangées : tables de 106 × 119 points (19,0 × 21,4 mm) ;
+  la table, comme en paysage), 6 points entre deux tables et 20 entre deux
+  groupes de 6 ; tables des VIP et du Bridge de 101 × 67 (18,1 × 12,0 mm),
+  du Comptoir de 74 × 67 (13,3 × 12,0 mm) ; le dessin portrait est déduit
+  du dessin paysage, bloc par bloc (rangées, colonnes et espaces entre
+  groupes gardés) ;
+* la salle « À emporter » reçoit un dessin portrait de 5 colonnes × 8
+  rangées : tables de 106 × 85 points (19,0 × 15,3 mm) ;
 * les noms des blocs sont écrits dans une image portrait
   (data/fond_salle_portrait.png, lettres de 16 pixels), posée seulement si
   la salle n'a pas d'image portrait et que son image paysage est celle du
-  module (sinon le bilan le dit).
+  module (sinon le bilan le dit) ; COMPTOIR, plus large que la table 4, est
+  écrit 14 points plus haut que les autres noms, au-dessus de la pastille
+  rouge de cette table (qui en cachait le « O »).
 
-Une table n'est jamais déplacée ni redimensionnée : seule sa place
-portrait est écrite, si elle est à sa place du plan du module (à 10
+La pose du dessin portrait ne déplace ni ne redimensionne aucune table :
+seule sa place portrait est écrite, si elle est à sa place du plan du module (à 10
 pixels près) et qu'elle n'en a pas, que la sienne ne vaut plus rien ou
 qu'elle vient d'un dessin portrait livré avant ; une place portrait mise à
 la main n'est jamais touchée. Une table ajoutée, déplacée ou
@@ -218,14 +226,74 @@ demande « -u aite_pos_restaurant ».
 
 Mise à niveau vers 18.0.1.0.6 : par « -u aite_pos_restaurant » (qui met
 aussi ce module à niveau), et non par « -u aite_resto_messager » seul ;
-rejouée, elle ne réécrit rien. Caisse fermée, la même mise à niveau pose
-le dessin portrait et les modes de paiement, et la notification se termine
-par une seule consigne : recharger la caisse sur chaque tablette pour voir
-le nouveau plan et les nouveaux boutons. Caisse ouverte, seul le dessin
-portrait est posé : les modes attendent la pose suivante, une fois la
-caisse fermée (voir « Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou
-18.0.1.0.5 — 18.0.1.0.6 »). Après la mise à niveau : recharger la caisse
-sur chaque tablette.
+rejouée, elle ne réécrit rien. Caisse fermée (et aucune table à retirer
+servie), la même mise à niveau pose le nouveau plan de la salle « Salle »,
+les 40 tables à emporter, le dessin portrait et les modes de paiement, et
+la notification se termine par une seule consigne : recharger la caisse sur
+chaque tablette pour voir le nouveau plan et les nouveaux boutons. Caisse
+ouverte, seules la salle « À emporter » (40 tables, rien n'y est retiré) et
+son dessin portrait sont posés : le nouveau plan de la salle « Salle », son
+dessin portrait et les modes attendent la pose suivante, une fois la caisse
+fermée (voir « Nouveau plan de la salle « Salle » et 40 tables à emporter —
+18.0.1.0.6 » et « Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou 18.0.1.0.5
+— 18.0.1.0.6 »). Après la mise à niveau : recharger la caisse sur chaque
+tablette.
+
+Nouveau plan de la salle « Salle » et 40 tables à emporter — 18.0.1.0.6
+-----------------------------------------------------------------------
+
+Demandes du client du 18/12/2026 : VIP 1 de 6 tables (205 204 / 203 202 /
+201 200, une colonne à gauche, une à droite, le milieu libre), VIP 2 de 7
+tables (106 105 / 104 103 102 / 101 100), un espace bien visible après
+chaque groupe de 6 tables dans les halls (en partant du bas), et 40 tables
+à emporter (300 à 339). La salle « Salle » passe de 58 à 47 tables : Hall 1
+13, Hall 2 13, VIP 1 6, Bridge 4, VIP 2 7, Comptoir 4. Une fois, sur la
+caisse du module :
+
+* chaque table du plan restée à sa place du plan de 58 tables (active, dans
+  la salle du module, seule table active à porter son numéro, à 10 pixels
+  près) prend sa
+  nouvelle place et sa nouvelle taille : c'est la même table, ses additions
+  et ses ventes restent dessus (ses places assises et sa forme ne sont pas
+  touchées) ; le Comptoir, le Bridge, les tables 100 et 200 ne bougent pas ;
+* les tables 107 à 111 et 206 à 211 restées à leur place sont ARCHIVÉES,
+  jamais supprimées : leurs ventes passées restent dans les rapports ;
+* tout est fait d'un coup, ou rien : tant que la caisse est ouverte (une
+  tablette qui n'a pas rechargé la caisse montrerait encore une table
+  archivée et pourrait y ouvrir une addition), ou qu'une table à retirer a
+  une addition ouverte ou un groupe ouvert, sur elle ou sur une table
+  réunie à elle, aucune table ne bouge ni n'est archivée ; la notification
+  dit quoi faire (« fermez la commande de la table 107… et fermez la caisse,
+  puis relancez « Poser la carte Le Messager » ») ; la pose suivante fait
+  tout ;
+* des tables réunies sur la caisse SANS addition ouverte (une réunion
+  restée d'un service : la caisse ne sépare des tables qu'à l'encaissement)
+  sont séparées par la pose, caisse fermée, comme la caisse le fait à
+  l'encaissement, si l'une est à retirer ou à déplacer (la notification le
+  dit) : sinon la table ne pourrait jamais être retirée, ou serait dessinée
+  contre sa table mère au lieu de sa nouvelle place ;
+* seules les tables actives comptent : une table archivée (« Supprimer »
+  dans la caisse archive la table) n'est jamais touchée et n'empêche rien ;
+  deux tables actives du même numéro ne sont pas touchées (la notification
+  le dit : gardez-en une seule) ;
+* la salle « À emporter » reçoit les tables 330 à 339 (créées sauf si le
+  numéro est déjà porté par une table à vous), et ses tables 300 à 329
+  restées à leur place de 18.0.1.0.5 prennent leur place des 5 rangées de 8 :
+  mêmes tables, leurs additions avec. Rien n'y est retiré : c'est fait même
+  caisse ouverte.
+
+Une table que vous avez déplacée, redimensionnée, archivée ou rangée dans
+une autre salle n'est jamais touchée (la notification la nomme) ; une table
+107 à 111 ou 206 à 211 que vous avez déplacée n'est pas archivée (vous vous
+en servez peut-être) : retirez-la vous-même si elle ne sert plus. Si la
+renumérotation sans 13 attend un numéro (18.0.1.0.4), le nouveau plan
+attend aussi, pour ne pas mêler les deux dessins. Une fois posé (registre
+salle_plan_0106:<caisse>, salle_emporter_40:<caisse>), le plan est à vous :
+plus rien n'est déplacé ni archivé. L'image paysage des noms des blocs
+(data/fond_salle.png) ne change pas : les noms restent à la même place.
+L'image portrait est refaite. Le dessin portrait de la salle « Salle » est
+posé avec le nouveau plan ; celui de la première version de 18.0.1.0.6 (non
+livrée) est remplacé, avec son image.
 
 Mise à niveau depuis 18.0.1.0.3 ou 18.0.1.0.4 — 18.0.1.0.5
 ----------------------------------------------------------
@@ -307,8 +375,8 @@ chaque tablette.
 Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
 ----------------------------------------------------
 
-La salle passe au plan réel (58 tables en 6 blocs, et la salle « À
-emporter » de 30 tables), une fois : les tables 1
+La salle passe au plan réel (47 tables en 6 blocs, et la salle « À
+emporter » de 40 tables), une fois : les tables 1
 à 12 restées telles que le module les avait posées prennent la place, la
 taille, la forme et les places du plan (même si une addition y est ouverte :
 l'addition reste sur la table) ; tous les autres numéros du plan sont créés

@@ -15,7 +15,7 @@ de recette. Jamais en production** : pour la base du client, installer
 
 Installer ce seul module installe tout : la carte finale de production
 (aite_resto_messager : la caisse au service à table contrôlé et ses deux
-salles, « Salle » de 58 tables en 6 blocs et « À emporter » de 30 tables,
+salles, « Salle » de 47 tables en 6 blocs et « À emporter » de 40 tables,
 l'ardoise,
 l'analyse des ventes, les tableaux de bord Direction, Achats, Stock &
 Inventaire et analyse de la caisse), puis génère une fois des données
@@ -56,8 +56,14 @@ une en Banque ; les modes sont reconnus par leur nom, plus par leur place
 sur la caisse. Une base de démonstration déjà installée garde ses ventes de
 test (elles ne sont faites qu'une fois) ; sa caisse reçoit Orange Money et
 Banque à la mise à niveau, comme celle de production.
+
+18.0.1.0.6 : suit aite_resto_messager 18.0.1.0.6 (nouveau plan de la salle
+« Salle », 47 tables : VIP réduits, espaces dans les halls, tables 107 à 111
+et 206 à 211 retirées ; salle « À emporter » de 40 tables, 300 à 339) ; les
+données de test ne changent pas (les ventes de test sont aux tables 1 à 10,
+qui restent).
 """,
-    'version': '18.0.1.0.5',
+    'version': '18.0.1.0.6',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
