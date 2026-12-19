@@ -361,7 +361,9 @@ Les familles de la carte (18.0.1.0.14) :
   salle : ni après le code quand on touche une table libre sur le plan, ni
   depuis l'écran de commande (sélecteur « Table », numéro tapé qui tombe sur
   une de ces tables), ni pour une part portée sur une de ces tables libres ;
-  le bouton « 4 personnes » n'y apparaît pas. Le code de l'employé, les
+  le bouton du nombre de personnes n'y apparaît pas pour une addition à 1
+  personne, et l'en-tête du ticket d'Odoo n'imprime pas « Invités ». Le
+  code de l'employé, les
   droits, le verrou, la relecture de l'état des tables et l'addition
   enregistrée aussitôt (table occupée sur tous les postes) ne changent pas.
   L'addition s'ouvre à 1 personne (la place de la table), et non à 0 : 0
@@ -373,8 +375,11 @@ Les familles de la carte (18.0.1.0.14) :
   table et une personne dans « Personnes et tables » et le rapport de
   fermeture, et le partage à parts égales y propose 2 parts d'office, comme
   pour une table à 1 personne. Une table déjà ouverte garde son nombre ; une
-  table venue d'une autre salle par « Déplacer ou réunir » garde le sien, et
-  les personnes s'additionnent toujours à une réunion. Un numéro tapé qui
+  addition venue d'une autre salle par « Déplacer ou réunir » garde le sien,
+  et les personnes s'additionnent toujours à une réunion : tant qu'une
+  addition de ces salles a plus d'une personne, le bouton du nombre de
+  personnes reste là pour la corriger (ramenée à 1, il disparaît). Un
+  numéro tapé qui
   n'est pas sur le plan (sans salle) demande toujours le nombre. Les
   caisses voient le réglage à leur prochain chargement. Cette version ajoute
   une colonne : la mise à niveau se fait par « -u aite_pos_restaurant ».

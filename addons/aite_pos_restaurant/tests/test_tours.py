@@ -2124,15 +2124,17 @@ class TestToursSansPersonnes(AiteToursModeCommon):
     """Une salle qui ne demande pas le nombre de personnes (demande du
     Messager du 19/12/2026 pour sa salle « À emporter » ; case « Demander le
     nombre de personnes » du plan de salle). « Second Floor » (tables 1, 3 et
-    une table 6 ajoutée) l'a décochée, « Main Floor » (5, 4, 2) cochée."""
+    les tables 6 et 7 ajoutées) l'a décochée, « Main Floor » (5, 4, 2)
+    cochée."""
 
     def test_sans_personnes(self):
         principale, seconde = self.pos_config.floor_ids
         self.assertEqual((principale.name, seconde.name), ("Main Floor", "Second Floor"))
         seconde.aite_demander_personnes = False
-        self.env['restaurant.table'].create({
-            'table_number': 6, 'floor_id': seconde.id, 'seats': 1, 'shape': 'square',
-            'position_h': 300, 'position_v': 150})
+        for numero, gauche in ((6, 300), (7, 450)):
+            self.env['restaurant.table'].create({
+                'table_number': numero, 'floor_id': seconde.id, 'seats': 1, 'shape': 'square',
+                'position_h': gauche, 'position_v': 150})
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteSansPersonnesTour', login='pos_user')
         awa = self.employes["Awa"]
@@ -2161,8 +2163,15 @@ class TestToursSansPersonnes(AiteToursModeCommon):
         self.assertEqual(part.aite_origine_uuid, table_5.uuid)
         self.assertEqual(part.customer_count, 1)
         self.assertEqual(part.lines.product_id.mapped('name'), ["Water"])
-        # « Main Floor » : le nombre demandé, comme avant.
-        self.assertEqual(addition(4).customer_count, 3)
+        # « Main Floor » : le nombre demandé (3), comme avant ; puis la table 4
+        # déplacée sur la table libre 7 (« Second Floor ») y a gardé ses 3
+        # personnes, corrigées à 1 par le bouton.
+        self.assertFalse(self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id), ('table_id.table_number', '=', 4),
+            ('state', '=', 'draft')]))
+        table_7 = addition(7)
+        self.assertEqual(table_7.customer_count, 1)
+        self.assertEqual(table_7.lines.product_id.mapped('name'), ["Coca-Cola"])
         # Aucune note « arrivée à 0 personne » : la caisse n'envoie jamais 0.
         for numero in (3, 1, 6):
             self.assertFalse(addition(numero).message_ids.filtered(

@@ -4,8 +4,10 @@
 quelles avec Node.js, hors d'Odoo : la salle qui demande le nombre de
 personnes (case cochée, réglage absent d'un poste pas encore rechargé),
 celle qui ne le demande pas (au Messager, « À emporter »), la table réunie
-qui suit sa table mère, le bouton « 4 personnes », et l'étape d'une table
-libre (titre ou nombre d'office). (La caisse elle-même est essayée par le
+qui suit sa table mère, le bouton du nombre de personnes (montré pour
+corriger une addition de plus d'une personne venue d'ailleurs), l'étape
+d'une table libre (titre ou nombre d'office) et l'en-tête du ticket (pas
+d'« Invités »). (La caisse elle-même est essayée par le
 tour AiteSansPersonnesTour.)
 
 Sans Node.js sur la machine, ces tests sont sautés.
@@ -27,7 +29,7 @@ ESSAIS = r'''
 import assert from "node:assert/strict";
 import {
     PERSONNES_SANS_QUESTION, tableDeTete, salleDemandePersonnes, boutonPersonnesVisible,
-    etapeDeLaTable,
+    etapeDeLaTable, personnesDuTicket,
 } from "./personnes.mjs";
 
 const essais = [];
@@ -69,7 +71,11 @@ essai("le bouton « 4 personnes »", () => {
     assert.equal(boutonPersonnesVisible({ table_id: table(300, emporter), customer_count: 1 }),
                  false);
     assert.equal(boutonPersonnesVisible({ table_id: table(300, emporter), customer_count: 4 }),
-                 false, "table de la salle « À emporter » venue d'ailleurs avec 4 personnes");
+                 true, "venue de la salle avec 4 personnes : le bouton, pour corriger");
+    assert.equal(boutonPersonnesVisible({ table_id: table(300, emporter), customer_count: 2 }),
+                 true);
+    assert.equal(boutonPersonnesVisible({ table_id: table(300, emporter), customer_count: 0 }),
+                 false);
     assert.equal(boutonPersonnesVisible({ table_id: table(7, ancienne), customer_count: 0 }), true);
     assert.equal(boutonPersonnesVisible({ table_id: false, customer_count: 2 }), true,
                  "numéro tapé hors du plan");
@@ -82,6 +88,17 @@ essai("l'étape d'une table libre", () => {
     assert.equal(etapeDeLaTable(table(5, salle), "Table 5 — combien ?"), "Table 5 — combien ?");
     assert.equal(etapeDeLaTable(table(300, emporter), "Table 300 — combien ?"), 1);
     assert.equal(etapeDeLaTable(table(7, ancienne), "T7"), "T7");
+});
+
+essai("l'en-tête du ticket : pas d'« Invités » pour une table à emporter", () => {
+    assert.equal(personnesDuTicket(table(300, emporter), 1), 0);
+    assert.equal(personnesDuTicket(table(300, emporter), 4), 0);
+    assert.equal(personnesDuTicket(table(5, salle), 4), 4);
+    assert.equal(personnesDuTicket(table(7, ancienne), 2), 2);
+    assert.equal(personnesDuTicket(table(5, salle, table(300, emporter)), 3), 0,
+                 "réunie à une table à emporter");
+    assert.equal(personnesDuTicket(false, 2), 2, "sans table");
+    assert.equal(personnesDuTicket(null, 0), 0);
 });
 
 let ok = 0;
@@ -110,7 +127,7 @@ class TestPersonnesJs(unittest.TestCase):
             sortie = subprocess.run([NODE, essais], capture_output=True, text=True, timeout=60,
                                     cwd=dossier)
         self.assertEqual(sortie.returncode, 0, sortie.stdout + sortie.stderr)
-        self.assertIn("5/5", sortie.stdout)
+        self.assertIn("6/6", sortie.stdout)
 
     def test_aucun_import(self):
         """Le fichier reste pur : aucun import (il est copié seul pour Node)."""

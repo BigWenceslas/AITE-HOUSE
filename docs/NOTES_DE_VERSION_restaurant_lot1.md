@@ -2169,7 +2169,13 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
       l'employé (inchangé), puis ouvre l'écran de commande **sans l'étape
       « combien de personnes ? »** ;
     - l'écran de commande ne montre pas le bouton « N personnes » (ni dans
-      la rangée de boutons, ni dans « Actions » sur petit écran) ;
+      la rangée de boutons, ni dans « Actions » sur petit écran) tant que
+      l'addition compte 1 personne ; une addition venue d'une autre salle
+      par « Déplacer ou réunir » (ou ouverte avant la mise à niveau) avec
+      plus d'une personne garde son nombre, et le bouton reste là pour la
+      ramener à 1 ;
+    - l'en-tête du ticket d'Odoo n'imprime pas « Invités : 1 » pour ces
+      tables (le nombre enregistré ne change pas) ;
     - déplacer une addition (ou une part) vers une table libre de cette
       salle ne demande pas non plus le nombre de personnes ;
     - le code, les niveaux, le verrouillage du plan, la table tapée par son
@@ -2192,16 +2198,19 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     sur « À emporter », jamais sur « Salle » ni sur une salle du client ;
     même caisse ouverte (la tablette le voit à son prochain chargement) ;
     une fois posé, le réglage est au client : s'il recoche la case, une
-    mise à niveau ne la décoche plus (la notification le dit) ; salle « À
+    mise à niveau ne la décoche plus (la notification le dit une fois :
+    seconde clé `reglage:personnes_emporter_client:<caisse>`) ; salle « À
     emporter » supprimée ou archivée : rien n'est fait. Notification de
     mise à niveau : « Salle « À emporter » : la caisse ne demande plus le
-    nombre de personnes quand on ouvre une de ses tables, et le bouton « 4
-    personnes » n'y apparaît plus ; chaque addition ouverte sur ces tables
-    compte 1 personne (une table déjà ouverte garde son nombre de
-    personnes). La salle « Salle » le demande toujours. … Pour le remettre :
-    Point de Vente → Configuration → Plans de salle → « À emporter », case
-    « Demander le nombre de personnes » (une mise à niveau ne la décoche
-    plus). »
+    nombre de personnes quand on ouvre une de ses tables, et le bouton du
+    nombre de personnes (« 2 personnes ») n'y apparaît plus ; une addition
+    ouverte sur une de ces tables compte 1 personne (une table déjà
+    ouverte, ou venue de la salle « Salle » par « Déplacer ou réunir »,
+    garde son nombre, et le bouton reste alors là pour le corriger). La
+    salle « Salle » le demande toujours. … Pour que la caisse le demande de
+    nouveau : Point de Vente → Configuration → Plans de salle → « À
+    emporter », cochez la case « Demander le nombre de personnes » ; une
+    mise à niveau ne la décochera plus. »
   - **Vérifié** : tests sans Odoo 131 (125 + 6 : les fonctions de
     `static/src/utils/personnes.js` jouées par Node, la règle de pose) ;
     bases neuves, 490 tests (`/aite_pos_restaurant,/aite_resto_messager`,
@@ -2234,6 +2243,44 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     sa phrase.
   - **Non essayé** sur la base du client, la vraie tablette ni Odoo
     Enterprise. Le guide PDF n'est pas régénéré (le HTML est à jour).
+  - **Corrigé après les deux contrôles contradictoires** (même version) :
+    - le bouton « N personnes » reparaît sur une table d'une salle sans
+      question tant que l'addition y a plus d'une personne (venue de
+      « Salle » par « Déplacer ou réunir », ou ouverte avant la mise à
+      niveau) : avant, ce nombre ne pouvait plus être corrigé ; ramenée à
+      1, le bouton disparaît (`boutonPersonnesVisible`) ;
+    - l'en-tête du ticket d'Odoo (Odoo du client) n'imprime plus
+      « Invités : 1 » pour ces tables (`personnesDuTicket`, dans
+      `getReceiptHeaderData` ; le nombre enregistré ne change pas) ;
+    - le bilan « votre choix est gardé » n'est dit qu'une fois (seconde clé
+      `reglage:personnes_emporter_client:<caisse>`), comme les autres
+      réglages du registre qui gardent le choix du client ;
+    - textes : « 4 personnes » remplacé par « le bouton du nombre de
+      personnes (« 2 personnes ») » dans l'aide, le formulaire et le
+      bilan ; fin du bilan « Pour que la caisse le demande de nouveau : …
+      cochez la case … ; une mise à niveau ne la décochera plus » ; titre
+      « Tables » devant la liste des tables du formulaire du plan de salle ;
+      guide (paragraphe des plans de salle déplacé hors du §2.2 avec son
+      titre, le manager peut changer la case, « Règle d'or » qui nomme
+      « Service à table contrôlé », légende « Gris », parts égales qui
+      proposent 2 sur une table à 1 personne, versions de la carte
+      d'identité) ; ROADMAP (colonnes Fichiers et État des lignes 16, 18,
+      19) ; `docs/INSTALLATION.md` (version d'`aite_pos_restaurant`).
+    - Vérifié : tests sans Odoo 132 (tous passent) ; bases neuves, 490
+      tests : Odoo du client 3 échecs (test_familles_orphelines,
+      test_pas_de_partage_hors_mode, test_addition_groupee), Odoo récent 4
+      (les mêmes + test_sans_facturation_odoo_refuse_le_rapport_de_session),
+      aucun nouveau ; `AiteSansPersonnesTour` vérifie aussi l'en-tête du
+      ticket (0 pour une table sans question, 3 pour une table de l'autre
+      salle) et une table à 3 personnes déplacée sur une table libre sans
+      question : elle garde 3, le bouton « 3 personnes » est là, ramenée à
+      1 il disparaît ; mises à niveau réelles depuis 39390da (les deux Odoo)
+      et 639b1f6 (les deux Odoo), caisse ouverte avec une commande ouverte
+      sur la 300 (2 personnes), puis caisse fermée, puis une troisième sans
+      changement : 0 ERROR, versions 18.0.1.0.22 / 18.0.1.0.7 /
+      18.0.1.0.6 ; captures finales (deviceScaleFactor 2) : table 300
+      ouverte sans question, table 14 avec la question, formulaires des
+      deux plans de salle.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

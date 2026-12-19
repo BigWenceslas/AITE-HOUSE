@@ -1197,7 +1197,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         nécessaire. ») : à l'installation, et à la mise à niveau d'une base
         qui ne l'a jamais reçu (clé ``reglage:personnes_emporter:<caisse>``
         du registre). Recochée ensuite par le client, la case le reste : son
-        choix est gardé, et le bilan le dit (``plan_salle.personnes_emporter``).
+        choix est gardé, et le bilan le dit une fois (seconde clé
+        ``reglage:personnes_emporter_client:<caisse>`` ;
+        ``plan_salle.personnes_emporter``).
         La salle « Salle » n'est pas touchée : elle demande toujours.
 
         Sans salle « À emporter » du module (le client a gardé sa propre
@@ -1209,17 +1211,24 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         ouverte garde son nombre de personnes).
 
         Rend {'recus': clés du registre, 'etat': None (rien à faire),
-        'decocher' (décochée par cette pose), 'decochee' (déjà décochée) ou
-        'client' (recochée par le client, gardée), 'salle'}."""
+        'decocher' (décochée par cette pose), 'decochee' (déjà décochée),
+        'client' (recochée par le client, gardée, à dire) ou 'client_dit'
+        (gardée, déjà dit), 'salle'}."""
         bilan = {'recus': set(), 'etat': None, 'salle': None}
         salle = self._salle_emporter(caisse)
         if not salle or not salle.active:
             return bilan
         cle = 'reglage:personnes_emporter:%d' % caisse.id
-        etat = plan_salle.personnes_emporter(cle in deja, salle.aite_demander_personnes)
+        cle_choix = 'reglage:personnes_emporter_client:%d' % caisse.id
+        etat = plan_salle.personnes_emporter(cle in deja, salle.aite_demander_personnes,
+                                             choix_dit=cle_choix in deja)
         if etat == 'decocher':
             salle.aite_demander_personnes = False
-        bilan.update(recus={cle}, etat=etat, salle=salle)
+        recus = {cle}
+        if etat == 'client':
+            # Le choix du client gardé n'est dit qu'une fois.
+            recus.add(cle_choix)
+        bilan.update(recus=recus, etat=etat, salle=salle)
         return bilan
 
     # ------------------------------------------------------------------
@@ -2121,7 +2130,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         """Ce que la pose a fait de « Demander le nombre de personnes » sur la
         salle « À emporter » (``_poser_personnes_emporter``), quand ce n'est
         pas « rien » : décochée par cette pose (à la première pose, une phrase
-        courte), ou recochée par le client et gardée."""
+        courte), ou recochée par le client et gardée (dit une fois)."""
         etat, salle = personnes.get('etat'), personnes.get('salle')
         if etat not in ('decocher', 'client') or not salle:
             return ""
@@ -2133,17 +2142,19 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                      "personnes, et une mise à niveau ne le change plus).", nom=salle.name)
         if premiere:
             return _(" La caisse ne demande pas le nombre de personnes pour les tables de la "
-                     "salle « %(nom)s » (chaque addition y compte 1 personne) ; elle le demande "
-                     "pour celles de la salle « %(principale)s ».",
+                     "salle « %(nom)s » (une addition ouverte sur une de ces tables compte 1 "
+                     "personne) ; elle le demande pour celles de la salle « %(principale)s ».",
                      nom=salle.name, principale=nom_principale)
         return _(" Salle « %(nom)s » : la caisse ne demande plus le nombre de personnes quand on "
-                 "ouvre une de ses tables, et le bouton « 4 personnes » n'y apparaît plus ; "
-                 "chaque addition ouverte sur ces tables compte 1 personne (une table déjà "
-                 "ouverte garde son nombre de personnes). La salle « %(principale)s » le "
-                 "demande toujours. Les tablettes le voient au prochain chargement de la "
-                 "caisse. Pour le remettre : "
-                 "Point de Vente → Configuration → Plans de salle → « %(nom)s », case « Demander "
-                 "le nombre de personnes » (une mise à niveau ne la décoche plus).",
+                 "ouvre une de ses tables, et le bouton du nombre de personnes (« 2 personnes ») "
+                 "n'y apparaît plus ; une addition ouverte sur une de ces tables compte 1 "
+                 "personne (une table déjà ouverte, ou venue de la salle « %(principale)s » par "
+                 "« Déplacer ou réunir », garde son nombre, et le bouton reste alors là pour le "
+                 "corriger). La salle « %(principale)s » le demande toujours. Les tablettes le "
+                 "voient au prochain chargement de la caisse. Pour que la caisse le demande de "
+                 "nouveau : Point de Vente → Configuration → Plans de salle → « %(nom)s », "
+                 "cochez la case « Demander le nombre de personnes » ; une mise à niveau ne la "
+                 "décochera plus.",
                  nom=salle.name, principale=nom_principale)
 
     def _bilan_salle(self, salle):

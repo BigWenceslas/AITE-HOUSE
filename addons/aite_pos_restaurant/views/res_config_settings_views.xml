@@ -142,7 +142,8 @@
          19/12/2026 : les tables à emporter ne demandent pas le nombre de
          personnes) : un réglage par salle, visible de tous ceux qui ouvrent
          le plan de salle (Point de Vente → Configuration → Plans de salle),
-         sous le nom de la salle, avec sa phrase « ce qui va se passer ». -->
+         sous le nom de la salle, avec sa phrase « ce qui va se passer », et
+         le manager peut la changer. -->
     <record id="aite_restaurant_floor_form_personnes" model="ir.ui.view">
         <field name="name">restaurant.floor.form.aite.personnes</field>
         <field name="model">restaurant.floor</field>
@@ -155,15 +156,21 @@
                         <span invisible="not aite_demander_personnes">Quand on ouvre une table
                             libre de cette salle, la caisse demande combien de personnes s'y
                             assoient (après le code de l'employé), et l'écran de commande montre
-                            le bouton « 4 personnes » pour corriger.</span>
+                            le bouton du nombre de personnes (« 2 personnes ») pour
+                            corriger.</span>
                         <span invisible="aite_demander_personnes">La caisse ne demande pas le
                             nombre de personnes pour les tables de cette salle (par exemple, des
-                            tables à emporter) et ne montre pas le bouton « 4 personnes » :
-                            chaque addition ouverte sur une de ces tables compte 1 personne. Le
-                            code de l'employé est toujours demandé.</span>
+                            tables à emporter) : une addition ouverte sur une de ces tables
+                            compte 1 personne, sans bouton du nombre de personnes. Une addition
+                            venue d'une autre salle (« Déplacer ou réunir ») garde son nombre, et
+                            le bouton reste alors là pour le corriger. Le code de l'employé est
+                            toujours demandé.</span>
                         Les caisses le voient à leur prochain chargement.
                     </div>
                 </group>
+                <!-- La liste des tables a son titre : sans lui, ses colonnes
+                     semblent faire partie de la rubrique ci-dessus. -->
+                <separator string="Tables"/>
             </xpath>
         </field>
     </record>

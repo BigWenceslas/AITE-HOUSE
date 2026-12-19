@@ -85,10 +85,13 @@
  * est faux pour ses tables. Aucune étape « personnes » n'y est ouverte — ni
  * dans la fenêtre du code depuis le plan, ni depuis l'écran de commande
  * (sélecteur « Table », numéro tapé qui tombe sur une de ses tables), ni pour
- * une part portée sur une de ses tables libres — et le bouton « 4 personnes »
- * n'apparaît pas pour ses tables. Le code, les droits, le verrou, la
- * relecture de l'état des tables et l'addition enregistrée aussitôt ne
- * changent pas : l'addition est ouverte à `PERSONNES_SANS_QUESTION`.
+ * une part portée sur une de ses tables libres) ; l'addition est ouverte à
+ * `PERSONNES_SANS_QUESTION`. Le bouton du nombre de personnes n'y apparaît
+ * que pour corriger une addition venue d'une autre salle (« Déplacer ou
+ * réunir ») ou ouverte avant la mise à niveau avec plus d'une personne, et
+ * l'en-tête du ticket d'Odoo n'imprime pas « Invités ». Le code, les droits,
+ * le verrou, la relecture de l'état des tables et l'addition enregistrée
+ * aussitôt ne changent pas.
  */
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/store/pos_store";
@@ -112,6 +115,7 @@ import {
     PERSONNES_SANS_QUESTION,
     boutonPersonnesVisible,
     etapeDeLaTable,
+    personnesDuTicket,
     salleDemandePersonnes,
 } from "@aite_pos_restaurant/utils/personnes";
 
@@ -323,9 +327,10 @@ patch(PosStore.prototype, {
         return salleDemandePersonnes(table);
     },
 
-    /** Le bouton « {p} personnes » de l'écran de commande est montré (jamais
-     * pour une table d'une salle qui ne demande pas le nombre de personnes).
-     * Voir utils/personnes.js. */
+    /** Le bouton « {p} personnes » de l'écran de commande est montré (pour
+     * une table d'une salle qui ne demande pas le nombre de personnes,
+     * seulement pour corriger une addition de plus d'une personne). Voir
+     * utils/personnes.js. */
     aiteBoutonPersonnes(order) {
         return boutonPersonnesVisible(order);
     },
@@ -1656,6 +1661,12 @@ patch(PosStore.prototype, {
         const json = super.getReceiptHeaderData(...arguments);
         if (this.aiteActif && this.aiteEstUnGroupe(order) && order.floating_order_name) {
             json.table = order.floating_order_name;
+        }
+        // Une table d'une salle qui ne demande pas le nombre de personnes (au
+        // Messager, « À emporter ») : l'en-tête d'Odoo n'imprime pas
+        // « Invités : 1 » (il se tait à 0 ; le nombre enregistré ne change pas).
+        if (this.aiteActif && order?.table_id && "customer_count" in json) {
+            json.customer_count = personnesDuTicket(order.table_id, json.customer_count);
         }
         return json;
     },

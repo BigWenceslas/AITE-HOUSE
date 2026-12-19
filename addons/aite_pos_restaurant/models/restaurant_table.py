@@ -37,9 +37,11 @@ quelle table en est la cause.
 La salle porte aussi « Demander le nombre de personnes »
 (``aite_demander_personnes``, coché d'office ; demande du Messager du
 19/12/2026 pour sa salle « À emporter ») : décoché, la caisse n'ouvre jamais
-l'étape « personnes » pour une table de cette salle et ne montre pas le
-bouton « 4 personnes » ; l'addition compte 1 personne (la place de la table :
-voir ``PERSONNES_SANS_QUESTION`` dans static/src/utils/personnes.js).
+l'étape « personnes » pour une table de cette salle : l'addition s'y ouvre à
+1 personne (la place de la table : voir ``PERSONNES_SANS_QUESTION`` dans
+static/src/utils/personnes.js) ; le bouton du nombre de personnes n'y est
+montré que pour corriger une addition venue d'une autre salle avec plus
+d'une personne, et le ticket n'imprime pas « Invités ».
 """
 from odoo import api, fields, models
 
@@ -164,12 +166,13 @@ class RestaurantFloor(models.Model):
     aite_demander_personnes = fields.Boolean(
         "Demander le nombre de personnes", default=True,
         help="Coché : quand on ouvre une table libre de cette salle, la caisse demande combien "
-             "de personnes s'y assoient, et l'écran de commande montre le bouton « 4 personnes » "
-             "pour corriger. Décoché (par exemple pour une salle de tables à emporter) : la "
-             "caisse ne pose jamais la question pour les tables de cette salle, et ne montre "
-             "pas ce bouton ; chaque addition ouverte sur une de ces tables compte 1 personne. "
-             "Le code de l'employé est toujours demandé. Les caisses le voient à leur prochain "
-             "chargement.")
+             "de personnes s'y assoient, et l'écran de commande montre le bouton du nombre de "
+             "personnes (« 2 personnes ») pour corriger. Décoché (par exemple pour une salle de "
+             "tables à emporter) : la caisse ne pose jamais la question pour les tables de cette "
+             "salle ; une addition ouverte sur une de ces tables compte 1 personne, sans bouton. "
+             "Une addition venue d'une autre salle (« Déplacer ou réunir ») garde son nombre de "
+             "personnes, et le bouton reste alors là pour le corriger. Le code de l'employé est "
+             "toujours demandé. Les caisses le voient à leur prochain chargement.")
 
     @api.model
     def _load_pos_data_fields(self, config_id):

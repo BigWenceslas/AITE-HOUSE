@@ -7,9 +7,10 @@
          - incrément 3 : « {p} personnes » et « Addition » sur la rangée
            principale (avant « Client » et « Note cuisine » d'Odoo), retirés
            d'« Actions » ; sur petit écran, où la rangée n'est pas affichée,
-           ils restent dans « Actions » ; « {p} personnes » n'est pas montré
-           pour une table d'une salle qui ne demande pas le nombre de
-           personnes (pos.aiteBoutonPersonnes : au Messager, « À emporter ») ;
+           ils restent dans « Actions » ; « {p} personnes » n'est montré, pour
+           une table d'une salle qui ne demande pas le nombre de personnes
+           (au Messager, « À emporter »), que pour corriger une addition de
+           plus d'une personne (pos.aiteBoutonPersonnes) ;
          - « Actions » : « Diviser l'addition », « Déplacer ou réunir »,
            « Annuler la table » remplacent les boutons d'Odoo (visés par leur
            icône, jamais par leur texte) ; « Liste de prix » disparaît ;

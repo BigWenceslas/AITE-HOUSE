@@ -604,21 +604,28 @@ def emporter_a_faire(etats, recus=()):
 # (aite_pos_restaurant 18.0.1.0.22, cochée d'office).
 
 
-def personnes_emporter(deja_recue, cochee):
+def personnes_emporter(deja_recue, cochee, choix_dit=False):
     """Ce que la pose fait de la case « Demander le nombre de personnes » de
     la salle « À emporter » du module. ``deja_recue`` : la base a déjà reçu
-    ce réglage (clé du registre) ; ``cochee`` : la case, telle qu'elle est.
+    ce réglage (clé du registre) ; ``cochee`` : la case, telle qu'elle est ;
+    ``choix_dit`` : un bilan a déjà dit que le choix du client était gardé
+    (seconde clé du registre).
 
     - ``'decocher'`` : jamais reçu, case cochée (installation, ou mise à
       niveau d'une base d'avant 18.0.1.0.7) : la pose la décoche, une fois ;
     - ``'decochee'`` : la case est déjà décochée : rien à faire ;
     - ``'client'`` : déjà reçu, et la case est cochée : le client l'a
       recochée après la pose. Son choix est gardé (jamais décochée une
-      seconde fois), et le bilan le dit.
+      seconde fois), et le bilan le dit, une fois ;
+    - ``'client_dit'`` : la même chose, déjà dite par un bilan précédent :
+      rien à faire ni à dire (comme les autres réglages du registre, qui
+      gardent le choix du client sans en reparler).
     """
     if not cochee:
         return 'decochee'
-    return 'client' if deja_recue else 'decocher'
+    if not deja_recue:
+        return 'decocher'
+    return 'client_dit' if choix_dit else 'client'
 
 
 # ----------------------------------------------------------------------

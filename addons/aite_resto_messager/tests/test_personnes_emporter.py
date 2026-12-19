@@ -9,7 +9,8 @@ cochée d'office ; la pose de la carte la décoche UNE fois sur la salle « À
 emporter » du module : à l'installation, et à la mise à niveau d'une base
 installée qui ne l'a jamais reçue (18.0.1.0.6, 18.0.1.0.5 : clé
 ``reglage:personnes_emporter:<caisse>`` du registre absente). Recochée
-ensuite par le client, elle le reste, et le bilan le dit. La salle « Salle »
+ensuite par le client, elle le reste, et le bilan le dit une fois (seconde
+clé ``reglage:personnes_emporter_client:<caisse>``). La salle « Salle »
 garde la question.
 """
 import json
@@ -30,6 +31,7 @@ class TestPersonnesEmporter(TransactionCase):
             [('aite_mode_restaurant', '=', True), ('company_id', '=', cls.env.company.id)],
             order='id', limit=1)
         cls.cle = 'reglage:personnes_emporter:%d' % cls.caisse.id
+        cls.cle_choix = 'reglage:personnes_emporter_client:%d' % cls.caisse.id
 
     @property
     def emporter(self):
@@ -51,6 +53,7 @@ class TestPersonnesEmporter(TransactionCase):
         self.emporter.aite_demander_personnes = True
         registre = self._registre()
         registre.discard(self.cle)
+        registre.discard(self.cle_choix)
         self.env['ir.config_parameter'].sudo().set_param(
             REGISTRE, json.dumps(sorted(registre), ensure_ascii=False))
 
@@ -81,7 +84,13 @@ class TestPersonnesEmporter(TransactionCase):
         self.assertIn("Salle « À emporter » : la caisse ne demande plus le nombre de personnes "
                       "quand on ouvre une de ses tables", bilan)
         self.assertIn("La salle « Salle » le demande toujours.", bilan)
-        self.assertIn("case « Demander le nombre de personnes »", bilan)
+        self.assertIn("Pour que la caisse le demande de nouveau : Point de Vente → "
+                      "Configuration → Plans de salle → « À emporter », cochez la case "
+                      "« Demander le nombre de personnes » ; une mise à niveau ne la "
+                      "décochera plus.", bilan)
+        self.assertIn("garde son nombre, et le bouton reste alors là pour le corriger", bilan)
+        self.assertNotIn("4 personnes", bilan)
+        self.assertNotIn(self.cle_choix, self._registre())
 
     def test_idempotente(self):
         """Rejouée, la pose ne change rien et n'en parle plus."""
@@ -97,7 +106,8 @@ class TestPersonnesEmporter(TransactionCase):
 
     def test_choix_du_client_respecte(self):
         """Le client recoche la case après la pose : une mise à niveau ne la
-        décoche plus, et le bilan dit que son choix est gardé."""
+        décoche plus, et le bilan dit que son choix est gardé — une fois : les
+        mises à niveau suivantes n'en reparlent plus."""
         self._revenir_a_0106()
         self._mettre_a_niveau()
         self.emporter.aite_demander_personnes = True
@@ -105,8 +115,12 @@ class TestPersonnesEmporter(TransactionCase):
         self.assertTrue(self.emporter.aite_demander_personnes)
         self.assertIn("Salle « À emporter » : vous avez coché « Demander le nombre de "
                       "personnes » sur cette salle ; votre choix est gardé", bilan)
+        self.assertIn(self.cle_choix, self._registre())
+        registre = self._registre()
         bilan = self._mettre_a_niveau()
         self.assertTrue(self.emporter.aite_demander_personnes)
+        self.assertNotIn("nombre de personnes", bilan)
+        self.assertEqual(self._registre(), registre)
         # Puis il la décoche à nouveau : rien à dire.
         self.emporter.aite_demander_personnes = False
         bilan = self._mettre_a_niveau()

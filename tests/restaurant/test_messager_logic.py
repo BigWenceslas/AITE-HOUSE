@@ -1675,6 +1675,13 @@ class TestPersonnesEmporter(unittest.TestCase):
     def test_recochee_par_le_client_gardee(self):
         self.assertEqual(plan_salle.personnes_emporter(True, True), 'client')
 
+    def test_choix_du_client_dit_une_fois(self):
+        """Le choix du client gardé n'est dit qu'une fois : ensuite, rien à
+        faire ni à dire."""
+        self.assertEqual(plan_salle.personnes_emporter(True, True, choix_dit=True), 'client_dit')
+        self.assertEqual(plan_salle.personnes_emporter(True, False, choix_dit=True), 'decochee')
+        self.assertEqual(plan_salle.personnes_emporter(False, True, choix_dit=False), 'decocher')
+
     def test_idempotente(self):
         """Une pose suivante, la case décochée et la clé reçue : rien."""
         etat = plan_salle.personnes_emporter(False, True)

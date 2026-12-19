@@ -2,7 +2,7 @@
 /** Une salle qui ne demande pas le nombre de personnes (demande du Messager
  * du 19/12/2026 : « Les tables à emporter doivent-elles demander le nombre de
  * personnes ? Non c'est pas nécessaire. »). AiteSansPersonnesTour : « Second
- * Floor » (tables 1, 3 et 6) a la case « Demander le nombre de personnes »
+ * Floor » (tables 1, 3, 6 et 7) a la case « Demander le nombre de personnes »
  * décochée ; « Main Floor » (5, 4, 2) l'a cochée.
  *
  * - table 3 touchée sur le plan : le code seul, pas d'étape « personnes » ;
@@ -11,7 +11,12 @@
  * - table 1 par le sélecteur « Table » (numéro tapé) : rien n'est demandé ;
  * - table 5 par le sélecteur : l'étape « personnes », comme avant ;
  * - la part « 5B » portée sur la table libre 6 : rien n'est demandé ;
- * - table 4 touchée sur le plan : le code, puis l'étape « personnes ».
+ * - table 4 touchée sur le plan : le code, puis l'étape « personnes » ;
+ * - l'en-tête du ticket d'Odoo : pas d'« Invités » pour la table 3, le
+ *   nombre pour la table 4 ;
+ * - la table 4 (3 personnes) déplacée sur la table libre 7 (« Second
+ *   Floor ») : elle garde ses 3 personnes, et le bouton « 3 personnes » est
+ *   là pour corriger ; ramenée à 1, le bouton disparaît.
  * Les vérifications côté serveur sont faites en Python après le tour
  * (test_tours.py, TestToursSansPersonnes). */
 import * as Chrome from "@point_of_sale/../tests/tours/utils/chrome_util";
@@ -45,6 +50,16 @@ function tableOuverte(numero, personnes) {
     });
 }
 
+/** Le nombre de personnes de l'en-tête du ticket d'Odoo (« Invités ») pour
+ * l'addition affichée. */
+function invitesDuTicket(attendu) {
+    return Aite.verifier(`en-tête du ticket : ${attendu} invité(s)`, () => {
+        const order = posmodel.get_order();
+        const entete = posmodel.getReceiptHeaderData(order);
+        return entete.customer_count === attendu || JSON.stringify(entete.customer_count);
+    });
+}
+
 function pasDeBoutonPersonnes() {
     return {
         content: "pas de bouton des personnes",
@@ -66,6 +81,7 @@ registry.category("web_tour.tours").add("AiteSansPersonnesTour", {
             Aite.identifie("Awa"),
             tableOuverte(3, 1),
             pasDeBoutonPersonnes(),
+            invitesDuTicket(0),
             Aite.etatCommande("Table 3 · ouverte par Awa"),
             // Retour au plan : la table est occupée, sans produit.
             Chrome.clickPlanButton(),
@@ -136,6 +152,25 @@ registry.category("web_tour.tours").add("AiteSansPersonnesTour", {
             ...Aite.ecranCommande(),
             tableOuverte(4, 3),
             Aite.boutonPersonnes("3 personnes"),
+            invitesDuTicket(3),
+            // La table 4 déplacée sur la table libre 7 (« Second Floor ») :
+            // elle garde ses 3 personnes, sans question ; le bouton est là
+            // pour corriger, et disparaît une fois ramenée à 1.
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            ...Aite.deplacer(),
+            FloorScreen.clickFloor("Second Floor"),
+            FloorScreen.clickTable("7"),
+            Aite.pasDePopupPersonnes(),
+            ...Aite.ecranCommande(),
+            tableOuverte(7, 3),
+            Aite.boutonPersonnes("3 personnes"),
+            invitesDuTicket(0),
+            Aite.toucherBoutonPersonnes(),
+            ...Aite.popupPersonnes(Aite.titre("personnes", 7)),
+            ...Aite.personnes("1"),
+            ...Aite.ecranCommande(),
+            tableOuverte(7, 1),
+            pasDeBoutonPersonnes(),
             Chrome.clickPlanButton(),
             ...Aite.planVerrouille(),
         ].flat(),

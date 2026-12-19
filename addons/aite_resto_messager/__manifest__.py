@@ -138,17 +138,21 @@ reglage:personnes_emporter:<caisse> du registre), la pose la décoche :
   de l'employé, puis ouvre l'écran de commande, sans demander le nombre de
   personnes ; de même depuis l'écran de commande (sélecteur « Table », numéro
   300 à 339 tapé) et pour une part d'addition portée sur une de ces tables ;
-  le bouton « 4 personnes » n'y apparaît pas. Chaque addition ouverte sur ces
-  tables compte 1 personne (la place de la table) : dans « Personnes et
-  tables » et le rapport de fermeture, une table à emporter compte pour une
-  table et une personne (pas comme une vente sans table, qui n'a pas de
-  table) ;
+  une addition ouverte sur ces tables compte 1 personne (la place de la
+  table), sans bouton du nombre de personnes, et le ticket n'imprime pas
+  « Invités » : dans « Personnes et tables » et le rapport de fermeture, une
+  table à emporter compte pour une table et une personne (pas comme une
+  vente sans table, qui n'a pas de table) ;
 * la salle « Salle » demande toujours le nombre de personnes ;
-* une addition déjà ouverte garde son nombre de personnes.
+* une addition déjà ouverte, ou venue de la salle « Salle » par « Déplacer
+  ou réunir », garde son nombre de personnes ; le bouton du nombre de
+  personnes est alors là pour la ramener à 1.
 
 La case se change dans Point de Vente → Configuration → Plans de salle →
 « À emporter ». Recochée par vous, elle le reste : une mise à niveau ne la
-décoche plus, et la notification dit que votre choix est gardé. Si la salle
+décoche plus, et la notification dit, une fois, que votre choix est gardé
+(clé reglage:personnes_emporter_client:<caisse> ; les mises à niveau
+suivantes n'en reparlent plus). Si la salle
 « À emporter » du module n'existe pas (vous avez gardé votre propre salle de
 ce nom, ou supprimé la sienne), rien n'est changé. Le réglage ne dépend pas
 de la caisse fermée : une mise à niveau faite pendant le service le pose, et
