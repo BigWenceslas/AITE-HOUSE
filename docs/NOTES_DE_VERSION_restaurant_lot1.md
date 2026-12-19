@@ -2281,6 +2281,65 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
       18.0.1.0.6 ; captures finales (deviceScaleFactor 2) : table 300
       ouverte sans question, table 14 avec la question, formulaires des
       deux plans de salle.
+- **`aite_pos_restaurant` 18.0.1.0.22 — « J'envoie » refusé sur une
+  tablette en retard, R29 en boucle (19/12/2026)** (vidéo du Messager :
+  « lorsque l'on ajoute un nouvel article dans une commande déjà envoyée,
+  ça ne part pas » ; R29, « Rien n'est parti : un autre poste a modifié
+  cette table », à chaque toucher de « J'envoie »). Même version que la
+  case « Demander le nombre de personnes », pas encore livrée.
+  - **Cause** (reproduite) : Odoo 18 publié après mars 2025 date chaque
+    envoi en cuisine ou au bar avec l'horloge de la tablette
+    (`updateLastOrderChange` → `metadata.serverDate`), et son serveur
+    (`_ensure_to_keep_last_preparation_change`, appelé par
+    `sync_from_ui`) refuse un envoi daté d'avant le dernier qu'il a
+    enregistré, qu'il date, lui, à son heure ; il garde l'ancien et la
+    caisse recharge l'addition, articles « à envoyer » : R29. Sur une
+    tablette qui retarde sur le serveur, le premier envoi d'une table passe,
+    puis tout ajout est refusé tant que l'écart dure (journal du serveur :
+    « Preparation changes were outdated, probably linked to a synching
+    issue »). L'Odoo du 19/03/2025 ne fait pas ce contrôle : la boucle ne
+    s'y reproduit pas ; le serveur du client est donc probablement plus
+    récent. Le bon d'annulation d'AITE datait de la même façon (une
+    annulation refusée laissait un second bon « annulé » en attente).
+  - **Correction** (caisse seulement) : un envoi est daté au plus tôt de
+    l'envoi que le poste connaît (`dateDEnvoi`, `static/src/utils/envoi.js`,
+    dans le patch de `updateLastOrderChange` et dans le bon d'annulation).
+    Tablette à l'heure ou en avance : l'heure du poste, comme Odoo ; envoi
+    plus récent fait entre-temps par un autre poste : le serveur le garde,
+    R29 (voulu : rien ne part en double ni ne se perd) ; Odoo de mars 2025 :
+    l'envoi n'y est pas daté, rien ne change. Aucun changement de vue ni de
+    données ; recharger la caisse sur chaque tablette après la mise à
+    niveau.
+  - **Vérifié** : tests écrits avant la correction (ils échouaient sur
+    39390da avec l'Odoo récent) : tours `AiteEnvoiHorlogeEnRetardTour`
+    (tablette 10 minutes en retard, trois envois successifs, ce qui est
+    parti vérifié côté serveur), `AiteAnnulationHorlogeEnRetardTour`,
+    `AiteEnvoiConflitTour` (un autre poste envoie pendant qu'on ajoute un
+    article : R29 au premier toucher, l'article part une seule fois au
+    second ; sauté sur l'Odoo de mars 2025, qui ne date pas l'envoi), et un
+    essai Node.js de `dateDEnvoi` (`tests/restaurant/test_envoi_js.py`).
+    Tests sans Odoo 133 (tous passent) ; bases neuves, 503 tests
+    (`/aite_pos_restaurant,/aite_resto_messager`, avec le bilan ci-dessous)
+    : Odoo du client 3 échecs (test_familles_orphelines,
+    test_pas_de_partage_hors_mode, test_addition_groupee), Odoo récent 4
+    (les mêmes + test_sans_facturation_odoo_refuse_le_rapport_de_session),
+    aucun nouveau ; les trois tours passent sur les deux (le conflit sauté
+    sur l'Odoo du client). Rejoué à l'écran, le scénario de la vidéo (Odoo
+    récent, base de démonstration, 600 × 960, horloge de la tablette
+    10 minutes en retard, sans imprimante) : table 8, plats et alcools
+    « Envoyé » ; rouverte, Booster Gin + 2 Booster Mangue « Envoyé :
+    Bières × 3 » (R29 avant la correction) ; Bleu label + Bordeaux blanc
+    « Envoyé : Vins blancs × 1, Whisky & spiritueux × 1 » ; un Booster Gin
+    de plus « Envoyé : Bières × 1 » ; le serveur a tout reçu, aucune ligne
+    « outdated » dans son journal.
+  - **Non traité** (comptes rendus de lecture) : un rechargement venu d'un
+    autre poste pendant une impression lente (un R29 isolé, et un bon en
+    double au second toucher) ; rien de visible tant que l'impression n'est
+    pas finie ; le bouton « Ordre N changements » d'Odoo du volet produits,
+    qui contourne AITE. **Non essayé** sur la vraie tablette, l'imprimante
+    du restaurant, la base du client ni Odoo Enterprise. À vérifier chez le
+    client : la ligne « Preparation changes were outdated » dans le journal
+    de son Odoo, et l'heure des tablettes (« Date et heure automatiques »).
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

@@ -494,6 +494,19 @@ class TestToursAnnulation(AiteToursModeCommon):
         self.assertEqual(self._saisies(addition), [("Coca-Cola", 3.0, "Awa")])
         self.assertFalse(self._journal([('type_annulation', '=', 'retrait_sans_code')]))
 
+    def test_annulation_tablette_en_retard(self):
+        """Le même tour, la tablette retardant de 10 minutes sur le serveur
+        (constat du Messager du 19/12/2026) : l'annulation est datée au plus
+        tôt de l'envoi connu, sinon le serveur garderait les 3 Coca-Cola
+        comme partis (un second bon « annulé » partirait au prochain envoi)."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteAnnulationHorlogeEnRetardTour', login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(addition.lines.qty, 1)
+        self.assertEqual(addition.lines.aite_qte_envoyee, 1)
+        envoi = json.loads(addition.last_order_preparation_change or '{}')
+        self.assertEqual([ligne['quantity'] for ligne in envoi['lines'].values()], [1])
+
     def test_annuler_la_table(self):
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteAnnulerTableTour', login='pos_user')
@@ -2176,3 +2189,46 @@ class TestToursSansPersonnes(AiteToursModeCommon):
         for numero in (3, 1, 6):
             self.assertFalse(addition(numero).message_ids.filtered(
                 lambda m: "0 personne" in (m.body or "")), numero)
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursEnvoiHorloge(AiteToursModeCommon):
+    """« J'envoie » sur une addition déjà envoyée (constat du Messager du
+    19/12/2026 : « lorsque l'on ajoute un nouvel article dans une commande
+    déjà envoyée, ça ne part pas », R29 à chaque toucher).
+
+    Odoo 18 publié après mars 2025 (pas celui du 19/03/2025) date chaque
+    envoi avec l'horloge du poste, et le serveur
+    (``_ensure_to_keep_last_preparation_change``) refuse un envoi daté
+    d'avant le dernier qu'il a enregistré, qu'il date à son heure à lui. Une
+    tablette qui retarde sur le serveur voyait donc tout ajout refusé. Sur un
+    Odoo plus ancien, le serveur ne fait pas ce contrôle : le tour passe
+    aussi (rien n'y était refusé)."""
+
+    def _envoye(self, addition):
+        """Ce qui est parti en cuisine ou au bar d'après le serveur : quantité
+        par produit."""
+        envoi = json.loads(addition.last_order_preparation_change or '{}')
+        quantites = {}
+        for ligne in envoi.get('lines', {}).values():
+            nom = self.env['product.product'].browse(ligne['product_id']).name
+            quantites[nom] = quantites.get(nom, 0) + ligne['quantity']
+        return quantites
+
+    def test_tablette_en_retard_sur_le_serveur(self):
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteEnvoiHorlogeEnRetardTour', login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(len(addition), 1)
+        self.assertEqual(self._envoye(addition), {"Coca-Cola": 2, "Water": 1, "Minute Maid": 2})
+
+    def test_conflit_entre_deux_postes(self):
+        """La protection voulue de R29 : un envoi plus récent d'un autre poste
+        n'est pas écrasé, rien ne part en double."""
+        if not hasattr(type(self.env['pos.order']), '_ensure_to_keep_last_preparation_change'):
+            self.skipTest("cet Odoo ne contrôle pas la date des envois")
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteEnvoiConflitTour', login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(len(addition), 1)
+        self.assertEqual(self._envoye(addition), {"Coca-Cola": 1, "Water": 1})

@@ -28,7 +28,7 @@
 import { patch } from "@web/core/utils/patch";
 import { PosOrder } from "@point_of_sale/app/models/pos_order";
 import "@pos_restaurant/overrides/models/pos_order";
-import { partEnvoyee } from "@aite_pos_restaurant/utils/envoi";
+import { dateDEnvoi, partEnvoyee } from "@aite_pos_restaurant/utils/envoi";
 import { caisseEnMode } from "@aite_pos_restaurant/models/pos_order_line";
 import { floatIsZero } from "@web/core/utils/numbers";
 import { TEXTES } from "@aite_pos_restaurant/utils/messages";
@@ -38,6 +38,19 @@ import { formatCurrency } from "@point_of_sale/app/models/utils/currency";
 import { omit } from "@web/core/utils/objects";
 
 patch(PosOrder.prototype, {
+    /** Ce qui est parti, daté au plus tôt de l'envoi que le poste connaît
+     * (`dateDEnvoi`) : une tablette en retard sur le serveur ne voit plus
+     * ses envois refusés. Défaut d'Odoo : corrigé pour toutes les caisses.
+     * Sur un Odoo plus ancien, l'envoi n'est pas daté : rien ne change. */
+    updateLastOrderChange() {
+        const precedente = this.last_order_preparation_change?.metadata?.serverDate;
+        const resultat = super.updateLastOrderChange(...arguments);
+        const metadata = this.last_order_preparation_change?.metadata;
+        if (metadata?.serverDate) {
+            metadata.serverDate = dateDEnvoi(metadata.serverDate, precedente);
+        }
+        return resultat;
+    },
     setup(vals) {
         super.setup(...arguments);
         const config = this.config;

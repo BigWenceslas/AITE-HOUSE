@@ -108,7 +108,7 @@ import { AiteAnnulationPopup } from "@aite_pos_restaurant/components/annulation_
 import { AiteGroupesPopup } from "@aite_pos_restaurant/components/groupes_popup/groupes_popup";
 import { GROUPES_MAXIMUM, nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/groupes";
 import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
-import { partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
+import { dateDEnvoi, partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
 import { alerte } from "@aite_pos_restaurant/utils/alerte";
 import { demanderPleinEcran, estUnTelephone } from "@aite_pos_restaurant/utils/ecran";
 import {
@@ -2013,9 +2013,14 @@ patch(PosStore.prototype, {
                 }
             }
         }
+        // Daté au plus tôt de l'envoi connu (`dateDEnvoi`) : sinon, sur une
+        // tablette en retard, le serveur garderait l'ancien envoi.
         preparation.metadata = {
             ...(preparation.metadata || {}),
-            serverDate: serializeDateTime(luxon.DateTime.now()),
+            serverDate: dateDEnvoi(
+                serializeDateTime(luxon.DateTime.now()),
+                preparation.metadata?.serverDate
+            ),
         };
         if (ligne) {
             ligne.saved_quantity = ligne.get_quantity();

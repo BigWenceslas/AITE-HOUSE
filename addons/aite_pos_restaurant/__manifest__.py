@@ -383,6 +383,23 @@ Les familles de la carte (18.0.1.0.14) :
   n'est pas sur le plan (sans salle) demande toujours le nombre. Les
   caisses voient le réglage à leur prochain chargement. Cette version ajoute
   une colonne : la mise à niveau se fait par « -u aite_pos_restaurant ».
+* « J'envoie » sur une tablette en retard (18.0.1.0.22 ; constat du
+  Messager du 19/12/2026 : « lorsque l'on ajoute un nouvel article dans
+  une commande déjà envoyée, ça ne part pas », R29 à chaque toucher) :
+  Odoo 18 publié après mars 2025 date chaque envoi en cuisine ou au bar
+  avec l'horloge de la tablette, et son serveur refuse un envoi daté
+  d'avant le dernier qu'il a enregistré, qu'il date, lui, à son heure
+  (journal du serveur : « Preparation changes were outdated »). Sur une
+  tablette qui retarde sur le serveur, tout ajout à une addition déjà
+  envoyée était refusé : les articles restaient « à envoyer » et la caisse
+  disait R29 à chaque toucher. Un envoi (et le bon d'annulation, daté de
+  la même façon) est désormais daté au plus tôt de l'envoi que le poste
+  connaît : il part. Un envoi plus récent fait entre-temps par un autre
+  poste est toujours gardé par le serveur (R29, voulu : rien ne part en
+  double). Une tablette à l'heure ou en avance garde l'heure du poste,
+  comme Odoo ; sur un Odoo plus ancien (celui du 19/03/2025), l'envoi
+  n'est pas daté : rien ne change. Aucun changement de vue ni de données ;
+  recharger la caisse sur chaque tablette après la mise à niveau.
 
 Aucune dépendance au socle hôtelier.
 """,

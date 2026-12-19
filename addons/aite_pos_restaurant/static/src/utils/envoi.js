@@ -22,3 +22,32 @@ export function quantiteEnvoyee(line) {
 export function partEnvoyee(line) {
     return Math.max(0, Math.min(line.get_quantity(), quantiteEnvoyee(line)));
 }
+
+/** La date d'un envoi en cuisine ou au bar (`metadata.serverDate` de
+ * `last_order_preparation_change`, « AAAA-MM-JJ HH:MM:SS », en UTC) :
+ * `maintenant`, l'heure du poste, mais jamais avant `precedente`, la date de
+ * l'envoi que le poste connaît (celle que le serveur a posée à son heure).
+ *
+ * Odoo 18 publié après mars 2025 (pas celui du 19/03/2025) date l'envoi
+ * avec l'horloge du poste, et son serveur refuse un envoi daté d'avant le
+ * dernier qu'il a enregistré (« Preparation changes were outdated ») : il
+ * garde alors l'ancien et la caisse recharge l'addition, articles « à
+ * envoyer ». Une tablette qui retarde sur le serveur voyait ainsi refusé
+ * tout ajout à une addition déjà envoyée (R29 à chaque toucher, constat du
+ * Messager du 19/12/2026). Daté au plus tôt de l'envoi connu, l'envoi
+ * passe ; un envoi plus récent fait entre-temps par un autre poste reste
+ * plus récent, et le serveur le garde (R29, voulu). Une date illisible :
+ * `maintenant`. */
+export function dateDEnvoi(maintenant, precedente) {
+    const forme = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+    if (
+        typeof maintenant === "string" &&
+        typeof precedente === "string" &&
+        forme.test(maintenant) &&
+        forme.test(precedente) &&
+        precedente > maintenant
+    ) {
+        return precedente;
+    }
+    return maintenant;
+}
