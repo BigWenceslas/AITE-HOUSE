@@ -1658,5 +1658,29 @@ class TestModesDePaiement(unittest.TestCase):
         self.assertEqual(plan_paiement.ordre_des_modes(modes), {})
         self.assertEqual(plan_paiement.ordre_des_modes([]), {})
 
+
+class TestPersonnesEmporter(unittest.TestCase):
+    """La salle « À emporter » ne demande pas le nombre de personnes (demande
+    du client du 19/12/2026) : la case « Demander le nombre de personnes » est
+    décochée une fois par la pose ; recochée ensuite par le client, elle le
+    reste."""
+
+    def test_premiere_pose_decoche(self):
+        self.assertEqual(plan_salle.personnes_emporter(False, True), 'decocher')
+
+    def test_deja_decochee(self):
+        self.assertEqual(plan_salle.personnes_emporter(False, False), 'decochee')
+        self.assertEqual(plan_salle.personnes_emporter(True, False), 'decochee')
+
+    def test_recochee_par_le_client_gardee(self):
+        self.assertEqual(plan_salle.personnes_emporter(True, True), 'client')
+
+    def test_idempotente(self):
+        """Une pose suivante, la case décochée et la clé reçue : rien."""
+        etat = plan_salle.personnes_emporter(False, True)
+        cochee = etat != 'decocher'
+        self.assertEqual(plan_salle.personnes_emporter(True, cochee), 'decochee')
+
+
 if __name__ == '__main__':
     unittest.main()

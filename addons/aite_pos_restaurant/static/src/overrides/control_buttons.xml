@@ -7,7 +7,9 @@
          - incrément 3 : « {p} personnes » et « Addition » sur la rangée
            principale (avant « Client » et « Note cuisine » d'Odoo), retirés
            d'« Actions » ; sur petit écran, où la rangée n'est pas affichée,
-           ils restent dans « Actions » ;
+           ils restent dans « Actions » ; « {p} personnes » n'est pas montré
+           pour une table d'une salle qui ne demande pas le nombre de
+           personnes (pos.aiteBoutonPersonnes : au Messager, « À emporter ») ;
          - « Actions » : « Diviser l'addition », « Déplacer ou réunir »,
            « Annuler la table » remplacent les boutons d'Odoo (visés par leur
            icône, jamais par leur texte) ; « Liste de prix » disparaît ;
@@ -19,7 +21,7 @@
     <!-- Sans icône : à 1 280 px, la rangée principale tient en une ligne avec
          « Client », « Note cuisine » et « Actions » (restaurant.scss). -->
     <t t-name="aite_pos_restaurant.BoutonsTable">
-        <button t-if="currentOrder?.table_id or currentOrder?.customer_count"
+        <button t-if="pos.aiteBoutonPersonnes(currentOrder)"
                 t-att-class="buttonClass" class="aite-personnes-btn"
                 t-on-click="() => this.clickTableGuests()"
                 t-esc="aiteTextes.personnes(currentOrder.customer_count || 0)"/>

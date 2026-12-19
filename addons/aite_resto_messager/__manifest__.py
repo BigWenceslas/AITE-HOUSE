@@ -43,7 +43,10 @@ Il pose ensuite, une seule fois :
   - la salle « À emporter » (demande du client du 18/12/2026 : une deuxième
     salle d'au moins 30 tables pour les emporter, puis 40) : 40 tables, 300
     à 339, d'une place, en 5 rangées de 8 (300 à 307 en haut, 332 à 339 en
-    bas), plus grandes que les tables de la salle, sans image de fond.
+    bas), plus grandes que les tables de la salle, sans image de fond ; la
+    caisse n'y demande pas le nombre de personnes (demande du client du
+    19/12/2026 ; voir « Pas de nombre de personnes pour les tables à
+    emporter — 18.0.1.0.7 ») ; la salle « Salle », si.
 
   Toutes les tables d'une salle sont visibles sans défilement sur une
   tablette, en paysage comme en portrait (la caisse met le plan de chaque
@@ -118,6 +121,42 @@ de cuisine servent, les imprimantes sont facultatives : avec les deux, un
 plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
 cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
 restent la solution.
+
+Pas de nombre de personnes pour les tables à emporter — 18.0.1.0.7
+------------------------------------------------------------------
+
+Le client, le 19/12/2026 : « Les tables à emporter doivent-elles demander le
+nombre de personnes ? Non c'est pas nécessaire. » (et « Banque » reste un
+seul bouton pour la carte et le virement : c'est déjà le cas, rien ne
+change). aite_pos_restaurant 18.0.1.0.22 ajoute à chaque salle la case
+« Demander le nombre de personnes », cochée d'office. Une fois, sur la
+salle « À emporter » du module (à l'installation, et à la mise à niveau
+d'une base 18.0.1.0.6 ou plus ancienne : clé
+reglage:personnes_emporter:<caisse> du registre), la pose la décoche :
+
+* tables 300 à 339 : quand on en touche une libre, la caisse demande le code
+  de l'employé, puis ouvre l'écran de commande, sans demander le nombre de
+  personnes ; de même depuis l'écran de commande (sélecteur « Table », numéro
+  300 à 339 tapé) et pour une part d'addition portée sur une de ces tables ;
+  le bouton « 4 personnes » n'y apparaît pas. Chaque addition ouverte sur ces
+  tables compte 1 personne (la place de la table) : dans « Personnes et
+  tables » et le rapport de fermeture, une table à emporter compte pour une
+  table et une personne (pas comme une vente sans table, qui n'a pas de
+  table) ;
+* la salle « Salle » demande toujours le nombre de personnes ;
+* une addition déjà ouverte garde son nombre de personnes.
+
+La case se change dans Point de Vente → Configuration → Plans de salle →
+« À emporter ». Recochée par vous, elle le reste : une mise à niveau ne la
+décoche plus, et la notification dit que votre choix est gardé. Si la salle
+« À emporter » du module n'existe pas (vous avez gardé votre propre salle de
+ce nom, ou supprimé la sienne), rien n'est changé. Le réglage ne dépend pas
+de la caisse fermée : une mise à niveau faite pendant le service le pose, et
+les tablettes le voient au prochain chargement de la caisse. Mise à niveau :
+« -u aite_pos_restaurant » (qui met aussi ce module à niveau) ; lancée par
+« -u aite_resto_messager » seul alors qu'aite_pos_restaurant n'est pas à
+jour, la pose ne fait rien et la notification demande « -u
+aite_pos_restaurant ». Rejouée, elle ne réécrit rien.
 
 Mise à niveau depuis 18.0.1.0.3, 18.0.1.0.4 ou 18.0.1.0.5 — 18.0.1.0.6
 ----------------------------------------------------------------------
@@ -423,7 +462,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.6',
+    'version': '18.0.1.0.7',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

@@ -27,7 +27,10 @@ donnée de test : ni coût, ni stock, ni équipe. Ce qui est posé :
   Q56 : Orange Money, Mobile Money, Banque, Espèces, dans cet ordre à
   l'écran de paiement ; « Espèces » et « Mobile Money », posés avec la
   caisse par aite_pos_restaurant, sont gardés ; voir
-  ``_poser_modes_paiement``) ; et, à chaque pose, le dessin portrait des
+  ``_poser_modes_paiement``) ; « Demander le nombre de personnes » décoché
+  une fois sur la salle « À emporter » (demande du client du 19/12/2026 :
+  pas de nombre de personnes pour les tables à emporter ; voir
+  ``_poser_personnes_emporter``) ; et, à chaque pose, le dessin portrait des
   deux salles (tablette tenue en portrait ; seuls les champs aite_portrait_*
   sont écrits, voir ``_poser_portrait``) ;
 - sur Odoo Enterprise, quand l'application « Écran de cuisine » est
@@ -81,10 +84,12 @@ CHEMIN_FOND = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                            'fond_salle.png')
 CHEMIN_FOND_PORTRAIT = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data',
                                     'fond_salle_portrait.png')
-# Les colonnes d'aite_pos_restaurant dont la pose a besoin (dessin portrait) :
+# Les colonnes d'aite_pos_restaurant dont la pose a besoin (dessin portrait ;
+# « Demander le nombre de personnes » des salles, 18.0.1.0.22) :
 # absentes, aite_pos_restaurant n'a pas été mis à niveau.
 COLONNES_REQUISES = (('restaurant_table', 'aite_portrait_ref'),
-                     ('restaurant_floor', 'aite_portrait_largeur'))
+                     ('restaurant_floor', 'aite_portrait_largeur'),
+                     ('restaurant_floor', 'aite_demander_personnes'))
 NOMS_PAR_DEFAUT = ("My Company", "YourCompany", "Ma société", "Votre société",
                    "Mon entreprise", "Restaurant de démonstration")
 NOM_SOCIETE = "Restaurant Le Messager"
@@ -333,6 +338,11 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 caisse, deja, premiere=cle_salle not in deja)
             crees['tables'] += len(salle['emporter']['creees'])
             recus |= salle['emporter']['recus']
+            # La salle « À emporter » ne demande pas le nombre de personnes
+            # (demande du client du 19/12/2026), une fois ; la salle
+            # « Salle », si (la case est cochée d'office).
+            salle['personnes'] = self._poser_personnes_emporter(caisse, deja)
+            recus |= salle['personnes']['recus']
             # Le dessin portrait des deux salles (tablette tenue en
             # portrait), après les deux salles : il suit les tables là où
             # les deux poses les ont laissées. Rejoué à chaque pose.
@@ -1177,6 +1187,39 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                 with open(CHEMIN_FOND, 'rb') as fichier:
                     principale.floor_background_image = base64.b64encode(fichier.read())
                 bilan['fond'] = 'remplace'
+        return bilan
+
+    def _poser_personnes_emporter(self, caisse, deja):
+        """« Demander le nombre de personnes » (aite_pos_restaurant
+        18.0.1.0.22) décoché UNE fois sur la salle « À emporter » du module
+        (demande du client du 19/12/2026 : « Les tables à emporter
+        doivent-elles demander le nombre de personnes ? Non c'est pas
+        nécessaire. ») : à l'installation, et à la mise à niveau d'une base
+        qui ne l'a jamais reçu (clé ``reglage:personnes_emporter:<caisse>``
+        du registre). Recochée ensuite par le client, la case le reste : son
+        choix est gardé, et le bilan le dit (``plan_salle.personnes_emporter``).
+        La salle « Salle » n'est pas touchée : elle demande toujours.
+
+        Sans salle « À emporter » du module (le client a gardé sa propre
+        salle de ce nom, ou a supprimé celle du module), rien n'est fait et
+        la clé n'est pas écrite : une pose suivante le fera si la salle du
+        module arrive. Le réglage n'attend pas la caisse fermée : il ne
+        change que ce que la caisse demande à l'ouverture d'une table, et
+        les postes le voient à leur prochain chargement (une table déjà
+        ouverte garde son nombre de personnes).
+
+        Rend {'recus': clés du registre, 'etat': None (rien à faire),
+        'decocher' (décochée par cette pose), 'decochee' (déjà décochée) ou
+        'client' (recochée par le client, gardée), 'salle'}."""
+        bilan = {'recus': set(), 'etat': None, 'salle': None}
+        salle = self._salle_emporter(caisse)
+        if not salle or not salle.active:
+            return bilan
+        cle = 'reglage:personnes_emporter:%d' % caisse.id
+        etat = plan_salle.personnes_emporter(cle in deja, salle.aite_demander_personnes)
+        if etat == 'decocher':
+            salle.aite_demander_personnes = False
+        bilan.update(recus={cle}, etat=etat, salle=salle)
         return bilan
 
     # ------------------------------------------------------------------
@@ -2043,6 +2086,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if plan and "Rechargez la caisse" in phrase_modes:
             phrase_salle = phrase_salle[:-len(recharger_plan)]
         bilan += phrase_salle + phrase_modes
+        if caisse:
+            bilan += self._bilan_personnes((salle or {}).get('personnes') or {}, caisse,
+                                           premiere=premiere_fois)
         if (modes or {}).get('non_repris'):
             # Un mode du client qui ne pouvait pas servir : le bilan vient de
             # dire qu'un second mode de ce nom est créé.
@@ -2070,6 +2116,35 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         bilan += ecrans or ""
         bilan += " " + self._bilan_imprimantes(caisse)
         return bilan
+
+    def _bilan_personnes(self, personnes, caisse, premiere=False):
+        """Ce que la pose a fait de « Demander le nombre de personnes » sur la
+        salle « À emporter » (``_poser_personnes_emporter``), quand ce n'est
+        pas « rien » : décochée par cette pose (à la première pose, une phrase
+        courte), ou recochée par le client et gardée."""
+        etat, salle = personnes.get('etat'), personnes.get('salle')
+        if etat not in ('decocher', 'client') or not salle:
+            return ""
+        principale = self._salle_de_la_caisse(caisse)
+        nom_principale = principale.name if principale else plan_salle.NOM_SALLE
+        if etat == 'client':
+            return _(" Salle « %(nom)s » : vous avez coché « Demander le nombre de personnes » "
+                     "sur cette salle ; votre choix est gardé (la caisse y demande le nombre de "
+                     "personnes, et une mise à niveau ne le change plus).", nom=salle.name)
+        if premiere:
+            return _(" La caisse ne demande pas le nombre de personnes pour les tables de la "
+                     "salle « %(nom)s » (chaque addition y compte 1 personne) ; elle le demande "
+                     "pour celles de la salle « %(principale)s ».",
+                     nom=salle.name, principale=nom_principale)
+        return _(" Salle « %(nom)s » : la caisse ne demande plus le nombre de personnes quand on "
+                 "ouvre une de ses tables, et le bouton « 4 personnes » n'y apparaît plus ; "
+                 "chaque addition ouverte sur ces tables compte 1 personne (une table déjà "
+                 "ouverte garde son nombre de personnes). La salle « %(principale)s » le "
+                 "demande toujours. Les tablettes le voient au prochain chargement de la "
+                 "caisse. Pour le remettre : "
+                 "Point de Vente → Configuration → Plans de salle → « %(nom)s », case « Demander "
+                 "le nombre de personnes » (une mise à niveau ne la décoche plus).",
+                 nom=salle.name, principale=nom_principale)
 
     def _bilan_salle(self, salle):
         """Ce que la pose a fait de la salle, quand ce n'est pas « rien » :

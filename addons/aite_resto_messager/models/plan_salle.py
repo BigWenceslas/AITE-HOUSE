@@ -26,11 +26,12 @@ Deux salles sur la caisse, dans cet ordre (onglets de la caisse) :
    avec au moins 30 tables pour les emporter », puis 40 le même jour) : 40
    tables, 300 à 339, 1 place chacune, 5 rangées de 8, numéros croissants de
    gauche à droite puis de haut en bas (300 en haut à gauche, 339 en bas à
-   droite). Jusqu'en 18.0.1.0.4, les tables 300 à 304 étaient un bloc « À
-   emporter » en haut au centre de la salle « Salle »
-   (``table_emporter_0104``) : depuis 18.0.1.0.5, elles sont dans cette
-   salle, et la place qu'elles laissent en haut au centre de la salle
-   « Salle » reste libre.
+   droite). La caisse n'y demande pas le nombre de personnes (demande du
+   client du 19/12/2026 ; ``personnes_emporter``). Jusqu'en 18.0.1.0.4,
+   les tables 300 à 304 étaient un bloc « À emporter » en haut au centre de
+   la salle « Salle » (``table_emporter_0104``) : depuis 18.0.1.0.5, elles
+   sont dans cette salle, et la place qu'elles laissent en haut au centre de
+   la salle « Salle » reste libre.
 
 Les deux dessins sont calés sur la zone du plan d'une tablette tenue en
 paysage de 1 024 × 768 (1 024 × 632 pixels une fois la barre, la rangée des
@@ -594,6 +595,30 @@ def emporter_a_faire(etats, recus=()):
             sortie['occupes'].append(numero)
     sortie['finie'] = not (sortie['occupes'] or sortie['jointes'])
     return sortie
+
+
+# La salle « À emporter » ne demande pas le nombre de personnes (demande du
+# client du 19/12/2026 : « Les tables à emporter doivent-elles demander le
+# nombre de personnes ? Non c'est pas nécessaire. ») ; la salle « Salle »,
+# si. Le réglage est la case « Demander le nombre de personnes » de la salle
+# (aite_pos_restaurant 18.0.1.0.22, cochée d'office).
+
+
+def personnes_emporter(deja_recue, cochee):
+    """Ce que la pose fait de la case « Demander le nombre de personnes » de
+    la salle « À emporter » du module. ``deja_recue`` : la base a déjà reçu
+    ce réglage (clé du registre) ; ``cochee`` : la case, telle qu'elle est.
+
+    - ``'decocher'`` : jamais reçu, case cochée (installation, ou mise à
+      niveau d'une base d'avant 18.0.1.0.7) : la pose la décoche, une fois ;
+    - ``'decochee'`` : la case est déjà décochée : rien à faire ;
+    - ``'client'`` : déjà reçu, et la case est cochée : le client l'a
+      recochée après la pose. Son choix est gardé (jamais décochée une
+      seconde fois), et le bilan le dit.
+    """
+    if not cochee:
+        return 'decochee'
+    return 'client' if deja_recue else 'decocher'
 
 
 # ----------------------------------------------------------------------

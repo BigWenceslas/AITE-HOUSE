@@ -78,6 +78,17 @@
  *   groupe se comporte comme avant ;
  * - la table reste occupée tant qu'un groupe est ouvert ; le ticket d'un
  *   groupe porte « Table 12B ».
+ *
+ * Une salle qui ne demande pas le nombre de personnes (case « Demander le
+ * nombre de personnes » du plan de salle décochée ; demande du Messager du
+ * 19/12/2026 pour sa salle « À emporter ») : `aiteDemandePersonnes(table)`
+ * est faux pour ses tables. Aucune étape « personnes » n'y est ouverte — ni
+ * dans la fenêtre du code depuis le plan, ni depuis l'écran de commande
+ * (sélecteur « Table », numéro tapé qui tombe sur une de ses tables), ni pour
+ * une part portée sur une de ses tables libres — et le bouton « 4 personnes »
+ * n'apparaît pas pour ses tables. Le code, les droits, le verrou, la
+ * relecture de l'état des tables et l'addition enregistrée aussitôt ne
+ * changent pas : l'addition est ouverte à `PERSONNES_SANS_QUESTION`.
  */
 import { patch } from "@web/core/utils/patch";
 import { PosStore } from "@point_of_sale/app/store/pos_store";
@@ -97,6 +108,12 @@ import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
 import { partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
 import { alerte } from "@aite_pos_restaurant/utils/alerte";
 import { demanderPleinEcran, estUnTelephone } from "@aite_pos_restaurant/utils/ecran";
+import {
+    PERSONNES_SANS_QUESTION,
+    boutonPersonnesVisible,
+    etapeDeLaTable,
+    salleDemandePersonnes,
+} from "@aite_pos_restaurant/utils/personnes";
 
 /** Écrans qui demandent quelqu'un d'identifié (point de passage `showScreen`). */
 const ECRANS_A_CODE = ["ProductScreen", "PaymentScreen", "TicketScreen"];
@@ -224,7 +241,9 @@ patch(PosStore.prototype, {
      * code)`, s'il est donné, peut refuser la personne : la fenêtre reste
      * alors ouverte pour un autre code. `personnes(employe)`, s'il est donné,
      * est appelé une fois le code reconnu : s'il rend un titre, la même
-     * fenêtre passe à l'étape « personnes » (table libre). Rend
+     * fenêtre passe à l'étape « personnes » (table libre) ; s'il rend un
+     * nombre (table libre d'une salle qui ne le demande pas), la fenêtre se
+     * ferme sur ce nombre, sans étape. Rend
      * `{employe, code, personnes}`, ou faux (« Retour »). Une seule fenêtre à
      * la fois : un second appel pendant qu'elle est ouverte rend faux. */
     async aiteDemanderCode({ titre, sousTitre = "", verifier = null, personnes = null } = {}) {
@@ -294,6 +313,28 @@ patch(PosStore.prototype, {
         } finally {
             this.aiteIdentificationEnCours = false;
         }
+    },
+
+    /** Vrai si la salle de la table demande le nombre de personnes (case
+     * « Demander le nombre de personnes » du plan de salle, cochée d'office) ;
+     * faux pour une table d'une salle où elle est décochée (au Messager, la
+     * salle « À emporter »). Voir utils/personnes.js. */
+    aiteDemandePersonnes(table) {
+        return salleDemandePersonnes(table);
+    },
+
+    /** Le bouton « {p} personnes » de l'écran de commande est montré (jamais
+     * pour une table d'une salle qui ne demande pas le nombre de personnes).
+     * Voir utils/personnes.js. */
+    aiteBoutonPersonnes(order) {
+        return boutonPersonnesVisible(order);
+    },
+
+    /** Le nombre de personnes après `aiteEtapePersonnes`, hors de la fenêtre
+     * du code : demandé seul si c'est un titre, tel quel si c'est le nombre
+     * d'office d'une salle qui ne le demande pas. Rend faux pour « Retour ». */
+    async aitePersonnesDeLEtape(etape) {
+        return typeof etape === "number" ? etape : this.aiteDemanderPersonnes(etape);
     },
 
     // ------------------------------------------------------------------
@@ -1019,7 +1060,10 @@ patch(PosStore.prototype, {
      * de commande ; « Retour » n'ouvre rien. L'addition est alors posée à ce
      * nombre, « ouverte par » la personne identifiée, réservée (occupée sur
      * tous les postes, même sans produit) et enregistrée aussitôt : le
-     * serveur pose l'heure d'ouverture.
+     * serveur pose l'heure d'ouverture. Dans une salle qui ne demande pas le
+     * nombre de personnes, rien n'est demandé après le code (ni seul depuis
+     * l'écran de commande) : la même relecture, puis l'addition est posée à
+     * `PERSONNES_SANS_QUESTION`.
      *
      * Une table qui a deux groupes ou plus (« 12 », « 12B ») : la fenêtre
      * « Table 12 — quel groupe ? » vient après le code et AVANT que la
@@ -1081,9 +1125,9 @@ patch(PosStore.prototype, {
                 return;
             }
             await this.aiteQuitterAddition();
-            const titre = await this.aiteEtapePersonnes(tete);
-            if (titre) {
-                personnes = await this.aiteDemanderPersonnes(titre);
+            const etape = await this.aiteEtapePersonnes(tete);
+            if (etape) {
+                personnes = await this.aitePersonnesDeLEtape(etape);
                 if (!personnes) {
                     return; // « Retour » : on reste sur l'addition en cours
                 }
@@ -1129,7 +1173,10 @@ patch(PosStore.prototype, {
      * tables est relu sur le serveur (Odoo ne l'attend pas), et l'étape n'a
      * lieu que si elle l'est toujours, hors déplacement. Rend le titre de
      * l'étape, ou faux. Si la relecture échoue (hors connexion), l'état
-     * connu du poste fait foi. */
+     * connu du poste fait foi. Une table libre d'une salle qui ne demande pas
+     * le nombre de personnes : rend ce nombre d'office
+     * (`PERSONNES_SANS_QUESTION`), que la fenêtre du code reprend sans ouvrir
+     * l'étape. */
     async aiteEtapePersonnes(tete) {
         if (this.isOrderTransferMode || !this.aiteTableLibre(tete)) {
             return false;
@@ -1145,7 +1192,10 @@ patch(PosStore.prototype, {
         } catch {
             // hors connexion : l'état connu du poste fait foi
         }
-        return this.aiteTableLibre(tete) ? TITRES.personnes(tete.table_number) : false;
+        if (!this.aiteTableLibre(tete)) {
+            return false;
+        }
+        return etapeDeLaTable(tete, TITRES.personnes(tete.table_number));
     },
 
     /** Une addition qui s'ouvre (table libre, numéro tapé, part portée sur une
@@ -1223,7 +1273,9 @@ patch(PosStore.prototype, {
      *   d'ouverture la plus ancienne est gardée (Q29) ;
      * - une addition sans table et sans personne (part « 12B », vente sans
      *   table) portée sur une table libre : l'étape personnes seule ;
-     *   « Retour » : rien n'est déplacé.
+     *   « Retour » : rien n'est déplacé ; sur une table libre d'une salle qui
+     *   ne demande pas le nombre de personnes, aucune étape : la part y est
+     *   posée à `PERSONNES_SANS_QUESTION`.
      *
      * Les groupes : chaque groupe bouge seul. « 12B » vers la table 12 qui a
      * son addition : versé dans « 12 » (le chemin de toute réunion). « 12B »
@@ -1267,9 +1319,11 @@ patch(PosStore.prototype, {
         }
         let personnes = 0;
         if (order && !destination && !order.table_id && !(order.customer_count >= 1)) {
-            personnes = await this.aiteDemanderPersonnes(
-                TITRES.personnes(destinationTable.table_number)
-            );
+            // Une salle qui ne demande pas le nombre de personnes : la part
+            // y est posée d'office, sans fenêtre.
+            personnes = this.aiteDemandePersonnes(destinationTable)
+                ? await this.aiteDemanderPersonnes(TITRES.personnes(destinationTable.table_number))
+                : PERSONNES_SANS_QUESTION;
             if (!personnes) {
                 this.aiteRetourApresTransfert = orderUuid;
                 return;

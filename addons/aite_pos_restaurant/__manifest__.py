@@ -351,10 +351,37 @@ Les familles de la carte (18.0.1.0.14) :
   n'atteint pas, pour qu'aucune lettre ne soit coupée (sur un papier
   déclaré de 72 mm : moins de 1 mm). Les additions imprimées ensemble
   (« Imprimer les additions ») sont toujours une par page.
+* « Demander le nombre de personnes », un réglage par salle (18.0.1.0.22 ;
+  demande du Messager du 19/12/2026 : « Les tables à emporter
+  doivent-elles demander le nombre de personnes ? Non c'est pas
+  nécessaire. ») : une case dans le formulaire du plan de salle (Point de
+  Vente → Configuration → Plans de salle), cochée d'office — rien ne change
+  pour les salles existantes ni pour une salle créée ensuite. Décochée, la
+  caisse ne demande jamais le nombre de personnes pour les tables de cette
+  salle : ni après le code quand on touche une table libre sur le plan, ni
+  depuis l'écran de commande (sélecteur « Table », numéro tapé qui tombe sur
+  une de ces tables), ni pour une part portée sur une de ces tables libres ;
+  le bouton « 4 personnes » n'y apparaît pas. Le code de l'employé, les
+  droits, le verrou, la relecture de l'état des tables et l'addition
+  enregistrée aussitôt (table occupée sur tous les postes) ne changent pas.
+  L'addition s'ouvre à 1 personne (la place de la table), et non à 0 : 0
+  personne est la marque d'une vente sans table ou d'une part « 12B » —
+  « Personnes et tables » la compterait comme une vente sans table, Odoo
+  remet 1 personne à une addition à 0 au chargement, le serveur ramène une
+  table à 0 à 1 avec une note, et l'heure d'ouverture (l'alerte orange) part
+  de la première personne. Une table de ces salles compte donc pour une
+  table et une personne dans « Personnes et tables » et le rapport de
+  fermeture, et le partage à parts égales y propose 2 parts d'office, comme
+  pour une table à 1 personne. Une table déjà ouverte garde son nombre ; une
+  table venue d'une autre salle par « Déplacer ou réunir » garde le sien, et
+  les personnes s'additionnent toujours à une réunion. Un numéro tapé qui
+  n'est pas sur le plan (sans salle) demande toujours le nombre. Les
+  caisses voient le réglage à leur prochain chargement. Cette version ajoute
+  une colonne : la mise à niveau se fait par « -u aite_pos_restaurant ».
 
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.21',
+    'version': '18.0.1.0.22',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

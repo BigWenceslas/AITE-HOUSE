@@ -15,7 +15,10 @@
  * s'enchaîne dans la même fenêtre après un code reconnu si `etapePersonnes`
  * (appelé avec l'employé) rend un titre — une table libre : l'appelant y
  * relit l'état des tables sur le serveur ; ou elle est demandée seule
- * (`etape: "personnes"`, bouton « 4 personnes »).
+ * (`etape: "personnes"`, bouton « 4 personnes »). Si `etapePersonnes` rend
+ * un nombre (≥ 1) au lieu d'un titre — une table libre d'une salle qui ne
+ * demande pas le nombre de personnes —, la fenêtre se ferme sur ce nombre,
+ * sans ouvrir l'étape.
  *
  * La fenêtre rend `{employe, code, personnes}` (`personnes` : 0 si l'étape
  * n'a pas eu lieu), ou rien (« Retour »). */
@@ -93,6 +96,10 @@ export class AiteCodePopup extends Component {
         if (reponse && typeof reponse === "object") {
             this.employe = reponse;
             this.codeReconnu = code;
+            if (typeof titrePersonnes === "number" && titrePersonnes >= 1) {
+                this.terminer(titrePersonnes);
+                return;
+            }
             if (titrePersonnes) {
                 this.state.etape = "personnes";
                 this.state.titre = titrePersonnes;

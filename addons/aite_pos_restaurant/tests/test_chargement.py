@@ -240,3 +240,49 @@ class TestDessinPortrait(RestaurantCommon):
         self.assertFalse(reference_valable("20;30;150;41", 20, 30, 150, 41, self.salle.id),
                          "référence sans salle")
         self.assertFalse(reference_valable("nan;30;150;41;x", 20, 30, 150, 41, self.salle.id))
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestDemanderPersonnes(RestaurantCommon):
+    """« Demander le nombre de personnes », un réglage par salle (demande du
+    Messager du 19/12/2026 : pas de nombre de personnes pour les tables à
+    emporter) : coché d'office (rien ne change pour une salle existante ni
+    pour une salle créée), envoyé à la caisse, visible et modifiable dans le
+    formulaire du plan de salle avec sa phrase « ce qui va se passer »."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.salle = cls.config.floor_ids[:1]
+
+    def test_coche_d_office(self):
+        self.assertTrue(self.salle.aite_demander_personnes)
+        nouvelle = self.env['restaurant.floor'].create({'name': "Terrasse"})
+        self.assertTrue(nouvelle.aite_demander_personnes)
+
+    def test_le_reglage_arrive_en_caisse(self):
+        autre = self.env['restaurant.floor'].create({
+            'name': "À emporter", 'pos_config_ids': [(4, self.config.id)],
+            'aite_demander_personnes': False})
+        self.config.open_ui()
+        donnees = self.config.current_session_id.with_user(self.compte_caisse).load_data(
+            ['pos.config', 'restaurant.floor', 'restaurant.table'])
+        self.assertNotIn('error', donnees['restaurant.floor'])
+        self.assertIn('aite_demander_personnes', donnees['restaurant.floor']['fields'])
+        salles = {s['id']: s['aite_demander_personnes']
+                  for s in donnees['restaurant.floor']['data']}
+        self.assertEqual(salles[self.salle.id], True)
+        self.assertEqual(salles[autre.id], False)
+
+    def test_dans_le_formulaire_du_plan_de_salle(self):
+        """La case est dans le formulaire de la salle, hors mode développeur,
+        avec sa phrase ; le manager du Point de Vente la change."""
+        vue = self.env['restaurant.floor'].get_view(
+            self.env.ref('pos_restaurant.view_restaurant_floor_form').id, 'form')
+        self.assertIn('name="aite_demander_personnes"', vue['arch'])
+        self.assertIn("La caisse ne demande pas le", vue['arch'])
+        manager = self.env['res.users'].create({
+            'name': "Responsable salle", 'login': 'resp_salle_personnes',
+            'groups_id': [(6, 0, [self.env.ref('point_of_sale.group_pos_manager').id])]})
+        self.salle.with_user(manager).aite_demander_personnes = False
+        self.assertFalse(self.salle.aite_demander_personnes)

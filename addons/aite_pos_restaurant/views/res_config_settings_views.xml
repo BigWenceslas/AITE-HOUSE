@@ -138,4 +138,34 @@
         </field>
     </record>
 
+    <!-- « Demander le nombre de personnes » (demande du Messager du
+         19/12/2026 : les tables à emporter ne demandent pas le nombre de
+         personnes) : un réglage par salle, visible de tous ceux qui ouvrent
+         le plan de salle (Point de Vente → Configuration → Plans de salle),
+         sous le nom de la salle, avec sa phrase « ce qui va se passer ». -->
+    <record id="aite_restaurant_floor_form_personnes" model="ir.ui.view">
+        <field name="name">restaurant.floor.form.aite.personnes</field>
+        <field name="model">restaurant.floor</field>
+        <field name="inherit_id" ref="pos_restaurant.view_restaurant_floor_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='table_ids']" position="before">
+                <group string="À l'ouverture d'une table">
+                    <field name="aite_demander_personnes" class="aite-demander-personnes"/>
+                    <div colspan="2" class="text-muted aite-demander-personnes-aide">
+                        <span invisible="not aite_demander_personnes">Quand on ouvre une table
+                            libre de cette salle, la caisse demande combien de personnes s'y
+                            assoient (après le code de l'employé), et l'écran de commande montre
+                            le bouton « 4 personnes » pour corriger.</span>
+                        <span invisible="aite_demander_personnes">La caisse ne demande pas le
+                            nombre de personnes pour les tables de cette salle (par exemple, des
+                            tables à emporter) et ne montre pas le bouton « 4 personnes » :
+                            chaque addition ouverte sur une de ces tables compte 1 personne. Le
+                            code de l'employé est toujours demandé.</span>
+                        Les caisses le voient à leur prochain chargement.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

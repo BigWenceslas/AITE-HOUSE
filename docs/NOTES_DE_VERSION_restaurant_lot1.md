@@ -2154,6 +2154,86 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     8 × 5, tables 84 × 79.
   - **Non essayé** sur la base du client, la vraie tablette ni Odoo
     Enterprise.
+- **`aite_pos_restaurant` 18.0.1.0.22, `aite_resto_messager` 18.0.1.0.7 —
+  pas de nombre de personnes pour les tables à emporter (19/12/2026)**
+  (réponse du client : « Les tables à emporter doivent-elles demander le
+  nombre de personnes ? Non c'est pas nécessaire » ; « Banque » reste un
+  seul bouton pour la carte et le virement, rien à changer).
+  `aite_resto_messager_demo` 18.0.1.0.6 inchangé.
+  - **Réglage par salle** (`aite_pos_restaurant`) : case « Demander le
+    nombre de personnes » sur chaque plan de salle (Point de Vente →
+    Configuration → Plans de salle), cochée d'office, rubrique « À
+    l'ouverture d'une table » avec une phrase qui dit ce que fait la case
+    cochée ou décochée ; envoyée à la caisse avec les salles. Décochée :
+    - toucher une table libre de cette salle demande le code de
+      l'employé (inchangé), puis ouvre l'écran de commande **sans l'étape
+      « combien de personnes ? »** ;
+    - l'écran de commande ne montre pas le bouton « N personnes » (ni dans
+      la rangée de boutons, ni dans « Actions » sur petit écran) ;
+    - déplacer une addition (ou une part) vers une table libre de cette
+      salle ne demande pas non plus le nombre de personnes ;
+    - le code, les niveaux, le verrouillage du plan, la table tapée par son
+      numéro (hors plan) ne changent pas.
+  - **Combien de personnes est enregistré : 1, pas 0.** Ce qui lit le nombre
+    de personnes a été relu : les compteurs « Personnes et tables » et le
+    rapport de fermeture (0 personne = « vente sans table », pas une table
+    servie), la synchronisation du serveur (une table à 0 est remise à 1
+    avec une note), l'heure d'ouverture de la table (posée seulement à
+    partir d'une personne), Odoo lui-même (`customer_count || 1` au
+    chargement), le déplacement d'une part, les parts égales, l'en-tête du
+    ticket d'Odoo (le nombre de personnes, seulement s'il n'est pas 0). Avec
+    1, une table à emporter compte **une table et une personne** dans
+    « Personnes et tables » et le rapport de fermeture, a son heure
+    d'ouverture et n'est jamais prise pour une vente sans table ; avec 0,
+    elle aurait disparu des tables servies. Une addition déjà ouverte garde
+    son nombre.
+  - **Le Messager** (`aite_resto_messager`, une seule fois par caisse,
+    registre `reglage:personnes_emporter:<caisse>`) : la case est décochée
+    sur « À emporter », jamais sur « Salle » ni sur une salle du client ;
+    même caisse ouverte (la tablette le voit à son prochain chargement) ;
+    une fois posé, le réglage est au client : s'il recoche la case, une
+    mise à niveau ne la décoche plus (la notification le dit) ; salle « À
+    emporter » supprimée ou archivée : rien n'est fait. Notification de
+    mise à niveau : « Salle « À emporter » : la caisse ne demande plus le
+    nombre de personnes quand on ouvre une de ses tables, et le bouton « 4
+    personnes » n'y apparaît plus ; chaque addition ouverte sur ces tables
+    compte 1 personne (une table déjà ouverte garde son nombre de
+    personnes). La salle « Salle » le demande toujours. … Pour le remettre :
+    Point de Vente → Configuration → Plans de salle → « À emporter », case
+    « Demander le nombre de personnes » (une mise à niveau ne la décoche
+    plus). »
+  - **Vérifié** : tests sans Odoo 131 (125 + 6 : les fonctions de
+    `static/src/utils/personnes.js` jouées par Node, la règle de pose) ;
+    bases neuves, 490 tests (`/aite_pos_restaurant,/aite_resto_messager`,
+    12 nouveaux : 3 sur le réglage et le formulaire, 8 sur la pose du
+    Messager, 1 parcours en caisse `AiteSansPersonnesTour`) : Odoo du
+    client 3 échecs, Odoo récent 4 échecs, les mêmes qu'avant (aucun
+    nouveau). Le parcours : table libre d'une salle sans question → code
+    seul, 1 personne, pas de bouton ; réouverture ; table de l'autre salle
+    → la question revient ; une part déplacée vers une table de la salle
+    sans question → pas de question, la part y arrive à 1. Mise à niveau
+    réelle par `-u aite_pos_restaurant`, base de démonstration, caisse
+    ouverte avec une **commande ouverte sur la table 300 (2 personnes)** :
+    - depuis **39390da** (18.0.1.0.21 / 18.0.1.0.6, le cas du client), sur
+      les deux Odoo : 1er passage — « À emporter » décochée, « Salle »
+      cochée, la commande de la 300 garde 2 personnes, notification
+      ci-dessus ; la 300 encaissée et la caisse fermée, 2e et 3e passages
+      sans aucun changement ; 0 ERROR ;
+    - depuis **639b1f6** (18.0.1.0.5), Odoo du client : 1er passage, caisse
+      ouverte — réglage posé avec la salle « À emporter » de 40 tables, le
+      nouveau plan de « Salle » et les modes de paiement attendent la
+      fermeture (comme avant) ; caisse fermée, 2e passage — plan et modes
+      posés, le réglage n'est pas reposé ; 3e passage sans changement ; 0
+      ERROR.
+    Captures (Playwright, 600 × 960, base venue de 39390da) : table 300
+    touchée → « Table 300 — votre code », code tapé → écran de commande
+    directement (1 personne, « Table 300 · ouverte par Brice »), « Actions »
+    sans bouton « N personnes » ; table 14 de « Salle » → « Table 14 —
+    combien de personnes ? » toujours là, « Actions » montre « 2
+    personnes » ; formulaire du plan « À emporter » avec la case décochée et
+    sa phrase.
+  - **Non essayé** sur la base du client, la vraie tablette ni Odoo
+    Enterprise. Le guide PDF n'est pas régénéré (le HTML est à jour).
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

@@ -33,6 +33,13 @@ portrait. Sinon — une table ajoutée, déplacée ou redimensionnée par le
 client — toute la salle revient au dessin paysage mis à l'échelle : jamais
 une table cachée ou posée sur une autre ; la caisse dit alors, sous le plan,
 quelle table en est la cause.
+
+La salle porte aussi « Demander le nombre de personnes »
+(``aite_demander_personnes``, coché d'office ; demande du Messager du
+19/12/2026 pour sa salle « À emporter ») : décoché, la caisse n'ouvre jamais
+l'étape « personnes » pour une table de cette salle et ne montre pas le
+bouton « 4 personnes » ; l'addition compte 1 personne (la place de la table :
+voir ``PERSONNES_SANS_QUESTION`` dans static/src/utils/personnes.js).
 """
 from odoo import api, fields, models
 
@@ -148,8 +155,24 @@ class RestaurantFloor(models.Model):
         "Image de fond en portrait", copy=False,
         help="Les noms des blocs, écrits pour le dessin portrait (sous les tables). Une image "
              "remplacée ici n'est plus jamais touchée par le module de plan.")
+    # Demande du Messager (19/12/2026) : « Les tables à emporter doivent-elles
+    # demander le nombre de personnes ? Non c'est pas nécessaire. » Un réglage
+    # par salle, coché d'office : rien ne change pour une salle existante ni
+    # pour une salle créée ensuite. Décoché, la caisse ne pose la question
+    # nulle part pour les tables de cette salle, et l'addition compte
+    # PERSONNES_SANS_QUESTION personne (static/src/utils/personnes.js).
+    aite_demander_personnes = fields.Boolean(
+        "Demander le nombre de personnes", default=True,
+        help="Coché : quand on ouvre une table libre de cette salle, la caisse demande combien "
+             "de personnes s'y assoient, et l'écran de commande montre le bouton « 4 personnes » "
+             "pour corriger. Décoché (par exemple pour une salle de tables à emporter) : la "
+             "caisse ne pose jamais la question pour les tables de cette salle, et ne montre "
+             "pas ce bouton ; chaque addition ouverte sur une de ces tables compte 1 personne. "
+             "Le code de l'employé est toujours demandé. Les caisses le voient à leur prochain "
+             "chargement.")
 
     @api.model
     def _load_pos_data_fields(self, config_id):
         champs = super()._load_pos_data_fields(config_id)
-        return champs + list(CHAMPS_PORTRAIT_SALLE) if champs else champs
+        return champs + list(CHAMPS_PORTRAIT_SALLE) + ['aite_demander_personnes'] \
+            if champs else champs
