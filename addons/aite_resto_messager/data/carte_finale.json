@@ -11,7 +11,8 @@
   "champs_odoo": "nom → name ; prix → list_price ; description → public_description (fiche produit de la caisse) ; note_interne → description (Notes internes) ; disponible_pdv → available_in_pos ; type = consu.",
   "repris_excel": "Spécification 1.1 (décision du client) : les produits présents seulement dans l'ancien fichier Excel sont repris (liste excel_repris), avec la note « Repris de l'ancien fichier Excel, absent du menu final : à confirmer par le client. ». Un produit sans prix connu est posé à 0 F, hors caisse (disponible_pdv = false). Le PDF garde la priorité sur les prix des produits communs.",
   "identifiants": "Clé stable « cle » : identifiant externe produit_<cle> ; ne jamais changer une clé, seulement le nom.",
-  "imprimantes": "Le type d'imprimante de préparation est donné pour chaque famille de premier niveau (les sous-familles suivent). Les imprimantes elles-mêmes (IP) sont posées par l'intégrateur : Chaud, Pizza, Froid, Bar, et « Autre » (aucune famille, case « Prend tout ce qu'aucune autre imprimante ne prend »)."
+  "imprimantes": "Le type d'imprimante de préparation est donné pour chaque famille de premier niveau (les sous-familles suivent). Les imprimantes elles-mêmes (IP) sont posées par l'intégrateur : Chaud, Pizza, Froid, Bar, et « Autre » (aucune famille, case « Prend tout ce qu'aucune autre imprimante ne prend »).",
+  "prix_du_menu": "Menu d'ouverture (18.0.1.0.10) : à la mise à niveau, un produit déjà posé prend le prix « prix » SEULEMENT si son prix est encore l'un des « prix_precedents » (prix posés avant par le module) ; un prix changé par le restaurant est gardé et le bilan le dit avec les deux valeurs. Un produit nouveau est créé une fois. Changer un prix ici : mettre l'ancien prix dans « prix_precedents » du produit."
  },
  "note_prix_achat": "Prix d'achat à saisir (aucun coût posé par le module).",
  "arbre": [
@@ -4723,6 +4724,14 @@
    "prix_retenu_pdf": 1500
   }
  ],
+ "menu_ouverture": {
+  "source": "menu_ouverture_sadi.pdf (4 pages, reçu le 20/12/2026) : référence des prix à l'ouverture",
+  "resultat": "Toutes les lignes du menu d'ouverture (139 produits de la carte, lignes groupées comprises) sont dans la carte, au prix du menu : aucun prix changé, aucun produit ajouté. 60 produits de la carte ne sont pas sur ce menu : gardés.",
+  "corrections_du_menu": [
+   "« Maison castel blanc 200000 » : lu 20 000 F (faute de frappe : le rouge est à 20 000 F) ; la carte avait déjà 20 000 F."
+  ],
+  "produits_absents_du_menu": "Gardés tels quels, sans suppression : à confirmer par le client (vendus encore ou à archiver à la main)."
+ },
  "statistiques": {
   "produits": 199,
   "suivis_en_stock": 56,

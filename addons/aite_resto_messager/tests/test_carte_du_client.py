@@ -125,6 +125,35 @@ class TestCarteDuClient(TransactionCase):
         self.assertIn("Créés cette fois : 1 famille, 2 produits", message)
         self.assertFalse(self.env['pos.category'].search_count([('name', '=', "Kid's menu")]))
 
+    def test_nouveau_prix_du_menu_seulement_sur_un_ancien_prix_du_module(self):
+        """Menu d'ouverture (18.0.1.0.10) : un produit encore à un ancien prix
+        posé par le module prend le prix du menu ; un prix changé par le
+        client est gardé ; le bilan dit les deux ; ventes et autres produits
+        intacts ; rejouer ne change plus rien."""
+        latte, kadji = self._ref('produit_latte'), self._ref('produit_kadji_65cl')
+        kadji.list_price = 2200     # le client a changé ce prix
+        suivante = copy.deepcopy(charger_carte())
+        for produit in suivante['produits']:
+            if produit['cle'] == 'latte':
+                produit.update(prix=3500, prix_precedents=[3000])
+            if produit['cle'] == 'kadji_65cl':
+                produit.update(prix=2500, prix_precedents=[2000])
+
+        message = self._mettre_a_niveau(suivante)
+
+        self.assertEqual(latte.list_price, 3500)
+        self.assertEqual(kadji.list_price, 2200, "le prix du client est gardé")
+        self.assertIn("Prix mis au prix du menu (ils étaient encore au prix posé par le module), "
+                      "1 produit : Latte (3 000 F → 3 500 F).", message)
+        self.assertIn("Prix gardés, changés par le restaurant, 1 produit : "
+                      "Kadji 65 cl (2 200 F ; menu : 2 500 F).", message)
+        self.assertEqual(self._ref('produit_espresso').list_price, 1500)
+        avant = self._compter()
+        message = self._mettre_a_niveau(suivante)
+        self.assertNotIn("Prix mis au prix du menu", message)
+        self.assertEqual((latte.list_price, kadji.list_price), (3500, 2200))
+        self.assertEqual(self._compter(), avant)
+
     def test_registre_retient_ce_qui_a_ete_pose(self):
         registre = self.env['ir.config_parameter'].sudo().get_param(REGISTRE)
         for element in ('produit:kadji_65cl', 'famille:Bar', 'categorie:Bières',

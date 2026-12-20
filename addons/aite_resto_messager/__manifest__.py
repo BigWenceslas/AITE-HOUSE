@@ -130,6 +130,29 @@ plat sort sur l'écran ET sur papier. Sur Odoo Community (pas d'écran de
 cuisine), aucun écran n'est créé et la notification le dit : les imprimantes
 restent la solution.
 
+Le menu d'ouverture — 18.0.1.0.10
+---------------------------------
+
+Le client, le 20/12/2026, avec son menu d'ouverture (menu_ouverture_sadi.pdf,
+4 pages) : « les produits qu'il n'y a pas, tu les ajoutes dans les bonnes
+catégories ; ce qu'il y a déjà mais dont le prix est différent, tu le
+modifies ». Relu ligne par ligne contre data/carte_finale.json : toutes les
+lignes du menu (139 produits de la carte, lignes groupées comprises : bières,
+jus 1 L, sodas 33 cl, eaux, glaces, desserts à 3 000 F…) sont déjà dans la
+carte, dans leur famille, au prix du menu. Aucun prix changé, aucun produit
+ajouté. « Maison castel blanc 200000 » est lu 20 000 F (faute de frappe : le
+rouge est à 20 000 F ; la carte avait déjà 20 000 F). Les 60 produits de la
+carte absents de ce menu sont gardés (rien n'est supprimé) : à confirmer par
+le client. Le test pur TestMenuOuverture garde le menu ligne par ligne.
+
+La règle des prix à la mise à niveau (models/plan_prix.py) : un produit déjà
+posé prend le prix du menu SEULEMENT si son prix est encore l'un des anciens
+prix posés par le module (« prix_precedents » du produit dans la carte) ; un
+prix changé par le restaurant est gardé. Le bilan dit les prix mis au menu
+(ancien → nouveau) et, à chaque pose, les prix gardés (prix de la base ; prix
+du menu). Un produit nouveau de la carte est créé une fois, dans sa famille ;
+les ventes passées gardent leur prix (écrit sur chaque ligne de vente).
+
 Les VIP de la disposition finale — 18.0.1.0.9
 ---------------------------------------------
 

@@ -58,7 +58,11 @@ niveau (ou le menu « Poser la carte Le Messager ») ne modifie JAMAIS un
 élément existant (nom, prix, coût, famille, catégorie, note, taxes, suivi en
 stock, choix, présence en caisse, archivage) et ne recrée jamais un élément
 que la base a déjà reçu (le client l'a supprimé) : elle pose seulement ce
-qu'une version suivante du module ajoute à la carte.
+qu'une version suivante du module ajoute à la carte. Seule exception
+(18.0.1.0.10, menu d'ouverture) : un prix encore égal à un ancien prix posé
+par le module (« prix_precedents » du produit) prend le nouveau prix de la
+carte ; un prix changé par le client est gardé, et le bilan le dit
+(``plan_prix.prix_a_poser``, ``_bilan_prix``).
 
 Le bilan de la dernière installation ou mise à niveau (une phrase par
 société, aussi écrite dans le journal du serveur) est gardé avec sa date dans
@@ -82,7 +86,7 @@ from odoo import _, api, fields, models
 from odoo.modules.module import get_manifest
 from odoo.tools import sql
 
-from . import plan_ecrans, plan_paiement, plan_salle, plan_societe
+from . import plan_ecrans, plan_paiement, plan_prix, plan_salle, plan_societe
 from .plan_ecrans import MODELE_ECRAN, POSTES
 
 _logger = logging.getLogger(__name__)
@@ -485,6 +489,10 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         if caisse is None:
             caisse = self._caisse_restaurant(company)
         lies_differents = []
+        # Les prix des produits déjà posés (18.0.1.0.10, menu d'ouverture) :
+        # mis au prix du menu s'ils sont encore à un ancien prix posé par le
+        # module (``prix_precedents``), gardés sinon (prix du client).
+        prix = {'changes': [], 'gardes': []}
 
         # --- la société : un nom par défaut est remplacé UNE fois (première
         # pose), et jamais si une autre société porte déjà ce nom (les noms de
@@ -666,6 +674,14 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             cle = produit['cle']
             element, nom_lien = 'produit:%s' % cle, 'produit_%s' % cle
             modele = self._par_identifiant('product.template', nom_lien)
+            if modele and element in deja and modele.active:
+                suite = plan_prix.prix_a_poser(modele.list_price, produit)
+                if suite == 'change':
+                    ancien = modele.list_price
+                    modele.list_price = produit['prix']
+                    prix['changes'].append((modele.name, ancien, produit['prix']))
+                elif suite == 'garde':
+                    prix['gardes'].append((modele.name, modele.list_price, produit['prix']))
             if not modele:
                 # Un produit du même nom créé à la main avant la pose : retrouvé, lié,
                 # laissé tel quel (jamais un produit déjà lié à une autre clé).
@@ -738,7 +754,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return self._bilan(caisse, crees, premiere_fois, lies_differents,
                            salle=salle, ecrans=ecrans, modes=modes,
                            societe_client=societe_client, identification=identification,
-                           couleurs=couleurs)
+                           couleurs=couleurs, prix=prix)
 
     def _poser_couleur_par_envoi(self, caisse, deja):
         """« Une couleur par envoi » de la caisse du module : cochée une fois
@@ -2788,7 +2804,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans="",
-               modes=None, societe_client=None, identification=None, couleurs=None):
+               modes=None, societe_client=None, identification=None, couleurs=None, prix=None):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -2862,6 +2878,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                        liste=", ".join(_("%(nom)s (%(prix)s au lieu de %(carte)s)",
                                          nom=nom, prix=self._francs(prix), carte=self._francs(carte))
                                        for nom, prix, carte in lies_differents))
+        bilan += self._bilan_prix(prix or {})
         if premiere_fois:
             bilan += _(" Dès maintenant, la carte est à vous : une mise à niveau ne modifie aucun de "
                        "vos produits (nom, prix, coût, famille, présence en caisse) et ne fait "
@@ -2875,6 +2892,25 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         bilan += ecrans or ""
         bilan += " " + self._bilan_imprimantes(caisse)
         return bilan
+
+    def _bilan_prix(self, prix):
+        """Les prix des produits déjà posés (18.0.1.0.10) : ceux mis au prix
+        du menu (ancien → nouveau) et ceux gardés (prix de la base, prix du
+        menu). Rien quand tout est au prix du menu."""
+        texte = ""
+        changes, gardes = prix.get('changes') or [], prix.get('gardes') or []
+        if changes:
+            texte += _(" Prix mis au prix du menu (ils étaient encore au prix posé par le module), "
+                       "%(n)s : %(liste)s.", n=nombre(len(changes), "produit"),
+                       liste=", ".join("%s (%s → %s)" % (nom, self._francs(ancien), self._francs(nouveau))
+                                       for nom, ancien, nouveau in changes))
+        if gardes:
+            texte += _(" Prix gardés, changés par le restaurant, %(n)s : %(liste)s.",
+                       n=nombre(len(gardes), "produit"),
+                       liste=", ".join(_("%(nom)s (%(prix)s ; menu : %(carte)s)", nom=nom,
+                                         prix=self._francs(base), carte=self._francs(menu))
+                                       for nom, base, menu in gardes))
+        return texte
 
     def _bilan_couleurs(self, etat):
         """Ce que la pose a fait de « Une couleur par envoi », la fois où elle

@@ -2074,5 +2074,116 @@ class TestPersonnesEmporter(unittest.TestCase):
         self.assertEqual(plan_salle.personnes_emporter(True, cochee), 'decochee')
 
 
+plan_prix, CHEMIN_PRIX = _charger('plan_prix')
+
+# Le menu d'ouverture du client (menu_ouverture_sadi.pdf, 20/12/2026), ligne
+# par ligne, en clés de la carte. Une ligne groupée du menu (« Bière »,
+# « Jus 1L (djino, …) », « Frappe / Thé glacé »…) donne tous ses produits.
+# « Maison castel blanc 200000 » : lu 20 000 F (faute de frappe du menu).
+MENU_OUVERTURE = (
+    ("Suppléments & accompagnements", [
+        ('supplement_saucisson', 1000), ('supplement_petits_legumes', 1000),
+        ('supplement_champignons', 1000), ('supplement_fromage', 2000), ('supplement_jambon', 2000),
+        ('supplement_creme_fraiche', 2000), ('riz_nature', 1000), ('riz_le_messager', 1500),
+        ('frites_plantain', 1000), ('frites_pomme', 1000), ('supplement_miel', 1000)]),
+    ("Sandwiches", [('burger_viande', 3500), ('burger_poulet', 3500), ('double_cheese_burger', 4000)]),
+    ("Salades", [('salade_avocat_oeufs', 4000), ('salade_verte', 3000)]),
+    ("Entrée", [('samboussa_viande', 3000), ('rouleaux_printemps_precuits', 2000)]),
+    ("Pizzas", [('pizza_marguerite', 5000), ('pizza_vegetarienne', 6000), ('pizza_poulet', 7500),
+                ('pizza_viande', 7000), ('pizza_regina', 7500), ('pizza_thon', 7500),
+                ('pizza_jambon_calzone', 7500), ('pizza_mediterraneenne', 12500)]),
+    ("Poulet pané", [('quart_poulet_pane', 5000), ('demi_poulet_pane', 8500)]),
+    ("Poulet DG", [('demi_poulet_dg', 8000), ('poulet_dg_entier', 12500)]),
+    ("Pâtes", [('penne_arrabiata', 5000), ('spaghetti_bolognaise', 4000), ('pates_alfredo', 5000)]),
+    ("Glaces", [('glace_1_boule', 1500), ('glace_2_boules', 2500), ('glace_3_boules', 3000)]),
+    ("Desserts", [('tarte', 3000), ('mousse_chocolat', 3000), ('salade_fruits_saison', 3000),
+                  ('parfait', 3000), ('glace_panee', 3000)]),
+    ("Plats chauds", [('roti_poulet', 5000), ('roti_porc', 5000), ('poulet_yassa', 5500),
+                      ('poulet_ail', 5500), ('poulet_mayo', 5000), ('steak_boeuf', 6000),
+                      ('cotelette_porc', 6000), ('ndole_viande', 4000), ('ndole_poulet', 6500),
+                      ('ndole_porc', 6500), ('ndole_crevettes', 8000), ('ndole_gambas', 10000)]),
+    ("Grillades", [('saucisses_grillees', 4000), ('grille_poulet', 5000), ('grille_porc', 5000),
+                   ('grille_gambas', 8000)]),
+    ("Vins blancs", [('tour_de_cantelou_blanc', 12000), ('grand_versant_blanc', 12000),
+                     ('chardonnay', 15000), ('sauvignon_blanc', 15000), ('carilonade_blanc', 20000),
+                     ('maison_castel_blanc', 20000)]),
+    ("Vins rouges", [('tour_de_cantelou_rouge', 12000), ('merlot', 15000), ('cabernet_sauvignon', 15000),
+                     ('bordeaux_rouge', 20000), ('carilonade_rouge', 20000),
+                     ('maison_castel_rouge', 20000), ('medoc', 25000)]),
+    ("Rosés", [('bordeaux_rose', 15000), ('joven_rose', 15000)]),
+    ("Vins mousseux", [('moscato', 20000), ('yby', 20000)]),
+    ("Whisky / vodka", [('jack_daniels', 35000), ('monkey_shoulder', 40000), ('chivas_12', 35000),
+                        ('black_label', 35000), ('double_black', 60000), ('chivas_18', 65000),
+                        ('ciroc', 50000), ('belvedere', 60000), ('absolut', 35000),
+                        ('martini', 25000), ('baileys', 20000)]),
+    ("Champagnes", [('moet', 50000), ('veuve_clicquot', 70000), ('ruinart_brut', 70000)]),
+    ("Mocktails", [('virgin_mojito', 3000), ('limonade_maison', 3000), ('shirley_temple', 3000),
+                   ('virgin_frozen_margarita', 3000)]),
+    ("Jus, milkshakes, smoothies", [('menthe_au_lait', 2500), ('jus_fruits_frais', 3000),
+                                    ('milkshake', 3000), ('smoothie', 3500)]),
+    ("Cocktails", [('mojito', 4500), ('pina_colada', 4500), ('cuba_libre', 4500),
+                   ('sex_on_the_beach', 4500), ('margarita', 4500), ('tequila_sunrise', 4500),
+                   ('special_le_messager', 5000), ('conso', 3500)]),
+    ("Bière", [('kadji_65cl', 2000), ('export_33_65cl', 2000), ('castel_65cl', 2000),
+               ('booster_gin_65cl', 2000), ('booster_mangue_65cl', 2000), ('booster_zombie_65cl', 2000),
+               ('castle_65cl', 2000), ('doppel_65cl', 2000), ('biere_importee_33cl', 2000)]),
+    ("Jus 1 L, sodas, eaux", [('djino_1l', 1500), ('grenadine_1l', 1500), ('schweppes_1l', 1500),
+                              ('orangina_1l', 1500), ('vimto_1l', 1500), ('pamplemousse_1l', 1500),
+                              ('fanta_33cl', 1000), ('sprite_33cl', 1000), ('coca_cola_33cl', 1000),
+                              ('malta_vanpur', 2000), ('bavaria', 2000), ('eau_minerale_05l', 1000),
+                              ('eau_minerale_15l', 1500), ('eau_petillante', 2000)]),
+    ("Café", [('espresso', 1500), ('macchiato', 1500), ('double_espresso', 2000), ('americano', 2000),
+              ('cappuccino', 3000), ('latte', 3000), ('iced_spanish_latte', 3000),
+              ('chocolat_chaud', 3000), ('frappe', 2000), ('the_glace', 2000),
+              ('the_infusion', 1500), ('the_le_messager', 2000)]),
+)
+
+
+class TestMenuOuverture(unittest.TestCase):
+    """La carte suit le menu d'ouverture du client (18.0.1.0.10)."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(MODULE, 'data', 'carte_finale.json'), encoding='utf-8') as fichier:
+            cls.carte = json.load(fichier)
+        cls.produits = {p['cle']: p for p in cls.carte['produits']}
+
+    def test_chaque_ligne_du_menu_est_dans_la_carte_au_prix_du_menu(self):
+        vus = set()
+        for rubrique, lignes in MENU_OUVERTURE:
+            for cle, prix in lignes:
+                self.assertIn(cle, self.produits, rubrique)
+                self.assertNotIn(cle, vus, cle)
+                vus.add(cle)
+                produit = self.produits[cle]
+                self.assertEqual(produit['prix'], prix, produit['nom'])
+                self.assertTrue(produit['disponible_pdv'], produit['nom'])
+                # un ancien prix n'est jamais le prix du menu
+                self.assertNotIn(prix, produit.get('prix_precedents') or [], produit['nom'])
+        self.assertEqual(len(vus), 139)
+
+    def test_boissons_du_menu_en_bouteille_suivies_en_stock(self):
+        rubriques = dict(MENU_OUVERTURE)
+        for rubrique in ("Vins blancs", "Vins rouges", "Rosés", "Vins mousseux", "Whisky / vodka",
+                         "Champagnes", "Bière", "Jus 1 L, sodas, eaux"):
+            for cle, _prix in rubriques[rubrique]:
+                self.assertTrue(self.produits[cle]['suivi_stock'], cle)
+        for cle, _prix in rubriques["Cocktails"] + rubriques["Café"]:
+            self.assertFalse(self.produits[cle]['suivi_stock'], cle)
+
+    def test_regle_du_prix_a_la_mise_a_niveau(self):
+        produit = {'prix': 2500, 'prix_precedents': [2000]}
+        self.assertIsNone(plan_prix.prix_a_poser(2500.0, produit), "déjà au prix du menu")
+        self.assertEqual(plan_prix.prix_a_poser(2000.0, produit), 'change', "ancien prix du module")
+        self.assertEqual(plan_prix.prix_a_poser(2200.0, produit), 'garde', "prix du client")
+        self.assertEqual(plan_prix.prix_a_poser(2000.0, {'prix': 2500}), 'garde',
+                         "sans ancien prix connu, rien n'est changé")
+        self.assertIsNone(plan_prix.prix_a_poser(0, {'prix': 0}))
+
+    def test_plan_prix_sans_odoo(self):
+        with open(CHEMIN_PRIX, encoding='utf-8') as fichier:
+            self.assertNotIn('odoo', fichier.read())
+
+
 if __name__ == '__main__':
     unittest.main()
