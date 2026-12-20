@@ -231,13 +231,27 @@ export const TEXTES = {
     // (la feuille de style pose une pastille de la couleur devant chacune).
     // `groupes` (réglage « Plusieurs groupes sur une même table » coché) : une
     // partie de plus, dont la pastille est le « ×2 » du plan lui-même.
-    legendeParties: (delai, groupes = false) => [
+    // `couleurs` (réglage « Une couleur par envoi » coché) : le blanc d'une
+    // table ouverte sans envoi, les six couleurs des envois (numérotées, dans
+    // leur ordre) et le cadre noir du délai remplacent le vert et l'orange.
+    legendeParties: (delai, groupes = false, couleurs = false) => [
         { cle: "libre", texte: `Gris${ESP}: libre` },
-        { cle: "vert", texte: `Vert${ESP}: ouverte` },
-        {
-            cle: "orange",
-            texte: `Orange${ESP}: ouverte depuis plus de ${delai}${ESP}min, proposez l'addition`,
-        },
+        ...(couleurs
+            ? [
+                  { cle: "envoi-0", texte: `Blanc${ESP}: ouverte, rien d'envoyé` },
+                  { cle: "envois", couleurs: [1, 2, 3, 4, 5, 6], texte: `${ESP}: une couleur par envoi` },
+                  {
+                      cle: "cadre",
+                      texte: `Cadre noir${ESP}: ouverte depuis plus de ${delai}${ESP}min, proposez l'addition`,
+                  },
+              ]
+            : [
+                  { cle: "vert", texte: `Vert${ESP}: ouverte` },
+                  {
+                      cle: "orange",
+                      texte: `Orange${ESP}: ouverte depuis plus de ${delai}${ESP}min, proposez l'addition`,
+                  },
+              ]),
         { cle: "pastille", texte: `Pastille rouge${ESP}: pas encore envoyé` },
         ...(groupes ? [{ cle: "groupes", pastille: "×2", texte: TEXTES.legendeGroupes }] : []),
     ],
@@ -245,10 +259,14 @@ export const TEXTES = {
      * table ». */
     legendeGroupes: `${ESP}: deux groupes`,
     /** « Gris : libre · Vert : ouverte · Orange : … · Pastille rouge : … »
-     * (et « · ×2 : deux groupes » avec `groupes`). */
-    legende: (delai, groupes = false) =>
-        TEXTES.legendeParties(delai, groupes)
-            .map((partie) => `${partie.pastille || ""}${partie.texte}`)
+     * (et « · ×2 : deux groupes » avec `groupes` ; avec `couleurs` :
+     * « Blanc : … · 123456 : une couleur par envoi · Cadre noir : … »). */
+    legende: (delai, groupes = false, couleurs = false) =>
+        TEXTES.legendeParties(delai, groupes, couleurs)
+            .map(
+                (partie) =>
+                    `${partie.pastille || (partie.couleurs || []).join("")}${partie.texte}`
+            )
             .join(" · "),
     // Partager à parts égales (demande du Messager : « diviser la facture à
     // part égale par le nombre de personnes qui doivent payer »). Les

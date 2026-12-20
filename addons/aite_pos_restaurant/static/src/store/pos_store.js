@@ -93,6 +93,14 @@
  * le verrou, la relecture de l'état des tables et l'addition enregistrée
  * aussitôt ne changent pas.
  *
+ * Une couleur par envoi (demande du Messager du 19/12/2026 ; réglage de la
+ * caisse `aite_couleur_par_envoi`, décoché d'office ; utils/couleurs.js) :
+ * le serveur numérote chaque envoi parti d'une table (`aite_numero_envoi`) ;
+ * le plan donne à une table occupée la couleur de son plus grand numéro
+ * (`aiteNumeroEnvoiDeLaTable`). « Déplacer ou réunir » : l'addition d'arrivée
+ * garde le plus grand des deux numéros ; une part divisée reçoit celui de
+ * l'addition divisée (le serveur ne l'accepte que pendant le déplacement).
+ *
  * Garder l'employé identifié (demande du Messager du 19/12/2026 : « entrer
  * le code à chaque fois est un peu lourd » ; utils/identification.js) :
  * réglage de la caisse `aite_delai_identification`, en minutes. À 0
@@ -131,6 +139,7 @@ import { GROUPES_MAXIMUM, nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/
 import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
 import { dateDEnvoi, partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
 import { alerte } from "@aite_pos_restaurant/utils/alerte";
+import { numeroDeLaTable } from "@aite_pos_restaurant/utils/couleurs";
 import { demanderPleinEcran, estUnTelephone } from "@aite_pos_restaurant/utils/ecran";
 import {
     PERSONNES_SANS_QUESTION,
@@ -1496,6 +1505,7 @@ patch(PosStore.prototype, {
         await this.aiteQuitterAddition(order);
         const personnesSource = order?.customer_count || 0;
         const heureSource = order?.aite_heure_ouverture;
+        const numeroSource = order?.aite_numero_envoi || 0;
         if (personnes) {
             // Avant Odoo, qui enregistre l'addition sur sa nouvelle table : le
             // serveur ne la reçoit jamais à table avec 0 personne.
@@ -1512,6 +1522,11 @@ patch(PosStore.prototype, {
                         heureSource < destination.aite_heure_ouverture)
                 ) {
                     destination.update({ aite_heure_ouverture: heureSource });
+                }
+                // Une couleur par envoi : l'addition d'arrivée garde le plus
+                // grand des deux numéros d'envoi.
+                if (numeroSource > (destination.aite_numero_envoi || 0)) {
+                    destination.update({ aite_numero_envoi: numeroSource });
                 }
                 this.aiteMarquerLesProduitsVerses(destination);
                 await this.aiteSynchroniser(destination, { deplacement: true });
@@ -1619,6 +1634,20 @@ patch(PosStore.prototype, {
             }
         }
         return minutes;
+    },
+
+    /** Le numéro du dernier envoi de la table (une couleur par envoi) : le
+     * plus grand de ses additions ouvertes, la table et ses groupes ; 0 si
+     * rien n'est parti. */
+    aiteNumeroEnvoiDeLaTable(table) {
+        return numeroDeLaTable(
+            this.aiteGroupesDeLaTable(table).map((order) => order.aite_numero_envoi)
+        );
+    },
+
+    /** Vrai si le plan donne une couleur par envoi (réglage de la caisse). */
+    get aiteCouleurParEnvoi() {
+        return Boolean(this.aiteActif && this.config.aite_couleur_par_envoi);
     },
 
     /** Ce qu'un bouton de la fenêtre de choix dit d'un groupe : son nom, ses

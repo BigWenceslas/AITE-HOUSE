@@ -2353,3 +2353,50 @@ class TestToursTicketSociete(AiteToursModeCommon):
                                'receipt_header': "NIU : M000000000000X\nRC : RC/TEST/2026/B/0001"})
         self._ouvrir_la_caisse()
         self.start_pos_tour('AiteTicketEnteteTour', login='pos_user')
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursCouleurEnvoi(AiteToursModeCommon):
+    """Une couleur par envoi (demande du Messager du 19/12/2026 : « quand je
+    clique sur J'envoie, la couleur change à chaque fois, pour qu'on sache
+    qu'il y a une nouvelle commande ») : le plan des tables, réglage coché,
+    avec les groupes. Le réglage décoché (rien ne change) : AiteCouleursTour,
+    qui vérifie qu'aucune table ne porte de couleur d'envoi."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.pos_config.write({'aite_couleur_par_envoi': True, 'aite_groupes_table': True})
+
+    def _additions(self, numero):
+        return self.env['pos.order'].search([
+            ('config_id', '=', self.pos_config.id), '|',
+            ('table_id.table_number', '=', numero),
+            ('aite_table_groupe_id.table_number', '=', numero)], order='id')
+
+    def test_couleur_par_envoi(self):
+        """Une tablette : sans envoi, 1er, 2e envoi, délai, annulation,
+        groupe, déplacement ; puis une autre tablette (caisse rechargée) voit
+        les mêmes couleurs, et le paiement rend les tables grises."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteCouleurEnvoiTour', login='pos_user')
+        table_4 = self._additions(4)
+        groupe = self._additions(5).filtered(lambda o: not o.table_id)
+        self.assertEqual(len(table_4), 1)
+        self.assertEqual(table_4.aite_numero_envoi, 2, "1er et 2e envoi, rien pour l'annulation")
+        self.assertEqual((groupe.floating_order_name, groupe.aite_numero_envoi), ("5B", 3))
+        self.assertEqual(table_4.lines.filtered(
+            lambda l: l.product_id.name == "Coca-Cola").aite_qte_envoyee, 1)
+        self.start_pos_tour('AiteCouleurEnvoiAutrePosteTour', login='pos_user')
+        self.assertEqual((table_4 | groupe).mapped('state'), ['paid', 'paid'])
+        self.assertEqual((table_4 | groupe).mapped('aite_numero_envoi'), [2, 3])
+
+    def test_rien_n_est_parti(self):
+        """R29 : la couleur ne change pas ; le nouvel essai la change une fois."""
+        if not hasattr(type(self.env['pos.order']), '_ensure_to_keep_last_preparation_change'):
+            self.skipTest("cet Odoo ne contrôle pas la date des envois")
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteCouleurEnvoiR29Tour', login='pos_user')
+        addition = self._addition_table_5()
+        self.assertEqual(addition.aite_numero_envoi, 2)
+        self.assertEqual(sorted(addition.lines.mapped('aite_qte_envoyee')), [1, 1])

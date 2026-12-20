@@ -206,6 +206,24 @@ nom affiché (d'où le cadenas). Les gestes d'un responsable (annuler ce qui
 est parti, espèces, ardoise, remboursement, fermeture) redemandent toujours
 le code.
 
+Une couleur par envoi sur le plan — 18.0.1.0.9
+----------------------------------------------
+
+Demande du 19/12/2026, après l'ouverture : « Il faut aussi séparer les
+couleurs. Quand je clique sur J'envoie, la couleur change à chaque fois,
+pour qu'on sache qu'il y a une nouvelle commande » (sur le plan des tables,
+une couleur par envoi). Le réglage vient d'aite_pos_restaurant 18.0.1.0.24
+(Point de Vente → Configuration → Paramètres, « Une couleur par envoi »,
+décoché d'office). La pose le coche sur la caisse du module, UNE fois
+(registre reglage:couleur_par_envoi:<caisse>), à l'installation et à la
+mise à niveau d'une base déjà installée ; même caisse ouverte (chaque
+tablette le lit à son prochain chargement). Décoché ensuite par le client,
+il n'est plus jamais recoché. Sur le plan : 1er envoi bleu, 2e rose, 3e
+jaune, 4e vert, 5e vermillon, 6e bleu ciel, puis la suite reprend au bleu ;
+ouverte sans envoi : blanche en tirets ; libre ou payée : grise. Le vert et
+l'orange d'avant ne servent plus : le délai de la caisse (60 minutes) se voit
+à un cadre noir dans la table et à la durée en blanc sur noir.
+
 Pas de nombre de personnes pour les tables à emporter — 18.0.1.0.7
 ------------------------------------------------------------------
 

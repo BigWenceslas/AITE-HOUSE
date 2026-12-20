@@ -599,11 +599,12 @@ class TestInstallation(RestaurantCommon):
         ids = [r.get('id') for r in vue.xpath("//block[@id='restaurant_section']/setting")]
         aite = [i for i in ids if i and i.startswith('aite_')]
         self.assertEqual(aite, ['aite_mode_restaurant', 'aite_delai_alerte',
-                                'aite_delai_identification',
+                                'aite_couleur_par_envoi', 'aite_delai_identification',
                                 'aite_vente_sans_table', 'aite_groupes_table',
                                 'aite_refus_epuise', 'aite_grouper_familles'])
         self.assertEqual(ids.index('aite_delai_alerte'), ids.index('aite_mode_restaurant') + 1)
-        for reglage in ('aite_delai_alerte', 'aite_delai_identification', 'aite_groupes_table',
+        for reglage in ('aite_delai_alerte', 'aite_couleur_par_envoi',
+                        'aite_delai_identification', 'aite_groupes_table',
                         'aite_refus_epuise', 'aite_grouper_familles'):
             with self.subTest(reglage=reglage):
                 element = vue.xpath("//setting[@id='%s']" % reglage)[0]

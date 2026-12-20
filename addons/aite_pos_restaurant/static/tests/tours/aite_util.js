@@ -597,6 +597,14 @@ export function couleurDeLaTable(numero, attendu) {
         if (alerte !== attendu) {
             return `alerte ${alerte}`;
         }
+        // Sans « Une couleur par envoi » (décochée d'office) : pas de couleur
+        // d'envoi, le vert et l'orange d'avant.
+        if (!posmodel.config.aite_couleur_par_envoi && el.dataset.aiteEnvoi !== undefined) {
+            return `couleur d'envoi ${el.dataset.aiteEnvoi} sans le réglage`;
+        }
+        if (posmodel.config.aite_couleur_par_envoi) {
+            return true; // la couleur d'envoi : couleurEnvoiDeLaTable
+        }
         return !FONDS[attendu] || fond === FONDS[attendu] || `fond ${fond}`;
     });
 }
@@ -638,11 +646,16 @@ export function avancerLHorloge(numero, minutes) {
     };
 }
 
-/** La légende du plan, avec le délai de la caisse. */
+/** La légende du plan, avec le délai de la caisse, la partie des groupes
+ * si la caisse les ouvre, et celle d'« Une couleur par envoi ». */
 export function legende() {
     return verifier("la légende du plan", () => {
         const modele = odoo.loader.modules.get("@aite_pos_restaurant/utils/messages").TEXTES;
-        const attendu = modele.legende(posmodel.config.aite_delai_alerte);
+        const attendu = modele.legende(
+            posmodel.config.aite_delai_alerte,
+            Boolean(posmodel.config.aite_groupes_table),
+            Boolean(posmodel.config.aite_couleur_par_envoi)
+        );
         const lu = document.querySelector(".floor-screen .aite-legende")?.textContent;
         const net = (t) => (t || "").replace(/\s+/g, " ").trim();
         return net(lu) === net(attendu) || JSON.stringify(lu);

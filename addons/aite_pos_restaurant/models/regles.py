@@ -12,6 +12,13 @@ Incrément 5 : la couleur d'une table du plan (``alerte``, délai par défaut
 ``DELAI_ALERTE``) ; la caisse applique la même règle (``utils/alerte.js``),
 avec le délai de la caisse (``pos.config.aite_delai_alerte``).
 
+Une couleur par envoi (demande du Messager du 19/12/2026 : « quand je
+clique sur J'envoie, la couleur change à chaque fois, pour qu'on sache qu'il
+y a une nouvelle commande ») : ce qu'est un envoi pour le serveur
+(``envoi_parti``), le numéro du suivant (``numero_suivant``) et la couleur
+d'un numéro (``couleur_envoi``, palette ``PALETTE_ENVOIS``) ; la caisse
+applique les mêmes règles (``utils/couleurs.js``).
+
 Incrément 6 : ce qu'une addition compte dans « Personnes et tables »
 (``compteurs``, ``articles``), calculé et stocké sur l'addition.
 
@@ -56,6 +63,21 @@ DELAI_IDENTIFICATION_MAX = 30  # minutes
 # donne aucun geste de ce niveau ou au-dessus : le code est redemandé.
 NIVEAU_RESPONSABLE = 'superviseur'
 DELAI_ALERTE = 60  # minutes (Q11) : une table ouverte depuis ce délai passe à l'orange
+# Une couleur par envoi : six couleurs bien distinctes, entre elles, du gris
+# d'une table libre et du blanc d'une table ouverte sans envoi, choisies dans
+# la palette d'Okabe et Ito (lisible par les daltoniens), dans l'ordre qui
+# écarte le plus deux couleurs qui se suivent (le 6e et le 1er compris) ; la
+# 7e couleur reprend la 1re. Le texte : blanc sur le bleu et le vermillon,
+# foncé sur les autres. Mêmes valeurs dans utils/couleurs.js et
+# restaurant.scss.
+PALETTE_ENVOIS = (
+    ('bleu', '#0072B2'),
+    ('rose', '#CC79A7'),
+    ('jaune', '#F0E442'),
+    ('vert', '#009E73'),
+    ('vermillon', '#D55E00'),
+    ('ciel', '#56B4E9'),
+)
 # Remise, produit offert : personne en caisse à l'ouverture (Q20) — réglage, pas un droit.
 # Plan de salle : dessiné dans la gestion par le compte Odoo du manager (T17).
 
@@ -232,3 +254,36 @@ def articles(quantites):
     5.2) : la somme des quantités positives de ses lignes ; une ligne
     négative (remboursement) ne compte pas."""
     return round(sum(q for q in (_nombre(q) for q in quantites) if q > 0), 6)
+
+
+def envoi_parti(preparations):
+    """Une synchronisation porte-t-elle un envoi (« J'envoie ») qui a fait
+    partir quelque chose en préparation ? ``preparations`` : pour chaque
+    ligne, ``(prep_avant, prep)``, sa quantité de préparation avant et après
+    (``last_order_preparation_change``). Vrai si au moins une ligne monte :
+    un nouveau plat, ou une unité de plus d'un plat déjà parti. Une note seule,
+    un bon d'annulation seul (la quantité baisse), un envoi refusé par le
+    serveur parce qu'un autre poste a envoyé depuis (R29 : il garde l'envoi le
+    plus récent, rien ne monte), la même addition renvoyée (double toucher,
+    reconnexion) : faux. Le serveur ne l'appelle ni pendant une division ou
+    une réunion, ni pour une addition réglée."""
+    return any(_nombre(apres) - _nombre(avant) > 1e-6 for avant, apres in preparations)
+
+
+def numero_suivant(numeros):
+    """Le numéro de l'envoi qui vient de partir sur une table : un de plus
+    que le plus grand numéro des additions encore ouvertes de la table (la
+    table, ses groupes « 12B », l'addition qui envoie comprise). ``numeros``
+    : ces numéros (0 pour une addition sans envoi)."""
+    return max([0] + [int(_nombre(n)) for n in numeros]) + 1
+
+
+def couleur_envoi(numero):
+    """La couleur d'une table ouverte, quand la caisse a « Une couleur par
+    envoi » : 0 tant que rien n'est parti (aspect à part : blanc, contour en
+    tirets), puis 1 à ``len(PALETTE_ENVOIS)`` au 1er, 2e… envoi ; la palette
+    reboucle (7e envoi : couleur 1)."""
+    numero = int(_nombre(numero))
+    if numero < 1:
+        return 0
+    return (numero - 1) % len(PALETTE_ENVOIS) + 1

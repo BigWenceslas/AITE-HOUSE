@@ -111,18 +111,25 @@ CHEMIN_SOCIETE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data'
                               'societe_client.json')
 # Les colonnes d'aite_pos_restaurant dont la pose a besoin (dessin portrait ;
 # « Demander le nombre de personnes » des salles, 18.0.1.0.22 ; « Garder
-# l'employé identifié » de la caisse, 18.0.1.0.24) : absentes,
+# l'employé identifié » de la caisse et « Une couleur par envoi »,
+# 18.0.1.0.24) : absentes,
 # aite_pos_restaurant n'a pas été mis à niveau.
 COLONNES_REQUISES = (('restaurant_table', 'aite_portrait_ref'),
                      ('restaurant_floor', 'aite_portrait_largeur'),
                      ('restaurant_floor', 'aite_demander_personnes'),
-                     ('pos_config', 'aite_delai_identification'))
+                     ('pos_config', 'aite_delai_identification'),
+                     ('pos_config', 'aite_couleur_par_envoi'))
 # « Garder l'employé identifié » au Messager (demande du 19/12/2026 : « entrer
 # le code à chaque fois est un peu lourd ») : 5 minutes sans activité, posées
 # une fois par caisse (registre « reglage:delai_identification:<caisse> ») ;
 # le client le change ensuite dans les Paramètres, une mise à niveau n'y
 # touche plus.
 DELAI_IDENTIFICATION_MESSAGER = 5
+# « Une couleur par envoi » au Messager (demande du 19/12/2026 : « quand je
+# clique sur J'envoie, la couleur change à chaque fois, pour qu'on sache qu'il
+# y a une nouvelle commande ») : cochée une fois par caisse (registre
+# « reglage:couleur_par_envoi:<caisse> ») ; décochée ensuite par le client,
+# elle le reste.
 NOMS_PAR_DEFAUT = ("My Company", "YourCompany", "Ma société", "Votre société",
                    "Mon entreprise", "Restaurant de démonstration")
 NOM_SOCIETE = "Restaurant Le Messager"
@@ -711,6 +718,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         identification = self._poser_delai_identification(caisse, deja)
         recus |= identification.pop('recus')
 
+        # --- une couleur par envoi : cochée une fois, comme le réglage
+        # précédent (même caisse ouverte : chaque tablette la lit à son
+        # prochain chargement) ; décochée ensuite par le client, elle le reste.
+        couleurs = self._poser_couleur_par_envoi(caisse, deja)
+        recus |= couleurs.pop('recus')
+
         # La base porte la carte du client : la graine de développement
         # seed_restaurant.py n'y posera jamais sa carte de démonstration.
         self.env['ir.config_parameter'].sudo().set_param('aite.carte_client', 'messager')
@@ -724,7 +737,24 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         self._ecrire_registre(deja | recus)
         return self._bilan(caisse, crees, premiere_fois, lies_differents,
                            salle=salle, ecrans=ecrans, modes=modes,
-                           societe_client=societe_client, identification=identification)
+                           societe_client=societe_client, identification=identification,
+                           couleurs=couleurs)
+
+    def _poser_couleur_par_envoi(self, caisse, deja):
+        """« Une couleur par envoi » de la caisse du module : cochée une fois
+        (registre « reglage:couleur_par_envoi:<caisse> »). Rend {'recus':
+        clés du registre, 'etat': None (rien à faire : déjà posée, pas de
+        caisse), 'pose' (cochée cette fois) ou 'client' (déjà cochée par le
+        client avant cette version)}."""
+        if not caisse or 'aite_couleur_par_envoi' not in caisse._fields:
+            return {'recus': set(), 'etat': None}
+        cle = 'reglage:couleur_par_envoi:%d' % caisse.id
+        if cle in deja:
+            return {'recus': {cle}, 'etat': None}
+        if caisse.aite_couleur_par_envoi:
+            return {'recus': {cle}, 'etat': 'client'}
+        caisse.aite_couleur_par_envoi = True
+        return {'recus': {cle}, 'etat': 'pose'}
 
     def _poser_delai_identification(self, caisse, deja):
         """« Garder l'employé identifié (minutes sans activité) » de la caisse
@@ -2758,7 +2788,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
     # ------------------------------------------------------------------
 
     def _bilan(self, caisse, crees, premiere_fois, lies_differents=(), salle=None, ecrans="",
-               modes=None, societe_client=None, identification=None):
+               modes=None, societe_client=None, identification=None, couleurs=None):
         Identifiants = self.env['ir.model.data'].sudo()
         ids_produits = Identifiants.search(
             [('module', '=', MODULE_IDS), ('model', '=', 'product.template')]).mapped('res_id')
@@ -2817,6 +2847,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                                            premiere=premiere_fois)
         bilan += self._bilan_societe_client(societe_client or {})
         bilan += self._bilan_identification(identification or {})
+        bilan += self._bilan_couleurs((couleurs or {}).get('etat'))
         if (modes or {}).get('non_repris') or ((modes or {}).get('emporte') or {}).get('non_repris'):
             # Un mode du client qui ne pouvait pas servir : le bilan vient de
             # dire qu'un second mode de ce nom est créé.
@@ -2844,6 +2875,22 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         bilan += ecrans or ""
         bilan += " " + self._bilan_imprimantes(caisse)
         return bilan
+
+    def _bilan_couleurs(self, etat):
+        """Ce que la pose a fait de « Une couleur par envoi », la fois où elle
+        l'a cochée (rien ensuite)."""
+        if etat != 'pose':
+            return ""
+        return _(" Le plan des tables : « Une couleur par envoi » est cochée (Point de Vente → "
+                 "Configuration → Paramètres). Chaque « J'envoie » qui fait partir quelque chose "
+                 "en cuisine ou au bar change la couleur de la table, sur toutes les tablettes : "
+                 "1er envoi bleu, 2e rose, 3e jaune, 4e vert, 5e vermillon, 6e bleu ciel, puis la "
+                 "suite reprend au bleu. Une table ouverte sans rien d'envoyé est blanche au "
+                 "contour en tirets, une table libre reste grise. Le vert et l'orange "
+                 "d'avant ne servent plus : une table ouverte depuis plus du délai de la caisse "
+                 "prend un cadre noir et sa durée s'écrit en blanc sur noir. Les tablettes le "
+                 "voient au prochain chargement de la caisse ; une mise à niveau ne change plus "
+                 "ce réglage.")
 
     def _bilan_identification(self, identification):
         """Ce que la pose a fait de « Garder l'employé identifié », quand ce

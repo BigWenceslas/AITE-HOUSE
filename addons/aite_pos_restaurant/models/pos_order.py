@@ -55,6 +55,20 @@ confondrait (``_get_open_order``). Le groupe compte 0 personne et 0 table
 (``regles.compteurs`` n'est pas touché : il porte une origine), et il a sa
 propre heure d'ouverture, posée à son premier enregistrement.
 
+Une couleur par envoi (demande du Messager du 19/12/2026) : le numéro du
+dernier envoi de la table (``aite_numero_envoi``) est tenu par le serveur
+seul. Une synchronisation qui fait monter la quantité de préparation d'au
+moins une ligne (``regles.envoi_parti``), hors division et réunion, sur une
+addition encore en cours, est un envoi : l'addition prend le numéro qui suit
+le plus grand des additions ouvertes de sa table (``regles.numero_suivant`` :
+la table et ses groupes « 12B »). Le même envoi renvoyé (double toucher,
+reconnexion), un envoi refusé (R29), un bon d'annulation seul ou une note
+seule ne font rien monter. Une part née d'une division et l'addition qui en
+absorbe une autre (réunion) reçoivent de la caisse le numéro de l'addition
+d'où viennent leurs produits : accepté seulement pendant le déplacement, s'il
+est plus grand et ne dépasse aucun numéro déjà donné dans la session. Le
+numéro arrive sur les autres postes avec l'addition (synchronisation d'Odoo).
+
 Incrément 6 — « Personnes et tables » (partie 5.2, T21) : quatre compteurs
 calculés et stockés sur chaque addition (``regles.compteurs``), que la caisse
 n'écrit jamais (``CHAMPS_SERVEUR``) ; une addition d'une caisse hors service à
@@ -79,7 +93,7 @@ _logger = logging.getLogger(__name__)
 CHAMPS_SERVEUR = (
     'aite_encaissee_par_id', 'aite_heure_ouverture', 'aite_fusionnee',
     'aite_tables', 'aite_personnes', 'aite_sans_table', 'aite_articles',
-    'aite_mode_restaurant',
+    'aite_mode_restaurant', 'aite_numero_envoi',
 )
 # Posés par la caisse à la création, puis figés.
 CHAMPS_FIGES = ('aite_ouverte_par_id', 'aite_origine_uuid', 'aite_groupe_uuid',
@@ -136,6 +150,13 @@ class PosOrder(models.Model):
              "3 parts égales », même réimprimé. Le serveur ne garde qu'un "
              "nombre possible (2 à 20, et pas plus que de paiements). "
              "L'addition reste une seule commande.")
+    aite_numero_envoi = fields.Integer(
+        string="Numéro du dernier envoi", readonly=True, copy=False, default=0,
+        help="Le numéro du dernier « J'envoie » de la table qui a fait partir "
+             "quelque chose en cuisine ou au bar (1 au premier envoi, puis 2, "
+             "3…), compté par le serveur sur la table et ses groupes. Avec « Une "
+             "couleur par envoi », le plan donne à la table la couleur de ce "
+             "numéro ; 0 : rien n'est encore parti.")
     # Le bouton « Saisies » de la fiche suit le mode de la caisse, et non
     # « Ouverte par » : une addition ouverte avant la mise à niveau, ou une
     # copie ancienne, a des saisies sans « ouverte par ».
@@ -222,6 +243,7 @@ class PosOrder(models.Model):
 
         # 1. Ce que le serveur tient seul est retiré de la charge reçue.
         heure_recue = order.pop('aite_heure_ouverture', False)
+        numero_recu = order.pop('aite_numero_envoi', 0)
         for champ in CHAMPS_SERVEUR + CHAMPS_LIGNE_SERVEUR:
             order.pop(champ, None)
         if existing_order:
@@ -253,7 +275,7 @@ class PosOrder(models.Model):
 
         commande = self.browse(order_id).with_context(**contexte_serveur())
         commande._aite_verifier_parts_egales()
-        commande._aite_apres_synchronisation(avant, heure_recue, etait_reglee)
+        commande._aite_apres_synchronisation(avant, heure_recue, etait_reglee, numero_recu)
         return order_id
 
     @staticmethod
@@ -273,9 +295,9 @@ class PosOrder(models.Model):
             if not self._aite_parts_possibles(commande.aite_parts_egales, len(paiements)):
                 commande.aite_parts_egales = 0
 
-    def _aite_apres_synchronisation(self, avant, heure_recue, etait_reglee):
+    def _aite_apres_synchronisation(self, avant, heure_recue, etait_reglee, numero_recu=0):
         """Après l'écriture d'Odoo : heure, personnes, « encaissée par »,
-        journal des saisies, quantités parties, notes."""
+        journal des saisies, quantités parties, numéro d'envoi, notes."""
         self.ensure_one()
         notes = []
         vals = {}
@@ -310,9 +332,58 @@ class PosOrder(models.Model):
 
         if vals:
             self.write(vals)
-        self._aite_bilan_des_lignes(avant)
+        envoi = self._aite_bilan_des_lignes(avant)
+        self._aite_numeroter_envoi(envoi, numero_recu)
         for note in notes:
             self._message_log(body=note)
+
+    def _aite_table_de_l_envoi(self):
+        """La table dont l'addition porte la couleur sur le plan : la sienne
+        (sa table parente si elle est liée), ou celle de son groupe (« 12B ») ;
+        rien pour une part divisée, un numéro tapé, une vente sans table."""
+        self.ensure_one()
+        table = self.table_id or (self.aite_table_groupe_id if self._aite_est_un_groupe()
+                                  else self.env['restaurant.table'])
+        return table.parent_id or table
+
+    def _aite_numeros_de_la_table(self):
+        """Les numéros d'envoi des additions ouvertes de la même table
+        (l'addition de la table et ses groupes), celle-ci comprise."""
+        self.ensure_one()
+        table = self._aite_table_de_l_envoi()
+        if not table:
+            return [self.aite_numero_envoi]
+        liees = table | table.search([('parent_id', '=', table.id)])
+        autres = self.search([
+            ('id', '!=', self.id), ('state', '=', 'draft'),
+            '|', ('table_id', 'in', liees.ids),
+            '&', ('table_id', '=', False), ('aite_table_groupe_id', '=', table.id),
+        ])
+        return [self.aite_numero_envoi] + autres.mapped('aite_numero_envoi')
+
+    def _aite_numeroter_envoi(self, envoi, numero_recu):
+        """Le numéro d'envoi (voir l'en-tête) : un envoi parti prend le
+        suivant de sa table ; pendant une division ou une réunion, le numéro
+        reçu de la caisse (celui de l'addition d'où viennent les produits) est
+        gardé s'il est plus grand et déjà donné dans la session."""
+        self.ensure_one()
+        if self.state != 'draft':
+            return
+        if self.env.context.get('aite_deplacement'):
+            try:
+                numero = int(numero_recu or 0)
+            except (TypeError, ValueError):
+                numero = 0
+            if numero > self.aite_numero_envoi:
+                self.env.cr.execute(
+                    "SELECT COALESCE(MAX(aite_numero_envoi), 0) FROM pos_order WHERE session_id = %s",
+                    [self.session_id.id])
+                if numero <= self.env.cr.fetchone()[0]:
+                    self.write({'aite_numero_envoi': numero})
+            return
+        if envoi:
+            self.write({'aite_numero_envoi': regles.numero_suivant(
+                self._aite_numeros_de_la_table())})
 
     def _aite_est_un_groupe(self):
         """Un groupe ouvert à une table déjà ouverte (12B) : il garde sa
@@ -451,7 +522,9 @@ class PosOrder(models.Model):
         """Chaque hausse de quantité d'une ligne, vue par le serveur depuis
         la synchronisation précédente, est une saisie ; chaque baisse sous ce
         qui est parti, hors division et réunion, est un « Retrait sans code »
-        (incrément 4).
+        (incrément 4). Rend vrai si la synchronisation porte un envoi parti
+        (``regles.envoi_parti`` : une quantité de préparation qui monte, hors
+        division et réunion), pour le numéro d'envoi.
 
         Limite (revue de l'incrément 3, à écrire dans les notes de version
         avec celles de la partie 8.3) : un second poste resté sur une copie
@@ -471,11 +544,14 @@ class PosOrder(models.Model):
         employe = None
         saisies = []
         retraits = []
+        preparations = []
         for uuid in uuids:
             ligne = lignes.get(uuid)
             qte_avant, envoyee, prep_avant, produit, nom, prix = avant.get(
                 uuid, (0.0, 0.0, 0.0, None, None, None))
             prep = preparation.get(uuid, 0.0)
+            if ligne:
+                preparations.append((prep_avant, prep))
             qte = ligne.qty if ligne else 0.0
             saisie, retrait, nouvelle = regles.bilan_ligne(
                 envoyee, prep_avant, prep, qte_avant, qte, deplacement)
@@ -520,6 +596,9 @@ class PosOrder(models.Model):
             self.env['aite.restaurant.saisie'].sudo().create(saisies)
         if retraits:
             self.env['aite.restaurant.annulation'].sudo().create(retraits)
+        # Un envoi parti (une couleur par envoi) : jamais pendant une division
+        # ou une réunion, ni sur une addition annulée.
+        return not deplacement and not annulee and regles.envoi_parti(preparations)
 
     # ------------------------------------------------------------------
     # Le journal des annulations (incrément 4)

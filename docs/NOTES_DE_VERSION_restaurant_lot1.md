@@ -2745,6 +2745,100 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     plus de N minutes sans toucher y revient au premier toucher (rien n'est
     perdu : l'addition reste ouverte). Sur l'Odoo récent, il reste sur le
     paiement.
+- **`aite_pos_restaurant` 18.0.1.0.24 et `aite_resto_messager` 18.0.1.0.9 —
+  une couleur par envoi (20/12/2026)** (client, 19/12/2026 : « Il faut aussi
+  séparer les couleurs. Quand je clique sur J'envoie, la couleur change à
+  chaque fois, pour qu'on sache qu'il y a une nouvelle commande »).
+  `aite_resto_messager_demo` 18.0.1.0.7 inchangé.
+  - **Le réglage** : Point de Vente → Configuration → Paramètres, bloc du
+    restaurant, juste après « Délai avant l'orange » : case « Une couleur
+    par envoi », par caisse, **décochée d'office : rien ne change** (vert,
+    orange). Sous la case cochée, les six couleurs numérotées. Se change à
+    tout moment ; s'applique quand la tablette est rechargée. La phrase du
+    délai suit la case (« … prend un cadre noir sur le plan … »).
+  - **Cochée, sur le plan** : chaque « J'envoie » qui fait vraiment partir
+    quelque chose donne à la table la couleur suivante, sur toutes les
+    tablettes. Palette d'Okabe et Ito (faite pour les daltoniens), dans un
+    ordre où deux envois qui se suivent sont le plus éloignés possible,
+    vision normale et trois daltonismes simulés : 1 bleu `#0072B2`
+    (numéro blanc), 2 rose `#CC79A7`, 3 jaune `#F0E442`, 4 vert `#009E73`,
+    5 vermillon `#D55E00` (numéro blanc), 6 bleu ciel `#56B4E9` (numéro
+    `#212529` sur 2, 3, 4, 6) ; au 7e envoi, la suite reprend au bleu.
+    Écart de couleur (ΔE 2000) le plus petit entre deux des six : 26,4 en
+    vision normale, 20,7 protanopie, 17,9 deutéranopie, 16,1 tritanopie ;
+    entre deux envois qui se suivent : 22,7 au moins ; contre le gris des
+    tables libres : toutes nettement à part ; contraste du numéro : 3,9
+    (vermillon) à 11,7 (jaune). Ouverte sans rien d'envoyé : **blanche,
+    contour en tirets** ; libre ou payée : **grise** (inchangé).
+  - **Le délai** (60 minutes) : le vert et l'orange ne servent plus ; une
+    table ouverte depuis plus que le délai garde la couleur de son envoi et
+    prend un **cadre noir** (intérieur, noir puis blanc, visible sur les six
+    couleurs) ; sa durée s'écrit **en blanc sur noir**. La durée reste
+    affichée sur chaque table. Légende : « Gris : libre · Blanc : ouverte,
+    rien d'envoyé · 1 2 3 4 5 6 : une couleur par envoi · Cadre noir :
+    ouverte depuis plus de 60 min, proposez l'addition · Pastille rouge : pas
+    encore envoyé » (+ « ×2 : deux groupes »).
+  - **Le compte est au serveur** (`pos.order.aite_numero_envoi`, que la
+    caisse n'écrit jamais : retiré de ce qu'elle envoie, comme l'heure
+    d'ouverture). Une synchronisation où la quantité de préparation d'une
+    ligne monte (ce que le serveur suit déjà pour verrouiller ce qui est
+    parti), hors division et réunion, sur une addition encore en cours, est
+    un envoi : l'addition prend le plus grand numéro des additions ouvertes
+    de sa table (la table, ses tables réunies, ses groupes « 12B ») plus un.
+    Le numéro revient aux autres tablettes avec l'addition (synchronisation
+    d'Odoo) ; la table affiche le plus grand de ses additions ouvertes. Ne
+    comptent pas : le même envoi reçu deux fois (double toucher, réponse
+    perdue puis nouvel essai, tablette qui revient en ligne), « Rien n'est
+    parti » (R29 : le serveur garde la préparation la plus récente, rien ne
+    monte), un bon d'annulation seul, une note seule, ce qui part au
+    paiement (l'addition n'est plus en cours). Hors ligne, « J'envoie » est
+    refusé (inchangé) : rien ne change.
+  - **Groupes, déplacements** : un envoi d'un groupe (12B) fait passer toute
+    la table à la couleur suivante ; le groupe payé, la table garde la
+    couleur du dernier envoi encore ouvert. « Déplacer ou réunir » : vers une
+    table libre, l'addition garde son numéro ; réunie à une autre, celle
+    d'arrivée garde le plus grand des deux ; une part divisée garde celui de
+    l'addition divisée. Pendant ces déplacements seulement, le serveur accepte
+    le numéro de la caisse s'il est plus grand et déjà donné dans la session
+    (un numéro forgé est refusé). Tables à emporter : même règle. Table payée
+    puis rouverte : blanche, puis bleue au premier envoi.
+  - **Mise à niveau** (`migrations/18.0.1.0.24/post-migrate.py`) : les
+    additions en cours qui ont déjà envoyé quelque chose prennent le numéro 1
+    (bleu), les autres 0. **Le Messager** : la case est cochée UNE fois
+    (registre `reglage:couleur_par_envoi:<caisse>`), à l'installation comme
+    à la mise à niveau, même caisse ouverte ; décochée ensuite par le
+    client, jamais recochée ; cochée par le client avant : gardée, rien
+    n'est dit. Le bilan le dit (« « Une couleur par envoi » est cochée
+    (…) »).
+  - **Limites** : deux tablettes qui envoient au même instant pour deux
+    groupes de la même table peuvent recevoir le même numéro (la couleur ne
+    change alors qu'une fois) ; sur l'Odoo du client (mars 2025), qui ne date
+    pas les envois, une copie ancienne d'un second poste peut faire
+    redescendre la préparation puis la remonter, et compter un envoi de
+    trop (même limite que ce qui est parti, voir plus haut) ; le libellé
+    « Délai avant l'orange » reste tel quel quand la case est cochée.
+  - **Vérifié** (20/12/2026) : tests sans Odoo 169, tous passent (dont
+    9 nouveaux : règles, palette mesurée, `couleurs.js` sous Node.js) ;
+    bases neuves, `/aite_pos_restaurant,/aite_resto_messager`, 565 tests
+    (20 nouveaux, dont les parcours `AiteCouleurEnvoiTour`,
+    `AiteCouleurEnvoiAutrePosteTour` et `AiteCouleurEnvoiR29Tour`, ce
+    dernier sauté sur l'Odoo du client qui ne connaît pas R29) : Odoo du
+    client 3 échecs, Odoo récent 4 échecs, les connus (aucun nouveau) ;
+    démonstration 12 tests sans échec sur les deux. Case décochée : tous
+    les parcours d'avant vérifient que le plan n'a aucune couleur d'envoi.
+    Mises à niveau réelles (`-u aite_pos_restaurant`, base de
+    démonstration, caisse ouverte avec la table 5 envoyée deux fois et la
+    table 6 ouverte sans envoi) depuis **bba016e** (0.23 / 0.8) et
+    **d834346** (0.22 / 0.7), sur les deux Odoo : case cochée, registre
+    posé, ligne au bilan ; table 5 → 1, table 6 → 0 ; case décochée puis
+    nouvelle mise à niveau : reste décochée, rien au bilan ; 0 ERROR.
+    Captures (deviceScaleFactor 2, Odoo récent) 600 × 960, 960 × 600,
+    1 280 × 800 : tables à 0 à 7 envois, délai dépassé (cadre noir, durée en
+    blanc sur noir), pastille rouge, groupe, légende entière à l'écran,
+    rien hors de l'écran ; la légende plus longue prend une ligne de plus :
+    le plan rapetisse un peu (échelle 1,000 → 0,975 en 600 × 960, 0,749 →
+    0,712 en 960 × 600, 1,066 → 1,024 en 1 280 × 800). **Non essayé** sur
+    la vraie tablette, la base du client ni Odoo Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

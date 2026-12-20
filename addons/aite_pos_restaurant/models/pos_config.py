@@ -55,6 +55,34 @@ AIDE_DELAI = (
     "client s'il veut l'addition. La durée s'affiche sous le numéro de chaque "
     "table."
 )
+# Avec « Une couleur par envoi », la couleur de la table dit son dernier
+# envoi : le délai se voit à un cadre noir et blanc et à la durée écrite en
+# blanc sur noir.
+AIDE_DELAI_COULEURS = (
+    "Une table ouverte depuis plus de {delai} prend un cadre noir sur le plan, "
+    "et sa durée s'écrit en blanc sur noir, sans que personne ne touche "
+    "l'écran : c'est le moment de demander au client s'il veut l'addition. "
+    "(« Une couleur par envoi » est cochée : la couleur de la table dit son "
+    "dernier envoi, plus l'heure.)"
+)
+
+# Une couleur par envoi (demande du Messager du 19/12/2026 : « Il faut aussi
+# séparer les couleurs. Quand je clique sur J'envoie, la couleur change à
+# chaque fois, pour qu'on sache qu'il y a une nouvelle commande »). Décoché
+# d'office : les autres restaurants gardent vert et orange ; la carte Le
+# Messager le coche une fois.
+AIDE_COULEUR_PAR_ENVOI = (
+    "Coché : sur le plan des tables, chaque « J'envoie » qui fait partir "
+    "quelque chose en cuisine ou au bar change la couleur de la table, sur "
+    "toutes les tablettes : 1er envoi bleu, 2e rose, 3e jaune, 4e vert, 5e "
+    "vermillon, 6e bleu ciel, puis la suite reprend au bleu. Une table ouverte "
+    "sans rien d'envoyé est blanche, au contour en tirets ; une table libre "
+    "reste grise. Rien ne change quand rien n'est parti (« Rien n'est parti »), "
+    "ni pour un bon d'annulation seul. Le délai avant l'addition se voit alors "
+    "à un cadre noir et à la durée écrite en blanc sur noir. Décoché : vert "
+    "(ouverte) et orange (délai), comme avant. S'applique quand la tablette "
+    "est rechargée."
+)
 
 # Garder l'employé identifié (demande du Messager du 19/12/2026 : « pour le
 # code des serveurs et caissières, on doit pouvoir configurer le délai
@@ -141,15 +169,16 @@ AIDE_GROUPES_TABLE = (
 )
 
 
-def phrase_delai(delai):
+def phrase_delai(delai, couleurs=False):
     """La phrase « ce qui va se passer » du délai, avec le nombre réglé
-    (« plus de 1 minute », « plus de 90 minutes »)."""
+    (« plus de 1 minute », « plus de 90 minutes ») ; ``couleurs`` : la
+    caisse a « Une couleur par envoi » (le délai se voit au cadre noir)."""
     try:
         delai = int(delai or 0)
     except (TypeError, ValueError):
         delai = 0
     minutes = "%d minute" % delai if abs(delai) == 1 else "%d minutes" % delai
-    return AIDE_DELAI.format(delai=minutes)
+    return (AIDE_DELAI_COULEURS if couleurs else AIDE_DELAI).format(delai=minutes)
 
 
 NOM_CAISSE = "Restaurant"
@@ -177,6 +206,10 @@ class PosConfig(models.Model):
     aite_refus_epuise = fields.Boolean(
         string="Refuser la vente des produits épuisés", default=True,
         help=AIDE_REFUS_EPUISE)
+    # Une couleur par envoi : lue par la caisse à son chargement, comme le
+    # délai de l'orange ; se change aussi pendant le service.
+    aite_couleur_par_envoi = fields.Boolean(
+        string="Une couleur par envoi", default=False, help=AIDE_COULEUR_PAR_ENVOI)
     # Lu par la caisse à son chargement, comme le délai de l'orange : il se
     # change aussi pendant le service et s'applique au rechargement.
     aite_delai_identification = fields.Integer(

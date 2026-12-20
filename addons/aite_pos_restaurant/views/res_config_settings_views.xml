@@ -43,6 +43,25 @@
                         <field name="pos_aite_phrase_delai" readonly="1"/>
                     </div>
                 </setting>
+                <!-- Une couleur par envoi (demande du Messager du 19/12/2026 :
+                     « quand je clique sur J'envoie, la couleur change à chaque
+                     fois »), juste après le délai : c'est la couleur des tables
+                     du plan. Décochée d'office ; lue au chargement de chaque
+                     tablette. Avec elle, la phrase du délai parle du cadre
+                     noir. -->
+                <setting id="aite_couleur_par_envoi" string="Une couleur par envoi"
+                         invisible="not pos_aite_mode_restaurant"
+                         help="Coché : sur le plan des tables, chaque « J'envoie » qui fait partir quelque chose en cuisine ou au bar change la couleur de la table, sur toutes les tablettes : 1er envoi bleu, 2e rose, 3e jaune, 4e vert, 5e vermillon, 6e bleu ciel, puis la suite reprend au bleu. Ouverte sans rien d'envoyé : blanche, contour en tirets ; libre : grise. Rien ne change quand rien n'est parti, ni pour un bon d'annulation seul. Le délai avant l'addition se voit alors à un cadre noir et à la durée en blanc sur noir. Décoché : vert et orange, comme avant. S'applique quand la tablette est rechargée.">
+                    <field name="pos_aite_couleur_par_envoi"/>
+                    <div class="text-muted mt-1 aite-palette-envois d-flex flex-wrap gap-1" invisible="not pos_aite_couleur_par_envoi">
+                        <span class="badge rounded-1 px-2" style="background-color: #0072B2; color: #fff;">1</span>
+                        <span class="badge rounded-1 px-2" style="background-color: #CC79A7; color: #212529;">2</span>
+                        <span class="badge rounded-1 px-2" style="background-color: #F0E442; color: #212529;">3</span>
+                        <span class="badge rounded-1 px-2" style="background-color: #009E73; color: #212529;">4</span>
+                        <span class="badge rounded-1 px-2" style="background-color: #D55E00; color: #fff;">5</span>
+                        <span class="badge rounded-1 px-2" style="background-color: #56B4E9; color: #212529;">6</span>
+                    </div>
+                </setting>
                 <!-- Garder l'employé identifié (demande du Messager du
                      19/12/2026), juste après le délai de l'orange : un délai
                      de la caisse, en minutes, lu au chargement de chaque

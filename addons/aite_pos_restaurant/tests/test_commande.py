@@ -288,6 +288,7 @@ class TestCommande(RestaurantCommon):
         commande = self._commande_caisse(addition, self.awa, config=temoin)
         self.assertFalse(commande.aite_heure_ouverture)
         self.assertEqual(commande.lines.aite_qte_envoyee, 0)
+        self.assertEqual(commande.aite_numero_envoi, 0, "ni numéro d'envoi (une couleur par envoi)")
         self._commande_caisse(addition, self.carine, etat='paid',
                               payer=temoin.payment_method_ids, config=temoin)
         self.assertEqual(commande.state, 'paid')

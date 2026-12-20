@@ -23,6 +23,15 @@
  * (« ×3 », « ×4 ») dit combien de groupes elle porte ; la pastille rouge
  * d'Odoo (pas encore envoyé) compte aussi les produits des groupes.
  *
+ * Une couleur par envoi (demande du Messager du 19/12/2026 ; réglage de la
+ * caisse, décoché d'office ; utils/couleurs.js) : une table occupée porte
+ * `data-aite-envoi`, 0 (ouverte, rien d'envoyé : blanche, contour en tirets)
+ * ou 1 à 6 (la couleur de son dernier envoi, numéroté par le serveur) ; la
+ * feuille de style pose cette couleur à la place du vert et de l'orange. Le
+ * délai reste dit par `data-aite-alerte` (« orange ») : un cadre noir et
+ * blanc dans la table et la durée en blanc sur noir. Une table libre garde le
+ * gris ; une table liée à une autre prend la couleur de sa table parente.
+ *
  * Le plan à l'échelle de l'écran (18.0.1.0.19, tablette du Messager : 960 ×
  * 600 points en plein écran, un plan dessiné de 1 016 × 621) : Odoo affiche
  * le plan à sa taille, quitte à le faire défiler, et le remplaçait par la
@@ -70,6 +79,7 @@ import { getOrderChanges } from "@point_of_sale/app/models/utils/order_change";
 import { TEXTES } from "@aite_pos_restaurant/utils/messages";
 import { pastilleDesGroupes } from "@aite_pos_restaurant/utils/groupes";
 import { TIC } from "@aite_pos_restaurant/utils/alerte";
+import { couleurEnvoi } from "@aite_pos_restaurant/utils/couleurs";
 import { ECHELLE_MAX, ECHELLE_SANS_DUREE, HAUTEUR_DUREE } from "@aite_pos_restaurant/utils/ecran";
 import {
     causePaysage,
@@ -520,6 +530,16 @@ patch(FloorScreen.prototype, {
         return this.pos.aiteAlerte(this.aiteMinutes(table) ?? 0);
     },
 
+    /** Une couleur par envoi : la couleur de la table (attribut
+     * `data-aite-envoi`), « 0 » à « 6 » pour une table occupée, rien pour
+     * une table libre ou quand la caisse n'a pas le réglage. */
+    aiteEnvoi(table) {
+        if (!this.pos.aiteCouleurParEnvoi || !this.pos.aiteTableOccupee(table)) {
+            return undefined;
+        }
+        return String(couleurEnvoi(this.pos.aiteNumeroEnvoiDeLaTable(table)));
+    },
+
     /** La durée sous le numéro : « 35 min », « 1 h 05 » ; rien pour une
      * table libre. */
     aiteDuree(table) {
@@ -562,7 +582,8 @@ patch(FloorScreen.prototype, {
     get aiteLegende() {
         return TEXTES.legendeParties(
             this.pos.config.aite_delai_alerte,
-            Boolean(this.pos.config.aite_groupes_table)
+            Boolean(this.pos.config.aite_groupes_table),
+            this.pos.aiteCouleurParEnvoi
         );
     },
 });

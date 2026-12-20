@@ -220,6 +220,20 @@ $aite-libre: rgba(0, 0, 0, 0.125);
 $aite-vert: rgb(53, 211, 116);
 $aite-orange: rgb(255, 152, 0);
 
+// Une couleur par envoi (demande du Messager du 19/12/2026 ; réglage de la
+// caisse « Une couleur par envoi » ; floor_screen.js pose `data-aite-envoi`
+// sur chaque table occupée). Six couleurs d'Okabe et Ito, lisibles par les
+// daltoniens, dans l'ordre qui écarte le plus deux couleurs qui se suivent ;
+// mêmes valeurs que utils/couleurs.js et regles.PALETTE_ENVOIS. Le numéro est
+// blanc sur le bleu et le vermillon, foncé sur les autres (contraste de 3,9 à
+// 11,7 pour un texte gras de 13 points au moins). Une table ouverte sans envoi
+// est blanche, au contour en tirets. Le délai (data-aite-alerte « orange ») se
+// voit à un cadre noir puis blanc, dans la table (il ne déborde jamais sur la
+// voisine, à 4 pixels dans les VIP), et à la durée en blanc sur noir.
+$aite-envois: (1, #0072B2, #fff), (2, #CC79A7, #212529), (3, #F0E442, #212529),
+    (4, #009E73, #212529), (5, #D55E00, #fff), (6, #56B4E9, #212529);
+$aite-sans-envoi-bord: #495057;
+
 .floor-screen.aite-mode {
     .table[data-aite-alerte="libre"] {
         background: $aite-libre !important;
@@ -232,6 +246,30 @@ $aite-orange: rgb(255, 152, 0);
     .table[data-aite-alerte="orange"] {
         background: $aite-orange !important;
         border-color: darken($aite-orange, 12%) !important;
+    }
+    // Une couleur par envoi : après le vert et l'orange, qu'elle remplace.
+    @each $rang, $fond, $texte in $aite-envois {
+        .table[data-aite-envoi="#{$rang}"] {
+            background: $fond !important;
+            border-color: darken($fond, 15%) !important;
+            color: $texte !important;
+        }
+    }
+    .table[data-aite-envoi="0"] {
+        background: #fff !important;
+        border-color: $aite-sans-envoi-bord !important;
+        border-style: dashed !important;
+        color: #212529 !important;
+    }
+    .table[data-aite-envoi][data-aite-alerte="orange"] {
+        box-shadow: inset 0 0 0 unquote("max(3px, calc(3px / var(--aite-echelle, 1)))") #000,
+            inset 0 0 0 unquote("max(5px, calc(5px / var(--aite-echelle, 1)))") #fff;
+        .aite-duree {
+            background: #000;
+            color: #fff !important;
+            border-radius: 0.6em;
+            padding: 0.05em 0.4em;
+        }
     }
     // Le numéro de la table, gros (18.0.1.0.17, plan de 63 tables du
     // Messager, 58 depuis 18.0.1.0.5 : des tables larges et basses, de 150 × 41 pixels, se lisent
@@ -542,6 +580,36 @@ $aite-orange: rgb(255, 152, 0);
     .aite-pastille-pastille {
         background: var(--bs-danger, #dc3545);
         border-radius: 50%;
+    }
+    // Une couleur par envoi : la légende montre les six couleurs, numérotées,
+    // le blanc en tirets d'une table sans envoi et le cadre noir du délai.
+    .aite-legende-couleurs {
+        display: inline-flex;
+        gap: 1px;
+        vertical-align: -0.15rem;
+        .aite-pastille {
+            width: 1.05rem;
+            height: 1.05rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            line-height: 1.05rem;
+            text-align: center;
+            vertical-align: 0;
+        }
+    }
+    @each $rang, $fond, $texte in $aite-envois {
+        .aite-pastille-envoi-#{$rang} {
+            background: $fond;
+            color: $texte;
+        }
+    }
+    .aite-pastille-envoi-0 {
+        background: #fff;
+        border: 1px dashed $aite-sans-envoi-bord;
+    }
+    .aite-pastille-cadre {
+        background: #fff;
+        box-shadow: inset 0 0 0 2px #000;
     }
 }
 

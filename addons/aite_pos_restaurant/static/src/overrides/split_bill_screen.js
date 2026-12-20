@@ -7,7 +7,8 @@
  *   ensemble avec les mêmes produits) ; la division est ensuite signalée au
  *   serveur comme un déplacement : ni saisie, ni retrait ;
  * - la part (« 12B ») reçoit l'origine, le groupe (la première addition
- *   divisée), l'heure d'ouverture et « ouverte par » de l'addition divisée, et 0 personne : les personnes restent sur
+ *   divisée), l'heure d'ouverture, « ouverte par » et le numéro d'envoi
+ *   (une couleur par envoi) de l'addition divisée, et 0 personne : les personnes restent sur
  *   l'origine (Odoo lui en retire une) ;
  * - le nom de la part suit la même règle que le nom d'un groupe
  *   (`nomDuGroupeSuivant`) : le nom de l'addition divisée et la lettre qui
@@ -66,6 +67,10 @@ patch(SplitBillScreen.prototype, {
                 aite_groupe_uuid: originalOrder.aite_groupe_uuid || originalOrder.uuid,
                 aite_heure_ouverture: originalOrder.aite_heure_ouverture || false,
                 aite_ouverte_par_id: originalOrder.aite_ouverte_par_id || this.pos.cashier,
+                // Une couleur par envoi : ses produits sont partis avec
+                // l'addition divisée (accepté par le serveur pendant la
+                // division seulement).
+                aite_numero_envoi: originalOrder.aite_numero_envoi || 0,
             });
             newOrder.setCustomerCount(0);
         }

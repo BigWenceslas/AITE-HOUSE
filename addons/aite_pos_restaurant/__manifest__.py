@@ -478,9 +478,47 @@ Les familles de la carte (18.0.1.0.14) :
   static/src/store/pos_store.js, overrides/floor_screen.xml, navbar.xml,
   control_buttons, ticket_screen.js, payment_screen.js ; vue des réglages.
 
-18.0.1.0.24 : une colonne ajoutée (pos.config) et la vue des réglages ;
-redémarrer le service, « -u aite_pos_restaurant », puis recharger la caisse
-sur chaque tablette.
+* une couleur par envoi sur le plan (18.0.1.0.24 ; demande du Messager du
+  19/12/2026 : « Il faut aussi séparer les couleurs. Quand je clique sur
+  J'envoie, la couleur change à chaque fois, pour qu'on sache qu'il y a une
+  nouvelle commande » ; où : sur le plan des tables) : un réglage par
+  caisse, Point de Vente → Configuration → Paramètres, bloc Restaurant,
+  juste après le délai de l'orange : « Une couleur par envoi », décoché
+  d'office (les autres restaurants gardent vert et orange).
+
+  - coché : chaque « J'envoie » qui fait partir quelque chose en cuisine ou
+    au bar (un plat nouveau, une unité de plus) change la couleur de la
+    table sur toutes les tablettes : 1er envoi bleu (#0072B2), 2e rose
+    (#CC79A7), 3e jaune (#F0E442), 4e vert (#009E73), 5e vermillon
+    (#D55E00), 6e bleu ciel (#56B4E9), puis la suite reprend au bleu
+    (couleurs d'Okabe et Ito, distinctes aussi pour les daltoniens ; numéro
+    blanc sur le bleu et le vermillon, foncé ailleurs). Ouverte sans rien
+    d'envoyé : blanche, contour en tirets ; libre ou payée : grise ;
+  - le serveur compte : numéro du dernier envoi de la table
+    (``pos.order.aite_numero_envoi``, écrit par le serveur seul), qui monte
+    quand une synchronisation fait monter la quantité de préparation d'une
+    ligne. Rien ne monte pour « Rien n'est parti » (R29), un double
+    toucher, une reconnexion, un bon d'annulation seul, une note seule, un
+    paiement. Un groupe « 12B » prend le numéro suivant de sa table, la
+    table la couleur de son plus grand numéro ouvert ; « Déplacer ou
+    réunir » : l'addition garde son numéro, une réunion le plus grand des
+    deux ; une part divisée celui de l'addition divisée. Le numéro arrive
+    sur les autres tablettes avec l'addition (synchronisation d'Odoo) et
+    après un rechargement ;
+  - le délai avant l'addition se voit autrement : un cadre noir et blanc
+    dans la table et la durée écrite en blanc sur noir ; la durée reste
+    sous le numéro ; la légende montre les six couleurs, numérotées.
+
+  Code : models/regles.py (envoi_parti, numero_suivant, couleur_envoi,
+  PALETTE_ENVOIS), models/pos_order.py, static/src/utils/couleurs.js,
+  overrides/floor_screen.js et .xml, split_bill_screen.js,
+  store/pos_store.js, scss/restaurant.scss ; vue des réglages ;
+  migrations/18.0.1.0.24 (une addition en cours dont des produits sont déjà
+  partis prend le numéro 1).
+
+18.0.1.0.24 : des colonnes ajoutées (pos.config, pos.order) et la vue des
+réglages ; redémarrer le service, « -u aite_pos_restaurant », puis
+recharger la caisse sur chaque tablette.
 
 Aucune dépendance au socle hôtelier.
 """,
