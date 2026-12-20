@@ -355,9 +355,39 @@ patch(PosStore.prototype, {
     async aitePrendreLaMain() {
         const employe = await this.aiteIdentifier({ titre: TITRES.prendreLaMain });
         if (employe) {
-            this.aiteApresPriseEnMain();
+            this.aiteApresPriseEnMainParLeNom();
         }
         return employe;
+    },
+
+    /** Après une prise de main par le nom (bouton du nom sur le plan, nom de
+     * la barre du haut). Sur le plan, hors « Déplacer ou réunir », avec
+     * « Garder l'employé identifié » au-delà de 0 : la visite finit aussitôt
+     * (`aiteFinDeVisite`) — le nom est gardé, le code tapé est oublié. Sans
+     * cela, le plan restait identifié avec ce code en mémoire, et la
+     * personne suivante qui touchait une table avait, sans code, les droits
+     * de responsable de qui avait pris la main (annuler ce qui est parti,
+     * espèces, remboursement, prix, fermeture). Ailleurs, l'écran affiché
+     * repasse par les contrôles du point de passage
+     * (`aiteApresPriseEnMain`). */
+    aiteApresPriseEnMainParLeNom() {
+        if (
+            this.aiteActif &&
+            this.aitePlanIdentifie &&
+            this.mainScreen.component?.name === "FloorScreen" &&
+            !this.isOrderTransferMode
+        ) {
+            this.aiteFinDeVisite();
+            return;
+        }
+        this.aiteApresPriseEnMain();
+    },
+
+    /** « Mettre sur ardoise » (aite_pos_credit) : comme le mode d'ardoise
+     * de l'écran de paiement, un manager gardé retape son code. Rend vrai si
+     * le geste est permis. */
+    async aiteConfirmerArdoise() {
+        return Boolean(await this.aiteConfirmerResponsable("ardoise", TITRES.ardoise));
     },
 
     /** Le cadenas « Verrouiller » du plan : l'addition en cours est
@@ -1598,19 +1628,31 @@ patch(PosStore.prototype, {
         if (!tete) {
             return [];
         }
+        // Une seule passe sur les additions en mémoire, puis le tri des
+        // seules additions de la table : le plan appelle ceci pour chaque
+        // table à chaque rendu (couleur, durée, groupes), et les additions
+        // payées restent en mémoire pendant le service.
         const rang = (o) => (typeof o.id === "number" ? o.id : Infinity);
-        const ouvertes = this.models["pos.order"]
-            .filter((o) => !o.finalized)
-            .sort((a, b) => rang(a) - rang(b));
-        return [
-            ...ouvertes.filter((o) => o.table_id?.id === tete.id),
-            ...ouvertes.filter(
-                (o) =>
-                    this.aiteEstUnGroupe(o) &&
-                    o.aite_table_groupe_id.id === tete.id &&
-                    (typeof o.id === "number" || o.lines.length > 0)
-            ),
-        ];
+        const siennes = [];
+        const groupes = [];
+        this.models["pos.order"].forEach((o) => {
+            if (o.finalized) {
+                return;
+            }
+            if (o.table_id) {
+                if (o.table_id.id === tete.id) {
+                    siennes.push(o);
+                }
+            } else if (
+                this.aiteEstUnGroupe(o) &&
+                o.aite_table_groupe_id.id === tete.id &&
+                (typeof o.id === "number" || o.lines.length > 0)
+            ) {
+                groupes.push(o);
+            }
+        });
+        const parRang = (a, b) => rang(a) - rang(b);
+        return [...siennes.sort(parRang), ...groupes.sort(parRang)];
     },
 
     /** Occupée sur le plan : la table a son addition (la règle d'Odoo), ou

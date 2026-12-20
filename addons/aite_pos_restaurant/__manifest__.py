@@ -471,7 +471,13 @@ Les familles de la carte (18.0.1.0.14) :
     ardoise et modes « payer plus tard », prix, Backend) : le code est
     redemandé ; les droits d'un serveur restent ceux d'un serveur ;
   - le risque, dit dans l'aide et la phrase du réglage : pendant le délai,
-    un autre employé qui touche la tablette commande sous le nom affiché.
+    un autre employé qui touche la tablette commande sous le nom affiché ;
+  - prendre la main par le nom sur le plan (bouton du nom, nom de la barre
+    du haut) : la personne est gardée aussitôt, son code oublié ; sans
+    cela, le plan restait identifié avec ce code et la personne suivante
+    avait, sans code, ses droits de responsable (contrôle du lot) ;
+  - « Mettre sur ardoise » (aite_pos_credit 18.0.2.0.9) reste proposé au
+    manager gardé et redemande son code, comme le mode d'ardoise.
 
   Code : models/regles.py (minutes_gardees, delai_inactivite,
   geste_de_responsable), static/src/utils/identification.js,
@@ -507,7 +513,11 @@ Les familles de la carte (18.0.1.0.14) :
     après un rechargement ;
   - le délai avant l'addition se voit autrement : un cadre noir et blanc
     dans la table et la durée écrite en blanc sur noir ; la durée reste
-    sous le numéro ; la légende montre les six couleurs, numérotées.
+    sous le numéro ; la légende montre les six couleurs, numérotées ;
+  - le plan lit les additions d'une table en une passe (un seul parcours
+    des additions en mémoire, trié pour la table seule) : la couleur
+    n'alourdit plus le rendu du plan ; « Envoyé : . » vide n'est plus
+    affiché au second toucher de « J'envoie » (Odoo 18 d'avant mars 2025).
 
   Code : models/regles.py (envoi_parti, numero_suivant, couleur_envoi,
   PALETTE_ENVOIS), models/pos_order.py, static/src/utils/couleurs.js,

@@ -204,7 +204,7 @@ tablette revient au plan verrouillé. Le risque, dit par la notification :
 pendant ce temps, un autre employé qui touche la tablette commande sous le
 nom affiché (d'où le cadenas). Les gestes d'un responsable (annuler ce qui
 est parti, espèces, ardoise, remboursement, fermeture) redemandent toujours
-le code.
+le code, y compris après une prise de main par le nom sur le plan.
 
 Une couleur par envoi sur le plan — 18.0.1.0.9
 ----------------------------------------------

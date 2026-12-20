@@ -61,8 +61,16 @@ patch(PaymentScreen.prototype, {
         // AH-02 : même garde que le gabarit (ardoise réservée au manager sur
         // une caisse au service à table contrôlé d'aite_pos_restaurant) ; sur
         // toute autre caisse, rien ne change (comportement d'avant AH-02).
-        if (this.pos.aiteActif && !this.pos.aitePeut("ardoise")) {
-            return;
+        // Un manager gardé sans son code (« Garder l'employé identifié ») le
+        // retape d'abord (`aiteConfirmerArdoise`, aite_pos_restaurant
+        // 18.0.1.0.24 ; avant, `aitePeut` seul).
+        if (this.pos.aiteActif) {
+            const permis = this.pos.aiteConfirmerArdoise
+                ? await this.pos.aiteConfirmerArdoise()
+                : this.pos.aitePeut("ardoise");
+            if (!permis) {
+                return;
+            }
         }
         const partner = order.get_partner
             ? order.get_partner()

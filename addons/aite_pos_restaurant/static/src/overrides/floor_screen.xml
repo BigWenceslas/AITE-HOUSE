@@ -189,7 +189,7 @@
                  t-att-class="{'aite-legende-groupes': pos.config.aite_groupes_table}">
                 <t t-foreach="aiteLegende" t-as="partie" t-key="partie.cle">
                     <t t-if="!partie_first"> · </t>
-                    <span class="aite-legende-partie text-nowrap"><span t-if="partie.pastille" class="aite-groupes fw-bold" t-esc="partie.pastille"/><span t-elif="partie.couleurs" class="aite-legende-couleurs me-1"><t t-foreach="partie.couleurs" t-as="rang" t-key="rang"><span t-attf-class="aite-pastille aite-pastille-envoi-{{rang}}" t-esc="rang"/></t></span><span t-else="" t-attf-class="aite-pastille aite-pastille-{{partie.cle}} me-1"/><t t-esc="partie.texte"/></span>
+                    <span class="aite-legende-partie text-nowrap"><span t-if="partie.pastille" class="aite-groupes fw-bold" t-esc="partie.pastille"/><span t-elif="partie.couleurs" class="aite-legende-couleurs"><t t-foreach="partie.couleurs" t-as="rang" t-key="rang"><span t-attf-class="aite-pastille aite-pastille-envoi-{{rang}}" t-esc="rang"/></t></span><span t-else="" t-attf-class="aite-pastille aite-pastille-{{partie.cle}} me-1"/><t t-esc="partie.texte"/></span>
                 </t>
             </div>
         </xpath>

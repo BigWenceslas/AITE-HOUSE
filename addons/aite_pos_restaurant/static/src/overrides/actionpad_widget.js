@@ -59,7 +59,10 @@ patch(ActionpadWidget.prototype, {
         const nonSortis = [...new Set(this.pos.aiteBonsNonSortis || [])];
         if (nonSortis.length) {
             this.pos.notification.add(TEXTES.envoyeSansBon(compte, nonSortis), { type: "warning" });
-        } else {
+        } else if (compte) {
+            // Rien à dire quand rien n'était à envoyer : un second toucher
+            // de « J'envoie » sur une version d'Odoo 18 antérieure à mars
+            // 2025, qui ne le bloque pas, affichait « Envoyé : . » vide.
             this.pos.notification.add(TEXTES.envoye(compte), { type: "info" });
         }
         this.pos.showScreen("FloorScreen");

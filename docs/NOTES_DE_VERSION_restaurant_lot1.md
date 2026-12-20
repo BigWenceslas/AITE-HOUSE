@@ -2611,9 +2611,9 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
   dessins à la main, un par VIP, le haut de la feuille étant le haut du
   plan). Le premier plan tiré du premier dessin (VIP 1 de 8 tables, VIP 2
   de 11, 53 tables) n'a jamais été livré : la 18.0.1.0.9 pose directement
-  celui des deux dessins. `aite_pos_restaurant`
-  18.0.1.0.23 et `aite_resto_messager_demo` 18.0.1.0.7 inchangés (la
-  démonstration vend aux tables 1 à 10, qui ne bougent pas).
+  celui des deux dessins. Ce changement ne touche ni `aite_pos_restaurant`
+  (18.0.1.0.24 par ailleurs, voir plus bas) ni `aite_resto_messager_demo`
+  18.0.1.0.7 (la démonstration vend aux tables 1 à 10, qui ne bougent pas).
   - **Salle « Salle » : 57 tables** (47 avant) — Hall 1 13, Hall 2 13,
     VIP 1 11, Bridge 4, VIP 2 12, Comptoir 4 :
     - **VIP 1** (200 à 210) : 210 209 208 207 / 206 205 204 (à gauche, au
@@ -2816,7 +2816,9 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     pas les envois, une copie ancienne d'un second poste peut faire
     redescendre la préparation puis la remonter, et compter un envoi de
     trop (même limite que ce qui est parti, voir plus haut) ; le libellé
-    « Délai avant l'orange » reste tel quel quand la case est cochée.
+    « Délai avant l'orange » reste tel quel quand la case est cochée (sa
+    phrase commence alors par « ce délai ne met plus la table à
+    l'orange »).
   - **Vérifié** (20/12/2026) : tests sans Odoo 169, tous passent (dont
     9 nouveaux : règles, palette mesurée, `couleurs.js` sous Node.js) ;
     bases neuves, `/aite_pos_restaurant,/aite_resto_messager`, 565 tests
@@ -2839,6 +2841,73 @@ inchangée (aucune vue ni donnée) : un **redémarrage** suffit.
     le plan rapetisse un peu (échelle 1,000 → 0,975 en 600 × 960, 0,749 →
     0,712 en 960 × 600, 1,066 → 1,024 en 1 280 × 800). **Non essayé** sur
     la vraie tablette, la base du client ni Odoo Enterprise.
+- **Contrôles avant les zips 18.0.1.0.9 (20/12/2026) : corrections** —
+  `aite_pos_restaurant` 18.0.1.0.24, `aite_resto_messager` 18.0.1.0.9
+  (mêmes versions, non livrées) et **`aite_pos_credit` 18.0.2.0.9** (le
+  bouton de l'ardoise ; JavaScript seul, aucune donnée : pris au
+  redémarrage du service, sans mise à niveau). Deux contrôles (logique et
+  sécurité ; écrans et textes) des trois entrées ci-dessus.
+  - **Prise de main par le nom** (sécurité) : un employé qui prenait la
+    main en touchant le nom sur le plan, avec son code, gardait ce code
+    pour les gestes de responsable (annuler ce qui est parti, espèces,
+    remboursement, fermeture, prix, ardoise) jusqu'à sa première table : un
+    manager pouvait laisser derrière lui une tablette où ces gestes
+    passaient sans code. Corrigé : la prise de main sur le plan garde la
+    personne et oublie le code (`aiteApresPriseEnMainParLeNom`) ; ces
+    gestes redemandent le code. Parcours `AiteIdentificationGardeeTour`
+    complété (Fanta prend la main, aucun geste de responsable sans code,
+    l'annulation d'une ligne envoyée demande le code).
+  - **« Mettre sur ardoise »** (bouton d'`aite_pos_credit`) : il lisait le
+    droit sans le code, donc un manager gardé l'avait sans code alors que
+    le mode « Ardoise client » le redemandait. Corrigé : le bouton suit la
+    même règle (`aiteConfirmerArdoise`, code redemandé au manager gardé).
+    Nouveau parcours `AiteIdentificationBoutonArdoiseTour` (test
+    `TestToursArdoiseGardee`, dans `aite_resto_messager`).
+  - **Plan** : les groupes d'une table sont lus en un seul passage, et une
+    seule fois par table pour la couleur (le plan relisait toutes les
+    additions pour chaque table) ; « Envoyé : . » vide ne s'affiche plus
+    sur l'Odoo du client ; espace en trop dans la légende retiré.
+  - **Textes** : phrase du délai (« ce délai ne met plus la table à
+    l'orange ») ; bilan (« Délai avant l'orange », 60 minutes d'office) ;
+    guide (« Bon réflexe », versions de l'en-tête, prise de main) ; notes
+    et feuille de route (versions).
+  - **Non retenus** : pastille rouge à cheval sur le coin de la table en
+    portrait (place d'Odoo, visible, ne touche aucune autre table) ;
+    contraste du numéro sur le vermillon (3,9 en blanc, 4,2 en noir :
+    aucun n'atteint 4,5 ; numéro grand et gras) ; cadre noir serré en
+    960 × 600 et notification qui couvre un instant le nom (passagers) ;
+    « 96 tables » créées pour 97 sur une base neuve : la table 1 posée
+    d'office par Odoo est reprise et replacée, pas créée (le bilan dit
+    juste) ; libellé « Délai avant l'orange » gardé (réglage générique du
+    module, sa phrase le dit).
+  - **Vérifié** (20/12/2026) : tests sans Odoo 169, tous passent ; bases
+    neuves, `/aite_pos_restaurant,/aite_resto_messager`, 566 tests (1
+    nouveau) : Odoo du client 3 échecs, Odoo récent 4 échecs, les connus
+    (aucun nouveau ; les parcours du délai et des couleurs passent).
+    Mises à niveau réelles (`-u aite_pos_restaurant`) de bases de
+    production installées avec **bba016e** (zips 18.0.1.0.8), **d834346**
+    (18.0.1.0.7, fiche de réglages faite, valeurs fictives) et **39390da**
+    (18.0.1.0.6), une journée de ventes encaissées puis caisse fermée,
+    fichier de la société, sur les deux Odoo : 0 ERROR ; « Salle » 57
+    tables, « À emporter » 40 ; délai 5 minutes, case des couleurs
+    cochée ; ventes, paiements et sessions identiques avant et après ;
+    second passage sans aucun changement. Le menu « Poser la carte Le
+    Messager » montre le bilan 18.0.1.0.9 (celui de la première mise à
+    niveau ; une seconde, qui n'a rien à poser, le remplace par le sien).
+    Dossiers remplacés **sans redémarrer** le service (base de bba016e,
+    serveur lancé, « Mettre à niveau » par XML-RPC) : arrêt sur « Le
+    champ "pos_aite_couleur_par_envoi" n'existe pas dans le modèle
+    "res.config.settings" », versions inchangées ; après redémarrage, le
+    même geste réussit (57 tables), sur les deux Odoo : d'où le
+    redémarrage en tête du LISEZMOI. Captures (Odoo récent, base de
+    production mise à niveau depuis d834346, société fictive,
+    deviceScaleFactor 2) : plan « Salle » 600 × 960, 960 × 600,
+    1 280 × 800 (57 tables, aucun chevauchement, rien hors de l'écran),
+    plan aux couleurs d'envoi 0 à 7 avec délai dépassé, groupe, pastille
+    rouge et légende entière, Paramètres, employé identifié (nom et
+    cadenas, table suivante sans code, cadenas qui verrouille), bilan du
+    menu. **Non essayé** sur la base du client, la vraie tablette ni Odoo
+    Enterprise.
 
 ## 3. Le parcours mesuré à l'écran (`AiteParcoursTour`)
 

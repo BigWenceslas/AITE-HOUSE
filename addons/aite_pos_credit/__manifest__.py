@@ -34,12 +34,21 @@ Pas de limite de crédit dans cette version (le caissier peut toujours mettre
 sur ardoise). La limite/blocage et les relances automatiques sont prévues en
 évolution.
 
+Sur une caisse de restaurant au service à table contrôlé
+(``aite_pos_restaurant``), le bouton est réservé au manager. Depuis
+18.0.2.0.9, avec « Garder l'employé identifié » (``aite_pos_restaurant``
+18.0.1.0.24), un manager gardé sur sa tablette sans son code voit toujours le
+bouton, et le toucher redemande son code, comme le mode d'ardoise de l'écran
+de paiement (avant, le bouton disparaissait jusqu'au code suivant). Rien à
+mettre à niveau pour cela : le changement est dans la caisse, pris au
+redémarrage du service.
+
 Compatible Odoo 18 Enterprise.
 """,
     'author': "AITE CONSULTING",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',
-    'version': '18.0.2.0.8',
+    'version': '18.0.2.0.9',
     'license': 'LGPL-3',
 
     'depends': [

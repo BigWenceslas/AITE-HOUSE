@@ -59,11 +59,12 @@ AIDE_DELAI = (
 # envoi : le délai se voit à un cadre noir et blanc et à la durée écrite en
 # blanc sur noir.
 AIDE_DELAI_COULEURS = (
-    "Une table ouverte depuis plus de {delai} prend un cadre noir sur le plan, "
-    "et sa durée s'écrit en blanc sur noir, sans que personne ne touche "
-    "l'écran : c'est le moment de demander au client s'il veut l'addition. "
-    "(« Une couleur par envoi » est cochée : la couleur de la table dit son "
-    "dernier envoi, plus l'heure.)"
+    "« Une couleur par envoi » est cochée : ce délai ne met plus la table à "
+    "l'orange. Une table ouverte depuis plus de {delai} prend un cadre noir "
+    "sur le plan, et sa durée s'écrit en blanc sur noir, sans que personne ne "
+    "touche l'écran : c'est le moment de demander au client s'il veut "
+    "l'addition. La couleur de la table dit son dernier envoi, et non plus "
+    "depuis combien de temps elle est ouverte."
 )
 
 # Une couleur par envoi (demande du Messager du 19/12/2026 : « Il faut aussi

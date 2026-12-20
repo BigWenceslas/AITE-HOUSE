@@ -79,7 +79,7 @@ import { getOrderChanges } from "@point_of_sale/app/models/utils/order_change";
 import { TEXTES } from "@aite_pos_restaurant/utils/messages";
 import { pastilleDesGroupes } from "@aite_pos_restaurant/utils/groupes";
 import { TIC } from "@aite_pos_restaurant/utils/alerte";
-import { couleurEnvoi } from "@aite_pos_restaurant/utils/couleurs";
+import { couleurEnvoi, numeroDeLaTable } from "@aite_pos_restaurant/utils/couleurs";
 import { ECHELLE_MAX, ECHELLE_SANS_DUREE, HAUTEUR_DUREE } from "@aite_pos_restaurant/utils/ecran";
 import {
     causePaysage,
@@ -534,10 +534,16 @@ patch(FloorScreen.prototype, {
      * `data-aite-envoi`), « 0 » à « 6 » pour une table occupée, rien pour
      * une table libre ou quand la caisse n'a pas le réglage. */
     aiteEnvoi(table) {
-        if (!this.pos.aiteCouleurParEnvoi || !this.pos.aiteTableOccupee(table)) {
+        if (!this.pos.aiteCouleurParEnvoi) {
             return undefined;
         }
-        return String(couleurEnvoi(this.pos.aiteNumeroEnvoiDeLaTable(table)));
+        // Les additions de la table, lues une fois : occupée (la règle de
+        // `aiteTableOccupee`) et numéro du dernier envoi.
+        const groupes = this.pos.aiteGroupesDeLaTable(table);
+        if (!this.pos.tableHasOrders(table) && !groupes.some((o) => !o.table_id)) {
+            return undefined;
+        }
+        return String(couleurEnvoi(numeroDeLaTable(groupes.map((o) => o.aite_numero_envoi))));
     },
 
     /** La durée sous le numéro : « 35 min », « 1 h 05 » ; rien pour une

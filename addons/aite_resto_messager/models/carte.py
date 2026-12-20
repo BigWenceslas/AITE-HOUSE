@@ -2887,8 +2887,8 @@ class AiteRestoMessagerCarte(models.AbstractModel):
                  "1er envoi bleu, 2e rose, 3e jaune, 4e vert, 5e vermillon, 6e bleu ciel, puis la "
                  "suite reprend au bleu. Une table ouverte sans rien d'envoyé est blanche au "
                  "contour en tirets, une table libre reste grise. Le vert et l'orange "
-                 "d'avant ne servent plus : une table ouverte depuis plus du délai de la caisse "
-                 "prend un cadre noir et sa durée s'écrit en blanc sur noir. Les tablettes le "
+                 "d'avant ne servent plus : une table ouverte depuis plus longtemps que le délai "
+                 "de la caisse (« Délai avant l'orange », 60 minutes d'office) prend un cadre noir et sa durée s'écrit en blanc sur noir. Les tablettes le "
                  "voient au prochain chargement de la caisse ; une mise à niveau ne change plus "
                  "ce réglage.")
 

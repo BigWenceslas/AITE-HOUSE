@@ -16,6 +16,7 @@ import json
 
 from odoo.tests import TransactionCase, tagged
 
+from odoo.addons.aite_pos_restaurant.tests.test_tours import AiteToursModeCommon
 from odoo.addons.aite_resto_messager.models.carte import (
     DELAI_IDENTIFICATION_MESSAGER, REGISTRE)
 
@@ -102,3 +103,26 @@ class TestGarderLEmployeIdentifie(TransactionCase):
         bilan = self._mettre_a_niveau()
         self.assertEqual(self.caisse.aite_delai_identification, 5)
         self.assertNotIn("n'a pas pu être posée", bilan)
+
+
+@tagged('post_install', '-at_install', 'aite_resto_messager')
+class TestToursArdoiseGardee(AiteToursModeCommon):
+    """« Mettre sur ardoise » (aite_pos_credit, installé avec Le Messager) et
+    « Garder l'employé identifié » : le manager gardé sans son code voit
+    toujours le bouton, et le toucher redemande son code (contrôle du lot
+    18.0.1.0.24 : le bouton disparaissait, alors que l'aide dit que
+    l'ardoise redemande le code)."""
+
+    def test_bouton_ardoise_manager_garde(self):
+        ardoise = self.env['pos.payment.method'].create({
+            'name': "Ardoise client", 'is_aite_credit': True,
+            'company_id': self.env.company.id})
+        self.assertEqual(ardoise.type, 'pay_later')
+        self.pos_config.write({'payment_method_ids': [(4, ardoise.id)],
+                               'aite_delai_identification': 2})
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteIdentificationBoutonArdoiseTour', login='pos_user')
+        # Le code retapé ne met rien sur l'ardoise sans client : rien d'encaissé.
+        self.assertFalse(self.env['pos.order'].search_count([
+            ('config_id', '=', self.pos_config.id),
+            ('state', 'in', ('paid', 'done', 'invoiced'))]))

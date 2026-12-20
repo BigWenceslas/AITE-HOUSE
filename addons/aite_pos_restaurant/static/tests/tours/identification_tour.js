@@ -188,6 +188,8 @@ registry.category("web_tour.tours").add("AiteIdentificationGardeeTour", {
                 content: "le nom de Carine sur le plan",
                 trigger: '.floor-screen .aite-plan-nom:contains("Carine")',
             },
+            // Prise de main sur le plan : Carine est gardée, son code oublié.
+            ...planAvec("Carine"),
             // Elle continue sans code (la table d'Awa : une caissière y va).
             ...tableSansCode("5", "Carine"),
             Chrome.clickPlanButton(),
@@ -228,6 +230,47 @@ registry.category("web_tour.tours").add("AiteIdentificationGardeeTour", {
             Aite.quantiteDeLaLigne("Coca-Cola", 1),
             Chrome.clickPlanButton(),
             ...planAvec("Paul"),
+            // Un manager qui prend la main par le nom sur le plan : gardé
+            // aussitôt, sans son code ; la table suivante s'ouvre sans code,
+            // mais aucun geste de responsable sans le retaper (avant, le plan
+            // gardait ce code : la personne suivante avait ses droits).
+            toucherLeNom(),
+            ...Aite.taperCode("5555"),
+            ...planAvec("Fanta"),
+            Aite.verifier(
+                "Fanta, prise de main sur le plan : aucun geste de responsable sans code",
+                () =>
+                    !posmodel.aitePeut("annuler_envoye") &&
+                    !posmodel.aitePeut("especes") &&
+                    !posmodel.aitePeut("rembourser") &&
+                    !posmodel.aitePeut("fermer_caisse") &&
+                    !posmodel.aitePeut("prix") &&
+                    !posmodel.aitePeut("ardoise") &&
+                    posmodel.employeeIsAdmin === false
+            ),
+            ...tableSansCode("5", "Fanta"),
+            Aite.verifier(
+                "Fanta, table touchée sans code : toujours gardée, sans droit en plus",
+                () =>
+                    posmodel.aiteGardee &&
+                    !posmodel.aiteCodeVisite &&
+                    !posmodel.aitePeut("annuler_envoye") &&
+                    posmodel.aitePeutApresCode("annuler_envoye")
+            ),
+            {
+                content: "la ligne Coca-Cola",
+                trigger: '.order-container .orderline:has(.product-name:contains("Coca-Cola"))',
+                run: "click",
+            },
+            ProductScreen.clickNumpad("⌫"),
+            ProductScreen.clickNumpad("⌫"),
+            ...Aite.popupAnnulation(Aite.titre("annulerProduit", "Coca-Cola", 5)),
+            { content: "annuler ce qui est parti redemande un code", trigger: ".modal .aite-annulation-popup .aite-code-pave" },
+            Aite.retourAnnulation(),
+            Aite.pasDePopupAnnulation(),
+            Aite.quantiteDeLaLigne("Coca-Cola", 1),
+            Chrome.clickPlanButton(),
+            ...planAvec("Fanta"),
             // Un manager gardé : ni prix, ni Backend ; les espèces et le
             // remboursement redemandent son code.
             verrouiller(),
@@ -331,6 +374,39 @@ registry.category("web_tour.tours").add("AiteIdentificationArdoiseTour", {
                     posmodel.get_order().payment_ids.some(
                         (p) => p.payment_method_id.name === "Compte client"
                     ) && posmodel.aitePeut("ardoise") && !posmodel.aiteGardee
+            ),
+        ].flat(),
+});
+
+/** « Mettre sur ardoise » (aite_pos_credit, installé avec Le Messager) : le
+ * manager gardé voit toujours le bouton, et le toucher redemande son code
+ * (avant 18.0.1.0.24, le bouton disparaissait jusqu'au code suivant). Joué
+ * par aite_resto_messager (tests/test_identification.py), qui installe
+ * aite_pos_credit. */
+registry.category("web_tour.tours").add("AiteIdentificationBoutonArdoiseTour", {
+    steps: () =>
+        [
+            FloorScreen.clickTable("5"),
+            ...Aite.taperCode("5555"),
+            ...Aite.personnes("4"),
+            ...Aite.ecranCommande(),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Aite.jEnvoie(),
+            ...planAvec("Fanta"),
+            ...tableSansCode("5", "Fanta"),
+            Aite.jEncaisse(),
+            PaymentScreen.isShown(),
+            Aite.verifier("Fanta gardée : l'ardoise demande le code", () => !posmodel.aitePeut("ardoise")),
+            {
+                content: "« Mettre sur ardoise » est proposé au manager gardé",
+                trigger: ".payment-screen .aite-credit-btn",
+                run: "click",
+            },
+            Aite.titreDeLaFenetre(Aite.titre("ardoise")),
+            ...Aite.taperCode("5555"),
+            Aite.verifier(
+                "le code retapé : Fanta avec son code",
+                () => posmodel.aitePeut("ardoise") && !posmodel.aiteGardee
             ),
         ].flat(),
 });

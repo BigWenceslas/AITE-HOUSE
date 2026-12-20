@@ -16,9 +16,13 @@
              (pos.aiteActif faux, ou absent sans aite_pos_restaurant : pas de
              dépendance), il reste affiché comme avant AH-02, et le toucher sans
              mode « ardoise » affiche l'aide à la configuration (décision
-             d'arbitrage, incrément 4 du restaurant). -->
+             d'arbitrage, incrément 4 du restaurant). Avec « Garder l'employé
+             identifié » (aite_pos_restaurant 18.0.1.0.24), un manager gardé
+             (sans son code) voit le bouton, et le toucher redemande son code,
+             comme le mode d'ardoise (aitePeutApresCode, aiteConfirmerArdoise ;
+             une version plus ancienne d'aite_pos_restaurant n'a que aitePeut). -->
         <xpath expr="//div[hasclass('payment-buttons')]" position="inside">
-            <button t-if="!pos.aiteActif or (pos.aitePeut('ardoise') and _aiteGetCreditMethod())"
+            <button t-if="!pos.aiteActif or ((pos.aitePeutApresCode ? pos.aitePeutApresCode('ardoise') : pos.aitePeut('ardoise')) and _aiteGetCreditMethod())"
                     class="button btn btn-secondary btn-lg py-3 mb-2 w-100 aite-credit-btn"
                     t-on-click="() => this.putOnCredit()">
                 <i class="fa fa-book me-2" role="img" aria-label="Ardoise"
