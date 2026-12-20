@@ -18,4 +18,17 @@
         </field>
     </record>
 
+    <!-- Mode de paiement : « À compter à part à la fermeture » (rapport avant
+         fermeture, 18.0.1.0.26). -->
+    <record id="view_pos_payment_method_form_aite_a_compter" model="ir.ui.view">
+        <field name="name">pos.payment.method.form.aite.a.compter</field>
+        <field name="model">pos.payment.method</field>
+        <field name="inherit_id" ref="point_of_sale.pos_payment_method_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='journal_id']" position="after">
+                <field name="aite_a_compter"/>
+            </xpath>
+        </field>
+    </record>
+
 </odoo>

@@ -18,6 +18,15 @@
     <menuitem id="menu_personnes_tables" name="Personnes et tables" sequence="6"
               parent="point_of_sale.menu_point_rep" action="action_personnes_tables"
               groups="point_of_sale.group_pos_manager"/>
+    <!-- Le rapport avant fermeture (18.0.1.0.26) : pour le manager dans
+         l'analyse du Point de Vente, pour le chef de salle sans caisse dans
+         le menu Restaurant. -->
+    <menuitem id="menu_rapport_fermeture" name="Rapport de fermeture" sequence="7"
+              parent="point_of_sale.menu_point_rep" action="action_aite_rapport_fermeture_choix"
+              groups="point_of_sale.group_pos_manager"/>
+    <menuitem id="menu_restaurant_rapport_fermeture" name="Rapport de fermeture" sequence="20"
+              parent="menu_restaurant_root" action="action_aite_rapport_fermeture_choix"
+              groups="group_lecture_rapports"/>
     <menuitem id="menu_restaurant_motif" name="Motifs d'annulation" sequence="60"
               parent="point_of_sale.menu_point_config_product"
               action="action_restaurant_motif"

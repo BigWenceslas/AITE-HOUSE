@@ -28,6 +28,15 @@ employé ; on n'y ajoute donc rien.
 
 Le chef de salle n'a rien à rédiger : il signe le rapport.
 
+L'attendu des espèces avant la fermeture (18.0.1.0.26) : Odoo calcule
+« Prévu » = paiements en espèces + fond de caisse + ``cash_real_transaction``,
+champ qu'il n'écrit qu'à la clôture. Tant que la session n'est pas fermée,
+les entrées et sorties d'espèces manquaient donc (mesuré : 53 000 annoncés
+pour 48 000 attendus après une entrée de 5 000 et une sortie de 10 000). Pour
+une session pas encore fermée, on ajoute à « Prévu » la somme des lignes du
+relevé de la session (les mouvements faits en caisse ; Odoo n'y écrit rien
+d'autre avant la clôture) : c'est l'attendu de la fenêtre de fermeture.
+
 Limite d'Odoo : dès qu'une session a une vente payée, ``get_sale_details``
 lit les paiements comptables (``account.payment``) ; le compte qui ouvre le
 rapport depuis la gestion doit avoir le droit Facturation (comme le compte de
@@ -48,9 +57,29 @@ class ReportSaleDetails(models.AbstractModel):
             # Rapport par employé de pos_hr : le rapport d'Odoo, tel quel.
             donnees['aite_restaurant'] = False
             return donnees
+        self._aite_attendu_avant_fermeture(donnees)
         donnees.update(self._aite_restaurant(date_start, date_stop, config_ids, session_ids,
                                              **kwargs))
         return donnees
+
+    @api.model
+    def _aite_attendu_avant_fermeture(self, donnees):
+        """« Prévu » des espèces d'une session pas encore fermée : les
+        mouvements d'espèces y sont ajoutés (voir l'en-tête du fichier)."""
+        for paiement in donnees.get('payments') or []:
+            if not paiement.get('cash') or not paiement.get('session') \
+                    or 'final_count' not in paiement:
+                continue
+            session = self.env['pos.session'].sudo().browse(paiement['session']).exists()
+            if not session or session.state == 'closed':
+                continue
+            mouvements = sum(session.statement_line_ids.filtered(
+                lambda ligne: ligne.journal_id.id == paiement.get('journal_id',
+                                                                  ligne.journal_id.id)
+            ).mapped('amount'))
+            paiement['final_count'] += mouvements
+            if 'money_counted' in paiement:
+                paiement['money_difference'] = paiement['money_counted'] - paiement['final_count']
 
     @api.model
     def _aite_quantite_texte(self, quantite):

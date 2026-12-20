@@ -543,9 +543,133 @@ recharger la caisse sur chaque tablette.
 18.0.1.0.25 : feuille de style seule, rien en base ; redémarrer le service,
 « -u aite_pos_restaurant », puis recharger la caisse sur chaque tablette.
 
+* le rapport avant fermeture (18.0.1.0.26 ; demande du Messager du
+  20/12/2026 : « Je veux le rapport complet avant fermeture : paiement,
+  facture ouverte mais pas fermée, bref le flow complet, car il y a eu
+  beaucoup de manquants ») : un seul rapport, rendu par le serveur, qui se
+  lit à l'écran (tablette 600×960, poste) et s'imprime en 80 mm, pour une
+  session ouverte (« AVANT FERMETURE (provisoire) ») comme fermée
+  (titre « Rapport de fermeture », « SESSION FERMÉE ») ; en PDF, une ligne,
+  un point ou les signatures ne sont jamais coupés entre deux pages :
+
+  - en-tête : caisse, session, ouverte par et à, fermée par et à, heure
+    d'édition ; les additions de la tablette pas encore arrivées au serveur
+    (réseau) sont comptées et dites en tête ;
+  - ventes : chiffre d'affaires TTC, tickets, couverts, tables ; chaque mode
+    de la caisse (même à 0) avec son montant et son nombre de paiements :
+    Espèces, « à rapprocher » (Orange Money, Mobile Money, Banque), « à
+    compter à part » (nouvelle case du mode de paiement, cochée sur
+    « Emporté » par aite_resto_messager), Ardoise (« pas d'argent reçu ») ;
+  - espèces : fond, encaissements, monnaie rendue, remboursements, chaque
+    entrée et sortie (heure, motif, qui), ATTENDU DANS LE TIROIR (le même
+    que la fenêtre de fermeture d'Odoo), et après la clôture le compté et
+    l'écart ; les espèces nettes par personne qui encaisse ;
+  - « à compter à part » et « à rapprocher » : l'attendu, et après la
+    clôture le compté et l'écart (« pré-rempli » quand Odoo a recopié
+    l'attendu) ;
+  - additions ouvertes (non payées) : table ou groupe « 12B », serveur,
+    depuis quand, montant, envoyée ou non (et le montant envoyé), paiements
+    déjà saisis ; total, nombre, et celles restées d'une session
+    précédente ;
+  - annulations : chaque ligne du journal (heure, table, produit, quantité,
+    montant, nature, motif, serveur de l'addition, demandée par, autorisée
+    par), totaux par nature ;
+  - remboursements (origine, mode, validé par), remises, prix baissés sous
+    le prix de la carte, produits offerts (prix 0), tickets à 0 ;
+  - ardoise (si aite_pos_credit est installé, sans dépendance) : ce qui a
+    été mis sur ardoise par client, et les règlements d'ardoise saisis dans
+    la gestion pendant la session (hors du tiroir) ;
+  - par serveur : additions payées, montant, montant par mode, additions
+    encore ouvertes ;
+  - session précédente : fermée par et à, compté, écart ; l'écart
+    d'ouverture (fond compté − compté la veille) ;
+  - POINTS À CONTRÔLER, en tête de la seconde partie, triés par gravité
+    puis montant : additions ouvertes (dont envoyées, dont paiements
+    saisis), monnaie rendue sur un mode non-espèces (relue dans
+    l'historique), additions annulées sans envoi, retraits et annulations
+    sans code ni motif, tables annulées à la fermeture, sorties d'espèces
+    (sans motif), écart de comptage, écart d'ouverture, chaque mode à
+    compter à part et à rapprocher, remises et prix baissés, tickets à 0,
+    remboursements, ventes datées d'avant l'ouverture (encaissées sur cette
+    session), règlements d'ardoise en espèces, encaissements hors droits
+    (relus sur « encaissée par » : rien n'est stocké), « aucun écart maximum
+    réglé » ; chacun avec son montant et son nombre ;
+  - signatures du chef de salle et du manager.
+
+  Accès : en caisse, menu ≡ → « Rapport avant fermeture » (toujours, avec
+  ou sans imprimante) et un bouton dans la fenêtre de fermeture (le code de
+  la personne qui ferme sert, sans le retaper) ; le code d'un chef de salle
+  ou du manager (nouveau geste « rapport_fermeture », niveau superviseur),
+  vérifié par le serveur ; « J'imprime le rapport » l'envoie à l'imprimante
+  de tickets, ou à l'impression du navigateur ; hors connexion : « Pas de
+  réseau : le rapport avant fermeture vient du serveur. Réessayez quand le
+  réseau revient. » Gestion : boutons « Rapport avant fermeture » et
+  « Imprimer (80 mm) » sur la fiche de session (manager) ; Point de Vente →
+  Analyse → « Rapport de fermeture » (manager) et Restaurant → « Rapport de
+  fermeture » (profil « Restaurant : lecture des rapports », le chef de
+  salle sans caisse), sessions des sociétés de l'utilisateur ; Imprimer →
+  « Rapport avant fermeture (80 mm) » sur la session. Ces boutons ne passent
+  pas par l'assistant « Configurer l'agencement de votre document » d'Odoo
+  (le rapport a sa propre mise en page). Les heures, règlements d'ardoise
+  compris, sont dans le fuseau de l'utilisateur (sinon celui de la
+  société).
+
+  « Ventes du jour » d'Odoo corrigé : avant la clôture, l'attendu des
+  espèces n'y comptait pas les entrées et sorties (53 000 annoncés pour
+  48 000 dans le tiroir) ; il est maintenant celui de la fenêtre.
+
+  Code : models/controles.py (Python pur : formules et points, testé par
+  tests/restaurant/test_controles_logic.py), models/rapport_fermeture.py,
+  models/report_sale_details.py, models/pos_payment_method.py
+  (aite_a_compter), models/regles.py ; views/rapport_fermeture.xml ;
+  static/src/components/rapport_fermeture_popup, store/pos_store.js,
+  overrides/navbar.xml, closing_popup.xml.
+
+* les additions annulées sans rien d'envoyé sont tracées (18.0.1.0.26 ;
+  décision du Messager du 20/12/2026 : « Tracer aussi l'annulation des
+  additions jamais envoyées ») : des boissons servies sans « J'envoie »
+  (table 12, 5 000), puis l'addition annulée, ne laissaient aucune ligne au
+  journal. Maintenant, le serveur écrit une ligne par produit, nature
+  « Annulée sans envoi », pour toute addition non vide annulée en entier,
+  quel que soit le chemin :
+
+  - « Annuler ces tables » à la fermeture et « Annuler la table » avec la
+    fenêtre d'annulation : le code et le motif de cette fenêtre (aucun
+    geste en plus) ;
+  - « Annuler ces tables » quand aucune table n'a rien d'envoyé (pas de
+    fenêtre) : au nom de la personne dont le code a autorisé la fermeture
+    (« demandée » et « autorisée » par elle) ;
+  - « Annuler la table » ou la corbeille sans rien d'envoyé, une autre
+    tablette, une tablette pas à jour, la gestion (annuler, supprimer) :
+    sans code ni motif, au nom de la personne identifiée, de l'employé de
+    l'addition ou de l'utilisateur Odoo, comme « Annulation sans code ».
+
+  Chaque ligne dit le produit, la quantité, le montant, la table, le
+  serveur de l'addition (nouvelle colonne « Serveur de l'addition »), qui a
+  demandé, le responsable et le motif s'il y en a. La part jamais envoyée
+  d'une addition dont d'autres produits étaient partis est tracée de la
+  même façon. Une addition vide, une réunion de tables (« Déplacer ou
+  réunir »), un produit retiré avant l'envoi ne laissent rien ; rien n'est
+  tracé deux fois (annulation renvoyée, demande rejouée). Restaurant →
+  Annulations : filtre « Sans envoi », colonne « Nature », regroupements
+  par nature et par serveur de l'addition ; « Sans code » ne montre que les
+  retraits et annulations sans code après envoi. Le rapport avant fermeture
+  les montre (rubrique Annulations et point « Additions annulées sans
+  envoi », avec leur montant). Code : models/pos_order.py
+  (_aite_traces_sans_envoi, aite_noter_fermeture_sans_envoi),
+  models/restaurant_annulation.py, store/pos_store.js (aiteAnnulerTables),
+  views/restaurant_annulation_views.xml.
+
+18.0.1.0.26 : des colonnes ajoutées (pos.payment.method, journal des
+annulations), des vues, un rapport et des menus ; redémarrer le service,
+Apps → Mettre à jour la liste, aite_pos_restaurant → Mettre à niveau, puis
+recharger la caisse sur chaque tablette. Les annulations d'avant la mise à
+niveau ne sont pas reprises : une addition annulée avant, sans rien
+d'envoyé, apparaît au rapport comme « Additions annulées sans trace ».
+
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.25',
+    'version': '18.0.1.0.26',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',
@@ -566,6 +690,7 @@ Aucune dépendance au socle hôtelier.
         'views/restaurant_motif_views.xml',
         'views/pos_printer_views.xml',
         'views/report_saledetails.xml',
+        'views/rapport_fermeture.xml',
         'views/restaurant_menus.xml',
     ],
     'assets': {

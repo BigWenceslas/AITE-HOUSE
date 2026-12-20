@@ -88,7 +88,7 @@ essai("les gestes qui redemandent le code, comme regles.geste_de_responsable", (
                      responsablesPython.includes(geste), geste);
     }
     for (const geste of ["annuler_envoye", "especes", "fermer_caisse", "rembourser", "ardoise",
-                         "prix", "creer_produit", "fermer_avec_ecart"]) {
+                         "prix", "creer_produit", "fermer_avec_ecart", "rapport_fermeture"]) {
         assert.equal(gesteDeResponsable(geste, droits, niveaux, responsable), true, geste);
     }
     for (const geste of ["servir", "table_collegue", "encaisser", "rapport_ventes",
@@ -146,7 +146,7 @@ class TestIdentificationPython(unittest.TestCase):
         self.assertEqual(regles.NIVEAU_RESPONSABLE, 'superviseur')
         self.assertEqual(regles.gestes_de_responsable(), [
             'annuler_envoye', 'ardoise', 'creer_produit', 'especes', 'fermer_avec_ecart',
-            'fermer_caisse', 'prix', 'rembourser'])
+            'fermer_caisse', 'prix', 'rapport_fermeture', 'rembourser'])
         self.assertTrue(regles.geste_de_responsable('inconnu'))
         self.assertTrue(regles.geste_de_responsable(None))
         self.assertFalse(regles.geste_de_responsable('encaisser'))

@@ -735,3 +735,20 @@ $aite-sans-envoi-bord: #495057;
         color: var(--bs-danger-text-emphasis, #842029);
     }
 }
+
+// Rapport avant fermeture (18.0.1.0.26) : le HTML du serveur (gabarit
+// rapport_fermeture_contenu, son propre style) à la largeur d'un ticket,
+// centré, qui défile dans la fenêtre (tablette 600×960 comme poste).
+.aite-rapport-fermeture {
+    .aite-rf-ecran {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+        padding: 8px;
+        background: #fff;
+        border: 1px solid #ddd;
+    }
+}
+.aite-rf-ticket {
+    background: #fff;
+}

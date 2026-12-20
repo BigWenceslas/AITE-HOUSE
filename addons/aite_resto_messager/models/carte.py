@@ -2166,6 +2166,20 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         return [(self._nom_affiche(mode), self._cle_du_mode(mode), self._est_l_ardoise(mode))
                 for mode in caisse.payment_method_ids.sorted(lambda m: (m.sequence or 0, m.id))]
 
+    def _marquer_a_compter(self, mode):
+        """« À compter à part à la fermeture » sur le mode Emporté
+        (aite_pos_restaurant 18.0.1.0.26) : le rapport avant fermeture le
+        range sous « À compter à part ». Posé avec le mode (une fois) ; une
+        base déjà posée le reçoit par la migration 18.0.1.0.11. Un échec ne
+        change rien d'autre."""
+        if 'aite_a_compter' not in mode._fields or mode.aite_a_compter:
+            return
+        try:
+            with self.env.cr.savepoint():
+                mode.sudo().write({'aite_a_compter': True})
+        except Exception:  # noqa: BLE001 — la carte ne doit pas être annulée
+            _logger.exception("Carte Le Messager — Emporté « à compter à part »")
+
     def _poser_mode_emporte(self, caisse, deja, modes):
         """Le mode de paiement « Emporté » sur ``caisse`` (demande du client
         du 19/12/2026) : l'argent des ventes à emporter, reçu comme les
@@ -2230,6 +2244,9 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         deja_la = caisse.payment_method_ids.filtered(lambda m: self._cle_du_mode(m) == cle)
         if deja_la:
             mode = deja_la.sorted(lambda m: (m.sequence or 0, m.id))[:1]
+            # Compté à part au rapport avant fermeture (aite_pos_restaurant
+            # 18.0.1.0.26), posé avec le mode, une fois.
+            self._marquer_a_compter(mode)
             res.update(etat='garde', mode=mode, journal=mode.journal_id,
                        especes=bool(mode.is_cash_count or mode.journal_id.type == 'cash'),
                        recus={cle_finie, '%s%d' % (prefixe, mode.id)})
@@ -2302,6 +2319,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             _logger.exception("Carte Le Messager — mode de paiement Emporté")
             res.update(etat='erreur', erreur=erreur, non_repris=[], autres_caisses=[])
             return res
+        self._marquer_a_compter(mode)
         res.update(etat='ajoute', mode=mode, comment=comment, journal=journal,
                    etat_journal=etat_journal, reordonne=bool(rangs),
                    recus={cle_finie, '%s%d' % (prefixe, mode.id)})

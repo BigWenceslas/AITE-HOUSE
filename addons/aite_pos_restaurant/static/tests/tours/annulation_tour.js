@@ -1,7 +1,7 @@
 /* global posmodel, odoo */
 /** Incrément 4 : verrou après envoi, code d'un responsable, motifs
  * (spécification, partie 6.3). AiteAnnulationTour, AiteAnnulerTableTour,
- * AiteDeplacementTour, AiteFermetureTour ; et AiteArdoiseSansModeTour (AH-02 :
+ * AiteDeplacementTour, AiteFermetureTour, AiteFermetureSansEnvoiTour ; et AiteArdoiseSansModeTour (AH-02 :
  * en mode, pas de bouton d'ardoise sans mode « ardoise », même pour le
  * manager) ; AiteMoinsTour (revue de l'incrément 4, constats 1 et 2 : la
  * touche « +/- »). Les vérifications côté serveur sont faites en Python après
@@ -235,6 +235,51 @@ registry.category("web_tour.tours").add("AiteFermetureTour", {
             }),
             // La page se recharge : une nouvelle session, en contrôle
             // d'ouverture (la fenêtre du code s'ouvre d'elle-même).
+            Aite.popupCode(),
+            Aite.titreDeLaFenetre(Aite.titre("ouvrir")),
+        ].flat(),
+});
+
+/** 18.0.1.0.26 (décision du Messager du 20/12/2026 : « Tracer aussi
+ * l'annulation des additions jamais envoyées ») : une table servie sans
+ * « J'envoie », puis « Annuler ces tables » à la fermeture. Aucun produit
+ * envoyé : pas de fenêtre d'annulation (aucun geste en plus) ; le serveur
+ * note les produits « Annulée sans envoi » au nom de Paul, qui ferme
+ * (vérifié en Python). */
+registry.category("web_tour.tours").add("AiteFermetureSansEnvoiTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            ...ouvrir("4", "1111", "2"),
+            ProductScreen.clickDisplayedProduct("Water"),
+            ProductScreen.clickDisplayedProduct("Water"),
+            Chrome.clickPlanButton(),
+            ...Aite.planVerrouille(),
+            Chrome.clickMenuButton(),
+            Aite.entreeDuMenu("Close Register"),
+            ...Aite.taperCode("4444"),
+            {
+                content: "les espèces comptées",
+                trigger: ".modal .close-pos-popup .cash-input input",
+                run: "edit 0",
+            },
+            {
+                content: "« Fermer la caisse »",
+                trigger: ".modal .close-pos-popup button.highlight.btn-primary",
+                run: "click",
+            },
+            Aite.verifier("le message de la table encore ouverte", () => {
+                const corps = [...document.querySelectorAll(".modal .modal-body")].map((b) =>
+                    b.textContent.trim()
+                );
+                const attendu = Aite.texte("tablesOuvertes", 1, "4")();
+                return corps.some((c) => c === attendu) || corps.join(" | ");
+            }),
+            Aite.rechargement({
+                content: "« Annuler ces tables » : rien d'envoyé, pas de fenêtre ; la caisse se ferme",
+                trigger: ".modal:not(.o_inactive_modal) .modal-footer .btn-secondary",
+                run: "click",
+            }),
             Aite.popupCode(),
             Aite.titreDeLaFenetre(Aite.titre("ouvrir")),
         ].flat(),

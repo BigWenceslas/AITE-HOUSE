@@ -4,3 +4,4 @@ access_aite_restaurant_motif_lecture,aite.restaurant.motif lecture,model_aite_re
 access_aite_restaurant_motif_manager,aite.restaurant.motif manager,model_aite_restaurant_motif,point_of_sale.group_pos_manager,1,1,1,0
 access_aite_restaurant_annulation_lecture,aite.restaurant.annulation lecture,model_aite_restaurant_annulation,group_lecture_rapports,1,0,0,0
 access_aite_restaurant_annulation_manager,aite.restaurant.annulation manager,model_aite_restaurant_annulation,point_of_sale.group_pos_manager,1,0,0,0
+access_aite_rapport_fermeture_choix_lecture,aite.rapport.fermeture.choix lecture,model_aite_rapport_fermeture_choix,group_lecture_rapports,1,1,1,0

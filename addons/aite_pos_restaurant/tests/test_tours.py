@@ -605,6 +605,21 @@ class TestToursAnnulation(AiteToursModeCommon):
         self.assertEqual(set(traces.mapped('superieur_nom')), {"Paul"})
         self.assertEqual(set(traces.order_id.mapped('state')), {'cancel'})
 
+    def test_fermeture_sans_envoi(self):
+        """18.0.1.0.26 : « Annuler ces tables » sur une table servie sans
+        « J'envoie » (2 Water) : aucune fenêtre d'annulation, et le journal a
+        « Annulée sans envoi » au nom de Paul, qui ferme (avant : rien)."""
+        session = self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteFermetureSansEnvoiTour', login='pos_user')
+        self.assertEqual(session.state, 'closed')
+        traces = self._journal([('session_id', '=', session.id)])
+        self.assertEqual([(t.produit_nom, t.quantite, t.type_annulation, t.table_nom)
+                          for t in traces], [("Water", 2, 'sans_envoi', "4")])
+        self.assertEqual((traces.serveur_nom, traces.superieur_nom, traces.serveur_addition_nom),
+                         ("Paul", "Paul", "Awa"))
+        self.assertTrue(traces.autorisee)
+        self.assertEqual(traces.order_id.state, 'cancel')
+
     def test_plus_moins(self):
         """Revue de l'incrément 4, constats 1 et 2 : « +/- » ne crée pas de
         ligne négative, et retire d'abord la part pas encore envoyée, comme
@@ -852,6 +867,41 @@ class TestToursRapports(AiteToursModeCommon):
             self.employes["Awa"].id, str(uuid4()), 'produit')
         self.assertNotIn('erreur', reponse)
         self.start_pos_tour('AiteRapportFermetureTour', login='pos_user')
+
+
+@tagged('post_install', '-at_install', 'aite_pos_restaurant')
+class TestToursRapportAvantFermeture(AiteToursModeCommon):
+    """18.0.1.0.26 : le rapport avant fermeture en caisse — menu ≡ (code du
+    chef de salle, celui d'un serveur est refusé), bouton de la fenêtre de
+    fermeture (sans retaper le code), hors connexion (un message). Une table
+    reste ouverte : le rapport la montre."""
+
+    _synchroniser = TestToursRapports._synchroniser
+
+    def _table_ouverte(self):
+        session = self._ouvrir_la_caisse()
+        coca = self.env['product.product'].search([('name', '=', 'Coca-Cola')], limit=1)
+        table_4 = self.env['restaurant.table'].search([
+            ('floor_id.pos_config_ids', 'in', self.pos_config.ids), ('table_number', '=', 4)],
+            limit=1)
+        ouverte, _ligne = self._synchroniser(session, table_4, 2, coca, 1, self.employes["Awa"])
+        self.assertEqual(ouverte.state, 'draft')
+        return session
+
+    def test_rapport_avant_fermeture_par_le_menu(self):
+        session = self._table_ouverte()
+        self.start_pos_tour('AiteRapportFermetureMenuTour', login='pos_user')
+        # Le serveur a gardé la trace de celui qui a sorti le rapport.
+        self.assertTrue(session.message_ids.filtered(
+            lambda m: 'Rapport avant fermeture sorti par' in (m.body or '')))
+
+    def test_rapport_avant_fermeture_depuis_la_fermeture(self):
+        self._table_ouverte()
+        self.start_pos_tour('AiteRapportFermetureFermetureTour', login='pos_user')
+
+    def test_rapport_avant_fermeture_hors_connexion(self):
+        self._table_ouverte()
+        self.start_pos_tour('AiteRapportFermetureHorsLigneTour', login='pos_user')
 
 
 @tagged('post_install', '-at_install', 'aite_pos_restaurant')

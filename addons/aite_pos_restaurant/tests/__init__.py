@@ -12,4 +12,6 @@ from . import test_impression
 from . import test_familles
 from . import test_groupes
 from . import test_couleur_envoi
+from . import test_rapport_fermeture
+from . import test_annulation_sans_envoi
 from . import test_tours

@@ -1,0 +1,463 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Le rapport avant fermeture (18.0.1.0.26 ; demande du Messager du
+         20/12/2026). Un seul gabarit, rapport_fermeture_contenu, à 80 mm :
+         - la caisse reçoit le HTML rendu par le serveur
+           (pos.session.aite_rapport_fermeture), l'affiche et l'imprime comme
+           un ticket ;
+         - la gestion l'affiche (action_rapport_fermeture, écran) ou le sort
+           en PDF de 80 mm de large (action_rapport_fermeture_pdf).
+         Le style est dans le gabarit (tableaux, pas de flex : wkhtmltopdf).
+         Les attributs data-aite servent aux tests. -->
+    <template id="rapport_fermeture_contenu">
+        <div class="aite-rf" t-att-data-aite-etat="r['etat']" t-att-data-aite-session="r['session']">
+            <style>
+                .aite-rf { font-family: Arial, Helvetica, sans-serif; font-size: 12.5px; line-height: 1.3;
+                           color: #000; background: #fff; width: 100%; max-width: 420px; margin: 0 auto;
+                           text-align: left; box-sizing: border-box; }
+                .aite-rf * { box-sizing: border-box; }
+                .aite-rf .aite-rf-titre { font-size: 15px; font-weight: bold; text-align: center;
+                                          text-transform: uppercase; margin: 2px 0; }
+                .aite-rf .aite-rf-centre { text-align: center; }
+                .aite-rf .aite-rf-etat { border: 2px solid #000; text-align: center; font-weight: bold;
+                                         font-size: 14px; padding: 3px; margin: 5px 0; }
+                .aite-rf .aite-rf-alerte { border: 2px solid #000; padding: 3px; margin: 5px 0;
+                                           font-weight: bold; }
+                .aite-rf .aite-rf-rub { font-size: 13px; font-weight: bold; text-transform: uppercase;
+                                        margin: 9px 0 3px; padding-top: 4px; border-top: 1px dashed #000; }
+                .aite-rf table { width: 100%; border-collapse: collapse; }
+                .aite-rf td { padding: 1px 0; vertical-align: top; }
+                .aite-rf td.m { text-align: right; white-space: nowrap; padding-left: 6px; }
+                .aite-rf td.n { text-align: right; white-space: nowrap; padding-left: 4px; width: 2.5em; }
+                .aite-rf tr.fort td { font-weight: bold; }
+                .aite-rf tr.total td { border-top: 1px solid #000; font-weight: bold; }
+                .aite-rf tr.sep td { padding-top: 4px; }
+                .aite-rf .petit { font-size: 11px; }
+                .aite-rf .aite-rf-vide { font-style: italic; }
+                .aite-rf .aite-rf-point { margin: 3px 0 5px; }
+                .aite-rf .aite-rf-signe { margin-top: 14px; }
+                .aite-rf .aite-rf-signe td { padding-top: 18px; }
+                /* PDF : ne pas couper une ligne, un point ou les signatures
+                   entre deux pages. */
+                .aite-rf tr, .aite-rf .aite-rf-point, .aite-rf .aite-rf-signe { page-break-inside: avoid; }
+                @media print { .aite-rf { max-width: none; } }
+            </style>
+
+            <!-- 1. En-tête -->
+            <div class="aite-rf-centre" t-out="r['societe']"/>
+            <div class="aite-rf-titre" t-out="'Rapport de fermeture' if r['etat'] == 'fermee' else 'Rapport avant fermeture'"/>
+            <div class="aite-rf-etat" data-aite="etat" t-out="r['etat_libelle']"/>
+            <table>
+                <tr><td>Caisse</td><td class="m" t-out="r['caisse']"/></tr>
+                <tr><td>Session</td><td class="m" t-out="r['session']"/></tr>
+                <tr><td>Ouverte par</td><td class="m" data-aite="ouverte_par" t-out="r['ouverte_par']"/></tr>
+                <tr><td>Ouverte le</td><td class="m" t-out="r['ouverte_a']"/></tr>
+                <tr t-if="r['fermee_a']"><td>Fermée le</td><td class="m" t-out="r['fermee_a']"/></tr>
+                <tr t-if="r['fermee_par']"><td>Fermée par</td><td class="m" t-out="r['fermee_par']"/></tr>
+                <tr><td>Édité le</td><td class="m" t-out="r['edite_a']"/></tr>
+            </table>
+            <div t-if="r['etat'] in ('avant', 'en_cours')" class="petit">
+                Chiffres provisoires : la caisse est encore ouverte.
+            </div>
+            <div t-if="r['en_attente']" class="aite-rf-alerte" data-aite="en_attente">
+                <t t-out="r['en_attente']"/> addition(s) de cette tablette pas encore enregistrée(s) :
+                elles ne sont pas comptées. Rétablissez le réseau, puis ressortez le rapport.
+            </div>
+
+            <!-- 2. Ventes -->
+            <div class="aite-rf-rub">Ventes</div>
+            <table>
+                <tr class="fort"><td>Chiffre d'affaires TTC</td>
+                    <td class="m" data-aite="ca" t-out="r['argent'](r['ca'])"/></tr>
+                <tr><td>Tickets (additions payées)</td><td class="m" data-aite="tickets" t-out="r['tickets']"/></tr>
+                <tr t-if="r['couverts']"><td>Couverts</td><td class="m" data-aite="couverts" t-out="r['couverts']"/></tr>
+                <tr t-if="r['tables']"><td>Tables</td><td class="m" t-out="r['tables']"/></tr>
+                <tr t-if="r['remboursements']"><td>dont remboursements</td>
+                    <td class="m" t-out="r['argent'](r['remboursements_total'])"/></tr>
+            </table>
+
+            <!-- 3. Par mode de paiement -->
+            <div class="aite-rf-rub">Par mode de paiement</div>
+            <table>
+                <tr t-foreach="r['modes']" t-as="mode" t-att-data-aite-mode="mode['nom']">
+                    <td><t t-out="mode['nom']"/>
+                        <span t-if="mode['nature'] == 'ardoise'" class="petit"> (pas d'argent reçu)</span>
+                        <span t-if="mode['nature'] == 'a_compter'" class="petit"> (à compter à part)</span>
+                    </td>
+                    <td class="n" t-out="mode['nombre']"/>
+                    <td class="m" t-out="r['argent'](mode['montant'])"/>
+                </tr>
+                <tr class="total"><td>Total</td><td class="n"/>
+                    <td class="m" t-out="r['argent'](r['ca'])"/></tr>
+                <tr><td>dont argent reçu</td><td class="n"/>
+                    <td class="m" data-aite="encaisse" t-out="r['argent'](r['encaisse'])"/></tr>
+            </table>
+
+            <!-- 13. Points à contrôler, en tête : ce qui explique souvent un manquant -->
+            <div class="aite-rf-rub">Points à contrôler</div>
+            <div t-if="not r['points']" class="aite-rf-vide">Rien à signaler.</div>
+            <div t-foreach="r['points']" t-as="point" class="aite-rf-point"
+                 t-att-data-aite-point="point['cle']">
+                <table>
+                    <tr class="fort">
+                        <td><t t-if="point['gravite'] == 'manque'">! </t><t t-out="point['titre']"/></td>
+                        <td class="m"><t t-if="point['montant']" t-out="r['argent'](point['montant'])"/></td>
+                    </tr>
+                </table>
+                <div class="petit" t-out="point['detail']"/>
+            </div>
+
+            <!-- 4. Espèces -->
+            <t t-set="cash" t-value="r['cash']"/>
+            <t t-if="cash['actif']">
+                <div class="aite-rf-rub">Espèces<t t-if="(cash['nom'] or '').strip().lower() != 'espèces'"> (<t t-out="cash['nom']"/>)</t></div>
+                <table>
+                    <tr><td>Fond de caisse (ouverture)</td><td class="m" data-aite="fond" t-out="r['argent'](cash['fond'])"/></tr>
+                    <tr><td>+ Encaissements en espèces</td><td class="m" data-aite="encaissements" t-out="r['argent'](cash['encaissements'])"/></tr>
+                    <tr><td>− Monnaie rendue</td><td class="m" data-aite="monnaie" t-out="r['argent'](cash['monnaie'])"/></tr>
+                    <tr t-if="cash['remboursements']"><td>− Remboursés en espèces</td>
+                        <td class="m" t-out="r['argent'](cash['remboursements'])"/></tr>
+                    <tr><td>± Entrées et sorties</td><td class="m" data-aite="mouvements" t-out="r['argent'](cash['total_mouvements'])"/></tr>
+                    <tr class="total"><td>ATTENDU DANS LE TIROIR</td>
+                        <td class="m" data-aite="attendu" t-out="r['argent'](cash['attendu'])"/></tr>
+                    <t t-if="cash['compte'] is not False">
+                        <tr class="fort"><td>Compté à la fermeture</td>
+                            <td class="m" data-aite="compte" t-out="r['argent'](cash['compte'])"/></tr>
+                        <tr class="fort"><td>Écart (compté − attendu)</td>
+                            <td class="m" data-aite="ecart" t-out="r['argent'](cash['ecart'])"/></tr>
+                        <tr t-if="cash['ecart_odoo'] is not False" class="petit"><td>Écart enregistré par Odoo</td>
+                            <td class="m" t-out="r['argent'](cash['ecart_odoo'])"/></tr>
+                    </t>
+                    <tr t-else=""><td colspan="2" class="petit">À comparer au comptage du tiroir.</td></tr>
+                </table>
+                <t t-if="cash['mouvements']">
+                    <div class="petit" style="margin-top:4px; font-weight:bold;">Entrées et sorties d'espèces</div>
+                    <table>
+                        <tr t-foreach="cash['mouvements']" t-as="mouvement" class="aite-rf-mouvement">
+                            <td><t t-out="mouvement['heure']"/> <t t-out="mouvement['sens']"/> —
+                                <t t-out="mouvement['motif'] or 'SANS MOTIF'"/>
+                                <div class="petit" t-out="mouvement['employe']"/></td>
+                            <td class="m" t-out="r['argent'](mouvement['montant'])"/>
+                        </tr>
+                    </table>
+                </t>
+                <t t-if="cash['par_encaisseur']">
+                    <div class="petit" style="margin-top:4px; font-weight:bold;">Espèces nettes par personne qui encaisse</div>
+                    <table>
+                        <tr t-foreach="cash['par_encaisseur']" t-as="ligne">
+                            <td t-out="ligne['nom']"/><td class="m" t-out="r['argent'](ligne['montant'])"/>
+                        </tr>
+                    </table>
+                </t>
+                <div t-if="not cash['controle']" class="petit">
+                    Cette caisse ne fait pas le contrôle des espèces (ni fond ni comptage dans Odoo).
+                </div>
+            </t>
+
+            <!-- 5. À compter à part (Emporté) et à rapprocher -->
+            <t t-if="r['a_compter']">
+                <div class="aite-rf-rub">À compter à part</div>
+                <table>
+                    <t t-foreach="r['a_compter']" t-as="mode">
+                        <tr class="fort" t-att-data-aite-a-compter="mode['nom']"><td>Attendu <t t-out="mode['nom']"/></td>
+                            <td class="m" t-out="r['argent'](mode['montant'])"/></tr>
+                        <t t-if="mode['compte'] is not False">
+                            <tr><td>Compté</td><td class="m" t-out="r['argent'](mode['compte'])"/></tr>
+                            <tr><td>Écart<span t-if="mode['pre_rempli']" class="petit"> (pré-rempli, peut-être non compté)</span></td>
+                                <td class="m" t-out="r['argent'](mode['ecart'])"/></tr>
+                        </t>
+                    </t>
+                </table>
+                <div class="petit">Cet argent n'est pas dans le tiroir des espèces : le compter à part.</div>
+            </t>
+            <t t-if="[m for m in r['a_rapprocher'] if m['montant'] or m['compte']]">
+                <div class="aite-rf-rub">À rapprocher d'un relevé</div>
+                <table>
+                    <t t-foreach="r['a_rapprocher']" t-as="mode">
+                        <tr t-if="mode['montant'] or mode['compte']">
+                            <td><t t-out="mode['nom']"/>
+                                <div t-if="mode['compte'] is not False" class="petit">
+                                    compté <t t-out="r['argent'](mode['compte'])"/>, écart
+                                    <t t-out="r['argent'](mode['ecart'])"/>
+                                    <t t-if="mode['pre_rempli']"> (pré-rempli)</t></div></td>
+                            <td class="n" t-out="mode['nombre']"/>
+                            <td class="m" t-out="r['argent'](mode['montant'])"/>
+                        </tr>
+                    </t>
+                </table>
+                <div class="petit">Comparer au relevé du téléphone, du terminal ou de la banque.</div>
+            </t>
+
+            <!-- 6. Additions ouvertes -->
+            <div class="aite-rf-rub">Additions ouvertes (non payées)</div>
+            <div t-if="not r['ouvertes']" class="aite-rf-vide" data-aite="ouvertes_vide">Aucune.</div>
+            <table t-if="r['ouvertes']">
+                <t t-foreach="r['ouvertes']" t-as="add">
+                    <tr class="aite-rf-ouverte sep" t-att-data-aite-table="add['table']">
+                        <td><b>Table <t t-out="add['table']"/></b> — <t t-out="add['serveur']"/>
+                            <div class="petit">depuis <t t-out="add['depuis']"/> (<t t-out="add['duree']"/>)
+                                — <t t-if="add['envoyee']">envoyée (<t t-out="r['argent'](add['montant_envoye'])"/>)</t>
+                                <t t-else="">rien d'envoyé</t>
+                                <t t-if="add['paye']"> — déjà saisi : <t t-out="r['argent'](add['paye'])"/></t></div></td>
+                        <td class="m" t-out="r['argent'](add['montant'])"/>
+                    </tr>
+                </t>
+                <tr class="total"><td><t t-out="len(r['ouvertes'])"/> addition(s), dont <t t-out="r['ouvertes_envoyees']"/> envoyée(s)</td>
+                    <td class="m" data-aite="ouvertes_total" t-out="r['argent'](r['ouvertes_total'])"/></tr>
+            </table>
+            <t t-if="r['precedentes']">
+                <div class="petit" style="margin-top:4px; font-weight:bold;">Restées d'une session précédente</div>
+                <table>
+                    <tr t-foreach="r['precedentes']" t-as="add">
+                        <td>Table <t t-out="add['table']"/> — <t t-out="add['serveur']"/>
+                            <span class="petit">(<t t-out="add['session']"/>)</span></td>
+                        <td class="m" t-out="r['argent'](add['montant'])"/>
+                    </tr>
+                </table>
+            </t>
+
+            <!-- 7. Annulations : après envoi, et les additions annulées sans
+                 rien d'envoyé (« Annulée sans envoi », 18.0.1.0.26) -->
+            <div class="aite-rf-rub">Annulations</div>
+            <div t-if="not r['annulations']" class="aite-rf-vide">Aucune.</div>
+            <table t-if="r['annulations']">
+                <tr t-foreach="r['annulations']" t-as="ann" class="aite-rf-annulation sep"
+                    t-att-data-aite-nature="ann['type']">
+                    <td><t t-out="ann['heure']"/> Table <t t-out="ann['table']"/> · <t t-out="ann['quantite']"/>
+                        <t t-out="ann['produit']"/>
+                        <div class="petit"><t t-out="ann['nature']"/>
+                            <t t-if="ann['motif']"> — <t t-out="ann['motif']"/></t></div>
+                        <div t-if="ann['serveur']" class="petit">addition de <t t-out="ann['serveur']"/></div>
+                        <div class="petit">demandée par <t t-out="ann['demandee_par'] or '—'"/>,
+                            autorisée par <t t-out="ann['autorisee_par'] or 'personne (sans code)'"/></div></td>
+                    <td class="m" t-out="r['argent'](ann['montant'])"/>
+                </tr>
+                <tr t-foreach="r['annulations_par_nature']" t-as="nat" class="petit">
+                    <td><t t-out="nat['nature']"/> (<t t-out="nat['nombre']"/>)</td>
+                    <td class="m" t-out="r['argent'](nat['montant'])"/>
+                </tr>
+                <tr class="total"><td>Total annulé</td>
+                    <td class="m" data-aite="annulations_total" t-out="r['argent'](r['annulations_total'])"/></tr>
+            </table>
+
+            <!-- 8. Remboursements -->
+            <t t-if="r['remboursements']">
+                <div class="aite-rf-rub">Remboursements</div>
+                <table>
+                    <tr t-foreach="r['remboursements']" t-as="remb">
+                        <td><t t-out="remb['ref']"/>
+                            <div class="petit">de <t t-out="remb['origine'] or '—'"/> ; <t t-out="remb['modes']"/> ;
+                                validé par <t t-out="remb['par'] or '—'"/></div></td>
+                        <td class="m" t-out="r['argent'](remb['montant'])"/>
+                    </tr>
+                </table>
+            </t>
+
+            <!-- 9. Remises, prix baissés, offerts, tickets à 0 -->
+            <t t-if="r['remises'] or r['prix_baisses'] or r['offerts'] or r['tickets_zero']">
+                <div class="aite-rf-rub">Remises, prix changés, offerts</div>
+                <table>
+                    <tr t-foreach="r['remises'] + r['prix_baisses'] + r['offerts']" t-as="lig">
+                        <td>Table <t t-out="lig['table']"/> · <t t-out="lig['quantite']"/> <t t-out="lig['produit']"/>
+                            <div class="petit"><t t-out="lig['detail']"/> ; encaissée par <t t-out="lig['par'] or '—'"/></div></td>
+                        <td class="m" t-out="r['argent'](lig['montant'])"/>
+                    </tr>
+                    <tr t-foreach="r['tickets_zero']" t-as="tic">
+                        <td colspan="2">Ticket à 0 : <t t-out="tic['ref']"/> (table <t t-out="tic['table']"/>)</td>
+                    </tr>
+                </table>
+            </t>
+
+            <!-- Détail des autres points -->
+            <t t-if="r['monnaies'] or r['sans_trace'] or r['avant_ouverture']">
+                <div class="aite-rf-rub">Détail des contrôles</div>
+                <table>
+                    <tr t-foreach="r['monnaies']" t-as="mon" class="aite-rf-monnaie">
+                        <td>Monnaie hors espèces : table <t t-out="mon['table']"/> <span class="petit">(<t t-out="mon['ref']"/>)</span></td>
+                        <td class="m" t-out="r['argent'](mon['montant'])"/>
+                    </tr>
+                    <tr t-foreach="r['sans_trace']" t-as="st">
+                        <td>Annulée sans trace : table <t t-out="st['table']"/> <span class="petit">(<t t-out="st['ref']"/>)</span></td>
+                        <td class="m" t-out="r['argent'](st['montant'])"/>
+                    </tr>
+                    <tr t-foreach="r['avant_ouverture']" t-as="av">
+                        <td>Datée d'avant l'ouverture : <t t-out="av['ref']"/> <span class="petit">(<t t-out="av['date']"/>)</span></td>
+                        <td class="m" t-out="r['argent'](av['montant'])"/>
+                    </tr>
+                </table>
+            </t>
+
+            <!-- 10. Ardoise (aite_pos_credit) -->
+            <t t-if="r['ardoise']">
+                <t t-set="ard" t-value="r['ardoise']"/>
+                <div class="aite-rf-rub">Ardoise</div>
+                <div t-if="not ard['ardoises'] and not ard['reglements']" class="aite-rf-vide">Rien aujourd'hui.</div>
+                <table t-if="ard['ardoises']">
+                    <tr t-foreach="ard['ardoises']" t-as="a">
+                        <td>Mis sur ardoise : <t t-out="a['client']"/> <span class="petit">(<t t-out="a['addition']"/>)</span></td>
+                        <td class="m" t-out="r['argent'](a['montant'])"/>
+                    </tr>
+                    <tr class="total"><td>Total mis sur ardoise</td>
+                        <td class="m" data-aite="ardoises_total" t-out="r['argent'](ard['total_ardoises'])"/></tr>
+                </table>
+                <table t-if="ard['reglements']">
+                    <tr t-foreach="ard['reglements']" t-as="reg" class="sep">
+                        <td>Règlement reçu : <t t-out="reg['client']"/>
+                            <div class="petit"><t t-out="reg['moyen']"/> ; saisi par <t t-out="reg['par']"/> à <t t-out="reg['heure']"/></div></td>
+                        <td class="m" t-out="r['argent'](reg['montant'])"/>
+                    </tr>
+                    <tr class="total"><td>Total des règlements</td>
+                        <td class="m" data-aite="reglements_total" t-out="r['argent'](ard['total_reglements'])"/></tr>
+                </table>
+                <div t-if="ard['reglements']" class="petit">Règlements saisis dans la gestion, hors du tiroir de la caisse.</div>
+            </t>
+
+            <!-- 11. Par serveur -->
+            <div class="aite-rf-rub">Par serveur</div>
+            <div t-if="not r['par_serveur']" class="aite-rf-vide">Aucune addition.</div>
+            <table t-if="r['par_serveur']">
+                <t t-foreach="r['par_serveur']" t-as="serv">
+                    <tr class="fort sep" t-att-data-aite-serveur="serv['nom']">
+                        <td><t t-out="serv['nom']"/> — <t t-out="serv['additions']"/> payée(s)</td>
+                        <td class="m" t-out="r['argent'](serv['montant'])"/></tr>
+                    <tr t-foreach="serv['modes']" t-as="sm" class="petit">
+                        <td>   <t t-out="sm['nom']"/></td><td class="m" t-out="r['argent'](sm['montant'])"/></tr>
+                    <tr t-if="serv['ouvertes']" class="petit">
+                        <td>   encore ouvertes : <t t-out="serv['ouvertes']"/></td>
+                        <td class="m" t-out="r['argent'](serv['ouvertes_montant'])"/></tr>
+                </t>
+            </table>
+
+            <!-- 12. Session précédente -->
+            <t t-if="r['precedente']">
+                <t t-set="prec" t-value="r['precedente']"/>
+                <div class="aite-rf-rub">Session précédente</div>
+                <table>
+                    <tr><td>Session</td><td class="m" t-out="prec['nom']"/></tr>
+                    <tr><td>Fermée le</td><td class="m" t-out="prec['fermee_le']"/></tr>
+                    <tr t-if="prec['fermee_par']"><td>Fermée par</td><td class="m" t-out="prec['fermee_par']"/></tr>
+                    <tr><td>Compté à la fermeture</td><td class="m" t-out="r['argent'](prec['compte'])"/></tr>
+                    <tr><td>Écart<t t-if="prec['gravite']"> (<t t-out="prec['gravite']"/>)</t></td>
+                        <td class="m" data-aite="ecart_precedent" t-out="r['argent'](prec['ecart'])"/></tr>
+                    <tr t-if="r['ecart_ouverture']" class="fort"><td>Écart à l'ouverture (fond − compté la veille)</td>
+                        <td class="m" data-aite="ecart_ouverture" t-out="r['argent'](r['ecart_ouverture'])"/></tr>
+                </table>
+            </t>
+
+            <!-- 14. Signatures -->
+            <table class="aite-rf-signe">
+                <tr><td>Chef de salle : ______________________</td></tr>
+                <tr><td>Manager : ___________________________</td></tr>
+            </table>
+        </div>
+    </template>
+
+    <!-- La gestion : une page par session, dans le cadre des rapports d'Odoo. -->
+    <template id="rapport_fermeture">
+        <t t-call="web.html_container">
+            <t t-foreach="rapports" t-as="r">
+                <t t-call="web.basic_layout">
+                    <div class="page">
+                        <t t-call="aite_pos_restaurant.rapport_fermeture_contenu"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- 80 mm de large (imprimante de tickets) ; une page longue, coupée au
+         besoin. -->
+    <record id="paperformat_rapport_fermeture" model="report.paperformat">
+        <field name="name">Ticket 80 mm (rapport avant fermeture)</field>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">600</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">3</field>
+        <field name="margin_bottom">3</field>
+        <field name="margin_left">3</field>
+        <field name="margin_right">3</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="disable_shrinking" eval="True"/>
+        <field name="dpi">96</field>
+    </record>
+
+    <record id="action_rapport_fermeture" model="ir.actions.report">
+        <field name="name">Rapport avant fermeture (écran)</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-html</field>
+        <field name="report_name">aite_pos_restaurant.rapport_fermeture</field>
+        <field name="report_file">aite_pos_restaurant.rapport_fermeture</field>
+        <field name="print_report_name">'Rapport avant fermeture - %s' % (object.name or '').replace('/', '-')</field>
+        <field name="groups_id" eval="[(4, ref('aite_pos_restaurant.group_lecture_rapports'))]"/>
+    </record>
+
+    <record id="action_rapport_fermeture_pdf" model="ir.actions.report">
+        <field name="name">Rapport avant fermeture (80 mm)</field>
+        <field name="model">pos.session</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">aite_pos_restaurant.rapport_fermeture</field>
+        <field name="report_file">aite_pos_restaurant.rapport_fermeture</field>
+        <field name="paperformat_id" ref="paperformat_rapport_fermeture"/>
+        <field name="print_report_name">'Rapport avant fermeture - %s' % (object.name or '').replace('/', '-')</field>
+        <field name="binding_model_id" ref="point_of_sale.model_pos_session"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('aite_pos_restaurant.group_lecture_rapports'))]"/>
+    </record>
+
+    <!-- Fiche de session : deux boutons (manager). -->
+    <record id="view_pos_session_form_aite_rapport_fermeture" model="ir.ui.view">
+        <field name="name">pos.session.form.aite.rapport.fermeture</field>
+        <field name="model">pos.session</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_aite_rapport_fermeture" type="object"
+                        string="Rapport avant fermeture" icon="fa-list-alt"
+                        title="Le flux complet de la session : ventes, modes de paiement, espèces attendues, additions ouvertes, annulations, points à contrôler"
+                        groups="point_of_sale.group_pos_manager"/>
+                <button name="action_aite_rapport_fermeture_pdf" type="object"
+                        string="Imprimer (80 mm)" icon="fa-print"
+                        title="Le rapport avant fermeture en PDF de 80 mm de large (imprimante de tickets)"
+                        groups="point_of_sale.group_pos_manager"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Choisir la session : Point de Vente → Analyse et Restaurant. -->
+    <record id="view_aite_rapport_fermeture_choix" model="ir.ui.view">
+        <field name="name">aite.rapport.fermeture.choix.form</field>
+        <field name="model">aite.rapport.fermeture.choix</field>
+        <field name="arch" type="xml">
+            <form string="Rapport de fermeture">
+                <p>
+                    Choisissez la session : celles encore ouvertes viennent en premier.
+                    Le rapport dit tout le flux de la session (ventes, modes de paiement,
+                    espèces attendues dans le tiroir, additions encore ouvertes,
+                    annulations, ardoises, par serveur) et liste les points à contrôler
+                    avant de fermer la caisse. Il se lit à l'écran ou s'imprime en 80 mm.
+                </p>
+                <group>
+                    <field name="session"/>
+                </group>
+                <footer>
+                    <button name="action_voir" type="object" string="Voir le rapport"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button name="action_imprimer" type="object" string="Imprimer (80 mm)"
+                            class="btn-secondary" data-hotkey="w"/>
+                    <button string="Fermer" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_aite_rapport_fermeture_choix" model="ir.actions.act_window">
+        <field name="name">Rapport de fermeture</field>
+        <field name="res_model">aite.rapport.fermeture.choix</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

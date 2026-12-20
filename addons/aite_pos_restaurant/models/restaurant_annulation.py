@@ -12,6 +12,18 @@ Une ligne par produit annulé, écrite par le serveur seul, en ``sudo()`` :
   code » (une addition qui porte encore des produits envoyés, annulée sans la
   fenêtre d'annulation).
 
+Les additions annulées sans rien d'envoyé (18.0.1.0.26 ; décision du
+Messager du 20/12/2026 : « Tracer aussi l'annulation des additions jamais
+envoyées ») : une boisson servie sans « J'envoie », puis l'addition annulée
+(« Annuler ces tables » à la fermeture, « Annuler la table », la corbeille
+des commandes, une autre tablette, la gestion), ne laissait aucune ligne. Le
+serveur écrit maintenant une ligne « Annulée sans envoi » par produit de toute
+addition non vide annulée en entier, pour la part qui n'était pas partie
+(``pos.order._aite_traces_sans_envoi``) : avec le code et le motif de la
+fenêtre d'annulation quand il y en a une (table, fermeture), sinon sans
+code. Une addition vide (aucun produit) ne laisse rien ; une réunion de
+tables non plus.
+
 Les noms sont recopiés (table, produit, employés, motif) : la trace ne change
 pas si l'on renomme quelqu'un ou un produit, et le lecteur des rapports (le
 chef de salle, profil « Restaurant : lecture des rapports ») n'a besoin
@@ -28,7 +40,10 @@ TYPES_ANNULATION = [
     ('fermeture', "Table annulée à la fermeture"),
     ('retrait_sans_code', "Retrait sans code"),
     ('annulation_sans_code', "Annulation sans code"),
+    ('sans_envoi', "Annulée sans envoi"),  # 18.0.1.0.26
 ]
+# Ce qui a été retiré sans le code d'un responsable (filtre « Sans code »).
+NATURES_SANS_CODE = ('retrait_sans_code', 'annulation_sans_code')
 
 
 class RestaurantAnnulation(models.Model):
@@ -62,6 +77,10 @@ class RestaurantAnnulation(models.Model):
                               help="La personne identifiée sur le poste au moment de "
                                    "l'annulation (pour une trace sans code : l'employé de "
                                    "l'addition, ou le compte Odoo s'il vient de la gestion).")
+    serveur_addition_nom = fields.Char(
+        "Serveur de l'addition", readonly=True,
+        help="Le serveur qui a ouvert l'addition (« ouverte par »), recopié à "
+             "l'annulation (18.0.1.0.26). Vide pour une ligne plus ancienne.")
     superieur_id = fields.Many2one('hr.employee', "Responsable", readonly=True,
                                    ondelete='set null')
     superieur_nom = fields.Char("Autorisée par", readonly=True,

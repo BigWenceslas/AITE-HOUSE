@@ -156,6 +156,21 @@ fois suivante, la règle ci-dessous.
 Toutes les familles visibles sur la tablette (« Plat chaud » caché,
 20/12/2026) : aite_pos_restaurant 18.0.1.0.25.
 
+Le rapport avant fermeture — 18.0.1.0.11
+----------------------------------------
+
+Demande du client du 20/12/2026 (« Je veux le rapport complet avant
+fermeture […] car il y a eu beaucoup de manquants ») et sa décision du même
+jour (« Tracer aussi l'annulation des additions jamais envoyées ») : tout est
+dans aite_pos_restaurant 18.0.1.0.26 (rapport avant fermeture en caisse et
+dans la gestion, additions annulées sans envoi au journal des annulations),
+à livrer avec cette version. Ici, seulement : le mode « Emporté » est coché
+« À compter à part à la fermeture » (le rapport le range à part des
+espèces, « argent à compter à part ») — à la pose du mode, et une fois à la
+mise à niveau vers 18.0.1.0.11 pour un Emporté déjà posé par le module
+(migrations/18.0.1.0.11 ; décoché ensuite par le client, il le reste).
+Mise à niveau : aite_pos_restaurant → Mettre à niveau (ce module suit).
+
 Ensuite (models/plan_prix.py) : un produit déjà
 posé prend le prix du menu SEULEMENT si son prix est encore l'un des anciens
 prix posés par le module (« prix_precedents » du produit dans la carte) ; un
@@ -744,7 +759,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.10',
+    'version': '18.0.1.0.11',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",

@@ -42,6 +42,7 @@ ATTENDU = {
     'annuler_envoye':    (False, False, True, True),
     'especes':           (False, False, True, True),
     'fermer_caisse':     (False, False, True, True),
+    'rapport_fermeture': (False, False, True, True),
     'fermer_avec_ecart': (False, False, False, True),
     'rembourser':        (False, False, False, True),
     'ardoise':           (False, False, False, True),

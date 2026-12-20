@@ -43,12 +43,21 @@ de paiement (avant, le bouton disparaissait jusqu'au code suivant). Rien à
 mettre à niveau pour cela : le changement est dans la caisse, pris au
 redémarrage du service.
 
+L'ardoise d'une session (18.0.2.0.10) : ``pos.session.aite_ardoises_de_la_session``
+rend ce qui a été mis sur ardoise par les additions de la session (client,
+addition, montant) et les règlements d'ardoise saisis dans la gestion
+pendant qu'elle était ouverte (client, montant, moyen, saisi par, heure ;
+total en espèces à part, car cet argent n'entre pas dans l'attendu du tiroir
+de la caisse). Le « Rapport avant fermeture » d'``aite_pos_restaurant``
+18.0.1.0.26 l'appelle s'il existe (aucune dépendance entre les deux
+modules). Rien en base : redémarrer le service et mettre à niveau.
+
 Compatible Odoo 18 Enterprise.
 """,
     'author': "AITE CONSULTING",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',
-    'version': '18.0.2.0.9',
+    'version': '18.0.2.0.10',
     'license': 'LGPL-3',
 
     'depends': [

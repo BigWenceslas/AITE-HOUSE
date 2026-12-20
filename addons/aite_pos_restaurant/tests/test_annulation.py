@@ -331,9 +331,18 @@ class TestAnnulation(RestaurantCommon):
         castel = addition.ajouter(self.castel, 2)
         poulet = addition.ajouter(self.poulet, 1)
         addition.envoyer()
-        addition.ajouter(self.castel, 1)  # saisie, pas envoyée : ni code ni trace
+        # Saisie, pas envoyée : ni code ; tracée « Annulée sans envoi »
+        # seulement si l'addition entière est annulée (18.0.1.0.26).
+        addition.ajouter(self.castel, 1)
         commande = self._commande_caisse(addition, self.awa)
         return addition, commande, castel, poulet
+
+    def _apres_envoi(self, traces):
+        """Les traces de ce qui était parti (sans « Annulée sans envoi »)."""
+        return traces.filtered(lambda t: t.type_annulation != 'sans_envoi')
+
+    def _sans_envoi(self, traces):
+        return traces.filtered(lambda t: t.type_annulation == 'sans_envoi')
 
     def test_annulation_de_l_addition_sans_autorisation(self):
         """« Annuler » d'Odoo sans notre fenêtre (copie de poste en retard,
@@ -343,9 +352,15 @@ class TestAnnulation(RestaurantCommon):
         _addition, commande, _castel, _poulet = self._table_deux_produits()
         commande.with_user(self.compte_caisse).action_pos_order_cancel()
         self.assertEqual(commande.state, 'cancel')
-        traces = self._journal(commande)
+        tout = self._journal(commande)
+        traces = self._apres_envoi(tout)
         self.assertEqual(sorted(traces.mapped('produit_nom')), ["Castel", "Poulet DG"])
         self.assertEqual(set(traces.mapped('type_annulation')), {'annulation_sans_code'})
+        # La Castel jamais envoyée : « Annulée sans envoi », sans code.
+        sans_envoi = self._sans_envoi(tout)
+        self.assertEqual([(t.produit_nom, t.quantite, t.montant, t.serveur_nom,
+                           t.serveur_addition_nom, t.autorisee) for t in sans_envoi],
+                         [("Castel", 1, 1000, "Awa", "Awa", False)])
         self.assertFalse(any(traces.mapped('autorisee')))
         self.assertEqual(sorted(traces.mapped('quantite')), [1, 2])
         self.assertEqual(sum(traces.mapped('montant')), 2 * 1000 + 6500)
@@ -353,7 +368,7 @@ class TestAnnulation(RestaurantCommon):
         # La caisse renvoie l'annulation à chaque synchronisation (liste
         # d'attente d'Odoo) : rien de plus.
         commande.with_user(self.compte_caisse).action_pos_order_cancel()
-        self.assertEqual(len(self._journal(commande)), 2)
+        self.assertEqual(len(self._journal(commande)), 3)
 
     def test_annulation_depuis_la_gestion(self):
         """Revue de l'incrément 4, constat 3 : « Cancel Order » de la gestion
@@ -364,7 +379,7 @@ class TestAnnulation(RestaurantCommon):
         self.assertEqual(commande.employee_id, self.awa, "le cas réel : l'employé est posé")
         commande.with_user(self.compte_manager).action_pos_order_cancel()
         traces = self._journal(commande)
-        self.assertEqual(len(traces), 2)
+        self.assertEqual(len(traces), 3, "2 produits partis, 1 jamais envoyé")
         self.assertEqual(set(traces.mapped('serveur_nom')), {"Manager du restaurant"})
         self.assertFalse(traces.serveur_id, "aucun employé n'est accusé")
 
@@ -376,13 +391,18 @@ class TestAnnulation(RestaurantCommon):
         self.assertEqual(commande.lines.mapped('aite_qte_envoyee'), [0, 0, 0])
         commande.with_user(self.compte_caisse).action_pos_order_cancel()
         self.assertEqual(commande.state, 'cancel')
-        traces = self._journal(commande)
+        tout = self._journal(commande)
+        traces = self._apres_envoi(tout)
         self.assertEqual(set(traces.mapped('type_annulation')), {'table'})
-        self.assertEqual(sorted(traces.mapped('quantite')), [1, 2],
-                         "seul ce qui est parti : la Castel saisie après n'est pas tracée")
-        self.assertTrue(all(traces.mapped('autorisee')))
-        self.assertEqual(set(traces.mapped('superieur_nom')), {"Paul"})
-        self.assertEqual(set(traces.mapped('motif_nom')), {"Client parti"})
+        self.assertEqual(sorted(traces.mapped('quantite')), [1, 2])
+        # La Castel saisie après l'envoi : « Annulée sans envoi », avec le
+        # même code et le même motif, une seule fois (l'annulation d'Odoo qui
+        # suit ne la retrace pas).
+        sans_envoi = self._sans_envoi(tout)
+        self.assertEqual(sans_envoi.mapped('quantite'), [1])
+        self.assertTrue(all(tout.mapped('autorisee')))
+        self.assertEqual(set(tout.mapped('superieur_nom')), {"Paul"})
+        self.assertEqual(set(tout.mapped('motif_nom')), {"Client parti"})
 
     def test_tables_annulees_a_la_fermeture(self):
         _addition, table_12, _castel, _poulet = self._table_deux_produits()
@@ -397,11 +417,14 @@ class TestAnnulation(RestaurantCommon):
                                   demandeur=self.paul, nature='fermeture')
         self.assertNotIn('erreur', reponse)
         commandes.with_user(self.compte_caisse).action_pos_order_cancel()
-        traces = self._journal()
+        tout = self._journal()
+        traces = self._apres_envoi(tout)
         self.assertEqual(len(traces), 3)
         self.assertEqual(set(traces.mapped('type_annulation')), {'fermeture'})
-        self.assertEqual(set(traces.mapped('serveur_nom')), {"Paul"})
-        self.assertEqual(traces.order_id, table_12 | table_7)
+        self.assertEqual(set(tout.mapped('serveur_nom')), {"Paul"})
+        self.assertEqual(tout.order_id, table_12 | table_7, "l'addition vide : rien")
+        self.assertEqual([(t.produit_nom, t.quantite, t.motif_nom) for t in self._sans_envoi(tout)],
+                         [("Castel", 1, "Client parti")])
 
     def test_fusion_n_est_pas_une_annulation(self):
         """« Déplacer ou réunir » vers une table occupée : la caisse marque
@@ -428,8 +451,9 @@ class TestAnnulation(RestaurantCommon):
         commande = commande.exists()
         self.assertTrue(not commande or commande.state == 'cancel')
         traces = self.Annulation.search([('order_ref', '=', _addition.record.pos_reference)])
-        self.assertEqual(len(traces), 2)
-        self.assertEqual(set(traces.mapped('type_annulation')), {'annulation_sans_code'})
+        self.assertEqual(len(traces), 3)
+        self.assertEqual(set(traces.mapped('type_annulation')),
+                         {'annulation_sans_code', 'sans_envoi'})
 
     def test_suppression_d_une_addition_envoyee(self):
         """Une addition en cours supprimée depuis la gestion : la trace est
@@ -439,8 +463,9 @@ class TestAnnulation(RestaurantCommon):
         commande.with_user(self.compte_manager).unlink()
         self.env.invalidate_all()
         traces = self.Annulation.search([('order_ref', '=', reference)])
-        self.assertEqual(len(traces), 2)
-        self.assertEqual(set(traces.mapped('type_annulation')), {'annulation_sans_code'})
+        self.assertEqual(len(traces), 3)
+        self.assertEqual(set(traces.mapped('type_annulation')),
+                         {'annulation_sans_code', 'sans_envoi'})
         self.assertFalse(traces.order_id, "la trace survit à la suppression de l'addition")
 
     def test_ecriture_et_suppression_directes(self):
@@ -623,7 +648,7 @@ class TestAnnulation(RestaurantCommon):
                     active_id=commande.id).run()
                 self.assertEqual(commande.state, 'cancel')
                 traces = self._journal(commande)
-                self.assertEqual(len(traces), 2)
+                self.assertEqual(len(traces), 3)
                 self.assertEqual(set(traces.mapped('serveur_nom')), {compte.name})
                 self.assertFalse(traces.serveur_id)
 

@@ -41,6 +41,18 @@ Incrément 4 — annuler ce qui est parti (T9, T14, partie 4.2) :
   (« Annulation sans code ») — sauf l'addition absorbée par une réunion,
   marquée par la caisse (``aite_marquer_fusion``).
 
+18.0.1.0.26 (décision du Messager du 20/12/2026 : « Tracer aussi
+l'annulation des additions jamais envoyées ») : toute addition non vide
+annulée en entier laisse aussi une ligne « Annulée sans envoi » par produit
+pour la part qui n'était pas partie (``_aite_traces_sans_envoi``), quel que
+soit le chemin : la fenêtre d'annulation d'une table ou « Annuler ces
+tables » (avec son code et son motif), la fermeture sans rien d'envoyé
+(``aite_noter_fermeture_sans_envoi`` : la personne qui ferme), la corbeille
+ou « Annuler la table » sans envoi, une autre tablette, la gestion (sans
+code, au nom de l'auteur, comme « Annulation sans code »). Écrit par le
+serveur dans ``write`` et ``unlink`` : fiable même si la tablette n'est pas à
+jour. Une quantité déjà tracée « sans envoi » ne l'est pas deux fois.
+
 Hors du service à table contrôlé, rien de tout cela : la caisse n'est pas
 touchée.
 
@@ -101,6 +113,9 @@ CHAMPS_FIGES = ('aite_ouverte_par_id', 'aite_origine_uuid', 'aite_groupe_uuid',
 ETATS_REGLES = ('paid', 'done', 'invoiced')
 PRECISION = 6
 NATURES_AUTORISEES = ('produit', 'table', 'fermeture')
+# Les natures d'une addition annulée en entier (la part envoyée et la part
+# jamais envoyée) : ce qui est déjà au journal n'est pas retracé.
+NATURES_ADDITION = ('table', 'fermeture', 'annulation_sans_code', 'sans_envoi')
 
 
 class PosOrder(models.Model):
@@ -404,6 +419,17 @@ class PosOrder(models.Model):
             _logger.info("Restaurant : heure d'ouverture illisible ignorée (%r).", valeur)
             return False
 
+    def _aite_hors_droits(self, employe):
+        """Vrai si ``employe`` encaisse sans le droit « encaisser », ou
+        rembourse sans le droit « rembourser » (même règle que les notes).
+        Lu par le rapport avant fermeture (18.0.1.0.26) sur « encaissée
+        par » : rien n'est stocké, au niveau actuel de l'employé."""
+        if not employe:
+            return False
+        niveau = employe.sudo().aite_niveau_caisse
+        return not regles.autorise(niveau, 'encaisser') or (
+            self._aite_est_un_remboursement() and not regles.autorise(niveau, 'rembourser'))
+
     def _aite_notes_d_encaissement(self, employe, personnes):
         """Ce qui est encaissé hors des droits n'est pas refusé (la
         synchronisation ne doit jamais échouer) : c'est noté."""
@@ -641,6 +667,7 @@ class PosOrder(models.Model):
             'montant': devise.round(quantite * prix),
             'serveur_id': serveur.id if serveur else False,
             'serveur_nom': serveur_nom or (serveur.name if serveur else False),
+            'serveur_addition_nom': self._aite_serveur_de_l_addition().name or False,
             'superieur_id': superieur.id if superieur else False,
             'superieur_nom': superieur.name if superieur else False,
             'motif_id': motif.id if motif else False,
@@ -651,6 +678,81 @@ class PosOrder(models.Model):
             'ligne_uuid': uuid,
             'demande_uuid': demande or False,
         }
+
+    def _aite_serveur_de_l_addition(self):
+        """Le serveur de l'addition : « ouverte par », à défaut l'employé
+        (lu en ``sudo()`` : le compte de la caisse ne lit pas les employés)."""
+        self.ensure_one()
+        return (self.aite_ouverte_par_id or self.employee_id).sudo()
+
+    def _aite_traces_sans_envoi(self, serveur=None, serveur_nom=None, superieur=None,
+                                motif=None, commentaire=False, demande=False):
+        """Les lignes « Annulée sans envoi » des additions ``self``, annulées
+        en entier (18.0.1.0.26) : pour chaque produit vendu (quantité
+        positive), la part qui n'est pas partie en cuisine ou au bar
+        (quantité − ``aite_qte_envoyee``), moins ce qui est déjà au journal
+        pour cette ligne au titre de l'annulation de l'addition entière
+        (``NATURES_ADDITION`` : la fenêtre d'annulation a écrit la part
+        envoyée et la part non envoyée et baissé le verrou, puis
+        l'annulation d'Odoo arrive). Une addition vide, réunie à une
+        autre (``aite_fusionnee``), déjà réglée ou annulée, ou d'une caisse
+        hors service à table : rien. Rend les valeurs à créer (ne crée rien).
+        ``demande`` : la clé de la fenêtre d'annulation, suffixée (une même
+        ligne peut avoir sa part envoyée et sa part non envoyée)."""
+        commandes = self.filtered(
+            lambda c: c.state == 'draft' and not c.aite_fusionnee and c.config_id
+            and c.config_id._aite_actif())
+        if not commandes:
+            return []
+        deja = {}
+        for trace in self.env['aite.restaurant.annulation'].sudo().search([
+                ('order_id', 'in', commandes.ids),
+                ('type_annulation', 'in', NATURES_ADDITION)]):
+            cle = (trace.order_id.id, trace.ligne_uuid)
+            deja[cle] = deja.get(cle, 0.0) + trace.quantite
+        valeurs = []
+        for commande in commandes:
+            auteur, nom = (serveur, serveur_nom) if (serveur or serveur_nom) \
+                else commande._aite_auteur_de_trace()
+            for ligne in commande.lines:
+                if float_compare(ligne.qty, 0.0, precision_digits=PRECISION) <= 0:
+                    continue
+                reste = ligne.qty - max(ligne.aite_qte_envoyee, 0.0) \
+                    - deja.get((commande.id, ligne.uuid), 0.0)
+                if float_compare(reste, 0.0, precision_digits=PRECISION) <= 0:
+                    continue
+                valeurs.append(commande._aite_valeurs_annulation(
+                    ligne.uuid, ligne.product_id, ligne.full_product_name,
+                    commande._aite_prix_ttc(ligne), reste, 'sans_envoi',
+                    serveur=auteur or None, serveur_nom=nom, superieur=superieur,
+                    motif=motif, commentaire=commentaire,
+                    demande=('%s:sans-envoi' % demande) if demande else False))
+        return valeurs
+
+    @api.model
+    def aite_noter_fermeture_sans_envoi(self, order_ids):
+        """Requête de la caisse, à la fermeture, juste avant « Annuler ces
+        tables » quand aucune de ces additions ne porte de produit envoyé (pas
+        de fenêtre d'annulation, donc ni code ni motif) : leurs produits sont
+        notés « Annulée sans envoi » au nom de la personne dont le code vient
+        d'autoriser la fermeture (``aite_autorisation_id`` de la session,
+        vérifié par le serveur), « demandée » et « autorisée » par elle.
+        Sans fermeture autorisée sur la session : rien (l'annulation d'Odoo
+        qui suit écrit alors la trace sans code). Rend le nombre de lignes."""
+        identifiants = [i for i in (order_ids or []) if isinstance(i, int)]
+        commandes = self.browse(identifiants).exists().filtered(
+            lambda c: c.state == 'draft' and c.config_id._aite_actif())
+        valeurs = []
+        for session in commandes.session_id:
+            session = session.sudo()
+            responsable = session.aite_autorisation_id
+            if not responsable or session.state not in ('opened', 'closing_control'):
+                continue
+            valeurs += commandes.filtered(lambda c, s=session: c.session_id == s) \
+                ._aite_traces_sans_envoi(serveur=responsable, superieur=responsable)
+        if valeurs:
+            self.env['aite.restaurant.annulation'].sudo().create(valeurs)
+        return len(valeurs)
 
     def _aite_tracer_retrait(self, ligne, retrait, prix):
         """Une ligne envoyée baissée directement (hors synchronisation) :
@@ -665,7 +767,8 @@ class PosOrder(models.Model):
         """Une addition en cours qui porte encore des produits envoyés,
         annulée sans la fenêtre d'annulation (sans autorisation de table ni
         réunion) : une ligne « Annulation sans code » par produit, et le
-        verrou retombe. Jamais d'erreur : la synchronisation du poste, qui
+        verrou retombe ; la part jamais envoyée de chaque produit, « Annulée
+        sans envoi » (18.0.1.0.26). Jamais d'erreur : la synchronisation du poste, qui
         renvoie cette annulation à chaque fois, resterait bloquée.
         Demandée par : depuis la caisse, la personne identifiée ou l'employé
         de l'addition ; depuis la gestion, l'utilisateur Odoo
@@ -675,6 +778,9 @@ class PosOrder(models.Model):
             if (commande.state != 'draft' or commande.aite_fusionnee
                     or not commande.config_id or not commande.config_id._aite_actif()):
                 continue
+            # La part jamais envoyée (18.0.1.0.26), avant que le verrou ne
+            # retombe : « Annulée sans envoi », au même auteur.
+            traces += commande._aite_traces_sans_envoi()
             lignes = commande.lines.filtered(lambda ligne: ligne.aite_qte_envoyee > 0)
             if not lignes:
                 continue
@@ -827,6 +933,11 @@ class PosOrder(models.Model):
         if demandeur and demandeur.company_id and demandeur.company_id != config.company_id:
             demandeur = self.env['hr.employee']
         traces = []
+        if nature != 'produit':
+            # La table entière : la part jamais envoyée aussi (18.0.1.0.26),
+            # avec le même code et le même motif, avant le verrou.
+            traces += commandes._aite_traces_sans_envoi(
+                serveur=demandeur or None, superieur=employe, motif=motif, commentaire=precision, demande=demande_uuid)
         for ligne, quantite in a_annuler:
             commande = ligne.order_id
             traces.append(commande._aite_valeurs_annulation(

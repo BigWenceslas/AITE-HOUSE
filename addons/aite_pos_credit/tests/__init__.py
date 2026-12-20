@@ -11,3 +11,4 @@ from . import test_js_utils
 from . import test_migration
 from . import test_tours
 from . import test_releve
+from . import test_session

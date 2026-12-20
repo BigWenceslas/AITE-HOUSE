@@ -34,6 +34,16 @@
                 t-att-class="this.ui.isSmall ? 'w-100' : 'btn-lg'" t-on-click="() => this.cashMove()"
                 t-esc="aiteTextes.especes"/>
         </xpath>
+        <!-- Rapport avant fermeture (18.0.1.0.26) : à côté de « Ventes du
+             jour », avec le code de la personne qui ferme. -->
+        <xpath expr="//button[@t-on-click='downloadSalesReport']" position="before">
+            <button t-if="pos.aiteActif" class="button icon btn btn-secondary aite-rf-bouton"
+                t-att-class="this.ui.isSmall ? 'w-100' : 'btn-lg'"
+                t-on-click="() => this.pos.aiteRapportFermeture({ depuisFermeture: true })">
+                <i class="fa fa-list-alt me-1" role="img" aria-label="Rapport" title="Rapport"/>
+                <t t-esc="aiteTextes.rapportAvantFermeture"/>
+            </button>
+        </xpath>
     </t>
 
 </templates>

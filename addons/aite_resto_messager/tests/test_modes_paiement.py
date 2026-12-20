@@ -29,7 +29,9 @@ Voici les différents mode de paiement ») — aite_resto_messager 18.0.1.0.6.
   l'ordre du client est gardé ; au contrôle de fermeture, il a sa ligne et
   son comptage, à part des espèces.
 """
+import importlib.util
 import json
+import os
 
 from odoo.tests import TransactionCase, tagged
 
@@ -613,6 +615,53 @@ class TestModesPaiement(TransactionCase):
             self.assertNotIn("Emporté", bilan)
         self.assertEqual(self.Methodes.search_count(
             [('company_id', '=', self.company.id), ('name', '=', "Emporté")]), 1)
+
+    # ------------------------------------------------------------------
+    # « À compter à part » (18.0.1.0.11, rapport avant fermeture de
+    # aite_pos_restaurant 18.0.1.0.26)
+    # ------------------------------------------------------------------
+
+    def _migration_0111(self):
+        chemin = os.path.join(os.path.dirname(os.path.dirname(__file__)),
+                              'migrations', '18.0.1.0.11', 'post-migrate.py')
+        spec = importlib.util.spec_from_file_location('aite_messager_migration_0111', chemin)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.env.flush_all()
+        module.migrate(self.env.cr, '18.0.1.0.10')
+        self.env.invalidate_all()
+
+    def test_emporte_a_compter_a_part(self):
+        """Posé par le module (base neuve ou mise à niveau depuis 0106) :
+        Emporté est « à compter à part » ; les autres modes ne le sont pas.
+        Décoché par le client, une nouvelle pose ne le recoche pas."""
+        emporte = self._mode("Emporté")
+        self.assertTrue(emporte.aite_a_compter)
+        self.assertFalse((self._modes() - emporte).filtered('aite_a_compter'))
+        self._revenir_a_0106()
+        self._mettre_a_niveau()
+        emporte = self._mode("Emporté")
+        self.assertTrue(emporte.aite_a_compter, "posé par la mise à niveau : à compter à part")
+        emporte.aite_a_compter = False
+        self._mettre_a_niveau()
+        self.assertFalse(emporte.aite_a_compter, "le choix du client reste")
+
+    def test_emporte_a_compter_migration_0111(self):
+        """Une base 18.0.1.0.10 (Emporté déjà posé, sans la case) : la
+        migration coche la case du mode posé, même caisse ouverte, et
+        seulement celui-là."""
+        emporte = self._mode("Emporté")
+        self._modes().write({'aite_a_compter': False})
+        session = self._ouvrir_session()
+        self._migration_0111()
+        self.assertTrue(emporte.aite_a_compter)
+        self.assertFalse((self._modes() - emporte).filtered('aite_a_compter'))
+        self.assertNotEqual(session.state, 'closed')
+        # Sans registre (base sans la pose) : rien.
+        emporte.aite_a_compter = False
+        self._ecrire_registre(set())
+        self._migration_0111()
+        self.assertFalse(emporte.aite_a_compter)
 
     def test_emporte_caisse_ouverte_attend(self):
         self._revenir_a_0106()

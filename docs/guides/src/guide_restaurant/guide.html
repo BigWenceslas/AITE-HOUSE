@@ -67,7 +67,7 @@
 <table class="t droits">
   <tr><th>Geste</th><th class="c">Serveur</th><th class="c">Caissière</th><th class="c">Chef de salle ou superviseur</th><th class="c">Manager</th></tr>
   <tr><td>Ouvrir <b>ses</b> tables, commander, envoyer, imprimer l'addition, changer le nombre de personnes, diviser, déplacer ou réunir ses tables</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
-  <tr><td>Retirer un produit pas encore envoyé (sans code, sans trace)</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
+  <tr><td>Retirer un produit pas encore envoyé (sans code, sans trace ; l'addition annulée en entière, elle, laisse une trace « Annulée sans envoi »)</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
   <tr><td>Toucher la table d'un collègue</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
   <tr><td>Ouvrir la caisse le matin</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
   <tr><td>Encaisser</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
@@ -76,6 +76,7 @@
   <tr><td>Annuler ce qui est parti : un produit, une table, les tables encore ouvertes à la fermeture</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
   <tr><td>Entrée ou sortie d'espèces</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
   <tr><td>Fermer la caisse</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
+  <tr><td>Sortir le rapport avant fermeture (menu ≡ ou fenêtre de fermeture)</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td><td class="c oui">oui</td></tr>
   <tr><td>Fermer quand l'écart de caisse dépasse le maximum (s'il est réglé)</td><td class="c non">non</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td></tr>
   <tr><td>Rembourser une addition payée</td><td class="c non">non</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td></tr>
   <tr><td>« Mettre sur ardoise »</td><td class="c non">non</td><td class="c non">non</td><td class="c non">non</td><td class="c oui">oui</td></tr>
@@ -353,7 +354,7 @@
 </figure>
 
 <div class="encadre"><p><span class="titre">Bon réflexe —</span> la table d'un collègue est refusée (« Table 4 : c'est la table de Brice. Seuls Brice, la caissière ou un chef de salle peuvent la modifier. »). Ne tapez jamais le code d'un autre : demandez à la caissière ou au chef de salle.</p></div>
-<div class="encadre or"><p><span class="titre">Règle d'or —</span> envoyez tout de suite. Tant qu'un produit n'est pas parti, il se retire sans trace ; une fois parti, il ne s'annule plus qu'avec le code d'un chef de salle et un motif. Touchez « J'envoie » à chaque commande, pas à la fin du repas.</p></div>
+<div class="encadre or"><p><span class="titre">Règle d'or —</span> envoyez tout de suite. Tant qu'un produit n'est pas parti, il se retire sans trace ; une fois parti, il ne s'annule plus qu'avec le code d'un chef de salle et un motif. Une addition annulée alors que rien n'est parti laisse une ligne « Annulée sans envoi » au journal, au nom du serveur de l'addition, et le rapport avant fermeture la montre. Touchez « J'envoie » à chaque commande, pas à la fin du repas.</p></div>
 
 <!-- =================================================================== -->
 <h2>5. Le chef de salle</h2>
@@ -400,12 +401,45 @@
   <figcaption>Écran 15 — « Fermeture de la caisse » sous le code d'Hervé : « 1 commande : 6 000 FCFA », Espèces comptées 6 000, « Entrée ou sortie d'espèces », « Ventes du jour ».</figcaption>
 </figure>
 
+<h3>Le rapport avant fermeture <span class="touches">3 touches + code</span></h3>
+<p>Avant de compter le tiroir, sortez le rapport : ≡ → <span class="b">Rapport avant fermeture</span>, puis votre code (« Votre code — rapport avant fermeture »). Dans la fenêtre de fermeture, le bouton <span class="b">Rapport avant fermeture</span> l'ouvre sans retaper le code. Le rapport vient du serveur : il s'affiche à la largeur d'un ticket, se fait défiler, et <span class="b">J'imprime le rapport</span> l'imprime sur l'imprimante de tickets (sans imprimante, l'impression du navigateur). <span class="b">Fermer</span> ramène au plan verrouillé, ou à la fenêtre de fermeture si vous en veniez. Seuls le chef de salle, le superviseur et le manager le sortent ; chaque sortie est notée sur la session (« Rapport avant fermeture sorti par … »).</p>
+<table class="t">
+  <tr><th style="width:30%">Rubrique</th><th>Ce qu'elle dit, et d'où vient le chiffre</th></tr>
+  <tr><td>En-tête</td><td>caisse, session, « Ouverte par » (qui a ouvert la caisse), heures ; l'état en gros : « AVANT FERMETURE (provisoire) », « EN COURS DE FERMETURE » ou « SESSION FERMÉE »</td></tr>
+  <tr><td>Ventes</td><td>chiffre d'affaires TTC, tickets (additions payées), couverts, tables, dont remboursements : les additions payées de la session</td></tr>
+  <tr><td>Par mode de paiement</td><td>nombre et montant de chaque mode ; « Emporté (à compter à part) », « Ardoise client (pas d'argent reçu) » ; « dont argent reçu »</td></tr>
+  <tr><td>Points à contrôler</td><td>ce qu'il faut regarder avant de fermer, les plus graves d'abord (« ! ») : additions ouvertes, monnaie rendue sur un paiement non-espèces, additions annulées sans envoi, retraits et annulations sans code ni motif, écart de comptage, modes à rapprocher ou à compter à part, sorties d'espèces, règlements d'ardoise en espèces, remboursements, caisse sans écart maximum</td></tr>
+  <tr><td>Espèces</td><td>fond de caisse + encaissements − monnaie rendue − remboursés ± entrées et sorties = <b>ATTENDU DANS LE TIROIR</b>, le même chiffre que la fenêtre de fermeture ; le détail des entrées et sorties (motif, qui) ; les espèces nettes par personne qui encaisse ; une fois fermée : le compté et l'écart</td></tr>
+  <tr><td>À compter à part, à rapprocher d'un relevé</td><td>Emporté (argent en main, hors tiroir) ; Orange Money, Mobile Money, Banque : à comparer au relevé du téléphone, du terminal ou de la banque</td></tr>
+  <tr><td>Additions ouvertes</td><td>chaque table encore ouverte : serveur, depuis quand, envoyée ou non, montant</td></tr>
+  <tr><td>Annulations</td><td>chaque ligne du journal des annulations de la session : produit, nature (« Produit annulé », « Retrait sans code », « Annulée sans envoi »…), addition de quel serveur, demandée par, autorisée par, motif ; un total par nature</td></tr>
+  <tr><td>Remboursements, ardoise, par serveur</td><td>les remboursements et qui les a validés ; ce qui a été mis sur ardoise et les règlements d'ardoise saisis dans la gestion pendant la session (si l'ardoise est installée) ; par serveur, ce qu'il a fait payer, mode par mode, et ce qui lui reste ouvert</td></tr>
+</table>
+<div class="duo">
+  <figure>
+    <img src="../../../../captures/restaurant/37_rapport_avant_fermeture.jpg" alt="Rapport avant fermeture">
+    <figcaption>Le rapport sur une tablette en portrait : ventes, modes de paiement, premiers points à contrôler.</figcaption>
+  </figure>
+  <figure>
+    <img src="../../../../captures/restaurant/38_rapport_points_a_controler.jpg" alt="Points à contrôler et espèces">
+    <figcaption>Plus bas : les autres points, puis l'attendu dans le tiroir (56 000 FCFA, comme la fenêtre de fermeture).</figcaption>
+  </figure>
+</div>
+<figure class="moyen">
+  <img src="../../../../captures/restaurant/39_fermeture_bouton_rapport.jpg" alt="Le bouton dans la fenêtre de fermeture">
+  <figcaption>La fenêtre de fermeture : « Rapport avant fermeture » à côté de « Ventes du jour ».</figcaption>
+</figure>
+<p>Dans la gestion, le même rapport, d'une session ouverte ou fermée : fiche de la session (<span class="chemin">Point de Vente → Sessions</span>) → <span class="b">Rapport avant fermeture</span> (à l'écran) ou <span class="b">Imprimer (80 mm)</span> (PDF au format ticket) ; ou <span class="chemin">Point de Vente → Analyse → Rapport de fermeture</span> et <span class="chemin">Restaurant → Rapport de fermeture</span> : choisissez la session (les ouvertes d'abord), <span class="b">Voir le rapport</span> ou <span class="b">Imprimer (80 mm)</span>. Le chef de salle avec le profil « Restaurant : lecture des rapports » y accède sans aucun droit sur la caisse. Une session fermée imprime « RAPPORT DE FERMETURE — SESSION FERMÉE » avec le compté et l'écart.</p>
+<p>Un mode de paiement dont l'argent est reçu en main mais n'entre pas dans le tiroir (Emporté au Messager) se coche <b>« À compter à part à la fermeture »</b> sur sa fiche (<span class="chemin">Point de Vente → Configuration → Modes de paiement</span>) : le rapport le met dans « À compter à part ». Ce réglage se change même caisse ouverte.</p>
+<div class="encadre"><p><span class="titre">Sans réseau —</span> « Pas de réseau : le rapport avant fermeture vient du serveur. Réessayez quand le réseau revient. » La vente continue ; rien n'est perdu.</p></div>
+
 <h3>Des tables sont encore ouvertes <span class="touches">+ 2 touches</span></h3>
 <p>La caisse ne ferme pas avec des tables ouvertes : « 1 table est encore ouverte : 7. Encaissez-la, ou annulez-la avec un motif, avant de fermer. » Deux choix :</p>
 <ul>
   <li><span class="b">Voir les tables</span> : retour au plan pour faire encaisser ces tables.</li>
   <li><span class="b">Annuler ces tables</span> : « Annuler les tables encore ouvertes : 7 » → « Pourquoi ? » → le motif. Votre code est déjà tapé : 2 touches en tout.</li>
 </ul>
+<p>Si aucune de ces tables n'a rien d'envoyé, la caisse les annule sans demander de motif (rien à ajouter pour vous) ; chaque produit laisse quand même une ligne « Annulée sans envoi » au journal, à votre nom (« Autorisée par » vous). Avec la fenêtre « Pourquoi ? », le motif choisi vaut aussi pour les produits jamais envoyés de ces tables.</p>
 <div class="duo">
   <figure>
     <div class="recadre" style="width:84mm;height:28.5mm"><img src="../../../../captures/restaurant/15_fermeture_une_table_encore_ouverte.jpg" style="width:158.1mm;left:-37.1mm;top:-35.2mm" alt=""></div>
@@ -418,12 +452,16 @@
 </div>
 
 <h3>Le rapport « Annulations »</h3>
-<p><span class="chemin">Restaurant → Annulations</span> s'ouvre sur « Aujourd'hui ». Filtres « Cette semaine », « Ce mois », « Cette année », « Période », et <b>« Sans code »</b> (ce qui a été retiré sans autorisation : « Retrait sans code », « Annulation sans code ») ; regroupements par « Motif », « Demandée par », « Autorisée par », « Produit », « Jour ». Le chef de salle y accède avec le profil « Restaurant : lecture des rapports », sans aucun accès à la caisse.</p>
+<p><span class="chemin">Restaurant → Annulations</span> s'ouvre sur « Aujourd'hui ». Filtres « Cette semaine », « Ce mois », « Cette année », « Période », <b>« Sans code »</b> (ce qui a été retiré sans autorisation : « Retrait sans code », « Annulation sans code ») et <b>« Sans envoi »</b> (les additions annulées alors que ces produits n'étaient jamais partis en cuisine ou au bar : en caisse, depuis une autre tablette, depuis la gestion ou à la fermeture) ; regroupements par « Motif », « Demandée par », « Autorisée par », « Nature », « Serveur de l'addition », « Produit », « Jour ». La colonne <b>« Nature »</b> dit de quelle annulation il s'agit ; « Serveur de l'addition » s'ajoute par le bouton des colonnes, à droite des titres. Le chef de salle y accède avec le profil « Restaurant : lecture des rapports », sans aucun accès à la caisse.</p>
 <figure style="width:160mm;margin:3mm auto 3.5mm">
     <div class="recadre" style="width:160mm;height:33.8mm"><img src="../../../../captures/restaurant/22_annulations_du_jour.jpg" style="width:160.0mm;left:-0.0mm;top:-0.0mm" alt=""></div>
     <figcaption>Écran 18 — Les annulations du jour : table, produit, quantité, « Montant TTC », « Demandée par », « Autorisée par », « Motif », « Précision ».</figcaption>
   </figure>
-<div class="encadre"><p><span class="titre">Bon réflexe —</span> regardez le filtre « Sans code » chaque soir : il doit être vide. Une ligne y signale une baisse arrivée sans le code d'un chef de salle (depuis la gestion, ou un poste resté sur une copie ancienne).</p></div>
+<figure style="width:160mm;margin:3mm auto 3.5mm">
+  <img src="../../../../captures/restaurant/40_annulations_sans_envoi.jpg" style="width:160mm" alt="Annulations sans envoi">
+  <figcaption>Le filtre « Sans envoi » : la table 14 annulée avec 2 Eau minérale et 3 Coca-Cola jamais envoyés (5 000 FCFA), « Demandée par » le serveur de l'addition, nature « Annulée sans envoi ».</figcaption>
+</figure>
+<div class="encadre"><p><span class="titre">Bon réflexe —</span> regardez chaque soir les filtres « Sans code » et « Sans envoi ». « Sans code » doit être vide : une ligne y signale une baisse arrivée sans le code d'un chef de salle (depuis la gestion, ou un poste resté sur une copie ancienne). « Sans envoi » montre les additions annulées sans rien d'envoyé : une boisson servie sans « J'envoie » disparaît ainsi ; voyez-le avec le serveur de l'addition.</p></div>
 
 <!-- =================================================================== -->
 <h2>6. Le manager</h2>
@@ -464,7 +502,7 @@
   <img src="../../../../captures/restaurant/26_rapport_de_fermeture.jpg" alt="Rapport de fermeture">
   <figcaption>Écran 22 — Le rapport de fermeture : « Tables et personnes » (1 table, 4 personnes, 0 vente sans table) et « Annulations » (2 lignes, 2 000 FCFA, « Autorisée par » Hervé).</figcaption>
 </figure>
-<div class="encadre or"><p><span class="titre">Règle d'or —</span> le soir, trois lectures : le rapport de fermeture signé par le chef de salle, le filtre « Sans code » des annulations (vide), et « Personnes et tables » du jour.</p></div>
+<div class="encadre or"><p><span class="titre">Règle d'or —</span> le soir, trois lectures : le rapport avant fermeture signé par le chef de salle (ses « Points à contrôler » d'abord), les filtres « Sans code » (vide) et « Sans envoi » des annulations, et « Personnes et tables » du jour.</p></div>
 
 <!-- =================================================================== -->
 <h2 class="saut">7. Le plan en couleurs</h2>
@@ -523,6 +561,8 @@
   <tr><td>« Seul un chef de salle ou le manager peut sortir ou entrer des espèces. »</td><td>espèces sous un code insuffisant</td><td>appeler le chef de salle</td></tr>
   <tr><td>« Seul le manager peut rembourser une addition payée. »</td><td>remboursement</td><td>appeler le manager</td></tr>
   <tr><td>« Seuls la caissière, le chef de salle et le manager impriment le rapport des ventes. »</td><td>« Imprimer le rapport » par un serveur</td><td>demander à la caissière</td></tr>
+  <tr><td>« Seuls le chef de salle et le manager sortent le rapport avant fermeture. »</td><td>« Rapport avant fermeture » sous le code d'un serveur ou d'une caissière</td><td>appeler le chef de salle</td></tr>
+  <tr><td>« Pas de réseau : le rapport avant fermeture vient du serveur. Réessayez quand le réseau revient. »</td><td>rapport demandé sans réseau</td><td>attendre le retour du réseau</td></tr>
   <tr><td>« Pas de réseau : annuler est impossible pour l'instant. Réessayez dans un moment. » (aussi « ouvrir la caisse », « fermer la caisse »)</td><td>réseau coupé</td><td>attendre le retour du réseau ; la vente, elle, continue</td></tr>
   <tr><td>« Sélectionnez d'abord un client pour une vente à crédit. »</td><td>ardoise sans client</td><td>choisir le client, puis « Mettre sur ardoise »</td></tr>
 </table>

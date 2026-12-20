@@ -47,6 +47,7 @@ DROITS = {
     'annuler_envoye': 'superviseur', # Q21 : produit, table, tables à la fermeture
     'especes': 'superviseur',
     'fermer_caisse': 'superviseur',
+    'rapport_fermeture': 'superviseur',  # rapport avant fermeture (18.0.1.0.26)
     'fermer_avec_ecart': 'manager',  # au-delà de l'écart maximum, s'il est réglé
     'rembourser': 'manager',
     'ardoise': 'manager',            # AH-02, T7

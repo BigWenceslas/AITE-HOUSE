@@ -83,6 +83,10 @@ export const MESSAGES = {
     R32: (table) =>
         `La table ${table} a déjà 4 groupes. Encaissez un groupe avant d'en ouvrir un autre.`,
     R33: (table) => `Ce groupe est déjà à la table ${table}.`,
+    // Rapport avant fermeture (18.0.1.0.26) : il vient du serveur.
+    rapportHorsLigne:
+        `Pas de réseau${ESP}: le rapport avant fermeture vient du serveur. Réessayez ` +
+        "quand le réseau revient.",
     R11: (produit) =>
         `Plus de ${produit} en stock. Si la bouteille est bien là, demandez au manager ` +
         `d'enregistrer l'entrée de stock${ESP}: la vente repassera aussitôt.`,
@@ -96,6 +100,7 @@ export const TITRES = {
     especes: "Votre code — entrée ou sortie d'espèces",
     commandes: "Votre code — liste des commandes",
     rapport: "Votre code — rapport des ventes",
+    rapportFermeture: "Votre code — rapport avant fermeture",
     prendreLaMain: `Qui prend la main${ESP}? Tapez votre code`,
     // Garder l'employé identifié (demande du Messager du 19/12/2026) : un
     // geste de responsable avec une identification gardée redemande le code.
@@ -127,6 +132,12 @@ export const TITRES = {
 };
 
 export const TEXTES = {
+    // Rapport avant fermeture (18.0.1.0.26)
+    rapportAvantFermeture: "Rapport avant fermeture",
+    rapportFermetureTitre: (session) =>
+        session ? `Rapport avant fermeture — ${session}` : "Rapport avant fermeture",
+    imprimerLeRapport: "J'imprime le rapport",
+    fermerLeRapport: "Fermer",
     planEtat: "Touchez une table, puis tapez votre code.",
     // Garder l'employé identifié (demande du Messager du 19/12/2026) : sur le
     // plan, le nom de l'employé gardé (le toucher : un autre prend la main),

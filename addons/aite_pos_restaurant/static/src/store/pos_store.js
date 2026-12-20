@@ -135,6 +135,7 @@ import "@pos_restaurant/overrides/models/pos_store";
 import { AiteCodePopup } from "@aite_pos_restaurant/components/code_popup/code_popup";
 import { AiteAnnulationPopup } from "@aite_pos_restaurant/components/annulation_popup/annulation_popup";
 import { AiteGroupesPopup } from "@aite_pos_restaurant/components/groupes_popup/groupes_popup";
+import { AiteRapportFermeturePopup } from "@aite_pos_restaurant/components/rapport_fermeture_popup/rapport_fermeture_popup";
 import { GROUPES_MAXIMUM, nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/groupes";
 import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
 import { dateDEnvoi, partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
@@ -1199,6 +1200,101 @@ patch(PosStore.prototype, {
                 this.aiteFinDeGeste();
             }
         }
+    },
+
+    /** Le rapport avant fermeture (18.0.1.0.26) : le menu ≡ et la fenêtre
+     * de fermeture. Le rapport vient du serveur
+     * (`pos.session.aite_rapport_fermeture`), qui vérifie le code d'un chef
+     * de salle ou du manager (droit « rapport_fermeture ») ; hors connexion,
+     * la caisse le dit (`MESSAGES.rapportHorsLigne`).
+     *
+     * - menu ≡ : le code déjà tapé pendant la visite sert s'il en a le
+     *   droit, sinon la fenêtre du code (le serveur juge le code ; un refus
+     *   laisse la fenêtre ouverte pour un autre code) ;
+     * - fenêtre de fermeture (`depuisFermeture`) : le code de la personne qui
+     *   ferme (déjà vérifié pour la fermeture), sans le retaper.
+     *
+     * Avant la requête, les additions de la tablette sont envoyées ; celles
+     * qui n'ont pas pu l'être sont comptées et écrites en tête du rapport. */
+    async aiteRapportFermeture({ depuisFermeture = false } = {}) {
+        if (!this.aiteActif) {
+            return;
+        }
+        if (this.data.network?.offline) {
+            this.notification.add(MESSAGES.rapportHorsLigne, { type: "danger" });
+            return;
+        }
+        this.aiteGestesEnCours = (this.aiteGestesEnCours || 0) + 1;
+        try {
+            const enAttente = await this.aiteAdditionsEnAttente();
+            let reponse = null;
+            const demander = async (_employe, code) => {
+                reponse = await this.aiteRequeteRapport(code, enAttente);
+                return Boolean(reponse);
+            };
+            if (depuisFermeture) {
+                reponse = await this.aiteRequeteRapport(this.aiteCodeVisite || false, enAttente);
+            } else if (this.cashier && this.aiteCodeVisite && this.aitePeut("rapport_fermeture")) {
+                reponse = await this.aiteRequeteRapport(this.aiteCodeVisite, enAttente);
+            } else if (
+                !(await this.aiteIdentifier({ titre: TITRES.rapportFermeture, verifier: demander }))
+            ) {
+                return;
+            }
+            if (reponse?.html) {
+                await makeAwaitable(this.dialog, AiteRapportFermeturePopup, {
+                    html: reponse.html,
+                    session: reponse.session || "",
+                });
+            }
+        } finally {
+            this.aiteGestesEnCours--;
+            this.aiteFinDeGeste();
+        }
+    },
+
+    /** Envoie les additions en attente de la tablette ; rend le nombre de
+     * celles qui restent à envoyer (réseau perdu entre-temps). */
+    async aiteAdditionsEnAttente() {
+        try {
+            await this.syncAllOrders();
+        } catch {
+            // Rien : le rapport dit combien d'additions restent sur la tablette.
+        }
+        try {
+            const { orderToCreate = [], orderToUpdate = [] } = this.getPendingOrder() || {};
+            return new Set([...orderToCreate, ...orderToUpdate].map((o) => o.uuid)).size;
+        } catch {
+            return 0;
+        }
+    },
+
+    /** La requête du rapport : rend `{html, session}`, ou faux après avoir
+     * affiché le refus du serveur, ou l'absence de réseau. */
+    async aiteRequeteRapport(code, enAttente = 0) {
+        let reponse;
+        try {
+            reponse = await this.data.call("pos.session", "aite_rapport_fermeture", [
+                [this.session.id],
+                code || false,
+                enAttente || 0,
+            ]);
+        } catch (erreur) {
+            if (erreur instanceof ConnectionLostError) {
+                this.notification.add(MESSAGES.rapportHorsLigne, { type: "danger" });
+                return false;
+            }
+            if (erreur instanceof RPCError && erreur.data?.message) {
+                this.notification.add(erreur.data.message, { type: "danger" });
+                return false;
+            }
+            throw erreur;
+        }
+        if (reponse?.erreur) {
+            this.notification.add(reponse.erreur, { type: "danger" });
+            return false;
+        }
+        return reponse;
     },
 
     /** Entrée ou sortie d'espèces : code si personne n'est identifié ; sans
@@ -2305,27 +2401,41 @@ patch(PosStore.prototype, {
 
     /** À la fermeture, « Annuler ces tables » : une seule fenêtre et un seul
      * motif pour toutes les tables encore ouvertes (REST-10 critère 9). Sans
-     * aucun produit envoyé, rien à autoriser. Rend vrai si l'on peut les
-     * annuler. */
+     * aucun produit envoyé, rien à autoriser : le serveur note les produits
+     * « Annulée sans envoi » au nom de la personne qui ferme (18.0.1.0.26,
+     * `aite_noter_fermeture_sans_envoi` ; sans réseau, l'annulation d'Odoo
+     * les trace sans code). Rend vrai si l'on peut les annuler. */
     async aiteAnnulerTables(orders, ids = []) {
         const ouvertes = orders.filter((o) => !o.finalized);
-        if (!ouvertes.some((o) => this.aitePorteDesEnvois(o))) {
-            return true;
-        }
-        for (const order of ouvertes) {
-            await this.aiteQuitterAddition(order);
-        }
-        const identifiants = [
+        const identifiants = () => [
             ...new Set([
                 ...ids.filter((id) => typeof id === "number"),
                 ...ouvertes.map((o) => o.id).filter((id) => typeof id === "number"),
             ]),
         ];
+        if (!ouvertes.some((o) => this.aitePorteDesEnvois(o))) {
+            for (const order of ouvertes) {
+                await this.aiteQuitterAddition(order);
+            }
+            try {
+                await this.data.call("pos.order", "aite_noter_fermeture_sans_envoi", [
+                    identifiants(),
+                ]);
+            } catch (erreur) {
+                if (!(erreur instanceof ConnectionLostError)) {
+                    throw erreur;
+                }
+            }
+            return true;
+        }
+        for (const order of ouvertes) {
+            await this.aiteQuitterAddition(order);
+        }
         this.aiteDemandeFermeture ||= uuidv4();
         const resultat = await this.aiteFenetreAnnulation({
             titre: TITRES.annulerTables(this.aiteListeDesTables(ouvertes, ids)),
             requete: () => ({
-                orderIds: identifiants,
+                orderIds: identifiants(),
                 lignes: false,
                 demande: this.aiteDemandeFermeture,
                 nature: "fermeture",

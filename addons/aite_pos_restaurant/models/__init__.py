@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from . import regles
+from . import controles
 from . import hr_employee
 from . import pos_config
 from . import res_config_settings
@@ -17,3 +18,4 @@ from . import report_sale_details
 from . import pos_printer
 from . import restaurant_table
 from . import res_company
+from . import rapport_fermeture

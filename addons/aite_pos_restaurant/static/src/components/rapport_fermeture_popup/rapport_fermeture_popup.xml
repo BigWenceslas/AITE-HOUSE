@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Le rapport avant fermeture (AiteRapportFermeturePopup) : le HTML
+         rendu par le serveur, à la largeur d'un ticket, qui défile ; en bas,
+         « J'imprime le rapport » et « Fermer ». -->
+    <t t-name="aite_pos_restaurant.AiteRapportFermeturePopup">
+        <Dialog title="titre" contentClass="'aite-rapport-fermeture'">
+            <div class="aite-rf-ecran" t-out="contenu"/>
+            <t t-set-slot="footer">
+                <div class="d-flex w-100 justify-content-start gap-2 flex-wrap">
+                    <button class="btn btn-lg btn-primary aite-rf-imprimer" t-on-click="imprimer"
+                            t-att-disabled="state.enCours">
+                        <i t-attf-class="fa {{state.enCours ? 'fa-fw fa-spin fa-circle-o-notch' : 'fa-print'}} me-1"
+                           role="img" aria-label="Imprimer" title="Imprimer"/>
+                        <t t-esc="textes.imprimerLeRapport"/>
+                    </button>
+                    <button class="btn btn-lg btn-secondary aite-rf-fermer" t-on-click="() => props.close()">
+                        <t t-esc="textes.fermerLeRapport"/>
+                    </button>
+                </div>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>
