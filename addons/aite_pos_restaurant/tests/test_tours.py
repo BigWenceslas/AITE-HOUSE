@@ -620,6 +620,80 @@ class TestToursAnnulation(AiteToursModeCommon):
         self.assertTrue(traces.autorisee)
         self.assertEqual(traces.order_id.state, 'cancel')
 
+    def _rapport(self, session):
+        return self.env['report.aite_pos_restaurant.rapport_fermeture'] \
+            ._aite_donnees_fermeture(session)
+
+    def test_annuler_la_table_sans_envoi_meme_visite(self):
+        """Défaut bloquant du contrôle indépendant (20/12/2026) : 2 Water saisis
+        sur la table 4 sans « J'envoie », puis « Annuler la table » dans la
+        même visite (confirmation d'Odoo, « Ok »). L'addition, créée vide au
+        serveur à l'ouverture de la table, y arrivait sans ligne : rien au
+        journal ni au rapport. Maintenant : une ligne « Annulée sans envoi »
+        avec le produit, la quantité, le montant, le serveur de l'addition ;
+        le rapport avant fermeture la montre. La table 2, ouverte puis annulée
+        sans rien : aucune trace."""
+        session = self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteAnnulerTableSansEnvoiTour', login='pos_user')
+        table_4 = self._table(4)
+        self.assertEqual(table_4.state, 'cancel')
+        self.assertEqual(table_4.lines.mapped('qty'), [2])
+        traces = self._journal()
+        self.assertEqual([(t.produit_nom, t.quantite, t.type_annulation, t.table_nom,
+                           t.order_id) for t in traces],
+                         [("Water", 2, 'sans_envoi', "4", table_4)])
+        self.assertEqual((traces.serveur_nom, traces.serveur_addition_nom), ("Awa", "Awa"))
+        self.assertFalse(traces.autorisee)
+        self.assertAlmostEqual(traces.montant, table_4.lines.price_subtotal_incl, places=2)
+        self.assertTrue(traces.montant > 0)
+        table_2 = self._table(2)
+        self.assertEqual(table_2.state, 'cancel')
+        self.assertFalse(table_2.lines)
+        d = self._rapport(session)
+        point = next(p for p in d['points'] if p['cle'] == 'sans_envoi')
+        self.assertEqual(point['nombre'], 1)
+        self.assertAlmostEqual(point['montant'], traces.montant, places=2)
+        self.assertEqual([(a['table'], a['produit'], a['quantite'], a['serveur'])
+                          for a in d['annulations'] if a['type'] == 'sans_envoi'],
+                         [("4", "Water", "2", "Awa")])
+
+    def test_supprimer_sans_envoi_depuis_les_commandes(self):
+        """Le même défaut par la corbeille de « Commandes »."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteSupprimerSansEnvoiTour', login='pos_user')
+        table_5 = self._table(5)
+        self.assertEqual(table_5.state, 'cancel')
+        traces = self._journal()
+        self.assertEqual([(t.produit_nom, t.quantite, t.type_annulation, t.table_nom,
+                           t.serveur_addition_nom) for t in traces],
+                         [("Coca-Cola", 1, 'sans_envoi', "5", "Awa")])
+
+    def test_annuler_la_table_en_partie_envoyee(self):
+        """Coca-Cola envoyé, Water saisi ensuite, « Annuler la table » avec le
+        code et le motif : chaque produit une seule fois au journal."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteAnnulerTableEnPartieEnvoyeeTour', login='pos_user')
+        table_5 = self._table(5)
+        self.assertEqual(table_5.state, 'cancel')
+        traces = self._journal()
+        self.assertEqual(sorted((t.produit_nom, t.quantite, t.type_annulation, t.superieur_nom)
+                                for t in traces),
+                         [("Coca-Cola", 1, 'table', "Paul"),
+                          ("Water", 1, 'sans_envoi', "Paul")])
+        self.assertEqual(set(traces.mapped('motif_nom')), {"Client parti"})
+
+    def test_annuler_la_table_sans_envoi_hors_ligne(self):
+        """Sans réseau, l'addition jamais enregistrée n'est pas annulée (un
+        message le dit) ; le réseau revenu, l'annulation passe et la trace
+        est écrite, une fois."""
+        self._ouvrir_la_caisse()
+        self.start_pos_tour('AiteAnnulerTableSansEnvoiHorsLigneTour', login='pos_user')
+        table_4 = self._table(4)
+        self.assertEqual(table_4.state, 'cancel')
+        traces = self._journal()
+        self.assertEqual([(t.produit_nom, t.quantite, t.type_annulation, t.serveur_addition_nom)
+                          for t in traces], [("Water", 1, 'sans_envoi', "Awa")])
+
     def test_plus_moins(self):
         """Revue de l'incrément 4, constats 1 et 2 : « +/- » ne crée pas de
         ligne négative, et retire d'abord la part pas encore envoyée, comme

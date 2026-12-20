@@ -7,6 +7,12 @@ sur le serveur voyait ses ajouts refusés, R29 à chaque toucher). La caisse
 elle-même est essayée par les tours AiteEnvoiHorlogeEnRetardTour et
 AiteEnvoiConflitTour.
 
+Et ``porteDuNonEnvoye`` (18.0.1.0.26, contrôle du 20/12/2026) : une addition
+qui porte un produit jamais parti est enregistrée avant d'être annulée, pour
+que le serveur trace « Annulée sans envoi » ; une addition vide, ou dont tout
+est parti, ne l'est pas. La caisse elle-même : AiteAnnulerTableSansEnvoiTour
+et les tours voisins.
+
 Sans Node.js sur la machine, ces tests sont sautés.
 
     python3 -m unittest tests/restaurant/test_envoi_js.py
@@ -24,7 +30,7 @@ NODE = shutil.which('node')
 
 ESSAIS = r'''
 import assert from "node:assert/strict";
-import { dateDEnvoi } from "./envoi.mjs";
+import { dateDEnvoi, porteDuNonEnvoye } from "./envoi.mjs";
 
 const essais = [];
 const essai = (nom, f) => essais.push([nom, f]);
@@ -61,6 +67,46 @@ essai("heure du poste illisible : rendue telle quelle", () => {
     assert.equal(dateDEnvoi(undefined, "2026-12-19 08:50:00"), undefined);
 });
 
+// Une addition factice : des lignes (quantité, uuid) et ce qui est parti
+// (`last_order_preparation_change.lines`, clé « uuid » ou « uuid - note »).
+function addition(lignes, parti = {}) {
+    const order = { last_order_preparation_change: { lines: parti }, lines: [] };
+    for (const [uuid, quantite] of lignes) {
+        order.lines.push({ uuid, order_id: order, get_quantity: () => quantite });
+    }
+    return order;
+}
+
+essai("porteDuNonEnvoye : addition vide ou absente", () => {
+    assert.equal(porteDuNonEnvoye(addition([])), false);
+    assert.equal(porteDuNonEnvoye(undefined), false);
+    assert.equal(porteDuNonEnvoye(null), false);
+});
+
+essai("porteDuNonEnvoye : rien d'envoyé", () => {
+    assert.equal(porteDuNonEnvoye(addition([["a", 2]])), true);
+});
+
+essai("porteDuNonEnvoye : tout est parti", () => {
+    assert.equal(porteDuNonEnvoye(addition([["a", 2]], { a: { quantity: 2 } })), false);
+    assert.equal(porteDuNonEnvoye(addition([["a", 2]], { "a - sans sel": { quantity: 2 } })), false);
+});
+
+essai("porteDuNonEnvoye : en partie envoyée", () => {
+    assert.equal(porteDuNonEnvoye(addition([["a", 3]], { a: { quantity: 2 } })), true);
+    assert.equal(
+        porteDuNonEnvoye(addition([["a", 1], ["b", 1]], { a: { quantity: 1 } })),
+        true
+    );
+});
+
+essai("porteDuNonEnvoye : quantités nulles ou négatives, arrondis", () => {
+    assert.equal(porteDuNonEnvoye(addition([["a", 0]])), false);
+    assert.equal(porteDuNonEnvoye(addition([["a", -1]])), false);
+    assert.equal(porteDuNonEnvoye(addition([["a", 0.30000000000000004]], { a: { quantity: 0.3 } })),
+                 false);
+});
+
 let echecs = 0;
 for (const [nom, f] of essais) {
     try {
@@ -88,7 +134,7 @@ class TestEnvoiJs(unittest.TestCase):
             sortie = subprocess.run([NODE, essais], capture_output=True, text=True, timeout=60,
                                     cwd=dossier)
         self.assertEqual(sortie.returncode, 0, sortie.stdout + sortie.stderr)
-        self.assertIn("6/6", sortie.stdout)
+        self.assertIn("11/11", sortie.stdout)
 
 
 if __name__ == '__main__':

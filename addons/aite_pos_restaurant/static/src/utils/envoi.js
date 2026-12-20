@@ -23,6 +23,17 @@ export function partEnvoyee(line) {
     return Math.max(0, Math.min(line.get_quantity(), quantiteEnvoyee(line)));
 }
 
+/** Vrai si l'addition porte un produit dont une part n'est jamais partie en
+ * cuisine ou au bar (quantité positive au-delà de la part envoyée). Une
+ * addition vide, ou dont tout est parti, rend faux. Sert avant d'annuler
+ * une addition (18.0.1.0.26, contrôle du 20/12/2026) : ces produits doivent
+ * être connus du serveur pour qu'il trace « Annulée sans envoi ». */
+export function porteDuNonEnvoye(order) {
+    return (order?.lines || []).some(
+        (line) => line.get_quantity() - partEnvoyee(line) > 0.0001
+    );
+}
+
 /** La date d'un envoi en cuisine ou au bar (`metadata.serverDate` de
  * `last_order_preparation_change`, « AAAA-MM-JJ HH:MM:SS », en UTC) :
  * `maintenant`, l'heure du poste, mais jamais avant `precedente`, la date de

@@ -658,6 +658,22 @@ recharger la caisse sur chaque tablette.
     tablette, une tablette pas à jour, la gestion (annuler, supprimer) :
     sans code ni motif, au nom de la personne identifiée, de l'employé de
     l'addition ou de l'utilisateur Odoo, comme « Annulation sans code ».
+    Avant qu'Odoo l'annule, la caisse enregistre l'addition sur le serveur
+    si des produits jamais partis n'y sont pas encore (saisis dans la même
+    visite, ou addition jamais enregistrée) : sans cela, l'addition, créée
+    vide au serveur à l'ouverture de la table, y était annulée sans ligne et
+    rien n'était tracé (contrôle indépendant du 20/12/2026 : table 18,
+    2 Burger poulet saisis puis « Annuler la table » dans la même visite,
+    0 F, aucune trace). Vrai pour « Annuler la table », la corbeille de
+    « Commandes » et toute suppression d'Odoo ; aucun geste en plus.
+    Sans réseau, une telle addition n'est pas annulée : « Pas de réseau :
+    la table 18 n'est pas annulée. Ses produits doivent d'abord arriver au
+    serveur. Réessayez quand le réseau revient. » ; elle reste avec ses
+    produits (une addition déjà connue du serveur s'annule comme avant ; une
+    addition vide aussi). Limite : la gestion ne voit que ce qu'une
+    tablette a déjà enregistré ; des produits restés sur une tablette sans
+    réseau ne sont pas tracés si l'addition est annulée depuis la gestion
+    ou un autre poste.
 
   Chaque ligne dit le produit, la quantité, le montant, la table, le
   serveur de l'addition (nouvelle colonne « Serveur de l'addition »), qui a
@@ -674,10 +690,18 @@ recharger la caisse sur chaque tablette.
   par nature et par serveur de l'addition ; « Sans code » ne montre que les
   retraits et annulations sans code après envoi. Le rapport avant fermeture
   les montre (rubrique Annulations et point « Additions annulées sans
-  envoi », avec leur montant). Code : models/pos_order.py
+  envoi », avec leur montant). Sur Odoo 18 du 19/03/2025, « Annuler la
+  table » d'une addition en partie envoyée (un produit parti, un autre
+  saisi ensuite) faisait tomber l'écran de commande après le motif
+  (« Cannot read properties of undefined ») : la caisse passe maintenant
+  au plan avant de retirer l'addition. Code : models/pos_order.py
   (_aite_traces_sans_envoi, aite_noter_fermeture_sans_envoi),
-  models/restaurant_annulation.py, store/pos_store.js (aiteAnnulerTables),
-  views/restaurant_annulation_views.xml.
+  models/restaurant_annulation.py, store/pos_store.js (aiteAnnulerTables,
+  aiteEnregistrerAvantAnnulation, onDeleteOrder), utils/envoi.js
+  (porteDuNonEnvoye, testé par tests/restaurant/test_envoi_js.py),
+  views/restaurant_annulation_views.xml ; tours AiteAnnulerTableSansEnvoiTour,
+  AiteSupprimerSansEnvoiTour, AiteAnnulerTableEnPartieEnvoyeeTour,
+  AiteAnnulerTableSansEnvoiHorsLigneTour.
 
 18.0.1.0.26 : des colonnes ajoutées (pos.payment.method, journal des
 annulations, addition, ligne, session), des vues, un rapport et des menus ; redémarrer le service,

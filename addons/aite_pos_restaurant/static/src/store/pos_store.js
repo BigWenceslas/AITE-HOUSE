@@ -138,7 +138,12 @@ import { AiteGroupesPopup } from "@aite_pos_restaurant/components/groupes_popup/
 import { AiteRapportFermeturePopup } from "@aite_pos_restaurant/components/rapport_fermeture_popup/rapport_fermeture_popup";
 import { GROUPES_MAXIMUM, nomDuGroupeSuivant } from "@aite_pos_restaurant/utils/groupes";
 import { MESSAGES, TEXTES, TITRES } from "@aite_pos_restaurant/utils/messages";
-import { dateDEnvoi, partEnvoyee, quantiteEnvoyee } from "@aite_pos_restaurant/utils/envoi";
+import {
+    dateDEnvoi,
+    partEnvoyee,
+    porteDuNonEnvoye,
+    quantiteEnvoyee,
+} from "@aite_pos_restaurant/utils/envoi";
 import { alerte } from "@aite_pos_restaurant/utils/alerte";
 import { numeroDeLaTable } from "@aite_pos_restaurant/utils/couleurs";
 import { demanderPleinEcran, estUnTelephone } from "@aite_pos_restaurant/utils/ecran";
@@ -2521,16 +2526,24 @@ patch(PosStore.prototype, {
         const depuisCommandes = this.mainScreen.component?.name === "TicketScreen";
         this.aiteDeplacementEnCours = true;
         try {
+            if (!depuisCommandes) {
+                // Le plan d'abord, sans addition courante : l'écran de
+                // commande, redessiné pendant qu'Odoo retire l'addition de la
+                // caisse, tombait faute d'addition (« Cannot read properties
+                // of undefined », table en partie envoyée puis « Annuler la
+                // table », Odoo 18 du 19/03/2025, contrôle du 20/12/2026).
+                this.set_order(null);
+                this.showScreen("FloorScreen");
+            }
             if (!(await this.deleteOrders([order]))) {
                 return false;
             }
             order.uiState.displayed = false;
-            this.afterOrderDeletion();
+            if (depuisCommandes) {
+                this.afterOrderDeletion();
+            }
         } finally {
             this.aiteDeplacementEnCours = false;
-        }
-        if (!depuisCommandes) {
-            this.showScreen("FloorScreen");
         }
         return true;
     },
@@ -2564,8 +2577,57 @@ patch(PosStore.prototype, {
                 return false;
             }
             this.aiteAnnulationsAutorisees.delete(order.uuid);
+        } else if (!(await this.aiteEnregistrerAvantAnnulation(order))) {
+            return false;
         }
         return super._onBeforeDeleteOrder(...arguments);
+    },
+
+    /** Avant qu'Odoo annule une addition sans produit envoyé (« Annuler la
+     * table », la corbeille de « Commandes », toute suppression qui passe par
+     * `deleteOrders`) : si elle porte un produit jamais parti et que le
+     * serveur ne la connaît pas telle qu'elle est (lignes saisies dans la
+     * même visite, addition jamais enregistrée), elle est d'abord enregistrée,
+     * au nom de la personne identifiée. Le serveur, qui reçoit ensuite
+     * l'annulation, a ainsi les produits et écrit « Annulée sans envoi ».
+     * Défaut du contrôle indépendant du 20/12/2026 : l'addition, créée vide
+     * au serveur à l'ouverture de la table, y était annulée sans ligne, et
+     * rien n'était tracé. Une addition vide : rien à enregistrer.
+     *
+     * Sans réseau : l'addition n'est pas annulée, un message le dit ; elle
+     * reste avec ses produits, et l'annulation se refait quand le réseau
+     * revient. Si le serveur refuse l'enregistrement, son erreur s'affiche et
+     * l'addition n'est pas annulée non plus. Rend vrai si l'on peut annuler. */
+    async aiteEnregistrerAvantAnnulation(order) {
+        if (!order || order.finalized || !porteDuNonEnvoye(order)) {
+            return true;
+        }
+        const employe = this.cashier || null; // pris à l'appel
+        await this.aiteAttendreSynchro(order);
+        if (typeof order.id === "number" && !this.aiteAModifier(order)) {
+            return true;
+        }
+        const refus = () => {
+            this.notification.add(MESSAGES.annulationHorsLigne(this.aiteNomAddition(order)), {
+                type: "danger",
+            });
+            return false;
+        };
+        try {
+            await this.syncAllOrders({
+                orders: [order],
+                context: { aite_employee_id: employe?.id || false, aite_deplacement: false },
+                throw: true,
+            });
+        } catch (erreur) {
+            if (erreur instanceof ConnectionLostError) {
+                return refus();
+            }
+            throw erreur;
+        }
+        // Filet : une synchronisation écartée sans erreur (addition déjà en
+        // cours d'envoi au-delà de l'attente) laisse l'addition inconnue.
+        return typeof order.id === "number" || refus();
     },
 
     // ------------------------------------------------------------------

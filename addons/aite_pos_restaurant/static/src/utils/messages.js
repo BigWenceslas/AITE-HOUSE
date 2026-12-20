@@ -84,6 +84,12 @@ export const MESSAGES = {
         `La table ${table} a déjà 4 groupes. Encaissez un groupe avant d'en ouvrir un autre.`,
     R33: (table) => `Ce groupe est déjà à la table ${table}.`,
     // Rapport avant fermeture (18.0.1.0.26) : il vient du serveur.
+    // Une addition dont des produits n'ont jamais atteint le serveur ne
+    // s'annule pas sans réseau : la trace « Annulée sans envoi » serait
+    // perdue (18.0.1.0.26, contrôle du 20/12/2026).
+    annulationHorsLigne: (table) =>
+        `Pas de réseau${ESP}: la table ${table} n'est pas annulée. Ses produits doivent ` +
+        "d'abord arriver au serveur. Réessayez quand le réseau revient.",
     rapportHorsLigne:
         `Pas de réseau${ESP}: le rapport avant fermeture vient du serveur. Réessayez ` +
         "quand le réseau revient.",

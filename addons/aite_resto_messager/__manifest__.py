@@ -170,6 +170,13 @@ espèces, « argent à compter à part ») — à la pose du mode, et une fois �
 mise à niveau vers 18.0.1.0.11 pour un Emporté déjà posé par le module
 (migrations/18.0.1.0.11 ; décoché ensuite par le client, il le reste).
 Mise à niveau : aite_pos_restaurant → Mettre à niveau (ce module suit).
+Contrôle indépendant du 20/12/2026, corrigé dans aite_pos_restaurant
+18.0.1.0.26 avant toute livraison : une table saisie sans « J'envoie »
+(table 18, 2 Burger poulet, 7 000 F) puis « Annuler la table » dans la même
+visite arrivait vide au serveur et ne laissait aucune trace ; la caisse
+enregistre maintenant l'addition avant de l'annuler, et la ligne « Annulée
+sans envoi » est écrite (aussi par la corbeille de « Commandes »). Sans
+réseau, la table n'est pas annulée et un message le dit.
 
 Ensuite (models/plan_prix.py) : un produit déjà
 posé prend le prix du menu SEULEMENT si son prix est encore l'un des anciens

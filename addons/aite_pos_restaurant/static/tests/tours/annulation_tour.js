@@ -1,7 +1,10 @@
 /* global posmodel, odoo */
 /** Incrément 4 : verrou après envoi, code d'un responsable, motifs
  * (spécification, partie 6.3). AiteAnnulationTour, AiteAnnulerTableTour,
- * AiteDeplacementTour, AiteFermetureTour, AiteFermetureSansEnvoiTour ; et AiteArdoiseSansModeTour (AH-02 :
+ * AiteDeplacementTour, AiteFermetureTour, AiteFermetureSansEnvoiTour,
+ * AiteAnnulerTableSansEnvoiTour, AiteSupprimerSansEnvoiTour,
+ * AiteAnnulerTableEnPartieEnvoyeeTour, AiteAnnulerTableSansEnvoiHorsLigneTour
+ * (18.0.1.0.26) ; et AiteArdoiseSansModeTour (AH-02 :
  * en mode, pas de bouton d'ardoise sans mode « ardoise », même pour le
  * manager) ; AiteMoinsTour (revue de l'incrément 4, constats 1 et 2 : la
  * touche « +/- »). Les vérifications côté serveur sont faites en Python après
@@ -282,6 +285,152 @@ registry.category("web_tour.tours").add("AiteFermetureSansEnvoiTour", {
             }),
             Aite.popupCode(),
             Aite.titreDeLaFenetre(Aite.titre("ouvrir")),
+        ].flat(),
+});
+
+/** La confirmation d'Odoo (« Lignes de commande existantes ») d'une
+ * addition qui a des produits mais rien d'envoyé : « Ok ». */
+const CONFIRMATION =
+    ".modal:not(.o_inactive_modal):not(:has(.control-buttons-modal))" +
+    ":not(:has(.aite-annulation-popup)):not(:has(.aite-code-popup))";
+
+function confirmationDOdoo() {
+    return [
+        {
+            content: "la confirmation d'Odoo",
+            trigger: `${CONFIRMATION} .modal-body:contains('?')`,
+        },
+        {
+            content: "« Ok »",
+            trigger: `${CONFIRMATION} .modal-footer .btn-primary`,
+            run: "click",
+        },
+    ];
+}
+
+/** Contrôle indépendant du 20/12/2026 (défaut bloquant de 18.0.1.0.26) : la
+ * table 4 saisie (2 Water) sans « J'envoie », puis « Annuler la table » dans
+ * la MÊME visite. L'addition, créée vide au serveur à l'ouverture de la
+ * table, y arrivait sans ligne : rien au journal. Maintenant, elle est
+ * enregistrée avant d'être annulée : « Annulée sans envoi » (vérifié en
+ * Python). Puis la table 2 ouverte et annulée sans rien : pas de
+ * confirmation, rien au journal. */
+registry.category("web_tour.tours").add("AiteAnnulerTableSansEnvoiTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            ...ouvrir("4", "1111", "2"),
+            ProductScreen.clickDisplayedProduct("Water"),
+            ProductScreen.clickDisplayedProduct("Water"),
+            Aite.quantiteDeLaLigne("Water", 2),
+            ...annulerLaTable(),
+            ...confirmationDOdoo(),
+            Aite.pasDePopupAnnulation(),
+            ...Aite.planVerrouille(),
+            Aite.tableLibre(4),
+            // Une addition vide : ni confirmation ni trace.
+            ...ouvrir("2", "1111", "2"),
+            ...annulerLaTable(),
+            ...Aite.planVerrouille(),
+            Aite.tableLibre(2),
+        ].flat(),
+});
+
+/** Le même défaut par la corbeille de « Commandes » : la table 5 saisie
+ * (1 Coca-Cola), la liste des commandes ouverte depuis l'écran de commande,
+ * la corbeille de cette addition, « Ok ». */
+registry.category("web_tour.tours").add("AiteSupprimerSansEnvoiTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            ...ouvrir("5", "1111", "4"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Aite.quantiteDeLaLigne("Coca-Cola", 1),
+            Aite.verifier("la référence de l'addition est notée", () => {
+                window.aiteReferenceSupprimee = posmodel.get_order().pos_reference;
+                return Boolean(window.aiteReferenceSupprimee) || "pas de référence";
+            }),
+            Chrome.clickMenuButton(),
+            Aite.entreeDuMenu("Orders"),
+            { content: "la liste des commandes", trigger: ".pos .ticket-screen" },
+            {
+                content: "la corbeille de l'addition de la table 5",
+                trigger: ".ticket-screen .orders > .order-row .col[name='delete']",
+                run() {
+                    const rangee = [
+                        ...document.querySelectorAll(".ticket-screen .orders > .order-row"),
+                    ].find((r) => r.textContent.includes(window.aiteReferenceSupprimee));
+                    if (!rangee) {
+                        throw new Error("addition absente de la liste");
+                    }
+                    rangee.querySelector(".col[name='delete']").click();
+                },
+            },
+            ...confirmationDOdoo(),
+            Aite.pasDePopupAnnulation(),
+            Aite.verifier(
+                "l'addition supprimée n'est plus dans la caisse",
+                () =>
+                    !posmodel.models["pos.order"].find(
+                        (o) => o.pos_reference === window.aiteReferenceSupprimee && !o.finalized
+                    ) || "encore là"
+            ),
+            Chrome.clickPlanButton(),
+            ...Aite.planVerrouille(),
+            Aite.tableLibre(5),
+        ].flat(),
+});
+
+/** Une addition en partie envoyée (Coca-Cola parti, Water saisi ensuite) :
+ * « Annuler la table » ouvre la fenêtre, code et motif ; le journal a le
+ * Coca-Cola (« table ») et le Water (« Annulée sans envoi »), chacun une
+ * seule fois (vérifié en Python). */
+registry.category("web_tour.tours").add("AiteAnnulerTableEnPartieEnvoyeeTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            ...ouvrir("5", "1111", "4"),
+            ProductScreen.clickDisplayedProduct("Coca-Cola"),
+            Aite.jEnvoie(),
+            ...Aite.planVerrouille(),
+            ...ouvrir("5", "1111"),
+            ProductScreen.clickDisplayedProduct("Water"),
+            ...annulerLaTable(),
+            ...Aite.popupAnnulation(Aite.titre("annulerTable", 5)),
+            ...Aite.codeAnnulation("4444"),
+            ...Aite.motif(1),
+            ...Aite.planVerrouille(),
+            Aite.tableLibre(5),
+        ].flat(),
+});
+
+/** Sans réseau : l'addition saisie sans envoi n'est pas annulée (ses
+ * produits n'ont jamais atteint le serveur, la trace serait perdue) ; un
+ * message le dit, l'addition reste avec ses produits. Le réseau revenu,
+ * « Annuler la table » passe et la trace est écrite (vérifié en Python). */
+registry.category("web_tour.tours").add("AiteAnnulerTableSansEnvoiHorsLigneTour", {
+    steps: () =>
+        [
+            ...Aite.planVerrouille(),
+            ...ouvrir("4", "1111", "2"),
+            ProductScreen.clickDisplayedProduct("Water"),
+            Aite.verifier("le poste perd le réseau", () => {
+                posmodel.data.network.offline = true;
+                return true;
+            }),
+            ...annulerLaTable(),
+            ...confirmationDOdoo(),
+            Aite.notificationDanger("annulationHorsLigne", "4"),
+            ...Aite.ecranCommande(),
+            Aite.quantiteDeLaLigne("Water", 1),
+            Aite.verifier("le réseau revient", () => {
+                posmodel.data.network.offline = false;
+                return true;
+            }),
+            ...annulerLaTable(),
+            ...confirmationDOdoo(),
+            ...Aite.planVerrouille(),
+            Aite.tableLibre(4),
         ].flat(),
 });
 
