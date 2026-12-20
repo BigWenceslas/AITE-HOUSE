@@ -36,6 +36,11 @@ pour 48 000 attendus après une entrée de 5 000 et une sortie de 10 000). Pour
 une session pas encore fermée, on ajoute à « Prévu » la somme des lignes du
 relevé de la session (les mouvements faits en caisse ; Odoo n'y écrit rien
 d'autre avant la clôture) : c'est l'attendu de la fenêtre de fermeture.
+Une session SANS vente en espèces (contrôle du 20/12/2026) : Odoo ajoute
+une ligne « Espèces <session> » qui part du compté de la session précédente
+et non du fond de la session (mesuré : 55 873,25 annoncés pour 21 000
+attendus) ; avant la clôture, elle repart du fond de la session, plus les
+mouvements.
 
 Limite d'Odoo : dès qu'une session a une vente payée, ``get_sale_details``
 lit les paiements comptables (``account.payment``) ; le compte qui ouvre le
@@ -67,6 +72,9 @@ class ReportSaleDetails(models.AbstractModel):
         """« Prévu » des espèces d'une session pas encore fermée : les
         mouvements d'espèces y sont ajoutés (voir l'en-tête du fichier)."""
         for paiement in donnees.get('payments') or []:
+            if 'cash' not in paiement and paiement.get('session') and 'final_count' in paiement:
+                self._aite_ligne_especes_sans_vente(paiement)
+                continue
             if not paiement.get('cash') or not paiement.get('session') \
                     or 'final_count' not in paiement:
                 continue
@@ -80,6 +88,28 @@ class ReportSaleDetails(models.AbstractModel):
             paiement['final_count'] += mouvements
             if 'money_counted' in paiement:
                 paiement['money_difference'] = paiement['money_counted'] - paiement['final_count']
+
+    @api.model
+    def _aite_ligne_especes_sans_vente(self, paiement):
+        """La ligne d'espèces qu'Odoo ajoute pour une session sans vente en
+        espèces : avant la clôture, le fond de la session plus les entrées et
+        sorties (l'attendu de la fenêtre de fermeture)."""
+        session = self.env['pos.session'].sudo().browse(paiement['session']).exists()
+        if not session or session.state == 'closed' or not session.payment_method_ids.filtered(
+                lambda m: m.type == 'cash'):
+            return
+        fond = session.cash_register_balance_start
+        paiement['final_count'] = session.currency_id.round(
+            fond + sum(session.statement_line_ids.mapped('amount')))
+        if 'money_counted' in paiement:
+            paiement['money_difference'] = paiement['money_counted'] - paiement['final_count']
+        # La liste d'Odoo part du compté précédent et, croyant à un écart,
+        # retire le dernier mouvement : refaite (fond, puis chaque entrée ou
+        # sortie).
+        lignes = session.statement_line_ids.sorted(lambda l: (l.date, l.id))
+        mouvements = [{'name': _('Cash Opening'), 'amount': fond}] if fond > 0 else []
+        mouvements += [{'name': ligne.payment_ref or '', 'amount': ligne.amount} for ligne in lignes]
+        paiement['cash_moves'] = mouvements
 
     @api.model
     def _aite_quantite_texte(self, quantite):

@@ -285,8 +285,7 @@ class TestRapportFermeture(RestaurantCommon):
         # Points à contrôler
         attendus = {'ouvertes': (22500, 4), 'monnaie_hors_especes': (6000, 1),
                     'sans_code': (3000, 1), 'sorties': (-10000, 1), 'prix': (1000, 1),
-                    'tickets_zero': (0, 1), 'remboursements': (-1000, 1),
-                    'sans_ecart_maximum': (0, 0)}
+                    'tickets_zero': (0, 1), 'remboursements': (-1000, 1)}
         for cle, (montant, nombre) in attendus.items():
             point = self._point(d, cle)
             self.assertTrue(point, cle)
@@ -296,6 +295,14 @@ class TestRapportFermeture(RestaurantCommon):
         self.assertEqual(d['points'][0]['cle'], 'ouvertes', "le plus gros manquant possible d'abord")
         self.assertFalse(self._point(d, 'ecart_comptage'))
         self.assertFalse(self._point(d, 'sans_envoi'), "aucune addition annulée")
+        # Écartés du lot par le client (20/12/2026) : ni écart maximum, ni
+        # fond d'ouverture parmi les points à contrôler.
+        self.assertFalse(self._point(d, 'sans_ecart_maximum'))
+        self.assertFalse(self._point(d, 'ecart_ouverture'))
+        self.assertFalse(self._point(d, 'paiements_annules'))
+        # Le mode réellement concerné, pas une liste écrite en dur.
+        self.assertIn("au-delà du dû sur Orange Money :",
+                      self._point(d, 'monnaie_hors_especes')['detail'])
 
     def test_l_ardoise_de_la_session(self):
         res = self._journee()
@@ -360,12 +367,25 @@ class TestRapportFermeture(RestaurantCommon):
                          [("15", "2", 2000, "Paul", "Awa", self.motif.name)])
         self.assertFalse(self._point(d, 'sans_trace'))
         self.assertFalse(d['ouvertes'])
+        # Les 2 000 d'espèces saisis sur la table 15, annulée à la fermeture :
+        # dans aucune vente, montrés (contrôle du 20/12/2026).
+        self.assertEqual([(p['table'], p['mode'], p['montant'], p['serveur'])
+                          for p in d['paiements_annules']],
+                         [("15", self.especes.name, 2000, "Awa")])
+        point = self._point(d, 'paiements_annules')
+        self.assertEqual((point['montant'], point['nombre'], point['gravite']),
+                         (2000, 1, 'manque'))
+        self.assertIn("en espèces, hors de l'attendu du tiroir", point['detail'])
         # Les mouvements restent les deux de la caisse (pas les lignes de clôture).
         self.assertEqual(d['cash']['total_mouvements'], -5000)
         # Le titre d'une session fermée.
         html = self.env['ir.actions.report'].with_user(self.compte_manager)._render_qweb_html(
             'aite_pos_restaurant.action_rapport_fermeture', session.ids)[0].decode()
         self.assertIn('<div class="aite-rf-titre">Rapport de fermeture</div>', html)
+        self.assertIn('data-aite="paiements_annules_total"', html)
+        # Le nom du fichier suit l'état de la session.
+        nom = self.env.ref('aite_pos_restaurant.action_rapport_fermeture_pdf').print_report_name
+        self.assertTrue(nom.startswith("'%s - %s' % ('Rapport de fermeture' if object.state"))
 
     def test_session_suivante_precedente_et_ecart_d_ouverture(self):
         res = self._journee()
@@ -385,8 +405,10 @@ class TestRapportFermeture(RestaurantCommon):
         self.assertEqual(d['precedente']['nom'], session.name)
         self.assertEqual(d['precedente']['ecart'], -7000)
         self.assertEqual(d['precedente']['fermee_par'], "Paul")
+        # Écrit dans la rubrique « Session précédente », pas un point à
+        # contrôler (décision du 20/12/2026).
         self.assertEqual(d['ecart_ouverture'], -9000)
-        self.assertEqual(self._point(d, 'ecart_ouverture')['montant'], -9000)
+        self.assertFalse(self._point(d, 'ecart_ouverture'))
         self.assertEqual(self._point(d, 'avant_ouverture')['montant'], 1000)
         self.assertEqual(self._point(d, 'hors_droits')['montant'], 1000)
         self.assertEqual(d['cash']['attendu'], 42000)
@@ -403,7 +425,9 @@ class TestRapportFermeture(RestaurantCommon):
         self.assertEqual(caisse.aite_rapport_fermeture('3333'), {'erreur': refus})
         self.assertEqual(caisse.aite_rapport_fermeture('0000'),
                          {'erreur': "Code inconnu. Retapez votre code."})
-        self.assertEqual(caisse.aite_rapport_fermeture(False), {'erreur': refus})
+        code_requis = {'erreur': "Tapez le code d'un chef de salle ou du manager.",
+                       'code_requis': True}
+        self.assertEqual(caisse.aite_rapport_fermeture(False), code_requis)
         for code in ('4444', '5555'):
             reponse = caisse.aite_rapport_fermeture(code, 2)
             self.assertEqual(reponse['session'], res['session'].name)
@@ -413,6 +437,18 @@ class TestRapportFermeture(RestaurantCommon):
         # Le code de la personne qui ferme sert, sans le retaper.
         caisse.aite_fermer_caisse('4444')
         self.assertIn('html', caisse.aite_rapport_fermeture(False))
+        # Pas au-delà d'une heure (contrôle du 20/12/2026 : une autorisation
+        # restée d'une fenêtre quittée servait sans limite) : la caisse
+        # demande alors le code.
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE pos_session SET aite_autorisation_le = now() at time zone 'UTC' "
+            "- interval '2 hours' WHERE id = %s", (res['session'].id,))
+        res['session'].invalidate_recordset(['aite_autorisation_le'])
+        self.assertEqual(caisse.aite_rapport_fermeture(False), code_requis)
+        self.assertIn('html', caisse.aite_rapport_fermeture('4444'))
+        caisse.aite_abandonner_code()
+        self.assertEqual(caisse.aite_rapport_fermeture(False), code_requis)
         # Un code d'une autre société n'est pas reconnu.
         autre = self.env['res.company'].create({'name': "Autre restaurant"})
         self.env['hr.employee'].create({'name': "Chef ailleurs", 'pin': '6666',
@@ -466,3 +502,78 @@ class TestRapportFermeture(RestaurantCommon):
         self.assertEqual(rapport.report_type, 'qweb-pdf')
         self.assertEqual(rapport.paperformat_id.page_width, 80)
         self.assertEqual(rapport.binding_model_id.model, 'pos.session')
+
+    # ------------------------------------------------------------------
+    # Contrôle du 20/12/2026
+    # ------------------------------------------------------------------
+
+    def test_les_montants_s_ecrivent_sans_double_signe(self):
+        """« − Monnaie rendue » s'écrit 12 000, pas -12 000 : une caissière
+        qui retranche au crayon ne doit pas ajouter."""
+        res = self._journee()
+        html = str(self.Rapport._aite_rendre(res['session']))
+        ligne = html.split('data-aite="monnaie"', 1)[1].split('</td>', 1)[0]
+        self.assertIn("12", ligne)
+        self.assertNotIn("-", ligne)
+        self.assertNotIn("(s)", html)
+
+    def test_pdf_lignes_insecables(self):
+        """PDF : chaque ligne est un petit tableau en ligne (insécable avec
+        wkhtmltopdf sans Qt patché) ; l'écran de la caisse garde ses
+        tableaux."""
+        res = self._journee()
+        pdf_html = self.env['ir.actions.report']._render_qweb_html(
+            'aite_pos_restaurant.action_rapport_fermeture_pdf', res['session'].ids,
+            data={'report_type': 'pdf'})[0]
+        self.assertIn(b"inline-table", pdf_html)
+        self.assertNotIn("inline-table", str(self.Rapport._aite_rendre(res['session'])))
+
+    def test_remise_et_prix_baisse_toutes_taxes_comprises(self):
+        """Un produit vendu hors taxe (TVA 19,25 %) : la remise de 10 % sur
+        1 000 HT vaut 119,25 TTC, comme le reste du rapport."""
+        tva = self.env['account.tax'].create({
+            'name': "TVA rapport 19,25", 'amount': 19.25, 'amount_type': 'percent',
+            'price_include': False, 'company_id': self.company.id})
+        jus = self.env['product.product'].create({
+            'name': "Jus taxé", 'type': 'consu', 'available_in_pos': True,
+            'list_price': 1000.0, 'taxes_id': [(6, 0, tva.ids)]})
+        session = self._ouvrir(10000)
+        addition = Addition(self.tables[1], 2, self.awa)
+        addition.ajouter(jus, 1)
+        self._commande_caisse(addition, self.carine, etat='paid', en_plus={
+            'payment_ids': [[0, 0, {'amount': 1073.25, 'payment_method_id': self.especes.id,
+                                    'name': fields.Datetime.to_string(fields.Datetime.now())}]],
+            'amount_paid': 1073.25, 'amount_total': 1073.25, 'amount_tax': 173.25,
+        }, en_plus_lignes={'discount': 10.0, 'tax_ids': [(6, 0, tva.ids)],
+                           'price_subtotal': 900.0, 'price_subtotal_incl': 1073.25})
+        addition = Addition(self.tables[2], 2, self.awa)
+        addition.ajouter(jus, 2)
+        self._commande_caisse(addition, self.carine, etat='paid', en_plus={
+            'payment_ids': [[0, 0, {'amount': 1908.0, 'payment_method_id': self.especes.id,
+                                    'name': fields.Datetime.to_string(fields.Datetime.now())}]],
+            'amount_paid': 1908.0, 'amount_total': 1908.0, 'amount_tax': 308.0,
+        }, en_plus_lignes={'price_unit': 800.0, 'tax_ids': [(6, 0, tva.ids)],
+                           'price_subtotal': 1600.0, 'price_subtotal_incl': 1908.0})
+        d = self._donnees(session)
+        self.assertEqual([(r['produit'], r['montant']) for r in d['remises']],
+                         [("Jus taxé", 119.25)])
+        self.assertEqual([(r['produit'], r['montant']) for r in d['prix_baisses']],
+                         [("Jus taxé", 477.0)])
+
+    def test_ventes_du_jour_sans_vente_en_especes(self):
+        """Session sans vente en espèces : Odoo partait du compté de la
+        session précédente ; avant la clôture, c'est le fond plus les
+        mouvements, comme la fenêtre de fermeture."""
+        res = self._journee()
+        self._fermer(res['session'], 49000)
+        s2 = self._ouvrir(25000)
+        self._payer(self._table(1, self.awa, [(self.castel, 2)]), [(self.om, 2000)])
+        s2.with_user(self.compte_caisse).try_cash_in_out(
+            'out', 4000, "Achat pain", {'translatedType': 'out', 'employee_id': self.paul.id})
+        donnees = self.env['report.point_of_sale.report_saledetails'].with_user(
+            self.compte_manager).get_sale_details(False, False, False, [s2.id])
+        ligne = next(p for p in donnees['payments']
+                     if 'cash' not in p and p.get('session') == s2.id)
+        self.assertEqual(ligne['final_count'], 21000)
+        self.assertEqual([m['amount'] for m in ligne['cash_moves']], [25000, -4000])
+        self.assertEqual(self._donnees(s2)['cash']['attendu'], 21000)

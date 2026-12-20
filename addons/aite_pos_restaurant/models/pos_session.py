@@ -27,7 +27,8 @@ OUVERTURE_EN_DEUX_TEMPS = hasattr(PosSessionOdoo, '_set_opening_control_data')
 
 # Écrits par le serveur seul (requêtes à code) : retirés de toute écriture
 # reçue, sauf quand notre propre code serveur écrit (``contexte_serveur``).
-CHAMPS_PROTEGES = ('aite_ouverte_par_id', 'aite_fermee_par_id', 'aite_autorisation_id')
+CHAMPS_PROTEGES = ('aite_ouverte_par_id', 'aite_fermee_par_id', 'aite_autorisation_id',
+                   'aite_autorisation_le')
 CONTEXTE_SERVEUR = 'aite_ecriture_serveur'
 ETATS_DE_FERMETURE = ('closing_control', 'closed')
 
@@ -73,6 +74,11 @@ class PosSession(models.Model):
              "serveur pour ouvrir la caisse (caisse en contrôle d'ouverture) ou "
              "pour la fermer (caisse en service). Effacé à l'ouverture, à la "
              "fermeture, ou quand la fenêtre est abandonnée.")
+    aite_autorisation_le = fields.Datetime(
+        "Code vérifié le", readonly=True, copy=False,
+        help="Technique (18.0.1.0.26) : quand le code en attente a été vérifié. "
+             "Le rapport avant fermeture sort sans retaper le code depuis la "
+             "fenêtre de fermeture pendant une heure au plus.")
 
     # ------------------------------------------------------------------
     # Écritures venues de la caisse
@@ -211,8 +217,10 @@ class PosSession(models.Model):
         self._message_log(body=texte, author_id=employe.work_contact_id.id or None)
 
     def _aite_autoriser(self, employe):
-        self.with_context(**contexte_serveur()).write(
-            {'aite_autorisation_id': employe.id if employe else False})
+        self.with_context(**contexte_serveur()).write({
+            'aite_autorisation_id': employe.id if employe else False,
+            'aite_autorisation_le': fields.Datetime.now() if employe else False,
+        })
 
     def aite_ouvrir_caisse(self, code):
         """Requête de la caisse : la personne qui tape ``code`` peut-elle

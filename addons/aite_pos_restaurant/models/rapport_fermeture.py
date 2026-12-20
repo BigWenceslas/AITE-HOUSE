@@ -32,6 +32,9 @@ Ce qui est compté (session S) :
 - les annulations : le journal ``aite.restaurant.annulation`` de S, les
   additions annulées sans rien d'envoyé comprises (« Annulée sans envoi »,
   décision du Messager du 20/12/2026) ;
+- les paiements saisis sur des additions ensuite annulées (contrôle du
+  20/12/2026) : l'argent reçu d'une table annulée « Client parti » n'est dans
+  aucune vente ; le rapport le montre, avec la table et le mode ;
 - l'ardoise : ``pos.session.aite_ardoises_de_la_session`` si aite_pos_credit
   est installé (sans dépendance).
 
@@ -48,6 +51,9 @@ from odoo.exceptions import AccessError, UserError
 from . import controles, regles
 
 ETATS_REGLES = ('paid', 'done', 'invoiced')
+# Depuis la fenêtre de fermeture, le rapport sort sans retaper le code tant
+# que la fermeture a été autorisée il y a moins de ce délai.
+MINUTES_AUTORISATION_RAPPORT = 60
 
 
 class RapportFermeture(models.AbstractModel):
@@ -257,6 +263,14 @@ class RapportFermeture(models.AbstractModel):
         traces = self.env['aite.restaurant.annulation'].search(
             [('session_id', '=', session.id), ('company_id', '=', session.company_id.id)],
             order='date, id')
+        # « Annulée sans envoi » écrite par la fenêtre d'annulation d'une
+        # table avant l'annulation elle-même : tant que l'addition n'est pas
+        # annulée (fermeture abandonnée, table payée ailleurs), ce n'est pas
+        # une annulation ; elle compte dès que l'addition l'est (ou est
+        # supprimée).
+        traces = traces.filtered(
+            lambda t: t.type_annulation != 'sans_envoi' or not t.order_id
+            or t.order_id.state == 'cancel')
         for trace in traces:
             motif = trace.motif_nom or ''
             if trace.commentaire:
@@ -276,6 +290,19 @@ class RapportFermeture(models.AbstractModel):
                 'nature': nature, 'nombre': 0, 'montant': 0.0})
             total['nombre'] += 1
             total['montant'] = rnd(total['montant'] + trace.montant)
+
+        # --- Paiements saisis sur des additions ensuite annulées
+        paiements_annules = []
+        for commande in session.order_ids.filtered(lambda o: o.state == 'cancel'):
+            for paiement in commande.payment_ids.filtered(
+                    lambda p: not devise.is_zero(p.amount)):
+                paiements_annules.append({
+                    'ref': commande.name, 'table': commande._aite_nom_table() or _("(sans table)"),
+                    'mode': paiement.payment_method_id.name or '',
+                    'especes': paiement.payment_method_id == especes,
+                    'serveur': commande._aite_serveur_de_l_addition().name or '',
+                    'montant': rnd(paiement.amount),
+                })
 
         # --- Remboursements
         liste_remb = []
@@ -297,22 +324,29 @@ class RapportFermeture(models.AbstractModel):
             commande = ligne.order_id
             table = commande._aite_nom_table()
             par = (commande.aite_encaissee_par_id or commande.employee_id).name or ''
+            # Montants TTC, comme le reste du rapport (contrôle du 20/12/2026 :
+            # la remise d'un produit taxé hors taxe était comptée hors taxe).
             if ligne.discount:
                 remises.append({'table': table, 'produit': ligne.full_product_name
                                 or ligne.product_id.display_name,
                                 'quantite': self._aite_quantite(ligne.qty),
                                 'detail': "%s %%" % self._aite_quantite(ligne.discount),
-                                'montant': rnd(ligne.qty * ligne.price_unit * ligne.discount / 100.0),
+                                'montant': rnd(self._aite_ttc(ligne, ligne.price_unit)
+                                               - self._aite_ttc(ligne, ligne.price_unit,
+                                                                ligne.discount)),
                                 'par': par})
             prix_liste = self._aite_prix_de_liste(ligne)
             if devise.compare_amounts(ligne.price_unit, prix_liste) >= 0:
                 continue
+            liste_ttc = self._aite_ttc(ligne, prix_liste)
+            prix_ttc = self._aite_ttc(ligne, ligne.price_unit)
             fiche = {'table': table, 'produit': ligne.full_product_name
                      or ligne.product_id.display_name,
                      'quantite': self._aite_quantite(ligne.qty),
-                     'detail': _("%(prix)s au lieu de %(liste)s", prix=argent(ligne.price_unit),
-                                 liste=argent(prix_liste)),
-                     'montant': rnd((prix_liste - ligne.price_unit) * ligne.qty), 'par': par}
+                     'detail': _("%(prix)s au lieu de %(liste)s",
+                                 prix=argent(prix_ttc / ligne.qty),
+                                 liste=argent(liste_ttc / ligne.qty)),
+                     'montant': rnd(liste_ttc - prix_ttc), 'par': par}
             (offerts if devise.is_zero(ligne.price_unit) else prix_baisses).append(fiche)
         tickets_zero = ventes.filtered(lambda o: o.lines and devise.is_zero(o.amount_total))
 
@@ -380,7 +414,11 @@ class RapportFermeture(models.AbstractModel):
                 (p.amount, p.is_change, p.payment_method_id == especes)
                 for p in commande.payment_ids])
             if not devise.is_zero(valeur):
+                autres = commande.payment_ids.filtered(
+                    lambda p: not p.is_change and p.payment_method_id != especes
+                    and p.amount > 0).payment_method_id
                 monnaies.append({'ref': commande.name, 'table': commande._aite_nom_table(),
+                                 'modes': ", ".join(autres.mapped('name')),
                                  'montant': rnd(valeur)})
         annulees = session.order_ids.filtered(
             lambda o: o.state == 'cancel' and not o.aite_fusionnee
@@ -412,9 +450,17 @@ class RapportFermeture(models.AbstractModel):
             'precedentes_nombre': len(precedentes),
             'precedentes_montant': rnd(sum(o['montant'] for o in precedentes)),
             'ecart_comptage': cash['ecart'] or 0.0,
-            'ecart_ouverture': ecart_ouverture,
             'monnaie_hors_especes_nombre': len(monnaies),
             'monnaie_hors_especes_montant': rnd(sum(m['montant'] for m in monnaies)),
+            'monnaie_hors_especes_modes': ", ".join(sorted(
+                {nom for m in monnaies for nom in m['modes'].split(", ") if nom})),
+            'paiements_annules_nombre': len(paiements_annules),
+            'paiements_annules_additions': len({p['ref'] for p in paiements_annules}),
+            'paiements_annules_montant': rnd(sum(p['montant'] for p in paiements_annules)),
+            'paiements_annules_especes': rnd(sum(p['montant'] for p in paiements_annules
+                                                 if p['especes'])),
+            'paiements_annules_especes_texte': argent(sum(p['montant'] for p in paiements_annules
+                                                          if p['especes'])),
             'sans_trace_nombre': len(sans_trace),
             'sans_trace_montant': rnd(sum(sans_trace.mapped('amount_total'))),
             'sans_code_nombre': len(sans_code),
@@ -445,7 +491,6 @@ class RapportFermeture(models.AbstractModel):
             'ardoises_especes_montant': (ardoise or {}).get('reglements_especes', 0.0),
             'hors_droits_nombre': len(hors_droits),
             'hors_droits_montant': rnd(sum(hors_droits.mapped('amount_total'))),
-            'sans_ecart_maximum': bool(config.cash_control and not config.set_maximum_difference),
         }
         points = controles.points_a_controler(faits, est_zero=devise.is_zero)
 
@@ -480,6 +525,8 @@ class RapportFermeture(models.AbstractModel):
             'annulations': annulations,
             'annulations_par_nature': list(par_nature.values()),
             'annulations_total': rnd(sum(traces.mapped('montant'))),
+            'paiements_annules': paiements_annules,
+            'paiements_annules_total': faits['paiements_annules_montant'],
             'remboursements': liste_remb,
             'remboursements_total': faits['remboursements_montant'],
             'remises': remises, 'prix_baisses': prix_baisses, 'offerts': offerts,
@@ -582,6 +629,19 @@ class RapportFermeture(models.AbstractModel):
         return 0.0
 
     @api.model
+    def _aite_ttc(self, ligne, prix_unitaire, remise=0.0):
+        """Le montant TTC de la ligne au prix ``prix_unitaire`` (prix de la
+        ligne, hors ou toutes taxes comprises selon ses taxes) et à la remise
+        ``remise`` (%)."""
+        prix = (prix_unitaire or 0.0) * (1.0 - (remise or 0.0) / 100.0)
+        taxes = ligne.tax_ids_after_fiscal_position
+        if not taxes:
+            return prix * ligne.qty
+        return taxes.compute_all(prix, ligne.order_id.currency_id, ligne.qty,
+                                 product=ligne.product_id,
+                                 partner=ligne.order_id.partner_id)['total_included']
+
+    @api.model
     def _aite_ligne_de_menu(self, ligne):
         """Une ligne d'un menu composé (combo) : son prix est une part du prix
         du menu, pas un prix baissé."""
@@ -624,9 +684,17 @@ class PosSessionRapportFermeture(models.Model):
             except UserError as erreur:
                 return {'erreur': erreur.args[0]}
         else:
+            # Sans code : la fermeture autorisée il y a peu, caisse encore en
+            # service (contrôle du 20/12/2026 : une autorisation restée d'une
+            # fenêtre de fermeture quittée sans « Ignorer » servait sans
+            # limite). Au-delà : la caisse demande le code.
             employe = self.sudo().aite_autorisation_id
-            if not employe:
-                return {'erreur': refus}
+            moment = self.sudo().aite_autorisation_le
+            if not employe or self.state not in ('opened', 'closing_control') or not moment \
+                    or fields.Datetime.now() - moment > datetime.timedelta(
+                        minutes=MINUTES_AUTORISATION_RAPPORT):
+                return {'erreur': _("Tapez le code d'un chef de salle ou du manager."),
+                        'code_requis': True}
         if not regles.autorise(employe.sudo().aite_niveau_caisse, 'rapport_fermeture'):
             return {'erreur': refus}
         rapport = self.env['report.aite_pos_restaurant.rapport_fermeture']
@@ -689,8 +757,11 @@ class RapportFermetureChoix(models.TransientModel):
                                     "dernières fermées.")
 
     def _sessions(self):
+        """La session choisie, si elle est dans la liste proposée (une
+        session d'une autre société forcée par requête : rien)."""
         self.ensure_one()
-        return [int(self.session)] if self.session else []
+        permises = {cle for cle, _libelle in self._selection_sessions()}
+        return [int(self.session)] if self.session and self.session in permises else []
 
     def action_voir(self):
         return self.env['pos.session']._aite_action_rapport(

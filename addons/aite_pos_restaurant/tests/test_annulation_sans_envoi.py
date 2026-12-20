@@ -137,9 +137,9 @@ class TestAnnulationSansEnvoi(RestaurantCommon):
 
     def test_fermeture_sans_aucun_envoi_au_nom_de_qui_ferme(self):
         """« Annuler ces tables » quand aucune table n'a rien d'envoyé (pas
-        de fenêtre d'annulation) : la caisse demande au serveur de noter les
-        produits au nom de la personne dont le code a autorisé la fermeture
-        (Paul, chef de salle) ; l'annulation d'Odoo qui suit n'ajoute rien."""
+        de fenêtre d'annulation) : la caisse fait noter sur ces additions la
+        personne dont le code a autorisé la fermeture (Paul, chef de salle) ;
+        l'annulation d'Odoo qui suit écrit les produits à son nom."""
         _addition, table_12 = self._table_servie_sans_envoi()
         _autre, table_7 = self._table_servie_sans_envoi(table=self.table_7, serveur=self.moussa)
         commandes = table_12 | table_7
@@ -147,7 +147,9 @@ class TestAnnulationSansEnvoi(RestaurantCommon):
         # Sans fermeture autorisée : rien (l'annulation tracera sans code).
         self.assertEqual(self.Commandes.aite_noter_fermeture_sans_envoi(commandes.ids), 0)
         self.assertNotIn('erreur', caisse.aite_fermer_caisse('4444'))
-        self.assertEqual(self.Commandes.aite_noter_fermeture_sans_envoi(commandes.ids), 4)
+        self.assertEqual(self.Commandes.aite_noter_fermeture_sans_envoi(commandes.ids), 2)
+        # Noté, pas encore annulé : rien au journal (contrôle du 20/12/2026).
+        self.assertFalse(self._journal())
         commandes.with_user(self.compte_caisse).action_pos_order_cancel()
         traces = self._journal()
         self.assertEqual(len(traces), 4)
@@ -209,3 +211,94 @@ class TestAnnulationSansEnvoi(RestaurantCommon):
                          (9500, 1, 'manque'))
         self.assertIn("2 produits sans code ni motif", point['detail'])
         self.assertFalse([p for p in donnees['points'] if p['cle'] == 'sans_trace'])
+
+    # ------------------------------------------------------------------
+    # Contrôle du 20/12/2026
+    # ------------------------------------------------------------------
+
+    def test_fermeture_abandonnee_puis_table_payee_ne_laisse_rien(self):
+        """Noter à la fermeture n'écrit rien : la fermeture abandonnée, la
+        table payée, aucune ligne « Annulée sans envoi » ; une autre table
+        notée puis annulée plus tard à la corbeille, la fermeture abandonnée,
+        est tracée sans code au nom de l'employé, pas au nom du chef de
+        salle."""
+        addition, table_12 = self._table_servie_sans_envoi()
+        _autre, table_7 = self._table_servie_sans_envoi(table=self.table_7, serveur=self.moussa)
+        caisse = self.session.with_user(self.compte_caisse)
+        self.assertNotIn('erreur', caisse.aite_fermer_caisse('4444'))
+        self.assertEqual(self.Commandes.aite_noter_fermeture_sans_envoi(
+            (table_12 | table_7).ids), 2)
+        donnees = self.env['report.aite_pos_restaurant.rapport_fermeture'] \
+            ._aite_donnees_fermeture(self.session)
+        self.assertEqual(donnees['faits']['ouvertes_nombre'], 2)
+        self.assertFalse([p for p in donnees['points'] if p['cle'] == 'sans_envoi'])
+        caisse.aite_abandonner_code()
+        self._commande_caisse(addition, self.carine, etat='paid', payer=self.cash_pm1)
+        self.assertIn(table_12.state, ('paid', 'done'))
+        table_7.with_user(self.compte_caisse).action_pos_order_cancel()
+        self.assertFalse(self._journal(table_12))
+        traces = self._journal(table_7)
+        self.assertEqual(set(traces.mapped('type_annulation')), {'sans_envoi'})
+        self.assertEqual(set(traces.mapped('serveur_nom')), {"Moussa"})
+        self.assertFalse(any(traces.mapped('autorisee')))
+
+    def test_la_fenetre_puis_la_table_payee_n_est_pas_comptee(self):
+        """« Annuler ces tables » avec la fenêtre écrit ses lignes à
+        l'autorisation ; si la table est finalement payée ailleurs, le
+        rapport ne compte pas sa ligne « Annulée sans envoi »."""
+        addition, table_12 = self._table_servie_sans_envoi()
+        reponse = self.Commandes.aite_autoriser_annulation(
+            table_12.ids, False, '4444', self.motif.id, False, self.paul.id, str(uuid4()),
+            'fermeture')
+        self.assertNotIn('erreur', reponse)
+        self.assertEqual(len(self._journal(table_12)), 2)
+        self._commande_caisse(addition, self.carine, etat='paid', payer=self.cash_pm1)
+        donnees = self.env['report.aite_pos_restaurant.rapport_fermeture'] \
+            ._aite_donnees_fermeture(self.session)
+        self.assertFalse([a for a in donnees['annulations'] if a['type'] == 'sans_envoi'])
+        self.assertFalse([p for p in donnees['points'] if p['cle'] == 'sans_envoi'])
+
+    def _castel_envoyes(self, envoyes, en_plus=0):
+        addition = Addition(self.table_7, 2, self.awa)
+        uuid = addition.ajouter(self.castel, envoyes)
+        addition.envoyer()
+        commande = self._commande_caisse(addition, self.awa)
+        if en_plus:
+            addition.changer(uuid, envoyes + en_plus)
+            commande = self._commande_caisse(addition, self.awa)
+        return addition, uuid, commande
+
+    def _annuler_un_produit(self, commande, uuid, quantite):
+        reponse = self.Commandes.aite_autoriser_annulation(
+            commande.ids, [{'uuid': uuid, 'quantite': quantite}], '4444', self.motif.id,
+            False, self.awa.id, str(uuid4()), 'produit')
+        self.assertNotIn('erreur', reponse)
+
+    def test_produit_annule_avec_code_puis_addition_supprimee_aussitot(self):
+        """Contrôle du 20/12/2026 (C11) : 3 Castel envoyés, 1 annulé avec le
+        code, puis l'addition annulée avant que la tablette ait renvoyé la
+        ligne : le Castel annulé avec le code n'est pas compté une seconde
+        fois « sans envoi »."""
+        _addition, _uuid, commande = self._castel_envoyes(3)
+        self._annuler_un_produit(commande, _uuid, 1)
+        commande.with_user(self.compte_caisse).action_pos_order_cancel()
+        self.assertEqual(sorted((t.type_annulation, t.quantite) for t in self._journal(commande)),
+                         [('annulation_sans_code', 2), ('produit', 1)])
+
+    def test_produit_annule_avec_code_part_non_envoyee(self):
+        """5 Castel dont 3 envoyés, 1 annulé avec le code : la part jamais
+        envoyée reste 2, que la tablette ait renvoyé la ligne (4) ou non."""
+        for synchronisee in (False, True):
+            addition, uuid, commande = self._castel_envoyes(3, en_plus=2)
+            self._annuler_un_produit(commande, uuid, 1)
+            if synchronisee:
+                addition.changer(uuid, 4)
+                commande = self._commande_caisse(addition, self.awa)
+                self.assertFalse(commande.lines.aite_qte_annulee_attente)
+            else:
+                self.assertEqual(commande.lines.aite_qte_annulee_attente, 1)
+            commande.with_user(self.compte_caisse).action_pos_order_cancel()
+            self.assertEqual(
+                sorted((t.type_annulation, t.quantite) for t in self._journal(commande)),
+                [('annulation_sans_code', 2), ('produit', 1), ('sans_envoi', 2)],
+                "tablette synchronisée : %s" % synchronisee)

@@ -402,18 +402,19 @@
 </figure>
 
 <h3>Le rapport avant fermeture <span class="touches">3 touches + code</span></h3>
-<p>Avant de compter le tiroir, sortez le rapport : ≡ → <span class="b">Rapport avant fermeture</span>, puis votre code (« Votre code — rapport avant fermeture »). Dans la fenêtre de fermeture, le bouton <span class="b">Rapport avant fermeture</span> l'ouvre sans retaper le code. Le rapport vient du serveur : il s'affiche à la largeur d'un ticket, se fait défiler, et <span class="b">J'imprime le rapport</span> l'imprime sur l'imprimante de tickets (sans imprimante, l'impression du navigateur). <span class="b">Fermer</span> ramène au plan verrouillé, ou à la fenêtre de fermeture si vous en veniez. Seuls le chef de salle, le superviseur et le manager le sortent ; chaque sortie est notée sur la session (« Rapport avant fermeture sorti par … »).</p>
+<p>Avant de compter le tiroir, sortez le rapport : ≡ → <span class="b">Rapport avant fermeture</span>, puis votre code (« Votre code — rapport avant fermeture »). Dans la fenêtre de fermeture, le bouton <span class="b">Rapport avant fermeture</span> l'ouvre sans retaper le code (pendant une heure après le code de fermeture ; ensuite, la caisse le redemande). Le rapport vient du serveur : il s'affiche à la largeur d'un ticket, se fait défiler, et <span class="b">J'imprime le rapport</span> l'imprime sur l'imprimante de tickets (sans imprimante, l'impression du navigateur). <span class="b">Fermer</span> ramène au plan verrouillé, ou à la fenêtre de fermeture si vous en veniez. Seuls le chef de salle, le superviseur et le manager le sortent ; chaque sortie en caisse est notée sur la session (« Rapport avant fermeture sorti par … »).</p>
 <table class="t">
   <tr><th style="width:30%">Rubrique</th><th>Ce qu'elle dit, et d'où vient le chiffre</th></tr>
   <tr><td>En-tête</td><td>caisse, session, « Ouverte par » (qui a ouvert la caisse), heures ; l'état en gros : « AVANT FERMETURE (provisoire) », « EN COURS DE FERMETURE » ou « SESSION FERMÉE »</td></tr>
   <tr><td>Ventes</td><td>chiffre d'affaires TTC, tickets (additions payées), couverts, tables, dont remboursements : les additions payées de la session</td></tr>
   <tr><td>Par mode de paiement</td><td>nombre et montant de chaque mode ; « Emporté (à compter à part) », « Ardoise client (pas d'argent reçu) » ; « dont argent reçu »</td></tr>
-  <tr><td>Points à contrôler</td><td>ce qu'il faut regarder avant de fermer, les plus graves d'abord (« ! ») : additions ouvertes, monnaie rendue sur un paiement non-espèces, additions annulées sans envoi, retraits et annulations sans code ni motif, écart de comptage, modes à rapprocher ou à compter à part, sorties d'espèces, règlements d'ardoise en espèces, remboursements, caisse sans écart maximum</td></tr>
-  <tr><td>Espèces</td><td>fond de caisse + encaissements − monnaie rendue − remboursés ± entrées et sorties = <b>ATTENDU DANS LE TIROIR</b>, le même chiffre que la fenêtre de fermeture ; le détail des entrées et sorties (motif, qui) ; les espèces nettes par personne qui encaisse ; une fois fermée : le compté et l'écart</td></tr>
+  <tr><td>Points à contrôler</td><td>ce qu'il faut regarder avant de fermer, les plus graves d'abord (« ! ») : additions ouvertes, paiements saisis sur des additions ensuite annulées, monnaie rendue sur un paiement non-espèces (avec le mode concerné), additions annulées sans envoi, retraits et annulations sans code ni motif, écart de comptage, modes à rapprocher ou à compter à part, sorties d'espèces, règlements d'ardoise en espèces, remboursements</td></tr>
+  <tr><td>Espèces</td><td>fond de caisse + encaissements − monnaie rendue − remboursés ± entrées et sorties = <b>ATTENDU DANS LE TIROIR</b> (les montants retranchés s'écrivent sans signe : le « − » est dans le libellé), le même chiffre que la fenêtre de fermeture ; le détail des entrées et sorties (motif, qui) ; les espèces nettes par personne qui encaisse ; une fois fermée : le compté et l'écart</td></tr>
   <tr><td>À compter à part, à rapprocher d'un relevé</td><td>Emporté (argent en main, hors tiroir) ; Orange Money, Mobile Money, Banque : à comparer au relevé du téléphone, du terminal ou de la banque</td></tr>
   <tr><td>Additions ouvertes</td><td>chaque table encore ouverte : serveur, depuis quand, envoyée ou non, montant</td></tr>
-  <tr><td>Annulations</td><td>chaque ligne du journal des annulations de la session : produit, nature (« Produit annulé », « Retrait sans code », « Annulée sans envoi »…), addition de quel serveur, demandée par, autorisée par, motif ; un total par nature</td></tr>
-  <tr><td>Remboursements, ardoise, par serveur</td><td>les remboursements et qui les a validés ; ce qui a été mis sur ardoise et les règlements d'ardoise saisis dans la gestion pendant la session (si l'ardoise est installée) ; par serveur, ce qu'il a fait payer, mode par mode, et ce qui lui reste ouvert</td></tr>
+  <tr><td>Annulations</td><td>chaque ligne du journal des annulations de la session : produit, nature (« Produit annulé », « Retrait sans code », « Annulée sans envoi »…), addition de quel serveur, demandée par, autorisée par, motif ; un total par nature ; puis les paiements saisis sur des additions ensuite annulées (table, mode, montant) : cet argent n'est dans aucune vente</td></tr>
+  <tr><td>Remboursements, ardoise, par serveur</td><td>les remboursements et qui les a validés ; ce qui a été mis sur ardoise et les règlements d'ardoise saisis dans la gestion pendant la session (si l'ardoise est installée ; avec deux caisses ouvertes en même temps, un règlement va à la caisse de l'ardoise, jamais aux deux) ; par serveur, ce qu'il a fait payer, mode par mode, et ce qui lui reste ouvert</td></tr>
+  <tr><td>Session précédente</td><td>fermée par, compté, écart ; « fond d'ouverture − compté la veille », pour information (le fond d'ouverture et l'écart maximum ne sont pas des points à contrôler : décision du restaurant)</td></tr>
 </table>
 <div class="duo">
   <figure>
@@ -422,7 +423,7 @@
   </figure>
   <figure>
     <img src="../../../../captures/restaurant/38_rapport_points_a_controler.jpg" alt="Points à contrôler et espèces">
-    <figcaption>Plus bas : les autres points, puis l'attendu dans le tiroir (56 000 FCFA, comme la fenêtre de fermeture).</figcaption>
+    <figcaption>Plus bas : les autres points, puis l'attendu dans le tiroir (56 600 FCFA, comme la fenêtre de fermeture).</figcaption>
   </figure>
 </div>
 <figure class="moyen">
@@ -439,7 +440,7 @@
   <li><span class="b">Voir les tables</span> : retour au plan pour faire encaisser ces tables.</li>
   <li><span class="b">Annuler ces tables</span> : « Annuler les tables encore ouvertes : 7 » → « Pourquoi ? » → le motif. Votre code est déjà tapé : 2 touches en tout.</li>
 </ul>
-<p>Si aucune de ces tables n'a rien d'envoyé, la caisse les annule sans demander de motif (rien à ajouter pour vous) ; chaque produit laisse quand même une ligne « Annulée sans envoi » au journal, à votre nom (« Autorisée par » vous). Avec la fenêtre « Pourquoi ? », le motif choisi vaut aussi pour les produits jamais envoyés de ces tables.</p>
+<p>Si aucune de ces tables n'a rien d'envoyé, la caisse les annule sans demander de motif (rien à ajouter pour vous) ; chaque produit laisse quand même une ligne « Annulée sans envoi » au journal, à votre nom (« Autorisée par » vous), écrite au moment où la table est annulée : si vous abandonnez la fermeture et que la table est payée, rien n'est écrit. Avec la fenêtre « Pourquoi ? », le motif choisi vaut aussi pour les produits jamais envoyés de ces tables.</p>
 <div class="duo">
   <figure>
     <div class="recadre" style="width:84mm;height:28.5mm"><img src="../../../../captures/restaurant/15_fermeture_une_table_encore_ouverte.jpg" style="width:158.1mm;left:-37.1mm;top:-35.2mm" alt=""></div>
@@ -452,14 +453,14 @@
 </div>
 
 <h3>Le rapport « Annulations »</h3>
-<p><span class="chemin">Restaurant → Annulations</span> s'ouvre sur « Aujourd'hui ». Filtres « Cette semaine », « Ce mois », « Cette année », « Période », <b>« Sans code »</b> (ce qui a été retiré sans autorisation : « Retrait sans code », « Annulation sans code ») et <b>« Sans envoi »</b> (les additions annulées alors que ces produits n'étaient jamais partis en cuisine ou au bar : en caisse, depuis une autre tablette, depuis la gestion ou à la fermeture) ; regroupements par « Motif », « Demandée par », « Autorisée par », « Nature », « Serveur de l'addition », « Produit », « Jour ». La colonne <b>« Nature »</b> dit de quelle annulation il s'agit ; « Serveur de l'addition » s'ajoute par le bouton des colonnes, à droite des titres. Le chef de salle y accède avec le profil « Restaurant : lecture des rapports », sans aucun accès à la caisse.</p>
+<p><span class="chemin">Restaurant → Annulations</span> s'ouvre sur « Aujourd'hui ». Filtres « Cette semaine », « Ce mois », « Cette année », « Période », <b>« Sans code »</b> (ce qui a été retiré sans autorisation : « Retrait sans code », « Annulation sans code ») et <b>« Sans envoi »</b> (les additions annulées alors que ces produits n'étaient jamais partis en cuisine ou au bar : en caisse, depuis une autre tablette, depuis la gestion ou à la fermeture) ; regroupements par « Motif », « Demandée par », « Autorisée par », « Nature », « Serveur de l'addition », « Produit », « Jour ». La colonne <b>« Nature »</b> dit de quelle annulation il s'agit, et <b>« Serveur de l'addition »</b> à qui était l'addition (le bouton des colonnes, à droite des titres, la masque ou la remontre). Le chef de salle y accède avec le profil « Restaurant : lecture des rapports », sans aucun accès à la caisse.</p>
 <figure style="width:160mm;margin:3mm auto 3.5mm">
     <div class="recadre" style="width:160mm;height:33.8mm"><img src="../../../../captures/restaurant/22_annulations_du_jour.jpg" style="width:160.0mm;left:-0.0mm;top:-0.0mm" alt=""></div>
     <figcaption>Écran 18 — Les annulations du jour : table, produit, quantité, « Montant TTC », « Demandée par », « Autorisée par », « Motif », « Précision ».</figcaption>
   </figure>
 <figure style="width:160mm;margin:3mm auto 3.5mm">
   <img src="../../../../captures/restaurant/40_annulations_sans_envoi.jpg" style="width:160mm" alt="Annulations sans envoi">
-  <figcaption>Le filtre « Sans envoi » : la table 14 annulée avec 2 Eau minérale et 3 Coca-Cola jamais envoyés (5 000 FCFA), « Demandée par » le serveur de l'addition, nature « Annulée sans envoi ».</figcaption>
+  <figcaption>Le filtre « Sans envoi » : la table 14 annulée avec 2 Eau minérale et 3 Coca-Cola jamais envoyés (5 000 FCFA), « Demandée par » le serveur de l'addition ; la table 15, annulée dans la gestion, avec 2 Eau minérale jamais envoyées ; nature « Annulée sans envoi ».</figcaption>
 </figure>
 <div class="encadre"><p><span class="titre">Bon réflexe —</span> regardez chaque soir les filtres « Sans code » et « Sans envoi ». « Sans code » doit être vide : une ligne y signale une baisse arrivée sans le code d'un chef de salle (depuis la gestion, ou un poste resté sur une copie ancienne). « Sans envoi » montre les additions annulées sans rien d'envoyé : une boisson servie sans « J'envoie » disparaît ainsi ; voyez-le avec le serveur de l'addition.</p></div>
 

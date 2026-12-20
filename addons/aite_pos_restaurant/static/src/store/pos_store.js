@@ -1212,7 +1212,9 @@ patch(PosStore.prototype, {
      *   droit, sinon la fenêtre du code (le serveur juge le code ; un refus
      *   laisse la fenêtre ouverte pour un autre code) ;
      * - fenêtre de fermeture (`depuisFermeture`) : le code de la personne qui
-     *   ferme (déjà vérifié pour la fermeture), sans le retaper.
+     *   ferme (déjà vérifié pour la fermeture), sans le retaper ; si cette
+     *   autorisation a plus d'une heure, le serveur demande le code
+     *   (`code_requis`) et la fenêtre du code s'ouvre.
      *
      * Avant la requête, les additions de la tablette sont envoyées ; celles
      * qui n'ont pas pu l'être sont comptées et écrites en tête du rapport. */
@@ -1232,9 +1234,26 @@ patch(PosStore.prototype, {
                 reponse = await this.aiteRequeteRapport(code, enAttente);
                 return Boolean(reponse);
             };
+            let parCode = !depuisFermeture;
             if (depuisFermeture) {
-                reponse = await this.aiteRequeteRapport(this.aiteCodeVisite || false, enAttente);
-            } else if (this.cashier && this.aiteCodeVisite && this.aitePeut("rapport_fermeture")) {
+                reponse = await this.aiteRequeteRapport(
+                    this.aiteCodeVisite || false,
+                    enAttente,
+                    true
+                );
+                if (reponse?.code_requis) {
+                    reponse = null;
+                    parCode = true;
+                }
+            }
+            if (!parCode) {
+                // Le rapport est là, ou le refus a été affiché.
+            } else if (
+                !depuisFermeture &&
+                this.cashier &&
+                this.aiteCodeVisite &&
+                this.aitePeut("rapport_fermeture")
+            ) {
                 reponse = await this.aiteRequeteRapport(this.aiteCodeVisite, enAttente);
             } else if (
                 !(await this.aiteIdentifier({ titre: TITRES.rapportFermeture, verifier: demander }))
@@ -1270,8 +1289,10 @@ patch(PosStore.prototype, {
     },
 
     /** La requête du rapport : rend `{html, session}`, ou faux après avoir
-     * affiché le refus du serveur, ou l'absence de réseau. */
-    async aiteRequeteRapport(code, enAttente = 0) {
+     * affiché le refus du serveur, ou l'absence de réseau. Avec
+     * `codeDemandable`, une demande de code du serveur est rendue telle
+     * quelle (`{code_requis}`), sans message. */
+    async aiteRequeteRapport(code, enAttente = 0, codeDemandable = false) {
         let reponse;
         try {
             reponse = await this.data.call("pos.session", "aite_rapport_fermeture", [
@@ -1289,6 +1310,9 @@ patch(PosStore.prototype, {
                 return false;
             }
             throw erreur;
+        }
+        if (reponse?.code_requis && codeDemandable) {
+            return { code_requis: true };
         }
         if (reponse?.erreur) {
             this.notification.add(reponse.erreur, { type: "danger" });

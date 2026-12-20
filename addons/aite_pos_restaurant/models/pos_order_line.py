@@ -34,7 +34,7 @@ from odoo.tools import float_compare
 from . import regles
 from .pos_session import contexte_serveur, ecrit_par_le_serveur
 
-CHAMPS_LIGNE_SERVEUR = ('aite_qte_envoyee', 'aite_qte_preparation')
+CHAMPS_LIGNE_SERVEUR = ('aite_qte_envoyee', 'aite_qte_preparation', 'aite_qte_annulee_attente')
 PRECISION = 6
 
 # La synchronisation de la caisse (``pos.order._process_order``) écrit et
@@ -74,6 +74,15 @@ class PosOrderLine(models.Model):
              "pour cette ligne ; seule sa hausse (un nouvel envoi) augmente la "
              "quantité envoyée.")
 
+    aite_qte_annulee_attente = fields.Float(
+        "Quantité annulée, pas encore retirée", readonly=True, copy=False,
+        digits='Product Unit of Measure',
+        help="Technique (18.0.1.0.26) : ce qui vient d'être annulé avec le "
+             "code d'un responsable et que la tablette n'a pas encore retiré de "
+             "la ligne (remis à 0 à la synchronisation suivante de la "
+             "quantité). Une addition supprimée entre-temps ne trace pas ce "
+             "produit une seconde fois comme « Annulée sans envoi ».")
+
     @api.model_create_multi
     def create(self, vals_list):
         if ecrit_par_le_serveur(self.env):
@@ -109,6 +118,12 @@ class PosOrderLine(models.Model):
                     retraits.append((ligne, retrait, envoyee,
                                      ligne.order_id._aite_prix_ttc(ligne)))
         res = super().write(vals)
+        if 'qty' in vals:
+            # La tablette a renvoyé la quantité : elle tient compte de ce
+            # qu'elle a annulé avec le code.
+            attente = self.filtered(lambda ligne: ligne.aite_qte_annulee_attente)
+            if attente:
+                attente.with_context(**contexte_serveur()).write({'aite_qte_annulee_attente': 0.0})
         for ligne, retrait, envoyee, prix in retraits:
             ligne.order_id._aite_tracer_retrait(ligne, retrait, prix)
             if float_compare(envoyee, ligne.aite_qte_envoyee, precision_digits=PRECISION):

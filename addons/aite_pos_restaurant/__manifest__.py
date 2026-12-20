@@ -549,8 +549,11 @@ recharger la caisse sur chaque tablette.
   beaucoup de manquants ») : un seul rapport, rendu par le serveur, qui se
   lit à l'écran (tablette 600×960, poste) et s'imprime en 80 mm, pour une
   session ouverte (« AVANT FERMETURE (provisoire) ») comme fermée
-  (titre « Rapport de fermeture », « SESSION FERMÉE ») ; en PDF, une ligne,
-  un point ou les signatures ne sont jamais coupés entre deux pages :
+  (titre « Rapport de fermeture », « SESSION FERMÉE ») ; en PDF, une ligne
+  (avec son détail), un point ou les signatures ne sont jamais coupés entre
+  deux pages, même avec un wkhtmltopdf sans Qt patché (chaque ligne y est un
+  petit tableau insécable), et un titre de rubrique n'est jamais seul en bas
+  de page :
 
   - en-tête : caisse, session, ouverte par et à, fermée par et à, heure
     d'édition ; les additions de la tablette pas encore arrivées au serveur
@@ -560,7 +563,8 @@ recharger la caisse sur chaque tablette.
     Espèces, « à rapprocher » (Orange Money, Mobile Money, Banque), « à
     compter à part » (nouvelle case du mode de paiement, cochée sur
     « Emporté » par aite_resto_messager), Ardoise (« pas d'argent reçu ») ;
-  - espèces : fond, encaissements, monnaie rendue, remboursements, chaque
+  - espèces : fond, encaissements, monnaie rendue, remboursements (écrits
+    sans signe : le « − » est dans le libellé), chaque
     entrée et sortie (heure, motif, qui), ATTENDU DANS LE TIROIR (le même
     que la fenêtre de fermeture d'Odoo), et après la clôture le compté et
     l'écart ; les espèces nettes par personne qui encaisse ;
@@ -573,34 +577,41 @@ recharger la caisse sur chaque tablette.
     précédente ;
   - annulations : chaque ligne du journal (heure, table, produit, quantité,
     montant, nature, motif, serveur de l'addition, demandée par, autorisée
-    par), totaux par nature ;
+    par), totaux par nature ; et les paiements saisis sur des additions
+    ensuite annulées (table, mode, montant), qui ne sont dans aucune vente ;
   - remboursements (origine, mode, validé par), remises, prix baissés sous
-    le prix de la carte, produits offerts (prix 0), tickets à 0 ;
+    le prix de la carte, produits offerts (prix 0), tickets à 0, toutes
+    taxes comprises comme le reste du rapport ;
   - ardoise (si aite_pos_credit est installé, sans dépendance) : ce qui a
     été mis sur ardoise par client, et les règlements d'ardoise saisis dans
-    la gestion pendant la session (hors du tiroir) ;
+    la gestion pendant la session (hors du tiroir), chacun compté dans un
+    seul rapport quand deux caisses sont ouvertes en même temps ;
   - par serveur : additions payées, montant, montant par mode, additions
     encore ouvertes ;
-  - session précédente : fermée par et à, compté, écart ; l'écart
-    d'ouverture (fond compté − compté la veille) ;
+  - session précédente : fermée par et à, compté, écart ; « fond
+    d'ouverture − compté la veille », écrit sans jugement ;
   - POINTS À CONTRÔLER, en tête de la seconde partie, triés par gravité
     puis montant : additions ouvertes (dont envoyées, dont paiements
-    saisis), monnaie rendue sur un mode non-espèces (relue dans
-    l'historique), additions annulées sans envoi, retraits et annulations
-    sans code ni motif, tables annulées à la fermeture, sorties d'espèces
-    (sans motif), écart de comptage, écart d'ouverture, chaque mode à
-    compter à part et à rapprocher, remises et prix baissés, tickets à 0,
-    remboursements, ventes datées d'avant l'ouverture (encaissées sur cette
-    session), règlements d'ardoise en espèces, encaissements hors droits
-    (relus sur « encaissée par » : rien n'est stocké), « aucun écart maximum
-    réglé » ; chacun avec son montant et son nombre ;
+    saisis), paiements saisis sur des additions ensuite annulées, monnaie
+    rendue sur un mode non-espèces (relue dans l'historique, avec le mode
+    concerné), additions annulées sans envoi, retraits et annulations sans
+    code ni motif, tables annulées à la fermeture, sorties d'espèces (sans
+    motif), écart de comptage, chaque mode à compter à part et à
+    rapprocher, remises et prix baissés, tickets à 0, remboursements, ventes
+    datées d'avant l'ouverture (encaissées sur cette session), règlements
+    d'ardoise en espèces, encaissements hors droits (relus sur « encaissée
+    par » : rien n'est stocké) ; chacun avec son montant et son nombre. Le
+    fond d'ouverture et l'écart maximum n'y sont pas : le Messager a écarté
+    ces contrôles de cette version (décision du 20/12/2026) ;
   - signatures du chef de salle et du manager.
 
   Accès : en caisse, menu ≡ → « Rapport avant fermeture » (toujours, avec
   ou sans imprimante) et un bouton dans la fenêtre de fermeture (le code de
   la personne qui ferme sert, sans le retaper) ; le code d'un chef de salle
   ou du manager (nouveau geste « rapport_fermeture », niveau superviseur),
-  vérifié par le serveur ; « J'imprime le rapport » l'envoie à l'imprimante
+  vérifié par le serveur ; depuis la fenêtre de fermeture, sans le retaper
+  pendant une heure après le code de fermeture, ensuite la caisse le
+  redemande ; « J'imprime le rapport » l'envoie à l'imprimante
   de tickets, ou à l'impression du navigateur ; hors connexion : « Pas de
   réseau : le rapport avant fermeture vient du serveur. Réessayez quand le
   réseau revient. » Gestion : boutons « Rapport avant fermeture » et
@@ -616,7 +627,9 @@ recharger la caisse sur chaque tablette.
 
   « Ventes du jour » d'Odoo corrigé : avant la clôture, l'attendu des
   espèces n'y comptait pas les entrées et sorties (53 000 annoncés pour
-  48 000 dans le tiroir) ; il est maintenant celui de la fenêtre.
+  48 000 dans le tiroir), et une session sans vente en espèces partait du
+  compté de la session précédente au lieu de son fond (55 873 annoncés pour
+  21 000) ; il est maintenant celui de la fenêtre.
 
   Code : models/controles.py (Python pur : formules et points, testé par
   tests/restaurant/test_controles_logic.py), models/rapport_fermeture.py,
@@ -638,7 +651,9 @@ recharger la caisse sur chaque tablette.
     geste en plus) ;
   - « Annuler ces tables » quand aucune table n'a rien d'envoyé (pas de
     fenêtre) : au nom de la personne dont le code a autorisé la fermeture
-    (« demandée » et « autorisée » par elle) ;
+    (« demandée » et « autorisée » par elle), écrit au moment où l'addition
+    est annulée : une fermeture abandonnée puis une table payée ne laissent
+    rien ;
   - « Annuler la table » ou la corbeille sans rien d'envoyé, une autre
     tablette, une tablette pas à jour, la gestion (annuler, supprimer) :
     sans code ni motif, au nom de la personne identifiée, de l'employé de
@@ -650,8 +665,12 @@ recharger la caisse sur chaque tablette.
   d'une addition dont d'autres produits étaient partis est tracée de la
   même façon. Une addition vide, une réunion de tables (« Déplacer ou
   réunir »), un produit retiré avant l'envoi ne laissent rien ; rien n'est
-  tracé deux fois (annulation renvoyée, demande rejouée). Restaurant →
-  Annulations : filtre « Sans envoi », colonne « Nature », regroupements
+  tracé deux fois (annulation renvoyée, demande rejouée, produit annulé avec
+  le code puis l'addition supprimée avant que la tablette ait renvoyé la
+  ligne). Une ligne écrite par la fenêtre d'une table finalement payée
+  ailleurs n'est pas comptée par le rapport. Restaurant →
+  Annulations : filtre « Sans envoi », colonnes « Nature » et « Serveur de
+  l'addition », regroupements
   par nature et par serveur de l'addition ; « Sans code » ne montre que les
   retraits et annulations sans code après envoi. Le rapport avant fermeture
   les montre (rubrique Annulations et point « Additions annulées sans
@@ -661,7 +680,7 @@ recharger la caisse sur chaque tablette.
   views/restaurant_annulation_views.xml.
 
 18.0.1.0.26 : des colonnes ajoutées (pos.payment.method, journal des
-annulations), des vues, un rapport et des menus ; redémarrer le service,
+annulations, addition, ligne, session), des vues, un rapport et des menus ; redémarrer le service,
 Apps → Mettre à jour la liste, aite_pos_restaurant → Mettre à niveau, puis
 recharger la caisse sur chaque tablette. Les annulations d'avant la mise à
 niveau ne sont pas reprises : une addition annulée avant, sans rien

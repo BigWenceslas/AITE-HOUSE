@@ -105,7 +105,7 @@ _logger = logging.getLogger(__name__)
 CHAMPS_SERVEUR = (
     'aite_encaissee_par_id', 'aite_heure_ouverture', 'aite_fusionnee',
     'aite_tables', 'aite_personnes', 'aite_sans_table', 'aite_articles',
-    'aite_mode_restaurant', 'aite_numero_envoi',
+    'aite_mode_restaurant', 'aite_numero_envoi', 'aite_annulation_notee_par_id',
 )
 # Posés par la caisse à la création, puis figés.
 CHAMPS_FIGES = ('aite_ouverte_par_id', 'aite_origine_uuid', 'aite_groupe_uuid',
@@ -157,6 +157,14 @@ class PosOrder(models.Model):
              "ses commandes, ses bons et son paiement, compte 0 table et 0 "
              "personne, et la table reste occupée sur le plan tant qu'il est "
              "ouvert.")
+    aite_annulation_notee_par_id = fields.Many2one(
+        'hr.employee', string="Annulation notée par", readonly=True, copy=False,
+        ondelete='set null',
+        help="Technique (18.0.1.0.26) : à la fermeture, « Annuler ces tables » "
+             "sans aucun produit envoyé ; la personne dont le code autorise la "
+             "fermeture. Quand l'addition est ensuite annulée, ses produits sont "
+             "notés « Annulée sans envoi » à son nom, si cette fermeture est "
+             "toujours autorisée ; une addition finalement payée ne laisse rien.")
     aite_parts_egales = fields.Integer(
         string="Partagée à parts égales", readonly=True, copy=False,
         help="Le nombre de personnes entre lesquelles la caissière a partagé "
@@ -712,47 +720,75 @@ class PosOrder(models.Model):
             deja[cle] = deja.get(cle, 0.0) + trace.quantite
         valeurs = []
         for commande in commandes:
-            auteur, nom = (serveur, serveur_nom) if (serveur or serveur_nom) \
-                else commande._aite_auteur_de_trace()
+            responsable = superieur
+            if serveur or serveur_nom:
+                auteur, nom = serveur, serveur_nom
+            elif commande._aite_annulation_notee_valable():
+                # « Annuler ces tables » à la fermeture, sans rien d'envoyé :
+                # la personne qui ferme, notée avant l'annulation.
+                auteur = responsable = commande.aite_annulation_notee_par_id.sudo()
+                nom = auteur.name
+            else:
+                auteur, nom = commande._aite_auteur_de_trace()
             for ligne in commande.lines:
                 if float_compare(ligne.qty, 0.0, precision_digits=PRECISION) <= 0:
                     continue
+                # Ce qui est déjà annulé avec le code mais pas encore retiré
+                # de la ligne par la tablette (aite_qte_annulee_attente) n'est
+                # pas une part « jamais envoyée » (contrôle du 20/12/2026).
                 reste = ligne.qty - max(ligne.aite_qte_envoyee, 0.0) \
+                    - max(ligne.aite_qte_annulee_attente, 0.0) \
                     - deja.get((commande.id, ligne.uuid), 0.0)
                 if float_compare(reste, 0.0, precision_digits=PRECISION) <= 0:
                     continue
                 valeurs.append(commande._aite_valeurs_annulation(
                     ligne.uuid, ligne.product_id, ligne.full_product_name,
                     commande._aite_prix_ttc(ligne), reste, 'sans_envoi',
-                    serveur=auteur or None, serveur_nom=nom, superieur=superieur,
+                    serveur=auteur or None, serveur_nom=nom, superieur=responsable,
                     motif=motif, commentaire=commentaire,
                     demande=('%s:sans-envoi' % demande) if demande else False))
         return valeurs
+
+    def _aite_annulation_notee_valable(self):
+        """Vrai si l'annulation de l'addition a été notée à la fermeture
+        (``aite_noter_fermeture_sans_envoi``) et que cette fermeture est
+        toujours autorisée par la même personne (une fermeture abandonnée ne
+        compte plus)."""
+        self.ensure_one()
+        notee = self.aite_annulation_notee_par_id
+        session = self.session_id.sudo()
+        return bool(notee) and session.state in ('opened', 'closing_control') \
+            and session.aite_autorisation_id == notee
 
     @api.model
     def aite_noter_fermeture_sans_envoi(self, order_ids):
         """Requête de la caisse, à la fermeture, juste avant « Annuler ces
         tables » quand aucune de ces additions ne porte de produit envoyé (pas
-        de fenêtre d'annulation, donc ni code ni motif) : leurs produits sont
-        notés « Annulée sans envoi » au nom de la personne dont le code vient
-        d'autoriser la fermeture (``aite_autorisation_id`` de la session,
-        vérifié par le serveur), « demandée » et « autorisée » par elle.
+        de fenêtre d'annulation, donc ni code ni motif) : la personne dont le
+        code vient d'autoriser la fermeture (``aite_autorisation_id`` de la
+        session, vérifié par le serveur) est notée sur ces additions
+        (``aite_annulation_notee_par_id``). Rien n'est écrit au journal ici :
+        c'est l'annulation elle-même qui écrit « Annulée sans envoi » à son
+        nom, « demandée » et « autorisée » par elle, si la fermeture est
+        toujours autorisée (contrôle du 20/12/2026 : écrite ici, la trace
+        restait quand la fermeture était abandonnée et la table payée).
         Sans fermeture autorisée sur la session : rien (l'annulation d'Odoo
-        qui suit écrit alors la trace sans code). Rend le nombre de lignes."""
+        qui suit écrit alors la trace sans code). Rend le nombre
+        d'additions notées."""
         identifiants = [i for i in (order_ids or []) if isinstance(i, int)]
         commandes = self.browse(identifiants).exists().filtered(
             lambda c: c.state == 'draft' and c.config_id._aite_actif())
-        valeurs = []
+        notees = self.browse()
         for session in commandes.session_id:
             session = session.sudo()
             responsable = session.aite_autorisation_id
             if not responsable or session.state not in ('opened', 'closing_control'):
                 continue
-            valeurs += commandes.filtered(lambda c, s=session: c.session_id == s) \
-                ._aite_traces_sans_envoi(serveur=responsable, superieur=responsable)
-        if valeurs:
-            self.env['aite.restaurant.annulation'].sudo().create(valeurs)
-        return len(valeurs)
+            a_noter = commandes.filtered(lambda c, s=session: c.session_id == s)
+            a_noter.with_context(**contexte_serveur()).write(
+                {'aite_annulation_notee_par_id': responsable.id})
+            notees |= a_noter
+        return len(notees)
 
     def _aite_tracer_retrait(self, ligne, retrait, prix):
         """Une ligne envoyée baissée directement (hors synchronisation) :
@@ -946,8 +982,14 @@ class PosOrder(models.Model):
                 serveur=demandeur or commande.employee_id.sudo() or None,
                 superieur=employe, motif=motif, commentaire=precision,
                 demande=demande_uuid))
-            ligne.with_context(**contexte_serveur()).write(
-                {'aite_qte_envoyee': max(ligne.aite_qte_envoyee - quantite, 0.0)})
+            valeurs_ligne = {'aite_qte_envoyee': max(ligne.aite_qte_envoyee - quantite, 0.0)}
+            if nature == 'produit':
+                # La tablette retire ce produit de la ligne à sa prochaine
+                # synchronisation ; d'ici là, cette quantité n'est pas une
+                # part « jamais envoyée » (_aite_traces_sans_envoi).
+                valeurs_ligne['aite_qte_annulee_attente'] = \
+                    ligne.aite_qte_annulee_attente + quantite
+            ligne.with_context(**contexte_serveur()).write(valeurs_ligne)
         if traces:
             Journal.create(traces)
         return {'superieur_id': employe.id, 'superieur_nom': employe.name,

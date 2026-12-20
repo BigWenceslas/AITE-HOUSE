@@ -87,10 +87,9 @@ def points_a_controler(f, est_zero=lambda montant: abs(montant) < 0.005):
     """Les points qui expliquent souvent un manquant, à partir des faits
     ``f`` (un dictionnaire : les clés absentes valent zéro). Chaque point :
     {'cle', 'titre', 'detail', 'montant', 'nombre', 'gravite'}, gravité
-    'manque' (de l'argent peut manquer), 'controle' (à vérifier) ou
-    'reglage'. Triés : les additions pas encore enregistrées, puis ce qui
-    peut manquer, puis le reste, chaque fois par montant décroissant ; les
-    réglages à la fin. ``est_zero`` : le zéro de la
+    'manque' (de l'argent peut manquer) ou 'controle' (à vérifier). Triés :
+    les additions pas encore enregistrées, puis ce qui peut manquer, puis le
+    reste, chaque fois par montant décroissant. ``est_zero`` : le zéro de la
     devise (arrondi)."""
     g = lambda cle: f.get(cle) or 0  # noqa: E731
     points = []
@@ -130,21 +129,32 @@ def points_a_controler(f, est_zero=lambda montant: abs(montant) < 0.005):
              else "Il y a plus d'argent que prévu dans le tiroir")
             + " : compté moins attendu.", g('ecart_comptage'), 1,
             'manque' if manque else 'controle'))
-    if not est_zero(g('ecart_ouverture')):
-        points.append(_point(
-            'ecart_ouverture', "Fond de caisse différent du comptage de la veille",
-            "Le fond compté à l'ouverture n'est pas ce qui avait été compté à la "
-            "fermeture précédente : Odoo ne l'écrit que dans l'historique de la "
-            "session (aucun écart enregistré).", g('ecart_ouverture'), 1,
-            'manque' if g('ecart_ouverture') < 0 else 'controle'))
+    # Le fond d'ouverture et l'écart maximum ne sont pas des points à
+    # contrôler : le Messager a écarté ces contrôles du lot 18.0.1.0.26
+    # (décision du 20/12/2026). L'écart d'ouverture reste écrit dans la
+    # rubrique « Session précédente », sans jugement.
+    if g('paiements_annules_nombre'):
+        detail = ("%s sur %s ensuite %s (table annulée, « Client parti »…) : "
+                  "cet argent n'est dans aucune vente" % (
+                      _pluriel(g('paiements_annules_nombre'), "paiement saisi",
+                               "paiements saisis"),
+                      _pluriel(g('paiements_annules_additions'), "addition"),
+                      _accord(g('paiements_annules_additions'), "annulée", "annulées")))
+        if not est_zero(g('paiements_annules_especes')):
+            detail += " ; %s en espèces, hors de l'attendu du tiroir" % (
+                f.get('paiements_annules_especes_texte') or '')
+        detail += " ; demander au serveur de l'addition si le client a payé."
+        points.append(_point('paiements_annules', "Paiements saisis sur des additions annulées",
+                             detail, g('paiements_annules_montant'),
+                             g('paiements_annules_nombre'), 'manque'))
     if g('monnaie_hors_especes_nombre'):
         points.append(_point(
             'monnaie_hors_especes', "Monnaie rendue sur un paiement non-espèces",
-            "%s %s avec un montant au-delà du dû sur Orange Money, Mobile "
-            "Money, Banque, Emporté… : la monnaie est sortie du tiroir, ce mode "
-            "compte trop. Vérifier sur le relevé du mode." % (
+            "%s %s avec un montant au-delà du dû sur %s : la monnaie est sortie "
+            "du tiroir, ce mode compte trop. Vérifier sur le relevé du mode." % (
                 _pluriel(g('monnaie_hors_especes_nombre'), "addition"),
-                _accord(g('monnaie_hors_especes_nombre'), "payée", "payées")),
+                _accord(g('monnaie_hors_especes_nombre'), "payée", "payées"),
+                f.get('monnaie_hors_especes_modes') or "un mode autre que les espèces"),
             g('monnaie_hors_especes_montant'), g('monnaie_hors_especes_nombre'), 'manque'))
     if g('sans_trace_nombre'):
         points.append(_point(
@@ -200,8 +210,8 @@ def points_a_controler(f, est_zero=lambda montant: abs(montant) < 0.005):
             continue
         points.append(_point(
             'a_rapprocher', "%s : à rapprocher" % mode['nom'],
-            "%s : comparer au relevé (téléphone, terminal, banque). À la "
-            "fermeture, Odoo pré-remplit le compté de ce mode." % _pluriel(
+            "%s : comparer au relevé de ce mode. À la fermeture, Odoo "
+            "pré-remplit le compté de ce mode." % _pluriel(
                 mode['nombre'], "paiement"),
             mode['montant'], mode['nombre'], 'controle'))
     if g('remises_nombre') or g('prix_baisses_nombre') or g('offerts_nombre'):
@@ -254,14 +264,7 @@ def points_a_controler(f, est_zero=lambda montant: abs(montant) < 0.005):
             "l'addition)." % _pluriel(g('hors_droits_nombre'), "addition encaissée ou remboursée",
                                      "additions encaissées ou remboursées"),
             g('hors_droits_montant'), g('hors_droits_nombre'), 'manque'))
-    if f.get('sans_ecart_maximum'):
-        points.append(_point(
-            'sans_ecart_maximum', "Aucun écart maximum réglé",
-            "La caisse n'a pas d'écart maximum : un chef de salle ferme avec "
-            "n'importe quel écart, sans le manager (Point de Vente → "
-            "Configuration → Paramètres, « Écart maximum autorisé »).",
-            0.0, 0, 'reglage'))
-    rang = {'manque': 0, 'controle': 1, 'reglage': 2}
+    rang = {'manque': 0, 'controle': 1}
     # Les additions pas encore arrivées d'abord : sans elles, le rapport est
     # incomplet.
     points.sort(key=lambda p: (p['cle'] != 'en_attente', rang[p['gravite']],

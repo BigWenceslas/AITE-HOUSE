@@ -84,6 +84,7 @@ class TestPoints(unittest.TestCase):
         'ouvertes_envoyees_montant_texte': "20 500 F", 'ouvertes_payees_montant': 2000,
         'ouvertes_payees_montant_texte': "2 000 F",
         'monnaie_hors_especes_nombre': 1, 'monnaie_hors_especes_montant': 6000,
+        'monnaie_hors_especes_modes': "Orange Money",
         'sans_code_nombre': 1, 'sans_code_montant': 3000,
         'sorties_nombre': 1, 'sorties_montant': -10000, 'sorties_sans_motif': 0,
         'a_compter': [{'nom': "Emporté", 'montant': 2000, 'nombre': 1}],
@@ -91,7 +92,8 @@ class TestPoints(unittest.TestCase):
                          {'nom': "Banque", 'montant': 0, 'nombre': 0}],
         'offerts_nombre': 1, 'offerts_montant': 1000, 'tickets_zero': 1,
         'remboursements_nombre': 1, 'remboursements_montant': -1000,
-        'sans_ecart_maximum': True,
+        # Écartés du lot par le client (20/12/2026) : plus jamais des points.
+        'sans_ecart_maximum': True, 'ecart_ouverture': -9000,
     }
 
     def test_ordre_et_montants(self):
@@ -99,7 +101,7 @@ class TestPoints(unittest.TestCase):
         self.assertEqual([p['cle'] for p in points], [
             'ouvertes', 'monnaie_hors_especes', 'sans_code',
             'a_rapprocher', 'sorties', 'a_compter', 'prix', 'remboursements',
-            'tickets_zero', 'sans_ecart_maximum'])
+            'tickets_zero'])
         ouvertes = points[0]
         self.assertEqual((ouvertes['montant'], ouvertes['nombre'], ouvertes['gravite']),
                          (22500, 4, 'manque'))
@@ -107,7 +109,10 @@ class TestPoints(unittest.TestCase):
         self.assertIn("2 000 F déjà saisis", ouvertes['detail'])
         sorties = next(p for p in points if p['cle'] == 'sorties')
         self.assertEqual((sorties['montant'], sorties['gravite']), (-10000, 'controle'))
-        self.assertEqual(points[-1]['gravite'], 'reglage')
+        self.assertNotIn('reglage', {p['gravite'] for p in points})
+        monnaie = next(p for p in points if p['cle'] == 'monnaie_hors_especes')
+        self.assertIn("au-delà du dû sur Orange Money", monnaie['detail'])
+        self.assertNotIn("Mobile Money", monnaie['detail'])
 
     def test_rien_a_signaler(self):
         self.assertEqual(controles.points_a_controler({}), [])
@@ -119,10 +124,10 @@ class TestPoints(unittest.TestCase):
         self.assertIn("1 sans motif", points[0]['detail'])
 
     def test_ecarts(self):
+        # L'écart d'ouverture n'est pas un point (décision du 20/12/2026).
         points = controles.points_a_controler({'ecart_comptage': -7000, 'ecart_ouverture': -9000})
         self.assertEqual([(p['cle'], p['montant'], p['gravite']) for p in points],
-                         [('ecart_ouverture', -9000, 'manque'),
-                          ('ecart_comptage', -7000, 'manque')])
+                         [('ecart_comptage', -7000, 'manque')])
         points = controles.points_a_controler({'ecart_comptage': 500})
         self.assertEqual(points[0]['gravite'], 'controle')
         self.assertIn("plus d'argent", points[0]['detail'])
@@ -170,6 +175,27 @@ class TestPoints(unittest.TestCase):
         })}
         self.assertEqual(cles, {'sans_trace', 'fermeture', 'avant_ouverture',
                                 'ardoises_especes', 'hors_droits', 'precedentes', 'prix'})
+
+
+    def test_paiements_sur_des_additions_annulees(self):
+        """Contrôle du 20/12/2026 : 5 850 d'espèces saisis sur la table 16,
+        puis la table annulée « Client parti »."""
+        points = controles.points_a_controler({
+            'paiements_annules_nombre': 2, 'paiements_annules_additions': 1,
+            'paiements_annules_montant': 7850, 'paiements_annules_especes': 5850,
+            'paiements_annules_especes_texte': "5 850 F",
+            'remboursements_nombre': 1, 'remboursements_montant': -9000})
+        point = points[0]
+        self.assertEqual((point['cle'], point['montant'], point['nombre'], point['gravite']),
+                         ('paiements_annules', 7850, 2, 'manque'))
+        self.assertIn("2 paiements saisis sur 1 addition ensuite annulée", point['detail'])
+        self.assertIn("5 850 F en espèces", point['detail'])
+
+    def test_monnaie_sans_mode_connu(self):
+        points = controles.points_a_controler(
+            {'monnaie_hors_especes_nombre': 2, 'monnaie_hors_especes_montant': 3000})
+        self.assertIn("2 additions payées avec un montant au-delà du dû sur un mode autre "
+                      "que les espèces", points[0]['detail'])
 
 
 if __name__ == '__main__':

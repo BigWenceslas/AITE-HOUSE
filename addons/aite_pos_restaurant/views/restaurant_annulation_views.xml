@@ -23,8 +23,8 @@
                 <field name="produit_nom"/>
                 <field name="quantite" sum="Total" width="70px"/>
                 <field name="montant" sum="Total" widget="monetary" width="110px"/>
-                <field name="serveur_nom" width="170px"/>
-                <field name="serveur_addition_nom" optional="hide" width="150px"/>
+                <field name="serveur_nom" width="150px"/>
+                <field name="serveur_addition_nom" optional="show" width="140px"/>
                 <field name="superieur_nom" width="110px"/>
                 <field name="motif_nom"/>
                 <field name="commentaire"/>

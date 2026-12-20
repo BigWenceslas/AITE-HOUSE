@@ -44,3 +44,32 @@ class TestArdoisesDeLaSession(ArdoiseCaisseCommon):
         self._synchroniser('draft', total=6500.0)
         resume = self.session.aite_ardoises_de_la_session()
         self.assertEqual((resume['ardoises'], resume['total_ardoises']), ([], 0))
+
+    def test_deux_caisses_ouvertes_un_reglement_compte_une_fois(self):
+        """Contrôle du 20/12/2026 : avec deux caisses ouvertes en même temps
+        (restaurant et bar), un règlement d'ardoise était compté dans les
+        deux rapports. Il va à la caisse de l'ardoise ; un règlement d'une
+        ardoise sans caisse (module Ventes), à la plus ancienne session
+        ouverte."""
+        bar = self.env['pos.config'].create({
+            'name': "Bar test ardoise",
+            'payment_method_ids': [(6, 0, self.method_credit.ids)],
+        })
+        bar.open_ui()
+        session_bar = bar.current_session_id
+        session_bar.set_opening_control(0, None)
+        self.env.cr.execute("UPDATE pos_session SET start_at = %s WHERE id = %s",
+                            (self.session.start_at, session_bar.id))
+        session_bar.invalidate_recordset(['start_at'])
+        commande, _uuid = self._synchroniser('paid', total=6500.0)
+        de_la_caisse = self._repay(self._ardoises(commande), 1000, 'cash')
+        sans_caisse = self._repay(self._credit(3000), 500, 'cash')
+        self._saisi_pendant_la_session(de_la_caisse)
+        self._saisi_pendant_la_session(sans_caisse)
+        resto = self.session.aite_ardoises_de_la_session()
+        self.assertEqual(sorted(r['montant'] for r in resto['reglements']), [500, 1000])
+        self.assertEqual((resto['reglements_especes'], resto['reglements_especes_nombre']),
+                         (1500, 2))
+        bar_resume = session_bar.aite_ardoises_de_la_session()
+        self.assertEqual((bar_resume['reglements'], bar_resume['total_reglements'],
+                          bar_resume['reglements_especes_nombre']), ([], 0, 0))

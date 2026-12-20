@@ -9,16 +9,31 @@ qui l'appelle s'il existe (aucune dépendance entre les deux modules) ; utile
 
 Un règlement d'ardoise se saisit dans la gestion (assistant « Encaisser un
 remboursement ») : il n'a aucun lien avec une caisse ni une session. Il est
-donc rattaché à la session par son heure de saisie (``create_date`` entre
-l'ouverture et la fermeture de la session, ou maintenant), dans la société de
-la session. Un règlement en espèces reçu au comptoir n'est PAS dans l'attendu
-du tiroir de la caisse : le rapport le dit.
+donc rattaché à UNE session par son heure de saisie (``create_date``), dans
+la société du règlement : parmi les sessions ouvertes à ce moment-là, celle
+de la caisse où l'ardoise a été faite, sinon la plus ancienne. Avec deux
+caisses ouvertes en même temps (restaurant et bar), un règlement n'est donc
+compté que dans un seul rapport (contrôle du 20/12/2026 : il était compté
+dans les deux). Un règlement en espèces reçu au comptoir n'est PAS dans
+l'attendu du tiroir de la caisse : le rapport le dit.
 """
 from odoo import _, fields, models
 
 
 class PosSession(models.Model):
     _inherit = 'pos.session'
+
+    def _aite_session_du_reglement(self, paiement):
+        """La session à laquelle un règlement d'ardoise est rattaché : parmi
+        les sessions de sa société ouvertes à l'heure de saisie, celle de la
+        caisse de l'ardoise, sinon la plus ancienne ; aucune : vide."""
+        moment = paiement.create_date
+        sessions = self.env['pos.session'].sudo().search([
+            ('company_id', '=', paiement.company_id.id), ('start_at', '!=', False),
+            ('start_at', '<=', moment), '|', ('stop_at', '=', False), ('stop_at', '>=', moment),
+        ], order='id')
+        caisse = paiement.credit_id.order_id.config_id
+        return sessions.filtered(lambda s: s.config_id == caisse)[:1] or sessions[:1]
 
     def aite_ardoises_de_la_session(self):
         """{'ardoises': [{'client', 'addition', 'montant'}], 'total_ardoises',
@@ -47,6 +62,8 @@ class PosSession(models.Model):
                     ('company_id', '=', session.company_id.id), ('state', '=', 'posted'),
                     ('create_date', '>=', session.start_at), ('create_date', '<=', fin),
             ], order='create_date, id'):
+                if self._aite_session_du_reglement(paiement) != session:
+                    continue  # compté dans une autre caisse ouverte en même temps
                 heure = fields.Datetime.context_timestamp(self, paiement.create_date)
                 reglements.append({
                     'client': paiement.partner_id.display_name or '',
