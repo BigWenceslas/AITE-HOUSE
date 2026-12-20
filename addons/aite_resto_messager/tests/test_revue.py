@@ -92,7 +92,7 @@ class TestRevueLivraison(TransactionCase):
         self.assertEqual(societe.name, "Ma société", "jamais deux sociétés du même nom")
         caisse = self.env['pos.config'].search(
             [('company_id', '=', societe.id), ('aite_mode_restaurant', '=', True)])
-        self.assertEqual(len(caisse.floor_ids[:1].table_ids), 53, "la carte est posée quand même")
+        self.assertEqual(len(caisse.floor_ids[:1].table_ids), 57, "la carte est posée quand même")
         self.assertEqual(len(caisse.floor_ids[1:].table_ids), 40, "et la salle « À emporter »")
         registre = json.loads(self.env['ir.config_parameter'].get_param(REGISTRE))
         self.assertIn('societe:%d' % societe.id, registre)

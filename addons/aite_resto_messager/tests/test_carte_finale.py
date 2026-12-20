@@ -207,8 +207,8 @@ class TestCarteFinale(TransactionCase):
         salle, emporter = caisse.floor_ids
         self.assertEqual(salle.name, "Salle")
         self.assertEqual(sorted(salle.table_ids.mapped('table_number')),
-                         list(plan_salle.NUMEROS), "la salle, les 53 tables du plan réel")
-        self.assertEqual(len(salle.table_ids), 53)
+                         list(plan_salle.NUMEROS), "la salle, les 57 tables du plan réel")
+        self.assertEqual(len(salle.table_ids), 57)
         self.assertEqual(emporter.name, "À emporter")
         self.assertEqual(sorted(emporter.table_ids.mapped('table_number')),
                          list(plan_salle.NUMEROS_EMPORTER), "la salle « À emporter », 300 à 339")
@@ -265,7 +265,7 @@ class TestCarteFinale(TransactionCase):
         message = action['params']['message'].replace('\u00a0', ' ').split(
             "Ce que ce menu vient de faire :\n")[1]
         self.assertIn("%s : Carte posée : 199 produits en 41 familles (dont 1 hors caisse en "
-                      "attendant son prix : Salade au thon) ; salle « Salle » : 53 tables ; salle "
+                      "attendant son prix : Salade au thon) ; salle « Salle » : 57 tables ; salle "
                       "« À emporter » : 40 tables."
                       % self.env.company.name, message)
         self.assertIn("Rien n'a été créé en double.", message)

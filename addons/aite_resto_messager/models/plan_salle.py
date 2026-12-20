@@ -4,26 +4,26 @@ il est testé tel quel par tests/restaurant/test_messager_logic.py.
 
 Deux salles sur la caisse, dans cet ordre (onglets de la caisse) :
 
-1. « Salle » : 53 tables en 6 blocs, placées comme sur le dessin du client
+1. « Salle » : 57 tables en 6 blocs, placées comme sur le dessin du client
    (16/12/2026, halls espacés à sa demande du 18/12/2026, VIP refaits sur
-   son dessin du 19/12/2026, « la disposition finale des tables ») :
+   ses deux dessins du 19/12/2026, « la disposition finale des tables ») :
    l'entrée du public en haut, le comptoir en bas. Numéros 1 à 35 SANS 13
    (demande du client du 18/12/2026 : « après 12 c'est 14 jusqu'à 35 »),
-   plus 100 à 110 et 200 à 207 :
+   plus 100 à 111 et 200 à 210 :
 
-    Hall 1 (18 | 17 à 14,  (place libre en haut)            Hall 2 (35 | 34 à
-    12, 11 | 10 à 5)       VIP 1 (207 206 205 204 /         29 | 28 à 23)
-    une colonne            (espace vide) / 203 202 201 200) une colonne
+    Hall 1 (18 | 17 à 14,  VIP 1 (210 209 208 207 /         Hall 2 (35 | 34 à
+    12, 11 | 10 à 5)       206 205 204 / (espace) /         29 | 28 à 23)
+    une colonne            203 202 201 200)                 une colonne
     à gauche,              Bridge (19 20 / 22 21)           à droite,
-    de haut en bas ;       VIP 2 (110 109 108 107 /         de haut en bas ;
-    un espace après        106 105 104 / 103 102 101 100)   un espace après
-    chaque groupe de       Comptoir (4 3 2 1)               chaque groupe de
-    6 tables, du bas                                        6 tables, du bas
+    de haut en bas ;       VIP 2 (111 110 109 108 /         de haut en bas ;
+    un espace après        107 106 105 104 /                un espace après
+    chaque groupe de       103 102 101 100)                 chaque groupe de
+    6 tables, du bas       Comptoir (4 3 2 1)               6 tables, du bas
 
-   (VIP 1 : deux rangées de quatre, un grand espace vide entre les deux ;
-   VIP 2 : quatre tables en haut et en bas, trois au milieu, à gauche, au
-   centre et à droite. Les rangées de quatre sont sur les quatre colonnes du
-   Comptoir.)
+   (VIP 1 : quatre tables en haut et en bas, trois au milieu, à gauche, au
+   centre et à droite, un espace plus grand entre la rangée du milieu et
+   celle du bas ; VIP 2 : trois rangées de quatre. Les rangées de quatre
+   sont sur les quatre colonnes du Comptoir.)
 
 2. « À emporter » (demande du client du 18/12/2026 : « une deuxième plan
    avec au moins 30 tables pour les emporter », puis 40 le même jour) : 40
@@ -75,17 +75,20 @@ table restée telle que le module l'avait posée :
   place d'alors prend sa place du nouveau dessin, et les tables que le
   client a retirées sont archivées (``etat_nouveau_plan``, ``etat_retrait``,
   ``nouveau_plan_a_faire`` ; jusqu'en 18.0.1.0.8, 206 à 211 et 107 à 111 ;
-  depuis 18.0.1.0.9, 111 et 208 à 211 : une telle base passe directement au
+  depuis 18.0.1.0.9, la seule 211 : une telle base passe directement au
   plan du moment) ;
 - de 18.0.1.0.6 à 18.0.1.0.8, la salle « Salle » de 47 tables (VIP 1 205 204
   / 203 202 / 201 200, VIP 2 106 105 / 104 103 102 / 101 100 ; tables 107 à
   111 et 206 à 211 archivées) : ``table_du_plan_0106``. Depuis 18.0.1.0.9
-  (dessin du client du 19/12/2026), chaque table des VIP restée à sa place
-  d'alors prend sa place du nouveau dessin, et les tables 107 à 110, 206 et
-  207 reviennent : la table archivée de ce numéro est réactivée (même
+  (dessins du client du 19/12/2026), chaque table des VIP restée à sa place
+  d'alors prend sa place du nouveau dessin, et les tables 107 à 111 et 206
+  à 210 reviennent : la table archivée de ce numéro est réactivée (même
   enregistrement, ses ventes passées avec), sinon elle est créée
-  (``etat_plan_vip``, ``plan_vip_a_faire``) ; 111 et 208 à 211 restent
-  archivées.
+  (``etat_plan_vip``, ``plan_vip_a_faire``) ; seule la 211 reste archivée.
+
+(Le premier dessin des VIP du 19/12/2026 — VIP 1 de 8 tables, VIP 2 de 11,
+53 tables — n'a jamais été livré : remplacé avant livraison par ce dessin,
+il n'a pas à être reconnu.)
 """
 
 # Les blocs de la salle « Salle », dans l'ordre du dessin : clé → (nom écrit
@@ -179,16 +182,19 @@ def _rangees_vip(bloc, rangees, hauts):
 # 300 à 304, en haut au centre, de gauche à droite.
 BLOC_EMPORTER_0104 = [(300 + rang, 'emporter', 196 + 129 * rang, 30, 120, 46) for rang in range(5)]
 
-# Les deux VIP (dessin à la main du client du 19/12/2026, « la disposition
-# finale des tables », vu tel qu'il est dessiné : le haut de la feuille est le
-# haut du plan) : rangées de gauche à droite, de haut en bas, et le haut de
-# chaque rangée, en pixels. VIP 1, 8 tables, deux rangées de quatre avec un
-# grand espace vide entre les deux (la place d'une rangée) ; VIP 2, 11
-# tables, 4 / 3 / 4. Les noms des blocs n'ont pas bougé (même image de fond
-# paysage qu'en 18.0.1.0.6).
-VIP1 = ((207, 206, 205, 204), (203, 202, 201, 200))
-HAUTS_VIP1 = (100, 200)
-VIP2 = ((110, 109, 108, 107), (106, 105, 104), (103, 102, 101, 100))
+# Les deux VIP (deux dessins à la main du client du 19/12/2026, « la
+# disposition finale des tables », vus tels qu'ils sont dessinés : le haut de
+# la feuille est le haut du plan) : rangées de gauche à droite, de haut en
+# bas, et le haut de chaque rangée, en pixels. VIP 1, 11 tables, 4 / 3 / 4 :
+# la rangée de trois à gauche, au centre et à droite, et un espace plus grand
+# (24 pixels au lieu de 4) entre elle et la rangée du bas ; pour lui faire
+# place, le VIP 1 et son nom montent de 20 pixels dans la bande laissée libre
+# en haut au centre (la rangée du bas reste à 200 : le Bridge ne bouge pas ;
+# la place de l'ancien bloc « À emporter », jusqu'à 76, reste libre).
+# VIP 2, 12 tables, trois rangées de quatre, aux hauts d'avant.
+VIP1 = ((210, 209, 208, 207), (206, 205, 204), (203, 202, 201, 200))
+HAUTS_VIP1 = (80, 130, 200)
+VIP2 = ((111, 110, 109, 108), (107, 106, 105, 104), (103, 102, 101, 100))
 HAUTS_VIP2 = (390, 440, 490)
 # Les VIP de 18.0.1.0.6 à 18.0.1.0.8 (demande du 18/12/2026) : VIP 1, 6
 # tables, deux colonnes ; VIP 2, 7 tables, 2 / 3 / 2.
@@ -234,7 +240,7 @@ def _tables(dessin):
 
 # Le numéro que le client ne veut pas voir sur une table (18/12/2026).
 NUMERO_RETIRE = 13
-# Le plan de la salle « Salle » : 1 à 35 sans 13, 100 à 110, 200 à 207 (53
+# Le plan de la salle « Salle » : 1 à 35 sans 13, 100 à 111, 200 à 210 (57
 # tables). Hall 1 de haut en bas : 18 17 16 15 14 12 11 10 9 8 7 6 5 ;
 # Bridge : 19 20 / 22 21 ; Hall 2 de haut en bas : 35 à 23.
 HALL1 = (18, 17, 16, 15, 14, 12, 11, 10, 9, 8, 7, 6, 5)
@@ -288,14 +294,14 @@ NB_TABLES = len(NUMEROS)
 NUMEROS_0103 = tuple(sorted(TABLES_0103))
 NUMEROS_0105 = tuple(sorted(TABLES_0105))
 NUMEROS_0106 = tuple(sorted(TABLES_0106))
-# Les tables des VIP de 18.0.1.0.5 qui ne sont plus sur le plan : 111 et 208
-# à 211 (jusqu'en 18.0.1.0.8, 107 à 111 et 206 à 211, retirées par le client
+# Les tables des VIP de 18.0.1.0.5 qui ne sont plus sur le plan : la seule
+# 211 (jusqu'en 18.0.1.0.8, 107 à 111 et 206 à 211, retirées par le client
 # le 18/12/2026 : ``NUMEROS_RETIRES_0106``). Elles sont archivées, jamais
 # supprimées (leurs ventes restent).
 NUMEROS_RETIRES = tuple(sorted(set(NUMEROS_0105) - set(NUMEROS)))
 NUMEROS_RETIRES_0106 = tuple(sorted(set(NUMEROS_0105) - set(NUMEROS_0106)))
-# Les tables que le dessin du 19/12/2026 remet sur le plan : 107 à 110, 206
-# et 207 (archivées par 18.0.1.0.6 à 18.0.1.0.8, ou jamais créées).
+# Les tables que les dessins du 19/12/2026 remettent sur le plan : 107 à 111
+# et 206 à 210 (archivées par 18.0.1.0.6 à 18.0.1.0.8, ou jamais créées).
 NUMEROS_REPRIS = tuple(sorted(set(NUMEROS) - set(NUMEROS_0106)))
 NB_TABLES_ORIGINE = 12
 # Les numéros du plan 18.0.1.0.3 qui changent : 13 à 34 deviennent 14 à 35.
@@ -319,7 +325,7 @@ ETIQUETTES = (
     ("HALL 1", 8, 1),
     ("HALL 2", 866, 1),
     ("▲ ENTRÉE DU PUBLIC", 440, 1),
-    ("VIP 1", 196, 85),
+    ("VIP 1", 196, 65),
     ("BRIDGE", 357, 255),
     ("VIP 2", 196, 375),
     ("COMPTOIR", 196, 545),
@@ -357,8 +363,8 @@ def _dessin_de(tables, numero):
 
 def table_du_plan(numero):
     """Le dessin de la table ``numero`` dans le plan de la salle « Salle »
-    (1 à 35 sans 13, 100 à 110, 200 à 207) ; ``None`` pour un numéro qui
-    n'est pas dans ce plan (13, les tables retirées des VIP et les tables à
+    (1 à 35 sans 13, 100 à 111, 200 à 210) ; ``None`` pour un numéro qui
+    n'est pas dans ce plan (13, la table 211 retirée des VIP et les tables à
     emporter compris)."""
     return _dessin_de(TABLES, numero)
 
@@ -690,8 +696,8 @@ def personnes_emporter(deja_recue, cochee, choix_dit=False):
 # (18.0.1.0.6, demandes du client du 18/12/2026 : VIP refaits, espaces dans
 # les halls, 40 tables à emporter), à la mise à niveau d'une base qui avait
 # les dessins de 18.0.1.0.5. Depuis 18.0.1.0.9, une telle base passe
-# directement au plan du moment (VIP du 19/12/2026) : seules 111 et 208 à
-# 211 sont retirées.
+# directement au plan du moment (VIP du 19/12/2026) : seule la 211 est
+# retirée.
 # ----------------------------------------------------------------------
 
 def etat_nouveau_plan(numero, dessin, active=True, dans_la_salle=True, seule=True,
@@ -726,9 +732,9 @@ def etat_nouveau_plan(numero, dessin, active=True, dans_la_salle=True, seule=Tru
 
 def etat_retrait(numero, dessin, active=True, dans_la_salle=True, seule=True, en_service=False):
     """Où en est la table ``numero``, l'une des tables retirées des VIP par le
-    client (``NUMEROS_RETIRES`` : 111, 208 à 211), trouvée dans la
+    client (``NUMEROS_RETIRES`` : la seule 211 depuis 18.0.1.0.9), trouvée dans la
     base ? ``en_service`` : une addition ouverte (brouillon) ou un groupe
-    ouvert (« 107B ») est sur la table, ou sur une table active réunie à elle
+    ouvert (« 211B ») est sur la table, ou sur une table active réunie à elle
     sur la caisse (des tables réunies sans addition ouverte ne sont pas en
     service : la pose les sépare).
 
@@ -819,8 +825,8 @@ def etat_plan_vip(numero, dessin, active=True, dans_la_salle=True, seule=True):
       place et sa nouvelle taille — même enregistrement, ses additions avec ;
     - ``'client'`` : tout le reste (déplacée ou redimensionnée par le client,
       dans une autre salle, numéro porté par deux tables actives ; une table
-      107 à 110, 206 ou 207 ailleurs qu'à sa nouvelle place : mise là par le
-      client) : jamais touchée.
+      107 à 111 ou 206 à 210 ailleurs qu'à sa nouvelle place : mise là par
+      le client) : jamais touchée.
     """
     nouvelle, ancienne = table_du_plan(numero), table_du_plan_0106(numero)
     if not (active and dans_la_salle and seule and nouvelle):
@@ -835,7 +841,7 @@ def etat_plan_vip(numero, dessin, active=True, dans_la_salle=True, seule=True):
 
 def table_archivee_a_reprendre(candidates):
     """Parmi ``candidates`` — [(identifiant, numéro, dessin, dans_la_salle)]
-    des tables ARCHIVÉES d'un même numéro (107 à 110, 206, 207), dans les
+    des tables ARCHIVÉES d'un même numéro (107 à 111, 206 à 210), dans les
     salles de la caisse —, celle que le passage aux VIP du 19/12/2026
     réactive : d'abord une table de la salle « Salle » du module, puis une
     table restée à sa place de 18.0.1.0.5 (archivée par 18.0.1.0.6), puis la
@@ -857,11 +863,11 @@ def plan_vip_a_faire(places, archivees, caisse_ouverte=False):
     Rend un dictionnaire de listes de numéros, croissants :
 
     - ``'deplacer'`` : tables des VIP restées à leur place de 18.0.1.0.6 ;
-    - ``'reactiver'`` : 107 à 110, 206, 207 sans table active, mais avec
+    - ``'reactiver'`` : 107 à 111, 206 à 210 sans table active, mais avec
       une table archivée de ce numéro (archivée par 18.0.1.0.6, ou par le
       client) : la MÊME table est réactivée et mise à sa place, ses ventes
       passées avec — jamais une seconde table de ce numéro ;
-    - ``'creer'`` : 107 à 110, 206, 207 qu'aucune table de la caisse, active
+    - ``'creer'`` : 107 à 111, 206 à 210 qu'aucune table de la caisse, active
       ou archivée, ne porte (base installée en 18.0.1.0.6 ou après) : créée
       à sa place ;
     - ``'faites'`` : déjà à leur place ;
@@ -959,9 +965,9 @@ def plages(numeros):
 # colonnes (``_colonnes_du_bloc``) : Bridge au milieu, Comptoir sur quatre —
 # comme la maquette validée avec le client le 18/12/2026 — et, depuis
 # 18.0.1.0.9 (VIP du 19/12/2026), les deux VIP sur les quatre colonnes du
-# Comptoir, la rangée de trois du VIP 2 à gauche, au centre et à droite ; la
-# place vide d'une rangée entre les deux rangées du VIP 1 reste un espace
-# bien visible (``ECART_VIDE_PORTRAIT``). Une table du module n'a
+# Comptoir, la rangée de trois du VIP 1 à gauche, au centre et à droite ;
+# l'espace plus grand entre la rangée du milieu et celle du bas du VIP 1
+# reste un espace bien visible (``ECART_VIDE_PORTRAIT``). Une table du module n'a
 # donc jamais deux places contradictoires, et un plan paysage retouché par
 # le module (tables ajoutées, retirées, espacées) donne de lui-même son
 # dessin portrait ; les tests purs (tests/restaurant) vérifient qu'il tient
@@ -999,8 +1005,10 @@ ECART_GROUPE_PORTRAIT = 14
 # d'une table de 74) passerait sous la pastille rouge de cette table, qui
 # déborde d'environ 12 pixels au-dessus de son coin en haut à droite
 # (« COMPT●IR ») : sa bande est montée d'autant (``bande_du_bloc_portrait`` ;
-# ``LARGEUR_LETTRE_PORTRAIT`` : largeur comptée large d'une capitale grasse
-# de 16 pixels).
+# ``LARGEUR_LETTRE_PORTRAIT`` : largeur comptée large d'une capitale ou d'un
+# chiffre gras de 16 pixels, ``LARGEUR_ESPACE_PORTRAIT`` celle d'une espace :
+# « VIP 1 », 47 pixels mesurés, compté 58, tient au-dessus d'une table de 74
+# sans toucher sa pastille ; « COMPTOIR », 96 mesurés, compté 104, non).
 CENTRE_PORTRAIT = (140, 460)
 ECART_COLONNES_PORTRAIT = 8
 COLONNES_MIN_PORTRAIT = 3
@@ -1008,15 +1016,17 @@ HAUT_CENTRE_PORTRAIT = 24
 BANDE_NOM_PORTRAIT = 20
 ECART_BLOCS_PORTRAIT = 3
 ECART_RANGEES_PORTRAIT = 14
-# La place vide d'une rangée entre deux rangées d'un bloc du milieu, en
-# paysage (le VIP 1 : un écart de plus de 1,15 fois ``PAS_RANGEES``) : 40
-# pixels de plus que l'écart ordinaire entre deux rangées (54 en tout, plus
-# de trois fois l'écart ordinaire : l'espace se voit), sans réduire les
-# tables (une rangée vide entière les ferait passer de 68 à 63 pixels de
-# haut).
-ECART_VIDE_PORTRAIT = 40
+# Un espace plus grand entre deux rangées d'un bloc du milieu, en paysage
+# (le VIP 1, entre sa rangée du milieu et celle du bas : un écart de plus de
+# 1,15 fois ``PAS_RANGEES``) : 20 pixels de plus que l'écart ordinaire entre
+# deux rangées (34 en tout, près de deux fois et demie l'écart ordinaire :
+# l'espace se voit), sans trop réduire les tables (neuf rangées au milieu
+# depuis que le VIP 1 en a trois : 64 pixels de haut ; 40 de plus les
+# ferait passer à 62).
+ECART_VIDE_PORTRAIT = 20
 MARGE_PASTILLE_PORTRAIT = 14
 LARGEUR_LETTRE_PORTRAIT = 13
+LARGEUR_ESPACE_PORTRAIT = 6
 ORDRE_CENTRE = ('vip1', 'bridge', 'vip2', 'comptoir')
 # La salle « À emporter » : 5 colonnes × 8 rangées, 300 à 339 de gauche à
 # droite puis de haut en bas (tables de 106 × 85 pixels), dans le même
@@ -1029,13 +1039,21 @@ RANGEES_EMPORTER_PORTRAIT = 8
 ECART_COLONNES_EMPORTER_PORTRAIT = 12
 
 
+def largeur_nom_portrait(nom):
+    """La largeur, comptée large, du nom ``nom`` écrit en portrait (police
+    grasse de ``TAILLE_POLICE_PORTRAIT`` pixels) : ``LARGEUR_LETTRE_PORTRAIT``
+    par lettre ou chiffre, ``LARGEUR_ESPACE_PORTRAIT`` par espace."""
+    return (LARGEUR_LETTRE_PORTRAIT * len(nom.replace(' ', ''))
+            + LARGEUR_ESPACE_PORTRAIT * nom.count(' '))
+
+
 def bande_du_bloc_portrait(bloc, largeur):
     """La hauteur de la bande du nom au-dessus du bloc ``bloc`` du milieu,
     en portrait, quand ses tables ont ``largeur`` pixels de large :
     ``BANDE_NOM_PORTRAIT``, plus ``MARGE_PASTILLE_PORTRAIT`` si le nom est
     plus large que la table moins la place de la pastille rouge."""
     nom = BLOCS[bloc][0]
-    if LARGEUR_LETTRE_PORTRAIT * len(nom) > largeur - MARGE_PASTILLE_PORTRAIT:
+    if largeur_nom_portrait(nom) > largeur - MARGE_PASTILLE_PORTRAIT:
         return BANDE_NOM_PORTRAIT + MARGE_PASTILLE_PORTRAIT
     return BANDE_NOM_PORTRAIT
 
@@ -1047,8 +1065,8 @@ def _rangees_du_bloc(hauts, pas=None):
     (45 pixels dans les halls : un espace de plus de 7 pixels ajouté entre
     deux tables ; les espaces des halls en ajoutent 12) sépare deux
     groupes. ``pas`` : le pas ordinaire des rangées, s'il est connu
-    (``PAS_RANGEES`` au milieu : les deux rangées du VIP 1, à deux pas l'une
-    de l'autre, sont deux groupes)."""
+    (``PAS_RANGEES`` au milieu : la rangée du bas du VIP 1, à 70 pixels de
+    celle du milieu au lieu de 50, est un autre groupe)."""
     hauts = sorted(set(hauts))
     rangs = {haut: rang for rang, haut in enumerate(hauts)}
     ecarts = [b - a for a, b in zip(hauts, hauts[1:])]
@@ -1196,17 +1214,36 @@ def _etiquettes_portrait():
 
 
 ETIQUETTES_PORTRAIT = _etiquettes_portrait()
-# L'empreinte (SHA-256) de l'image de fond paysage livrée depuis 18.0.1.0.5
-# (data/fond_salle.png) : l'image portrait n'est posée que sur une salle qui
-# a encore exactement cette image — sur une image du client, les noms du
-# module seraient faux. Si l'image paysage est refaite, ajouter la nouvelle
-# empreinte ici (et garder l'ancienne). (Les dessins de 18.0.1.0.6 et de
-# 18.0.1.0.9 gardent les noms des blocs à leur place : l'image paysage
-# refaite est la même, octet pour octet.)
-EMPREINTE_FOND = 'b682ffda217f329d675c248c8ed49a20eb271fb475a30003bc7ebe2bbf8c1fe7'
-EMPREINTES_FONDS_PAYSAGE_DU_MODULE = (EMPREINTE_FOND,)
+# L'empreinte (SHA-256) de l'image de fond paysage livrée (data/fond_salle.png,
+# depuis 18.0.1.0.9 : « VIP 1 » monté avec son bloc) : l'image portrait n'est
+# posée que sur une salle qui a une image paysage du module
+# (``EMPREINTES_FONDS_PAYSAGE_DU_MODULE``) — sur une image du client, les
+# noms du module seraient faux. Si l'image paysage est refaite, mettre la
+# nouvelle empreinte ici et garder l'ancienne dans
+# ``EMPREINTES_FONDS_PAYSAGE_ANCIENS``.
+EMPREINTE_FOND = '3b620ce72d27e347c2008e7fe7c8174a02adbb1b494c884e9d9e51dc2d34a986'
+# L'image paysage livrée de 18.0.1.0.5 à 18.0.1.0.8 (« VIP 1 » à (196, 85) :
+# les dessins de 18.0.1.0.6 gardaient les noms à leur place) : une salle qui
+# a encore exactement cette image reçoit la nouvelle avec les VIP du
+# 19/12/2026 (``fond_paysage_a_remplacer``) ; une image du client n'est
+# jamais touchée.
+EMPREINTES_FONDS_PAYSAGE_ANCIENS = (
+    'b682ffda217f329d675c248c8ed49a20eb271fb475a30003bc7ebe2bbf8c1fe7',
+)
+EMPREINTES_FONDS_PAYSAGE_DU_MODULE = (EMPREINTE_FOND,) + EMPREINTES_FONDS_PAYSAGE_ANCIENS
 # L'empreinte de l'image portrait livrée (data/fond_salle_portrait.png).
-EMPREINTE_FOND_PORTRAIT = '91c0ffac9186737a0228078565e242ced89190a68017bec49bb8fe813cff3906'
+EMPREINTE_FOND_PORTRAIT = 'dc4425de97f62e0dd6c48ac15857c496918635b005e1b76d2f6a5a04b6e089d2'
+
+
+def fond_paysage_a_remplacer(empreinte):
+    """L'image paysage (noms des blocs) de la salle « Salle », d'empreinte
+    ``empreinte`` (SHA-256 ; ``None`` : aucune), est-elle à remplacer par
+    celle du module (data/fond_salle.png) au passage aux VIP du 19/12/2026 ?
+    Oui seulement si c'est exactement une image paysage livrée avant
+    celle-ci (``EMPREINTES_FONDS_PAYSAGE_ANCIENS`` : son « VIP 1 » serait
+    sous la rangée du haut du nouveau VIP 1) ; jamais une image du client,
+    ni une salle sans image (retirée par le client)."""
+    return empreinte in EMPREINTES_FONDS_PAYSAGE_ANCIENS
 
 # Les dessins portrait livrés AVANT celui-ci, pour les reconnaître à la mise
 # à niveau et les remplacer par le dessin du moment. Quand le dessin portrait

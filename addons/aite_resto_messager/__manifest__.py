@@ -31,14 +31,15 @@ Il pose ensuite, une seule fois :
 * la caisse « Restaurant » au service à table contrôlé, avec DEUX salles
   (un onglet par salle sur la caisse) :
 
-  - la salle « Salle » : 53 tables en 6 blocs, placées comme sur le dessin
+  - la salle « Salle » : 57 tables en 6 blocs, placées comme sur le dessin
     du client du 16/12/2026 (l'entrée du public en haut, le comptoir en bas),
     numérotées sans 13 (demande du client du 18/12/2026 : après 12, c'est
     14) : Comptoir 1 à 4, Hall 1 5 à 12 et 14 à 18 (la 18 en haut), Bridge
     19 à 22 (19 20 / 22 21), Hall 2 23 à 35 (la 35 en haut), et les VIP de
-    la disposition finale du client (19/12/2026) : VIP 2 100 à 110 (110 109
-    108 107 / 106 105 104 / 103 102 101 100), VIP 1 200 à 207 (207 206 205
-    204 / 203 202 201 200, un grand espace entre les deux rangées) ;
+    la disposition finale du client (deux dessins du 19/12/2026) : VIP 2
+    100 à 111 (111 110 109 108 / 107 106 105 104 / 103 102 101 100), VIP 1
+    200 à 210 (210 209 208 207 / 206 205 204, à gauche, au centre, à
+    droite / 203 202 201 200, un espace plus grand avant la rangée du bas) ;
     dans chaque hall, un espace après chaque groupe de 6 tables en partant
     du bas (entre 10 et 11 et entre 17 et 18, entre 28 et 29 et entre 34 et
     35) ; aucune table 13 ; les noms des blocs sont écrits sur l'image de
@@ -132,26 +133,32 @@ restent la solution.
 Les VIP de la disposition finale — 18.0.1.0.9
 ---------------------------------------------
 
-Dessin du client du 19/12/2026 (« la disposition finale des tables ») :
-VIP 1 de 8 tables en deux rangées de 4 (207 206 205 204 en haut, 203 202
-201 200 en bas, un grand espace entre les deux), VIP 2 de 11 tables en
-trois rangées (110 109 108 107 / 106 105 104, à gauche, au centre, à
-droite / 103 102 101 100). La salle « Salle » passe de 47 à 53 tables ;
-les halls, le Bridge, le Comptoir et la salle « À emporter » ne bougent
-pas ; l'image paysage des noms des blocs ne change pas (les noms restent à
-la même place). Une fois, sur la caisse du module (base de 18.0.1.0.6,
-18.0.1.0.7 ou 18.0.1.0.8 — le cas du client, restaurant ouvert) :
+Deux dessins à la main du client du 19/12/2026 (« la disposition finale
+des tables », le haut de la feuille en haut du plan) : VIP 1 de 11 tables
+(210 209 208 207 en haut ; 206 205 204 au milieu, à gauche, au centre et à
+droite ; un espace plus grand ; 203 202 201 200 en bas), VIP 2 de 12 tables
+en trois rangées de 4 (111 110 109 108 / 107 106 105 104 / 103 102 101
+100). Seule la table 211 reste archivée. La salle « Salle » passe de 47 à
+57 tables ; les halls, le Bridge, le Comptoir et la salle « À emporter » ne
+bougent pas ; le VIP 1 monte de 20 points dans la place libre en haut au
+centre, et son nom avec lui (image paysage des noms refaite). Une fois,
+sur la caisse du module (base de 18.0.1.0.6, 18.0.1.0.7 ou 18.0.1.0.8 —
+le cas du client, restaurant ouvert) :
 
 * chaque table des VIP restée à sa place de 18.0.1.0.6 (active, dans la
   salle du module, seule table active à porter son numéro, à 10 pixels
   près) prend sa nouvelle place et sa nouvelle taille : c'est la même
   table, ses additions (même ouvertes) et ses ventes restent dessus (ses
   places assises et sa forme ne sont pas touchées) ;
-* les tables 107 à 110, 206 et 207 reviennent : la table ARCHIVÉE de ce
+* les tables 107 à 111 et 206 à 210 reviennent : la table ARCHIVÉE de ce
   numéro (archivée en 18.0.1.0.6) est réactivée et mise à sa place — même
   table, ses ventes passées avec, jamais une seconde table du même numéro ;
   sur une base installée en 18.0.1.0.6 ou après (aucune table de ce
-  numéro), elle est créée ; 111 et 208 à 211 restent archivées ;
+  numéro), elle est créée ; la 211 reste archivée ;
+* en même temps, l'image des noms des blocs (paysage) est remplacée par la
+  nouvelle (« VIP 1 » au-dessus de sa nouvelle rangée du haut) si c'est
+  encore exactement celle livrée de 18.0.1.0.5 à 18.0.1.0.8 ; une image
+  mise par vous n'est jamais touchée ;
 * aucune table n'est archivée ; tout est fait d'un coup, ou rien : tant que
   la caisse est ouverte (une tablette qui n'a pas rechargé la caisse
   montrerait encore l'ancien plan), aucune table ne bouge, n'est réactivée
@@ -166,14 +173,14 @@ la même place). Une fois, sur la caisse du module (base de 18.0.1.0.6,
   une autre sans addition ouverte en est séparée, comme la caisse le fait à
   l'encaissement.
 
-Le dessin portrait de la salle « Salle » est refait (VIP de 74 × 68 points,
-13,3 × 12,2 mm, sur 4 colonnes ; la 105 au centre ; un espace bien visible
-entre les deux rangées du VIP 1) et posé avec le nouveau plan, avec sa
-nouvelle image des noms (data/fond_salle_portrait.png) ; celui de
+Le dessin portrait de la salle « Salle » est refait (VIP de 74 × 64 points,
+13,3 × 11,5 mm, sur 4 colonnes ; la 205 au centre de sa rangée ; un espace
+bien visible avant la rangée du bas du VIP 1) et posé avec le nouveau plan,
+avec sa nouvelle image des noms (data/fond_salle_portrait.png) ; celui de
 18.0.1.0.6 à 18.0.1.0.8 est remplacé. Une base de 18.0.1.0.5 (plan de 58
 tables) passe directement à ce plan (voir « Nouveau plan de la salle
-« Salle » et 40 tables à emporter — 18.0.1.0.6 » : seules 111 et 208 à 211
-y sont désormais retirées). Une fois posé (registre
+« Salle » et 40 tables à emporter — 18.0.1.0.6 » : seule la 211 y est
+désormais retirée ; le VIP 2 y est déjà à sa place). Une fois posé (registre
 salle_plan_0109:<caisse>), le plan est à vous. Après la mise à niveau :
 recharger la caisse sur chaque tablette.
 
@@ -451,9 +458,10 @@ mise à niveau, menu « Poser la carte ») :
   de Hall de 120 × 52 points (21,5 × 9,3 mm sur la tablette tenue en
   portrait, plein écran ; numéro, durée et pastilles sur une ligne, dans
   la table, comme en paysage), 6 points entre deux tables et 20 entre deux
-  groupes de 6 ; tables du Bridge de 101 × 68 (18,1 × 12,2 mm), des VIP et
-  du Comptoir de 74 × 68 (13,3 × 12,2 mm ; 18.0.1.0.9 : jusque-là 101 × 67
-  aux VIP, 67 de haut partout) ; le dessin portrait est déduit
+  groupes de 6 ; tables du Bridge de 101 × 64 (18,1 × 11,5 mm), des VIP et
+  du Comptoir de 74 × 64 (13,3 × 11,5 mm ; 18.0.1.0.9 : jusque-là 101 × 67
+  aux VIP, 67 de haut partout ; neuf rangées au milieu depuis que le VIP 1
+  en a trois) ; le dessin portrait est déduit
   du dessin paysage, bloc par bloc (rangées, colonnes et espaces entre
   groupes gardés) ;
 * la salle « À emporter » reçoit un dessin portrait de 5 colonnes × 8
@@ -516,8 +524,8 @@ caisse du module :
   touchées) ; le Comptoir, le Bridge, les tables 100 et 200 ne bougent pas ;
 * les tables 107 à 111 et 206 à 211 restées à leur place sont ARCHIVÉES,
   jamais supprimées : leurs ventes passées restent dans les rapports
-  (depuis 18.0.1.0.9, seules 111 et 208 à 211 : les autres prennent leur
-  place des VIP de la disposition finale) ;
+  (depuis 18.0.1.0.9, la seule 211 : les autres prennent leur place des VIP
+  de la disposition finale) ;
 * tout est fait d'un coup, ou rien : tant que la caisse est ouverte (une
   tablette qui n'a pas rechargé la caisse montrerait encore une table
   archivée et pourrait y ouvrir une addition), ou qu'une table à retirer a
@@ -550,7 +558,8 @@ renumérotation sans 13 attend un numéro (18.0.1.0.4), le nouveau plan
 attend aussi, pour ne pas mêler les deux dessins. Une fois posé (registre
 salle_plan_0106:<caisse>, salle_emporter_40:<caisse>), le plan est à vous :
 plus rien n'est déplacé ni archivé. L'image paysage des noms des blocs
-(data/fond_salle.png) ne change pas : les noms restent à la même place.
+(data/fond_salle.png) ne changeait pas en 18.0.1.0.6 (depuis 18.0.1.0.9,
+« VIP 1 » monte avec son bloc : voir plus haut).
 L'image portrait est refaite. Le dessin portrait de la salle « Salle » est
 posé avec le nouveau plan ; celui de la première version de 18.0.1.0.6 (non
 livrée) est remplacé, avec son image.
@@ -635,7 +644,7 @@ chaque tablette.
 Mise à niveau depuis 18.0.1.0.1 (salle de 12 tables)
 ----------------------------------------------------
 
-La salle passe au plan réel (53 tables en 6 blocs, et la salle « À
+La salle passe au plan réel (57 tables en 6 blocs, et la salle « À
 emporter » de 40 tables), une fois : les tables 1
 à 12 restées telles que le module les avait posées prennent la place, la
 taille, la forme et les places du plan (même si une addition y est ouverte :

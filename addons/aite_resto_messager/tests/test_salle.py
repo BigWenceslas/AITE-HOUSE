@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""Recette des salles : « Salle », les 53 tables du plan réel en 6 blocs
-(dessin du client du 16/12/2026, halls espacés le 18/12/2026, VIP de son
-dessin du 19/12/2026 : models/plan_salle.py), numérotées 1 à 35 sans 13
+"""Recette des salles : « Salle », les 57 tables du plan réel en 6 blocs
+(dessin du client du 16/12/2026, halls espacés le 18/12/2026, VIP de ses
+dessins du 19/12/2026 : models/plan_salle.py), numérotées 1 à 35 sans 13
 (demande du client du 18/12/2026), puis « À emporter », 40 tables 300 à 339
 (demande du client du 18/12/2026).
 
@@ -27,17 +27,18 @@ dessin du 19/12/2026 : models/plan_salle.py), numérotées 1 à 35 sans 13
   emporter » du client n'est jamais doublée ; rejouée, la pose ne fait rien ;
 - base qui avait la salle de 58 tables et la salle « À emporter » de 30
   (18.0.1.0.5) : chaque table restée à sa place prend sa place du nouveau
-  dessin (même enregistrement), les tables 111 et 208 à 211 sont archivées
-  (jusqu'en 18.0.1.0.8 : 107 à 111 et 206 à 211), 330 à 339 créées ; rien ne
+  dessin (même enregistrement), la table 211 est archivée (jusqu'en
+  18.0.1.0.8 : 107 à 111 et 206 à 211), 330 à 339 créées ; rien ne
   bouge caisse ouverte, ni tant qu'une table à retirer est servie ; une table
   du client n'est jamais touchée ;
 - base qui avait la salle de 47 tables (18.0.1.0.6 à 18.0.1.0.8, le cas du
   client, restaurant ouvert depuis le 19/12/2026) : chaque table des VIP
-  restée à sa place prend sa place du dessin du 19/12/2026 (même
-  enregistrement, ses additions avec), les tables 107 à 110, 206 et 207
+  restée à sa place prend sa place des dessins du 19/12/2026 (même
+  enregistrement, ses additions avec), les tables 107 à 111 et 206 à 210
   reviennent (la table archivée de ce numéro est réactivée, sinon créée) ;
-  rien ne bouge caisse ouverte ; aucune table n'est archivée ; une table du
-  client n'est jamais touchée.
+  rien ne bouge caisse ouverte ; aucune table n'est archivée (la 211 le
+  reste) ; l'image des noms livrée est remplacée (« VIP 1 » monté) ; une
+  table ou une image du client n'est jamais touchée.
 """
 import base64
 import hashlib
@@ -64,7 +65,7 @@ EMPORTER_0105 = list(plan_salle.NUMEROS_EMPORTER_0105)
 # Tous les numéros de la caisse : les deux salles.
 TOUS = sorted(NUMEROS + EMPORTER)
 BLOCS = "Comptoir, Hall 1, Bridge, Hall 2, VIP 2, VIP 1"
-SALLES = "salle « Salle » : 53 tables ; salle « À emporter » : 40 tables."
+SALLES = "salle « Salle » : 57 tables ; salle « À emporter » : 40 tables."
 # Les deux salles quand le nouveau dessin de la salle « Salle » attend (caisse
 # ouverte) : les 58 tables de 18.0.1.0.5 y sont encore.
 SALLES_EN_ATTENTE = "salle « Salle » : 58 tables ; salle « À emporter » : 40 tables."
@@ -296,19 +297,20 @@ class TestSalle(TransactionCase):
     # Base neuve
     # ------------------------------------------------------------------
 
-    def test_base_neuve_deux_salles_53_et_40_tables(self):
+    def test_base_neuve_deux_salles_57_et_40_tables(self):
         """Deux salles sur la caisse, « Salle » d'abord (onglets de la
-        caisse) : 53 tables en 6 blocs, puis « À emporter », 300 à 339 ;
-        93 numéros, tous différents, aucune table 13, aucune des tables
-        retirées des VIP (111, 208 à 211)."""
+        caisse) : 57 tables en 6 blocs, puis « À emporter », 300 à 339 ;
+        97 numéros, tous différents, aucune table 13, ni la 211 retirée des
+        VIP."""
         self.assertEqual(self.caisse.floor_ids.mapped('name'), ["Salle", "À emporter"])
         self.assertEqual(self.caisse.floor_ids[1], self.emporter)
         self.assertLess(self.salle.sequence, self.emporter.sequence)
         tables = self.salle.table_ids
         self.assertEqual(sorted(tables.mapped('table_number')), NUMEROS)
-        self.assertEqual(len(tables), 53)
-        self.assertEqual(NUMEROS, list(range(1, 13)) + list(range(14, 36)) + list(range(100, 111))
-                         + list(range(200, 208)))
+        self.assertEqual(len(tables), 57)
+        self.assertEqual(NUMEROS, list(range(1, 13)) + list(range(14, 36)) + list(range(100, 112))
+                         + list(range(200, 211)))
+        self.assertEqual(RETIRES, [211])
         self.assertFalse(self.Tables.search([('table_number', 'in', RETIRES)]),
                          "aucune table retirée des VIP n'est créée")
         self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')), EMPORTER)
@@ -321,7 +323,7 @@ class TestSalle(TransactionCase):
         self.assertFalse(self.emporter.floor_background_image, "pas d'image : le nom est sur l'onglet")
         tous = self.Tables.search([('floor_id', 'in', self.caisse.floor_ids.ids)])
         self.assertEqual(sorted(tous.mapped('table_number')), TOUS)
-        self.assertEqual(len(tous), 93, "93 tables, 93 numéros")
+        self.assertEqual(len(tous), 97, "97 tables, 97 numéros")
         registre = self._registre()
         self.assertIn('salle_emporter:%d' % self.caisse.id, registre)
         self.assertIn('salle_emporter_40:%d' % self.caisse.id, registre)
@@ -338,7 +340,7 @@ class TestSalle(TransactionCase):
             self.assertEqual(table.shape, 'square')
         # Les places de chaque bloc (hypothèse dite au client).
         for numero, places in ((1, 1), (5, 4), (12, 4), (14, 4), (18, 4), (19, 2), (22, 2),
-                               (23, 4), (35, 4), (100, 2), (110, 2), (207, 2)):
+                               (23, 4), (35, 4), (100, 2), (111, 2), (210, 2)):
             self.assertEqual(self._table(numero).seats, places, "table %d" % numero)
         registre = self.env['ir.config_parameter'].sudo().get_param(REGISTRE)
         self.assertIn('salle:%d' % self.caisse.id, registre)
@@ -385,7 +387,7 @@ class TestSalle(TransactionCase):
         self.assertFalse(self.salle.floor_background_image, "une image retirée ne revient pas")
         self.assertNotIn("La salle passe au plan", bilan)
         self.assertNotIn("Créés cette fois", bilan)
-        self.assertIn("salle « Salle » : 52 tables ; salle « À emporter » : 39 tables.", bilan)
+        self.assertIn("salle « Salle » : 56 tables ; salle « À emporter » : 39 tables.", bilan)
         self.assertNotIn("emporter » n'a", bilan)
 
     # ------------------------------------------------------------------
@@ -482,7 +484,7 @@ class TestSalle(TransactionCase):
         self.assertFalse(table_7.aite_portrait_largeur)
         self.assertIn("table 7 n'a pas de place sur le dessin portrait", bilan)
         self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
-                      "52 tables ; salle « À emporter », 40 tables.", bilan)
+                      "56 tables ; salle « À emporter », 40 tables.", bilan)
         self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
         table_7.write(plan_salle.table_du_plan(7))
         bilan = self._mettre_a_niveau()
@@ -538,7 +540,7 @@ class TestSalle(TransactionCase):
             self.assertEqual(self.salle.with_context(bin_size=False).aite_portrait_fond,
                              base64.b64encode(fichier.read()))
         self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
-                      "53 tables ; salle « À emporter », 40 tables.", bilan)
+                      "57 tables ; salle « À emporter », 40 tables.", bilan)
         self.assertNotIn("pas de place sur le dessin portrait", bilan)
         avant = self._photo_portrait()
         self._mettre_a_niveau()
@@ -613,7 +615,7 @@ class TestSalle(TransactionCase):
                 self.assertEqual(self.salle.with_context(bin_size=False).aite_portrait_fond,
                                  base64.b64encode(fichier.read()))
             self.assertIn("Dessin portrait (tablette tenue en portrait) posé : salle « Salle », "
-                          "53 tables ; salle « À emporter », 40 tables.", bilan)
+                          "57 tables ; salle « À emporter », 40 tables.", bilan)
             self.assertIn("Salle « Salle » : l'image des noms des blocs en portrait est mise à "
                           "jour.", bilan)
             self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
@@ -679,7 +681,7 @@ class TestSalle(TransactionCase):
 
         bilan = self._mettre_a_niveau()
 
-        self.assertEqual(self._numeros(), TOUS, "93 tables, aucun numéro en double")
+        self.assertEqual(self._numeros(), TOUS, "97 tables, aucun numéro en double")
         for numero in NUMEROS:
             self.assertEqual(self._dessin(self._table(numero)), plan_salle.table_du_plan(numero),
                              "table %d" % numero)
@@ -687,11 +689,11 @@ class TestSalle(TransactionCase):
             self.assertEqual(self._table(numero).id, ancienne,
                              "la table %d est replacée, pas recréée" % numero)
         self.assertEqual(self.salle.floor_background_image, self.fond)
-        self.assertIn("La salle passe au plan du restaurant (53 tables en 6 blocs : %s ; les "
+        self.assertIn("La salle passe au plan du restaurant (57 tables en 6 blocs : %s ; les "
                       "tables à emporter ont leur salle) : 12 tables d'origine replacées dans le "
                       "plan." % BLOCS, bilan)
-        # 53 − 12 dans la salle, 40 à emporter.
-        self.assertIn("Créés cette fois : 81 tables.", bilan)
+        # 57 − 12 dans la salle, 40 à emporter.
+        self.assertIn("Créés cette fois : 85 tables.", bilan)
         self.assertIn(SALLES, bilan)
         self.assertIn("Nouvelle salle « À emporter » sur la caisse : les tables à emporter, 300 "
                       "à 339 (40 tables d'une place, en 5 rangées de 8)", bilan)
@@ -767,8 +769,8 @@ class TestSalle(TransactionCase):
                       "restées telles quelles", bilan)
         self.assertIn("Tables 5, 11, 12 : vous les aviez supprimées ou renumérotées, elles ne "
                       "sont pas recréées.", bilan)
-        # 53 − (12 d'origine) − (20 et 105, déjà portées) = 39, et 40 à emporter.
-        self.assertIn("Créés cette fois : 79 tables.", bilan)
+        # 57 − (12 d'origine) − (20 et 105, déjà portées) = 43, et 40 à emporter.
+        self.assertIn("Créés cette fois : 83 tables.", bilan)
         # Rejouée : rien ne change.
         avant = self._photo()
         self._mettre_a_niveau()
@@ -953,11 +955,11 @@ class TestSalle(TransactionCase):
         self.assertIn("Rechargez la caisse sur chaque tablette", bilan)
         self.assertEqual(bilan.count("Rechargez"), 1)
         self.assertIn(SALLES_EN_ATTENTE, bilan)
-        self.assertIn("Le nouveau plan de la salle « Salle » (VIP 1 de 8 tables (207 206 205 204 / "
-                      "203 202 201 200, un grand espace entre les deux rangées) ; VIP 2 de 11 "
-                      "tables (110 109 108 107 / 106 105 104 / 103 102 101 100) ; un espace après "
-                      "chaque groupe de 6 tables dans les halls ; tables 111 et 208 à 211 "
-                      "retirées) attend : la caisse est ouverte", bilan)
+        self.assertIn("Le nouveau plan de la salle « Salle » (VIP 1 de 11 tables (210 209 208 207 "
+                      "/ 206 205 204 / 203 202 201 200, un espace plus grand avant la rangée du "
+                      "bas) ; VIP 2 de 12 tables (111 110 109 108 / 107 106 105 104 / 103 102 101 "
+                      "100) ; un espace après chaque groupe de 6 tables dans les halls ; table "
+                      "211 retirée) attend : la caisse est ouverte", bilan)
         self.assertNotIn("Nouveau plan des VIP", bilan, "il attend le nouveau plan, sans le dire")
         self.assertIn("Créés cette fois : 35 tables.", bilan)
         self.assertIn("Les tables 300 à 304 quittent la salle « Salle » pour la salle « À "
@@ -1554,8 +1556,8 @@ class TestSalle(TransactionCase):
     def test_nouveau_plan_depuis_0105_intact(self):
         """La base de 18.0.1.0.5, caisse fermée : chaque table prend sa
         nouvelle place (même enregistrement, ses ventes avec) — directement
-        celle du plan du moment (VIP du 19/12/2026) —, les tables 111 et 208
-        à 211 sont archivées, la salle « À emporter » passe à 40
+        celle du plan du moment (VIP du 19/12/2026) —, la table 211 est
+        archivée, la salle « À emporter » passe à 40
         tables (330 à 339 créées, 300 à 329 remises en 5 rangées de 8) ; le
         dessin portrait est posé dans la même mise à niveau. Rejouée : plus
         rien ne change."""
@@ -1577,14 +1579,14 @@ class TestSalle(TransactionCase):
         self._verifier_portrait_complet()
         self.assertIn(SALLES, bilan)
         self.assertIn("Nouveau plan de la salle « Salle » (vos demandes du 18 et du 19/12/2026) : "
-                      "VIP 1 de 8 tables (207 206 205 204 / 203 202 201 200, un grand espace "
-                      "entre les deux rangées) ; VIP 2 de 11 tables (110 109 108 107 / 106 105 "
-                      "104 / 103 102 101 100) ; un espace après chaque groupe de 6 tables dans les "
-                      "halls ; tables 111 et 208 à 211 retirées ; 53 tables.", bilan)
+                      "VIP 1 de 11 tables (210 209 208 207 / 206 205 204 / 203 202 201 200, un "
+                      "espace plus grand avant la rangée du bas) ; VIP 2 de 12 tables (111 110 "
+                      "109 108 / 107 106 105 104 / 103 102 101 100) ; un espace après chaque "
+                      "groupe de 6 tables dans les halls ; table 211 retirée ; 57 tables.", bilan)
         self.assertIn("mises à leur nouvelle place : mêmes tables, leurs additions et leurs ventes "
                       "restent dessus.", bilan)
-        self.assertIn("Tables 111 et 208 à 211 retirées du plan : archivées, pas supprimées "
-                      "(leurs ventes passées restent dans les rapports).", bilan)
+        self.assertIn("Table 211 retirée du plan : archivée, pas supprimée (ses ventes passées "
+                      "restent dans les rapports).", bilan)
         self.assertNotIn("Nouveau plan des VIP", bilan, "posé d'un coup par le même passage")
         self.assertIn("10 tables créées dans la salle « À emporter » : 330 à 339.", bilan)
         self.assertIn("du nouveau dessin (40 tables en 5 rangées de 8)", bilan)
@@ -1600,17 +1602,17 @@ class TestSalle(TransactionCase):
             self.assertNotIn("Nouveau plan", bilan)
             self.assertNotIn("Rechargez", bilan)
 
-    def test_nouveau_plan_caisse_ouverte_et_111_servie_attend(self):
-        """Caisse ouverte, une addition ouverte sur la table 111 (à retirer) :
+    def test_nouveau_plan_caisse_ouverte_et_211_servie_attend(self):
+        """Caisse ouverte, une addition ouverte sur la table 211 (à retirer) :
         rien ne bouge dans la salle « Salle », rien n'est archivé ; le bilan
-        dit quoi faire (« fermez la commande de la table 111 ») ; la salle
+        dit quoi faire (« fermez la commande de la table 211 ») ; la salle
         « À emporter » reçoit quand même ses 40 tables (rien n'y est retiré).
         Addition encaissée, caisse fermée : la pose suivante fait tout d'un
-        coup, la vente de la 111 reste sur la table archivée."""
+        coup, la vente de la 211 reste sur la table archivée."""
         self._revenir_au_plan_0105()
         anciennes = {numero: self._table(numero) for numero in NUMEROS + RETIRES}
         salle_avant = self._photo(self.Tables.search([('floor_id', '=', self.salle.id)]))
-        commande = self._ouvrir_une_addition(self._table(111))
+        commande = self._ouvrir_une_addition(self._table(211))
 
         bilan = self._mettre_a_niveau()
 
@@ -1618,11 +1620,11 @@ class TestSalle(TransactionCase):
                          salle_avant, "rien ne bouge, rien n'est archivé")
         self.assertEqual(sorted(self.emporter.table_ids.mapped('table_number')), EMPORTER)
         self.assertIn(SALLES_EN_ATTENTE, bilan)
-        self.assertIn("attend : la table 111, qui doit être retirée, est encore servie (commande "
+        self.assertIn("attend : la table 211, qui doit être retirée, est encore servie (commande "
                       "ouverte ou groupe ouvert, sur elle ou sur une table réunie à elle) ; la "
                       "caisse est ouverte (session ", bilan)
         self.assertIn("Rien n'est forcé : aucune table n'a bougé ni n'est retirée. Fermez la "
-                      "commande de la table 111 (encaissez-la ; la caisse sépare alors les tables "
+                      "commande de la table 211 (encaissez-la ; la caisse sépare alors les tables "
                       "réunies) et fermez la caisse, puis relancez « Poser la carte Le Messager » "
                       "(Point de Vente → Configuration) ou la mise à jour du module : le nouveau "
                       "plan sera posé d'un coup.", bilan)
@@ -1640,7 +1642,7 @@ class TestSalle(TransactionCase):
         bilan = self._mettre_a_niveau()
         self.assertEqual(self._photo(self.Tables.search([('floor_id', '=', self.salle.id)])),
                          salle_avant)
-        self.assertIn("Fermez la commande de la table 111", bilan)
+        self.assertIn("Fermez la commande de la table 211", bilan)
 
         # Addition encaissée, caisse fermée.
         commande.state = 'paid'
@@ -1648,8 +1650,8 @@ class TestSalle(TransactionCase):
         bilan = self._mettre_a_niveau()
 
         self._verifier_nouveau_plan(anciennes)
-        self.assertEqual(commande.table_id, anciennes[111], "la vente reste sur sa table")
-        self.assertIn("Tables 111 et 208 à 211 retirées du plan", bilan)
+        self.assertEqual(commande.table_id, anciennes[211], "la vente reste sur sa table")
+        self.assertIn("Table 211 retirée du plan", bilan)
         self.assertIn('salle_plan_0106:%d' % self.caisse.id, self._registre())
         self._verifier_portrait_complet()
 
@@ -1670,7 +1672,7 @@ class TestSalle(TransactionCase):
         self.assertNotIn("Fermez la commande", bilan)
 
     def test_nouveau_plan_tables_reunies_sans_commande_separees(self):
-        """Caisse fermée, la table 111 (à retirer) réunie à la 110, la 208 à
+        """Caisse fermée, la table 211 (à retirer) réunie à la 210, la 209 à
         la 205, et la 6 à la 5, sans aucune commande (réunions restées d'un
         service : la caisse ne sépare des tables qu'à l'encaissement) : la
         pose les sépare elle-même, comme la caisse à l'encaissement, puis pose
@@ -1679,23 +1681,23 @@ class TestSalle(TransactionCase):
         if 'parent_id' not in self.Tables._fields:
             self.skipTest("Odoo sans tables réunies")
         anciennes = {numero: self._table(numero) for numero in NUMEROS + RETIRES}
-        self._table(111).parent_id = self._table(110)
-        self._table(208).parent_id = self._table(205)
+        self._table(211).parent_id = self._table(210)
+        self._table(209).parent_id = self._table(205)
         self._table(6).parent_id = self._table(5)
 
         bilan = self._mettre_a_niveau()
 
         self._verifier_nouveau_plan(anciennes)
-        for numero in (111, 208, 6):
+        for numero in (211, 209, 6):
             self.assertFalse(self._table(numero).parent_id, numero)
-        self.assertIn("La table 110 était réunie à la table 111 sans commande ouverte : elles "
+        self.assertIn("La table 210 était réunie à la table 211 sans commande ouverte : elles "
                       "sont séparées, comme la caisse le fait à l'encaissement.", bilan)
-        self.assertIn("La table 205 était réunie à la table 208 sans commande ouverte", bilan)
+        self.assertIn("La table 205 était réunie à la table 209 sans commande ouverte", bilan)
         self.assertIn("La table 5 était réunie à la table 6 sans commande ouverte", bilan)
         self.assertNotIn("Le nouveau plan de la salle", bilan)
 
     def test_nouveau_plan_table_retiree_reunie_a_une_table_servie_attend(self):
-        """Caisse fermée, la table 208 (à retirer) réunie à la 205, qui porte
+        """Caisse fermée, la table 211 (à retirer) réunie à la 205, qui porte
         une addition restée ouverte : rien n'est fait (rien n'est forcé) ; le
         bilan dit d'encaisser. Addition encaissée : la pose sépare les tables
         et pose tout le plan."""
@@ -1703,7 +1705,7 @@ class TestSalle(TransactionCase):
         if 'parent_id' not in self.Tables._fields:
             self.skipTest("Odoo sans tables réunies")
         anciennes = {numero: self._table(numero) for numero in NUMEROS + RETIRES}
-        self._table(208).parent_id = self._table(205)
+        self._table(211).parent_id = self._table(205)
         commande = self._ouvrir_une_addition(self._table(205))
         commande.session_id.state = 'closed'
         salle_avant = self._photo(self.Tables.search([('floor_id', '=', self.salle.id)]))
@@ -1712,87 +1714,99 @@ class TestSalle(TransactionCase):
 
         self.assertEqual(self._photo(self.Tables.search([('floor_id', '=', self.salle.id)])),
                          salle_avant)
-        self.assertIn("attend : la table 208, qui doit être retirée, est encore servie (commande "
+        self.assertIn("attend : la table 211, qui doit être retirée, est encore servie (commande "
                       "ouverte ou groupe ouvert, sur elle ou sur une table réunie à elle).", bilan)
-        self.assertIn("Fermez la commande de la table 208 (encaissez-la ; la caisse sépare alors "
+        self.assertIn("Fermez la commande de la table 211 (encaissez-la ; la caisse sépare alors "
                       "les tables réunies), puis relancez", bilan)
         self.assertNotIn("la caisse est ouverte", bilan)
 
         commande.state = 'paid'
         bilan = self._mettre_a_niveau()
         self._verifier_nouveau_plan(anciennes)
-        self.assertFalse(self._table(208).parent_id)
-        self.assertIn("La table 205 était réunie à la table 208 sans commande ouverte", bilan)
+        self.assertFalse(self._table(211).parent_id)
+        self.assertIn("La table 205 était réunie à la table 211 sans commande ouverte", bilan)
 
     def test_nouveau_plan_table_archivee_ne_compte_pas(self):
         """Les tables archivées ne comptent pas (« Supprimer » dans la caisse
-        archive) : la 111 archivée, encore réunie à la 110, n'empêche rien ;
-        un double archivé de la 208 n'empêche pas de retirer la 208 ; la 105
-        d'origine archivée et une copie active à sa place : la copie prend la
-        nouvelle place."""
+        archive) : la 211 archivée, encore réunie à la 210, n'empêche rien
+        (elle n'est plus à retirer) ; un double archivé de la 211 n'empêche
+        pas de retirer la 211 ; la 206 d'origine archivée et une copie active
+        à sa place : la copie prend la nouvelle place."""
         self._revenir_au_plan_0105()
         anciennes = {numero: self._table(numero) for numero in NUMEROS + RETIRES}
         if 'parent_id' in self.Tables._fields:
-            self._table(111).parent_id = self._table(110)
-        self._table(111).active = False
-        double = self.Tables.create(dict(plan_salle.table_du_plan_0105(208), table_number=208,
-                                         floor_id=self.salle.id, active=False))
-        copie = self.Tables.create(dict(plan_salle.table_du_plan_0105(105), table_number=105,
+            self._table(211).parent_id = self._table(210)
+        self._table(211).active = False
+        copie = self.Tables.create(dict(plan_salle.table_du_plan_0105(206), table_number=206,
                                         floor_id=self.salle.id))
-        anciennes[105].active = False
-        anciennes[105] = copie
+        anciennes[206].active = False
+        anciennes[206] = copie
 
         bilan = self._mettre_a_niveau()
 
         for numero in RETIRES:
             self.assertFalse(anciennes[numero].active, numero)
-        self.assertFalse(double.active)
         self.assertTrue(copie.active)
-        self.assertEqual(self._dessin(copie), plan_salle.table_du_plan(105))
-        self.assertEqual(self._dessin(double), plan_salle.table_du_plan_0105(208))
+        self.assertEqual(self._dessin(copie), plan_salle.table_du_plan(206))
         if 'parent_id' in self.Tables._fields:
-            self.assertFalse(anciennes[111].parent_id)
+            self.assertFalse(anciennes[211].parent_id)
+            self.assertEqual(self._dessin(anciennes[210]), plan_salle.table_du_plan(210))
         self.assertEqual(sorted(self.salle.table_ids.mapped('table_number')), NUMEROS)
-        self.assertIn("Tables 208 à 211 retirées du plan", bilan)
+        self.assertNotIn("retirée du plan", bilan, "rien à retirer : la 211 l'était déjà")
+        self.assertIn("Nouveau plan de la salle « Salle »", bilan)
+
+        # Un double archivé de la 211 n'empêche pas de retirer la 211.
+        self._revenir_au_plan_0105()
+        double = self.Tables.create(dict(plan_salle.table_du_plan_0105(211), table_number=211,
+                                         floor_id=self.salle.id, active=False))
+        onze = self.Tables.search([('floor_id', '=', self.salle.id), ('table_number', '=', 211),
+                                   ('active', '=', True)])
+        self.assertEqual(len(onze), 1)
+
+        bilan = self._mettre_a_niveau()
+
+        self.assertFalse(onze.active)
+        self.assertFalse(double.active)
+        self.assertEqual(self._dessin(double), plan_salle.table_du_plan_0105(211))
+        self.assertIn("Table 211 retirée du plan", bilan)
         self.assertNotIn("vous l'aviez déplacée", bilan)
         self.assertNotIn("déplacée ou modifiée par vous", bilan)
 
     def test_nouveau_plan_numero_porte_par_deux_tables(self):
-        """Deux tables actives 111, deux tables actives 105 : aucune n'est
+        """Deux tables actives 211, deux tables actives 205 : aucune n'est
         touchée, le bilan le dit (pas « vous l'aviez déplacée ») ; le reste du
         plan est posé."""
         self._revenir_au_plan_0105()
-        autre_111 = self.Tables.create(dict(plan_salle.table_du_plan_0105(111), table_number=111,
+        autre_211 = self.Tables.create(dict(plan_salle.table_du_plan_0105(211), table_number=211,
                                             floor_id=self.salle.id))
-        autre_105 = self.Tables.create(dict(plan_salle.table_du_plan_0105(105), table_number=105,
+        autre_205 = self.Tables.create(dict(plan_salle.table_du_plan_0105(205), table_number=205,
                                             floor_id=self.salle.id))
 
         bilan = self._mettre_a_niveau()
 
-        for table in self._table(111) | self._table(105):
+        for table in self._table(211) | self._table(205):
             self.assertTrue(table.active)
             self.assertEqual(self._dessin(table), plan_salle.table_du_plan_0105(
                 table.table_number))
-        self.assertIn(autre_111, self._table(111))
-        self.assertIn(autre_105, self._table(105))
-        self.assertFalse(self._table(208).active)
-        self.assertEqual(self._dessin(self._table(106)), plan_salle.table_du_plan(106))
-        self.assertIn("Plusieurs tables actives portent les numéros 105 et 111 : aucune n'est "
-                      "touchée. Pour le numéro 105, gardez-en une seule, à sa place du nouveau "
-                      "plan (Point de Vente → Configuration → Plans de salle). Le numéro 111 "
+        self.assertIn(autre_211, self._table(211))
+        self.assertIn(autre_205, self._table(205))
+        self.assertEqual(self._dessin(self._table(206)), plan_salle.table_du_plan(206))
+        self.assertIn("Plusieurs tables actives portent les numéros 205 et 211 : aucune n'est "
+                      "touchée. Pour le numéro 205, gardez-en une seule, à sa place du nouveau "
+                      "plan (Point de Vente → Configuration → Plans de salle). Le numéro 211 "
                       "n'est plus sur le plan : retirez ces tables vous-même (« Modifier le "
                       "plan » sur la caisse).", bilan)
         self.assertNotIn("vous l'aviez déplacée", bilan)
-        self.assertIn("Tables 208 à 211 retirées du plan", bilan)
+        self.assertNotIn("retirée du plan", bilan)
 
     def test_nouveau_plan_tables_du_client_jamais_touchees(self):
-        """La table 208 (à retirer) déplacée par le client : gardée, active,
+        """La table 211 (à retirer) déplacée par le client : gardée, active,
         et le bilan lui dit de la retirer lui-même si elle ne sert plus ; la
         table 15 déplacée par le client : elle reste où il l'a mise ; la 16
         qui a glissé de quelques pixels est reconnue et mise à sa nouvelle
         place ; la 300 déplacée par le client reste aussi à sa place."""
         self._revenir_au_plan_0105()
-        self._table(208).write({'position_h': 500, 'position_v': 600})
+        self._table(211).write({'position_h': 500, 'position_v': 600})
         self._table(15).write({'position_h': 400, 'position_v': 590})
         seize = plan_salle.table_du_plan_0105(16)
         self._table(16).write({'position_h': seize['position_h'] + 4,
@@ -1803,15 +1817,14 @@ class TestSalle(TransactionCase):
 
         bilan = self._mettre_a_niveau()
 
-        self.assertTrue(self._table(208).active)
-        self.assertEqual(self._table(208).position_h, 500)
+        self.assertTrue(self._table(211).active)
+        self.assertEqual(self._table(211).position_h, 500)
         self.assertEqual(self._dessin(self._table(15)), quinze)
         self.assertEqual(self._dessin(self._table(16)), plan_salle.table_du_plan(16))
         self.assertEqual(self._dessin(self._table_emporter(300)), trois_cents)
-        for numero in set(RETIRES) - {208}:
-            self.assertFalse(self._table(numero).active, numero)
-        self.assertIn("Tables 111 et 209 à 211 retirées du plan", bilan)
-        self.assertIn("Table 208 : vous l'aviez déplacée ou modifiée, elle n'est pas retirée — si "
+        self.assertEqual(set(RETIRES), {211})
+        self.assertNotIn("retirée du plan", bilan)
+        self.assertIn("Table 211 : vous l'aviez déplacée ou modifiée, elle n'est pas retirée — si "
                       "elle ne sert plus, retirez-la vous-même (« Modifier le plan » sur la "
                       "caisse).", bilan)
         self.assertIn("Table 15 : déplacée ou modifiée par vous, elle reste à sa place — vérifiez "
@@ -1895,8 +1908,8 @@ class TestSalle(TransactionCase):
 
     def _verifier_plan_vip(self, anciennes):
         """Chaque table du plan est la même qu'avant (même enregistrement),
-        active, à sa place du dessin du 19/12/2026 ; 111 et 208 à 211 ne sont
-        pas sur le plan."""
+        active, à sa place des dessins du 19/12/2026 ; la 211 n'est pas sur
+        le plan."""
         for numero in NUMEROS:
             table = self._table(numero).filtered('active')
             self.assertEqual(len(table), 1, numero)
@@ -1908,11 +1921,11 @@ class TestSalle(TransactionCase):
 
     def test_plan_vip_depuis_0108_intact(self):
         """La base de 18.0.1.0.8, caisse fermée : chaque table des VIP prend
-        sa place du dessin du 19/12/2026 (même enregistrement) ; les tables
-        archivées 107 à 110, 206 et 207 sont réactivées à leur place (mêmes
-        enregistrements, la vente payée sur la 107 avec) ; 111 et 208 à 211
-        restent archivées ; aucune table n'est créée ; le dessin portrait est
-        reposé, avec la nouvelle image. Rejouée : plus rien ne change."""
+        sa place des dessins du 19/12/2026 (même enregistrement) ; les tables
+        archivées 107 à 111 et 206 à 210 sont réactivées à leur place (mêmes
+        enregistrements, la vente payée sur la 107 avec) ; la 211 reste
+        archivée ; aucune table n'est créée ; le dessin portrait est reposé,
+        avec la nouvelle image. Rejouée : plus rien ne change."""
         self._revenir_au_plan_0106()
         anciennes = {numero: self._table(numero) for numero in NUMEROS}
         retirees = {numero: self._table(numero) for numero in RETIRES}
@@ -1941,13 +1954,13 @@ class TestSalle(TransactionCase):
             self.assertEqual(base64.b64decode(
                 self.salle.with_context(bin_size=False).aite_portrait_fond), fichier.read())
         self.assertIn(SALLES, bilan)
-        self.assertIn("Nouveau plan des VIP de la salle « Salle » (votre dessin du 19/12/2026) : "
-                      "VIP 1 de 8 tables (207 206 205 204 / 203 202 201 200, un grand espace "
-                      "entre les deux rangées) ; VIP 2 de 11 tables (110 109 108 107 / 106 105 "
-                      "104 / 103 102 101 100) ; 53 tables.", bilan)
+        self.assertIn("Nouveau plan des VIP de la salle « Salle » (vos dessins du 19/12/2026) : "
+                      "VIP 1 de 11 tables (210 209 208 207 / 206 205 204 / 203 202 201 200, un "
+                      "espace plus grand avant la rangée du bas) ; VIP 2 de 12 tables (111 110 "
+                      "109 108 / 107 106 105 104 / 103 102 101 100) ; 57 tables.", bilan)
         self.assertIn("%d tables mises à leur nouvelle place : mêmes tables, leurs additions et "
                       "leurs ventes restent dessus." % len(deplacees), bilan)
-        self.assertIn("Tables 107 à 110, 206 et 207 remises sur le plan : les tables archivées "
+        self.assertIn("Tables 107 à 111 et 206 à 210 remises sur le plan : les tables archivées "
                       "de ces numéros sont réactivées, à leur place (mêmes tables, leurs ventes "
                       "passées avec) ; aucune table n'est créée en double.", bilan)
         self.assertNotIn("créées à leur place", bilan)
@@ -1965,8 +1978,8 @@ class TestSalle(TransactionCase):
             self.assertNotIn("Rechargez", bilan)
 
     def test_plan_vip_base_installee_en_0106(self):
-        """Base installée en 18.0.1.0.6 ou après : aucune table 107 à 110,
-        206, 207, même archivée ; elles sont créées à leur place, une seule
+        """Base installée en 18.0.1.0.6 ou après : aucune table 107 à 111 ni
+        206 à 210, même archivée ; elles sont créées à leur place, une seule
         fois ; les tables des VIP restées à leur place y vont."""
         self._revenir_au_plan_0106(reprises=False, portrait=False)
         anciennes = {numero: self._table(numero) for numero in NUMEROS_0106}
@@ -1976,7 +1989,7 @@ class TestSalle(TransactionCase):
         self._verifier_plan_vip(anciennes)
         for numero in RETIRES:
             self.assertFalse(self._table(numero), numero)
-        self.assertIn("Tables 107 à 110, 206 et 207 créées à leur place.", bilan)
+        self.assertIn("Tables 107 à 111 et 206 à 210 créées à leur place.", bilan)
         self.assertNotIn("remises sur le plan", bilan)
         self._verifier_portrait_complet()
         photo = self._photo()
@@ -2002,10 +2015,10 @@ class TestSalle(TransactionCase):
 
         self.assertEqual(self._photo(), avant, "rien ne bouge, rien n'est réactivé")
         self.assertEqual(self._photo_portrait(), portrait)
-        self.assertIn("Le nouveau plan des VIP de la salle « Salle » (votre dessin du 19/12/2026 : "
-                      "VIP 1 de 8 tables (207 206 205 204 / 203 202 201 200, un grand espace "
-                      "entre les deux rangées) ; VIP 2 de 11 tables (110 109 108 107 / 106 105 "
-                      "104 / 103 102 101 100) ; 53 tables) attend : la caisse est ouverte "
+        self.assertIn("Le nouveau plan des VIP de la salle « Salle » (vos dessins du 19/12/2026 : "
+                      "VIP 1 de 11 tables (210 209 208 207 / 206 205 204 / 203 202 201 200, un "
+                      "espace plus grand avant la rangée du bas) ; VIP 2 de 12 tables (111 110 "
+                      "109 108 / 107 106 105 104 / 103 102 101 100) ; 57 tables) attend : la caisse est ouverte "
                       "(session %s)" % session.name, bilan)
         self.assertIn("Rien n'est forcé : aucune table n'a bougé ni n'est ajoutée", bilan)
         self.assertIn("Fermez la caisse, puis relancez « Poser la carte Le Messager » (Point de "
@@ -2031,6 +2044,54 @@ class TestSalle(TransactionCase):
         self._verifier_portrait_complet()
         self.assertIn("Nouveau plan des VIP de la salle « Salle »", bilan)
         self.assertIn('salle_plan_0109:%d' % self.caisse.id, self._registre())
+
+    def test_plan_vip_image_paysage_de_0108_remplacee(self):
+        """La salle a encore l'image des noms livrée de 18.0.1.0.5 à
+        18.0.1.0.8 (« VIP 1 » à son ancienne place ; jouée par une image d'un
+        pixel) : caisse ouverte, elle reste ; caisse fermée, elle est
+        remplacée par la nouvelle en même temps que les tables bougent, et le
+        bilan le dit ; rejouée, rien. Une image du client n'est jamais
+        touchée."""
+        ancienne = FOND_0104
+        empreinte = hashlib.sha256(base64.b64decode(ancienne)).hexdigest()
+        du_module = (plan_salle.EMPREINTE_FOND, empreinte)
+
+        def mise_a_niveau():
+            with patch.object(plan_salle, 'EMPREINTES_FONDS_PAYSAGE_ANCIENS', (empreinte,)), \
+                    patch.object(plan_salle, 'EMPREINTES_FONDS_PAYSAGE_DU_MODULE', du_module):
+                return self._mettre_a_niveau_0105()
+
+        self._revenir_au_plan_0106()
+        self.salle.floor_background_image = ancienne
+        sur_205 = self._ouvrir_une_addition(self._table(205))
+
+        bilan = mise_a_niveau()
+
+        self.assertEqual(self.salle.with_context(bin_size=False).floor_background_image, ancienne)
+        self.assertNotIn("L'image des noms des blocs", bilan)
+
+        sur_205.state = 'paid'
+        sur_205.session_id.state = 'closed'
+        bilan = mise_a_niveau()
+
+        self.assertEqual(self.salle.with_context(bin_size=False).floor_background_image, self.fond)
+        self.assertIn("L'image des noms des blocs de la salle « Salle » est mise à jour : « VIP 1 » "
+                      "au-dessus de sa nouvelle rangée du haut.", bilan)
+        self._verifier_portrait_complet()
+        bilan = mise_a_niveau()
+        self.assertNotIn("L'image des noms des blocs", bilan)
+        self.assertEqual(self.salle.with_context(bin_size=False).floor_background_image, self.fond)
+
+        # Une image du client : jamais touchée.
+        self._revenir_au_plan_0106()
+        image = io.BytesIO()
+        Image.new('RGBA', (20, 10), (200, 0, 0, 255)).save(image, format='PNG')
+        du_client = base64.b64encode(image.getvalue())
+        self.salle.floor_background_image = du_client
+        bilan = mise_a_niveau()
+        self.assertEqual(self.salle.with_context(bin_size=False).floor_background_image, du_client)
+        self.assertNotIn("L'image des noms des blocs", bilan)
+        self.assertIn("Nouveau plan des VIP", bilan)
 
     def test_plan_vip_tables_du_client_jamais_touchees(self):
         """La 105 déplacée par le client reste où il l'a mise ; une table 107
@@ -2063,7 +2124,7 @@ class TestSalle(TransactionCase):
         self.assertEqual(self._dessin(self._table(108)), plan_salle.table_du_plan(108))
         self.assertTrue(self._table(108).active)
         self.assertEqual(self._dessin(self._table(100)), plan_salle.table_du_plan(100))
-        self.assertIn("Tables 108 à 110, 206 et 207 remises sur le plan", bilan)
+        self.assertIn("Tables 108 à 111 et 206 à 210 remises sur le plan", bilan)
         self.assertIn("Plusieurs tables actives portent le numéro 204 : aucune n'est touchée.",
                       bilan)
         self.assertIn("Tables 105 et 107 : mises par vous (déplacée, modifiée ou ajoutée), elles "
