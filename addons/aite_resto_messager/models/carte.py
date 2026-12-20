@@ -493,6 +493,12 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         # mis au prix du menu s'ils sont encore à un ancien prix posé par le
         # module (``prix_precedents``), gardés sinon (prix du client).
         prix = {'changes': [], 'gardes': []}
+        # Une fois par société (18.0.1.0.10) : les produits du menu d'ouverture
+        # dont le prix diffère du menu prennent le prix du menu, même changé à
+        # la main ; le bilan les liste (ancien → nouveau).
+        cle_menu = 'reglage:prix_menu_ouverture:%d' % company.id
+        aligner_menu = cle_menu not in deja
+        recus.add(cle_menu)
 
         # --- la société : un nom par défaut est remplacé UNE fois (première
         # pose), et jamais si une autre société porte déjà ce nom (les noms de
@@ -675,7 +681,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
             element, nom_lien = 'produit:%s' % cle, 'produit_%s' % cle
             modele = self._par_identifiant('product.template', nom_lien)
             if modele and element in deja and modele.active:
-                suite = plan_prix.prix_a_poser(modele.list_price, produit)
+                suite = plan_prix.prix_a_poser(modele.list_price, produit, aligner_menu)
                 if suite == 'change':
                     ancien = modele.list_price
                     modele.list_price = produit['prix']
@@ -2900,8 +2906,7 @@ class AiteRestoMessagerCarte(models.AbstractModel):
         texte = ""
         changes, gardes = prix.get('changes') or [], prix.get('gardes') or []
         if changes:
-            texte += _(" Prix mis au prix du menu (ils étaient encore au prix posé par le module), "
-                       "%(n)s : %(liste)s.", n=nombre(len(changes), "produit"),
+            texte += _(" Prix mis au prix du menu, %(n)s : %(liste)s.", n=nombre(len(changes), "produit"),
                        liste=", ".join("%s (%s → %s)" % (nom, self._francs(ancien), self._francs(nouveau))
                                        for nom, ancien, nouveau in changes))
         if gardes:

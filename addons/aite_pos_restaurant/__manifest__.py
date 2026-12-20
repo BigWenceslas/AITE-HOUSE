@@ -530,9 +530,22 @@ Les familles de la carte (18.0.1.0.14) :
 réglages ; redémarrer le service, « -u aite_pos_restaurant », puis
 recharger la caisse sur chaque tablette.
 
+* toutes les familles visibles sur la tablette (18.0.1.0.25 ; constat du
+  Messager du 20/12/2026 : « Plat chaud » ne s'affichait pas, les serveurs
+  passaient par la recherche) : Odoo limite la barre des familles à 9rem
+  sous 768 px de large et à 13,5rem au-delà, avec un défilement dans la
+  barre que rien ne montre. Avec le service à table contrôlé, la barre prend
+  la hauteur de toutes ses familles et les boutons passent de 4rem à 3rem de
+  haut. Mesuré sur la carte du Messager (17 familles) : tablette en hauteur
+  600×960, 9 familles cachées avant, 0 après ; écran 1280×800, 2 avant,
+  0 après. Code : scss/restaurant.scss.
+
+18.0.1.0.25 : feuille de style seule, rien en base ; redémarrer le service,
+« -u aite_pos_restaurant », puis recharger la caisse sur chaque tablette.
+
 Aucune dépendance au socle hôtelier.
 """,
-    'version': '18.0.1.0.24',
+    'version': '18.0.1.0.25',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
     'category': 'Point of Sale',

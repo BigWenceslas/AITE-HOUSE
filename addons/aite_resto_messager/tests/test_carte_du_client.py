@@ -143,8 +143,7 @@ class TestCarteDuClient(TransactionCase):
 
         self.assertEqual(latte.list_price, 3500)
         self.assertEqual(kadji.list_price, 2200, "le prix du client est gardé")
-        self.assertIn("Prix mis au prix du menu (ils étaient encore au prix posé par le module), "
-                      "1 produit : Latte (3 000 F → 3 500 F).", message)
+        self.assertIn("Prix mis au prix du menu, 1 produit : Latte (3 000 F → 3 500 F).", message)
         self.assertIn("Prix gardés, changés par le restaurant, 1 produit : "
                       "Kadji 65 cl (2 200 F ; menu : 2 500 F).", message)
         self.assertEqual(self._ref('produit_espresso').list_price, 1500)
@@ -153,6 +152,29 @@ class TestCarteDuClient(TransactionCase):
         self.assertNotIn("Prix mis au prix du menu", message)
         self.assertEqual((latte.list_price, kadji.list_price), (3500, 2200))
         self.assertEqual(self._compter(), avant)
+
+    def test_menu_ouverture_une_fois_meme_un_prix_change_a_la_main(self):
+        """Mise à niveau vers 18.0.1.0.10 d'une base posée avant : un produit
+        du menu d'ouverture changé à la main reprend le prix du menu, une
+        fois ; un produit absent du menu garde son prix ; ensuite, un prix
+        changé à la main est gardé."""
+        Carte = self.env['aite.resto.messager.carte']
+        cle = 'reglage:prix_menu_ouverture:%d' % self.env.company.id
+        self.assertIn(cle, Carte._registre())
+        Carte._ecrire_registre(Carte._registre() - {cle})     # base d'avant 18.0.1.0.10
+        kadji, omelette = self._ref('produit_kadji_65cl'), self._ref('produit_omelette_nature')
+        kadji.list_price, omelette.list_price = 2200, 2700
+
+        message = self._mettre_a_niveau()
+
+        self.assertEqual(kadji.list_price, 2000)
+        self.assertEqual(omelette.list_price, 2700, "absent du menu d'ouverture : gardé")
+        self.assertIn("Prix mis au prix du menu, 1 produit : Kadji 65 cl (2 200 F → 2 000 F).", message)
+        self.assertIn(cle, Carte._registre())
+        kadji.list_price = 2300
+        message = self._mettre_a_niveau()
+        self.assertEqual(kadji.list_price, 2300, "après la première fois, le prix du client est gardé")
+        self.assertNotIn("Prix mis au prix du menu", message)
 
     def test_registre_retient_ce_qui_a_ete_pose(self):
         registre = self.env['ir.config_parameter'].sudo().get_param(REGISTRE)

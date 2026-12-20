@@ -2158,9 +2158,12 @@ class TestMenuOuverture(unittest.TestCase):
                 produit = self.produits[cle]
                 self.assertEqual(produit['prix'], prix, produit['nom'])
                 self.assertTrue(produit['disponible_pdv'], produit['nom'])
+                self.assertIs(produit.get('menu_ouverture'), True, produit['nom'])
                 # un ancien prix n'est jamais le prix du menu
                 self.assertNotIn(prix, produit.get('prix_precedents') or [], produit['nom'])
         self.assertEqual(len(vus), 139)
+        marques = {p['cle'] for p in self.carte['produits'] if p.get('menu_ouverture')}
+        self.assertEqual(marques, vus)
 
     def test_boissons_du_menu_en_bouteille_suivies_en_stock(self):
         rubriques = dict(MENU_OUVERTURE)
@@ -2179,6 +2182,13 @@ class TestMenuOuverture(unittest.TestCase):
         self.assertEqual(plan_prix.prix_a_poser(2000.0, {'prix': 2500}), 'garde',
                          "sans ancien prix connu, rien n'est changé")
         self.assertIsNone(plan_prix.prix_a_poser(0, {'prix': 0}))
+        # une fois, à la mise à niveau vers 18.0.1.0.10 : le menu d'ouverture
+        menu = {'prix': 2000, 'menu_ouverture': True}
+        self.assertEqual(plan_prix.prix_a_poser(2200.0, menu, True), 'change')
+        self.assertIsNone(plan_prix.prix_a_poser(2000.0, menu, True))
+        self.assertEqual(plan_prix.prix_a_poser(2200.0, menu), 'garde')
+        self.assertEqual(plan_prix.prix_a_poser(2700.0, {'prix': 2000}, True), 'garde',
+                         "absent du menu d'ouverture : gardé")
 
     def test_plan_prix_sans_odoo(self):
         with open(CHEMIN_PRIX, encoding='utf-8') as fichier:

@@ -128,6 +128,20 @@
 }
 
 .product-screen {
+    // Les familles de la carte, toutes visibles (18.0.1.0.25). Odoo limite la
+    // barre des familles à 9rem sous 768 px de large (deux rangées) et à
+    // 13,5rem au-delà, avec un défilement DANS la barre que rien ne montre :
+    // sur une tablette tenue en hauteur, 9 familles sur 17 restaient cachées
+    // (« Plats chauds », « Bar »…) et les serveurs passaient par la
+    // recherche. En mode, la barre prend la hauteur de toutes ses familles,
+    // et les boutons passent de 4rem à 3rem de haut pour laisser de la place
+    // aux produits.
+    &.aite-mode .category-list {
+        max-height: none;
+    }
+    &.aite-mode .category-list .category-button {
+        height: 3rem !important;
+    }
     .aite-commande-etat {
         white-space: nowrap;
         overflow: hidden;

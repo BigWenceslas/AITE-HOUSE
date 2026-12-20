@@ -139,13 +139,24 @@ catégories ; ce qu'il y a déjà mais dont le prix est différent, tu le
 modifies ». Relu ligne par ligne contre data/carte_finale.json : toutes les
 lignes du menu (139 produits de la carte, lignes groupées comprises : bières,
 jus 1 L, sodas 33 cl, eaux, glaces, desserts à 3 000 F…) sont déjà dans la
-carte, dans leur famille, au prix du menu. Aucun prix changé, aucun produit
-ajouté. « Maison castel blanc 200000 » est lu 20 000 F (faute de frappe : le
+carte, dans leur famille, au prix du menu : aucun prix de la carte du module
+changé, aucun produit ajouté. « Maison castel blanc 200000 » est lu 20 000 F (faute de frappe : le
 rouge est à 20 000 F ; la carte avait déjà 20 000 F). Les 60 produits de la
 carte absents de ce menu sont gardés (rien n'est supprimé) : à confirmer par
 le client. Le test pur TestMenuOuverture garde le menu ligne par ligne.
 
-La règle des prix à la mise à niveau (models/plan_prix.py) : un produit déjà
+Les prix de la base du restaurant, UNE fois, à la mise à niveau vers
+18.0.1.0.10 : chacun des 139 produits du menu (« menu_ouverture » dans la
+carte) dont le prix diffère du menu (changé à la main en caisse ou sur la
+fiche) reprend le prix du menu ; le bilan les liste, « Prix mis au prix du
+menu, N produits : nom (ancien → nouveau) ». Les produits absents du menu
+gardent leur prix. Registre « reglage:prix_menu_ouverture:<société> » : la
+fois suivante, la règle ci-dessous.
+
+Toutes les familles visibles sur la tablette (« Plat chaud » caché,
+20/12/2026) : aite_pos_restaurant 18.0.1.0.25.
+
+Ensuite (models/plan_prix.py) : un produit déjà
 posé prend le prix du menu SEULEMENT si son prix est encore l'un des anciens
 prix posés par le module (« prix_precedents » du produit dans la carte) ; un
 prix changé par le restaurant est gardé. Le bilan dit les prix mis au menu
@@ -733,7 +744,7 @@ Ne jamais installer ce module avec l'ancien module de démonstration
 chargement, dans les deux sens et aussi quand les deux sont demandés
 ensemble (manifeste ``excludes`` et message en français).
 """,
-    'version': '18.0.1.0.9',
+    'version': '18.0.1.0.10',
     'category': 'Sales/Point of Sale',
     'author': "AITE Consulting",
     'website': "https://aiteconsulting.com",
