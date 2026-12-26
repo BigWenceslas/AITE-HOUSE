@@ -2555,6 +2555,74 @@
         "#BonLundi",
         "#AfterWork"
       ]
+    },
+    {
+      "serie": "Samedi 26 décembre — fêtes",
+      "jour": "samedi",
+      "moment": "samedi",
+      "alcool": false,
+      "photo": null,
+      "etiquette": "",
+      "id": "VD-26-12-samedi-1",
+      "modele": "vd-annonce",
+      "theme": "Vœux de fêtes, lendemain de Noël",
+      "titre": "La Vérandah vous souhaite de",
+      "texte": "JOYEUSES *FÊTES*",
+      "points": [
+        "Le lendemain de Noël, on continue ensemble !"
+      ],
+      "legende": "Joyeuses fêtes à toutes et à tous ! ✨ Toute l’équipe de La Vérandah vous remercie pour votre fidélité cette année.\n\nNoël est passé, mais la fête n’est pas finie : on se retrouve entre amis et en famille.\n\nTu passes la soirée avec qui ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#JoyeusesFetes",
+        "#BonSamedi"
+      ]
+    },
+    {
+      "serie": "Samedi 26 décembre — fêtes",
+      "jour": "samedi",
+      "moment": "samedi",
+      "alcool": false,
+      "photo": null,
+      "etiquette": "",
+      "id": "VD-26-12-samedi-2",
+      "modele": "vd-ambiance",
+      "theme": "Lendemain de Noël : la fête continue",
+      "titre": "Lendemain de Noël",
+      "points": [],
+      "texte": "NOËL EST PASSÉ, *LA FÊTE CONTINUE* À LA VÉRANDAH",
+      "legende": "Le 25, c’était en famille. Ce samedi 26, on continue la fête entre amis à La Vérandah.\n\nTu viens avec qui ce soir ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#JoyeusesFetes",
+        "#BonSamedi"
+      ]
+    },
+    {
+      "serie": "Samedi 26 décembre — fêtes",
+      "jour": "samedi",
+      "moment": "samedi",
+      "alcool": false,
+      "photo": null,
+      "etiquette": "",
+      "id": "VD-26-12-samedi-3",
+      "modele": "vd-ambiance",
+      "theme": "Les restes de Noël à la maison, l’ambiance à La Vérandah",
+      "titre": "Samedi 26 décembre",
+      "points": [],
+      "texte": "LES RESTES DE NOËL À LA MAISON, *L’AMBIANCE À LA VÉRANDAH*",
+      "legende": "Le frigo est encore plein de Noël, mais ce soir, on sort ! On se retrouve à La Vérandah, à Makepe.\n\nChez toi, il reste quoi de Noël : le poulet ou les gâteaux ?\n\nLa Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98",
+      "hashtags": [
+        "#LaVerandah",
+        "#Douala",
+        "#Makepe",
+        "#JoyeusesFetes",
+        "#BonSamedi"
+      ]
     }
   ]
 }

@@ -3628,3 +3628,59 @@ Diagnostic Digital 360° gratuit (90 min) : écrivez-nous sur WhatsApp au (+237)
 
 #AITEConsulting #ERP #Odoo #Budget2027 #PME #Douala
 ```
+
+## Samedi 26 décembre — fêtes
+
+### Samedi — Affiche · Lendemain de Noël : profiter des siens
+
+![FETE-26-1](FETE-26-1-affiche.jpg)
+
+**Visuel :** Noël est passé, la fête continue : profite des tiens.
+
+**Légende à publier :**
+
+```text
+Le téléphone peut attendre, les dossiers aussi. Aujourd’hui, la priorité, c’est la famille et les amis.
+
+Toute l’équipe d’AITE Consulting te souhaite de très belles fêtes de fin d’année.
+
+Et toi, tu passes le 26 avec qui ?
+
+#AITEConsulting #JoyeusesFetes #BonSamedi #Douala
+```
+
+### Samedi — Affiche · Se reposer avant 2027
+
+![FETE-26-2](FETE-26-2-affiche.jpg)
+
+**Visuel :** Recharge-toi bien : 2027 se prépare le cœur léger.
+
+**Légende à publier :**
+
+```text
+L’année a été longue, et tu as tenu. Ces jours de fête servent à reprendre des forces, sans culpabilité.
+
+Toute l’équipe d’AITE Consulting te souhaite de très belles fêtes de fin d’année.
+
+Ce week-end, tu recharges comment ?
+
+#AITEConsulting #JoyeusesFetes #BonSamedi #Douala
+```
+
+### Samedi — Affiche · Merci pour l’année
+
+![FETE-26-3](FETE-26-3-affiche.jpg)
+
+**Visuel :** Merci d’avoir tenu toute l’année : savoure ces jours.
+
+**Légende à publier :**
+
+```text
+Clients, partenaires, équipes : merci pour votre confiance tout au long de 2026. On est ensemble.
+
+Toute l’équipe d’AITE Consulting vous souhaite de très belles fêtes de fin d’année.
+
+Quel a été ton plus beau moment de 2026 ?
+
+#AITEConsulting #JoyeusesFetes #BonSamedi #Douala
+```

@@ -2107,3 +2107,63 @@ La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp 
 
 #LaVerandah #Douala #Makepe #BonLundi #AfterWork
 ```
+
+## Samedi 26 décembre — fêtes
+
+### Samedi — Annonce · Vœux de fêtes, lendemain de Noël
+
+![VD-26-12-samedi-1](VD-26-12-samedi-1-vd-annonce.jpg)
+
+**Visuel :** La Vérandah vous souhaite de — JOYEUSES FÊTES
+
+1. Le lendemain de Noël, on continue ensemble !
+
+**Légende à publier :**
+
+```text
+Joyeuses fêtes à toutes et à tous ! ✨ Toute l’équipe de La Vérandah vous remercie pour votre fidélité cette année.
+
+Noël est passé, mais la fête n’est pas finie : on se retrouve entre amis et en famille.
+
+Tu passes la soirée avec qui ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #JoyeusesFetes #BonSamedi
+```
+
+### Samedi — Ambiance · Lendemain de Noël : la fête continue
+
+![VD-26-12-samedi-2](VD-26-12-samedi-2-vd-ambiance.jpg)
+
+**Visuel :** Lendemain de Noël — NOËL EST PASSÉ, LA FÊTE CONTINUE À LA VÉRANDAH
+
+**Légende à publier :**
+
+```text
+Le 25, c’était en famille. Ce samedi 26, on continue la fête entre amis à La Vérandah.
+
+Tu viens avec qui ce soir ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #JoyeusesFetes #BonSamedi
+```
+
+### Samedi — Ambiance · Les restes de Noël à la maison, l’ambiance à La Vérandah
+
+![VD-26-12-samedi-3](VD-26-12-samedi-3-vd-ambiance.jpg)
+
+**Visuel :** Samedi 26 décembre — LES RESTES DE NOËL À LA MAISON, L’AMBIANCE À LA VÉRANDAH
+
+**Légende à publier :**
+
+```text
+Le frigo est encore plein de Noël, mais ce soir, on sort ! On se retrouve à La Vérandah, à Makepe.
+
+Chez toi, il reste quoi de Noël : le poulet ou les gâteaux ?
+
+La Vérandah, Makepe, en face de l’église Sainte Monique. Appels et WhatsApp : 656 80 10 98
+
+#LaVerandah #Douala #Makepe #JoyeusesFetes #BonSamedi
+```

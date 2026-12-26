@@ -4468,6 +4468,75 @@
         "#PME",
         "#Douala"
       ]
+    },
+    {
+      "serie": "Samedi 26 décembre — fêtes",
+      "semaine": null,
+      "jour": "samedi",
+      "moment": "samedi",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "auteur": "",
+      "modele": "affiche",
+      "id": "FETE-26-1",
+      "etiquette": "Joyeuses fêtes",
+      "photo": "boubou",
+      "theme": "Lendemain de Noël : profiter des siens",
+      "texte": "Noël est passé, la fête continue : *profite des tiens*.",
+      "legende": "Le téléphone peut attendre, les dossiers aussi. Aujourd’hui, la priorité, c’est la famille et les amis.\n\nToute l’équipe d’AITE Consulting te souhaite de très belles fêtes de fin d’année.\n\nEt toi, tu passes le 26 avec qui ?",
+      "hashtags": [
+        "#AITEConsulting",
+        "#JoyeusesFetes",
+        "#BonSamedi",
+        "#Douala"
+      ]
+    },
+    {
+      "serie": "Samedi 26 décembre — fêtes",
+      "semaine": null,
+      "jour": "samedi",
+      "moment": "samedi",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "auteur": "",
+      "modele": "affiche",
+      "id": "FETE-26-2",
+      "etiquette": "Bon samedi",
+      "photo": "blazer",
+      "theme": "Se reposer avant 2027",
+      "texte": "Recharge-toi bien : 2027 se prépare *le cœur léger*.",
+      "legende": "L’année a été longue, et tu as tenu. Ces jours de fête servent à reprendre des forces, sans culpabilité.\n\nToute l’équipe d’AITE Consulting te souhaite de très belles fêtes de fin d’année.\n\nCe week-end, tu recharges comment ?",
+      "hashtags": [
+        "#AITEConsulting",
+        "#JoyeusesFetes",
+        "#BonSamedi",
+        "#Douala"
+      ]
+    },
+    {
+      "serie": "Samedi 26 décembre — fêtes",
+      "semaine": null,
+      "jour": "samedi",
+      "moment": "samedi",
+      "titre": "",
+      "points": [],
+      "numero": null,
+      "auteur": "",
+      "modele": "affiche",
+      "id": "FETE-26-3",
+      "etiquette": "Joyeuses fêtes",
+      "photo": "tunique",
+      "theme": "Merci pour l’année",
+      "texte": "Merci d’avoir tenu toute l’année : *savoure ces jours*.",
+      "legende": "Clients, partenaires, équipes : merci pour votre confiance tout au long de 2026. On est ensemble.\n\nToute l’équipe d’AITE Consulting vous souhaite de très belles fêtes de fin d’année.\n\nQuel a été ton plus beau moment de 2026 ?",
+      "hashtags": [
+        "#AITEConsulting",
+        "#JoyeusesFetes",
+        "#BonSamedi",
+        "#Douala"
+      ]
     }
   ]
 }
